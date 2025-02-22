@@ -21,8 +21,8 @@ interface Key {
 export const descriptions: Description[] = [
   {
     title: 'first',
-    oneliner: 'Changelog',
-    description: 'Track all changes and feature additions'
+    oneliner: 'Unlock the Decimal Code with Fractions',
+    description: 'Use fraction in the form of keys, where key will in the form of rows and columns and the fraction will cover the part of the key. Key will be used to unlock treasure chests by converting fractions to decimals. Learn how to transform fractions into their decimal equivalents through an engaging treasure hunt experience.'
   },
   {
     title: 'second',

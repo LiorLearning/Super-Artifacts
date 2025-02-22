@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useGameState } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import Screen1Step0 from './Step0';
@@ -11,7 +12,10 @@ import Screen1Step7 from './Step7';
 
 export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
-
+    const [decimal, setDecimal] = useState({
+      before: '',
+      after: ''
+    });
   
 
   if (gameStateRef.current.state1.step == 0) {
@@ -34,19 +38,19 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   if(gameStateRef.current.state1.step == 3) {
     return (
-      <Screen1Step3 sendAdminMessage={sendAdminMessage}/>
+      <Screen1Step3 sendAdminMessage={sendAdminMessage} decimal={decimal} setDecimal={setDecimal}/>
     )
   }
 
   if(gameStateRef.current.state1.step == 4) {
     return (
-      <Screen1Step4 sendAdminMessage={sendAdminMessage}/>
+      <Screen1Step4 sendAdminMessage={sendAdminMessage} decimal={decimal} setDecimal={setDecimal}/>
     )
   }
 
   if(gameStateRef.current.state1.step == 5) {
     return (
-      <Screen1Step5 sendAdminMessage={sendAdminMessage}/>
+      <Screen1Step5 sendAdminMessage={sendAdminMessage} decimal={decimal} setDecimal={setDecimal}/>
     )
   }
 
