@@ -1,11 +1,11 @@
 import React, { ComponentType, MouseEventHandler, ChangeEventHandler, useContext, useCallback, useMemo } from 'react';
 import { LogMessage, MessageContext } from './MessageContext';
-import { useWebSocketLogger } from './websocket';
+// import { useWebSocketLogger } from './websocket';
 
 const withEventLogging = <P extends object>(WrappedComponent: ComponentType<P>) => {
   const WithEventLogging: React.FC<P> = (props) => {
     const messageContext = useContext(MessageContext);
-    const { sendLog } = useWebSocketLogger();
+    // const { sendLog } = useWebSocketLogger();
     
     // Create a stable log message creator
     const createLogMessage = useCallback((event: string, target: HTMLElement, value?: string) => {
@@ -31,19 +31,19 @@ const withEventLogging = <P extends object>(WrappedComponent: ComponentType<P>) 
       return (event: React.MouseEvent) => {
         const logMessage = createLogMessageWithLogType(createLogMessage('click', event.currentTarget as HTMLElement));
         // messageContext?.setMessages(prev => [...prev, logMessage]);
-        sendLog(logMessage);
+        // sendLog(logMessage);
         handler?.(event);
       };
-    }, [messageContext, createLogMessage, sendLog]);
+    }, [messageContext, createLogMessage]);
 
     const wrapChangeHandler = useCallback((handler?: ChangeEventHandler) => {
       return (event: React.ChangeEvent<HTMLInputElement>) => {
         const logMessage = createLogMessageWithLogType(createLogMessage('change', event.currentTarget, event.currentTarget.value));
         // messageContext?.setMessages(prev => [...prev, logMessage]);
-        sendLog(logMessage);
+        // sendLog(logMessage);
         handler?.(event);
       };
-    }, [messageContext, createLogMessage, sendLog]);
+    }, [messageContext, createLogMessage]);
 
     // Memoize the wrapped handlers
     const wrappedHandlers = useMemo(() => {
