@@ -2,7 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-1. Copy the `.env.sample` file to `.env.development`
+1. Copy the `env.sample` file to `.env.development`
 
 Then, run the development server:
 
