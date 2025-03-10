@@ -16,9 +16,12 @@ import CommonDecimalsFractions from './games/common-decimals-fractions/game';
 import CommonDecimalsAndFractions from './games/Common-Decimals-And-Fractions/game';
 import Multiplying2DigitsBy1DigitWithPartialProducts from './games/multiplying-2-digits-by-1-digit-with-partial-products/game'
 import Multiplying2DigitsNumbers from './games/multiplying-2-digits-numbers/game'
+import MultiplyingWithAndWithoutRegrouping from './games/multiplying-with-and-without-regrouping/game'
 
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
+import { narrations as multiplyingWithAndWithoutRegroupingNarrations } from './games/multiplying-with-and-without-regrouping/narrations';
 
+import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
 import { initialGameState as multiplying2DigitsNumbersInitialState } from './games/multiplying-2-digits-numbers/game-state';
 import { initialGameState as multiplying2DigitsBy1DigitWithPartialProductsInitialState } from './games/multiplying-2-digits-by-1-digit-with-partial-products/game-state';
 import { initialGameState as commonDecimalsFractionsInitialState } from './games/common-decimals-fractions/game-state';
@@ -38,6 +41,8 @@ import { initialGameState as multiplyingWholesAndFractionsGameInitialState } fro
 import { initialGameState as mixedFractionWithoutRegoupingInitialState } from './games/add-and-subtract-mixed-numbers-without-regouping/game-state';
 import { initialGameState as commonDecimalsAndFractionsInitialState } from './games/Common-Decimals-And-Fractions/game-state';
 
+
+import { GameStateProvider as MultiplyingWithAndWithoutRegroupingGameStateProvider, useGameState as MultiplyingWithAndWithoutRegroupingGameState } from './games/multiplying-with-and-without-regrouping/state-utils'
 import { GameStateProvider as Multiplying2DigitsNumbersGameStateProvider, useGameState as Multiplying2DigitsNumbersGameState } from './games/multiplying-2-digits-numbers/state-utils'
 import { GameStateProvider as Multiplying2DigitsBy1DigitWithPartialProductsGameStateProvider, useGameState as Multiplying2DigitsBy1DigitWithPartialProductsGameState } from './games/multiplying-2-digits-by-1-digit-with-partial-products/state-utils'
 import { GameStateProvider as CommonDecimalsFractionsGameStateProvider, useGameState as CommonDecimalsFractionsGameState } from './games/common-decimals-fractions/state-utils'
@@ -180,5 +185,11 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: Multiplying2DigitsNumbersGameStateProvider,
     initialGameState: multiplying2DigitsNumbersInitialState,
     narrations: multiplying2DigitsNumbersNarrations
+  },
+  'multiplying-with-and-without-regrouping': {
+    game: MultiplyingWithAndWithoutRegrouping,
+    useState: MultiplyingWithAndWithoutRegroupingGameState,
+    provider: MultiplyingWithAndWithoutRegroupingGameStateProvider,
+    initialGameState: multiplyingWithAndWithoutRegroupingInitialState
   }
 };
