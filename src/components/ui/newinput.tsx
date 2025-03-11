@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 
 export interface NewInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   value: string;
@@ -109,6 +109,6 @@ const NewInput = ({
       {...props}
     />
   );
-}
+};
 
 export { NewInput };
