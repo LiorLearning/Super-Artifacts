@@ -7,7 +7,7 @@ import chestopen from '../../assets/chest-open.png'
 import chestclose from '../../assets/chest-with-border.png'
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import coin from '../../assets/coin.png'
-import NewInput from '@/components/ui/newinput'
+import { NewInput } from '@/components/ui/newinput';
 
 interface Decimal {
   before: string;
