@@ -15,7 +15,7 @@ export const descriptions: Description[] = [
   {
     title: 'second',
     oneliner: 'Learn Partial Products with Tile Board', 
-    description: 'Practice multiplying two 2-digit numbers using the multiplying tile board. Use the sliders to split each number into tens and ones. Then multiply each part separately to find the four partial products. The board will help you visualize how breaking down numbers through slider and makes multiplication easier. Focus on understanding the method rather than rushing to get answers.'
+    description: 'Practice multiplying two 2-digit numbers using the multiplying tile board. Use the sliders to split each number into tens and ones. Then multiply each part separately to find the four partial products. The board will help you visualize how breaking down numbers through slider and makes multiplication easier. Focus on understanding the method rather than rushing to get answers. Help in a way that user multiply the break down version and not count the squares.'
   },
   {
     title: 'third',
