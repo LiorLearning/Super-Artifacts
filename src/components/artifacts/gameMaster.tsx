@@ -25,7 +25,7 @@ const GameComponent = ({ currentGame, sendAdminMessage }: GameComponentProps) =>
 
   return (
     <Provider>
-      <div className="font-jersey">
+      <div className="font-jersey h-full">
         <Game sendAdminMessage={sendAdminMessage} />
       </div>
     </Provider>
