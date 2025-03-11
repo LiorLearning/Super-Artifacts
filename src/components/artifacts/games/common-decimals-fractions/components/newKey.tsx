@@ -4,20 +4,20 @@ import Dviders from '../assets/KeyDivider.png';
 
 interface KeyProps {
   n: number;  //numerator
-  //denominator which can be between {2, 4, 5, 10}
   a: number;  //row
   b: number;  //column 
   isActive: boolean;
+  className?: string; // additional className prop
 }
 
-export default function NewKey({ n=2, a, b, isActive }: KeyProps) {
+export default function NewKey({ n=2, a, b, isActive, className = '' }: KeyProps) {
 
   const imageClass = !isActive ? 'grayscale' : '';
 
   return (
     <div className={`flex flex-col justify-center items-center ${!isActive ? 'scale-[0.75] opacity-50' : 'scale-[1.1]'}`}>
       <div className={`relative`}>
-        <img className={`${imageClass} w-[18vh] h-auto`} src={KeyImage.src} alt="key" />
+        <img className={`${imageClass} ${className}  w-[18vh] h-auto `} src={KeyImage.src} alt="key" />
         <div className='flex flex-wrap content-start absolute w-[15.8vh] h-[49%] top-[1.2vh] left-[1.1vh] z-10'>
           {Array.from({ length: a * b }, (_, i) => (
             i < n && (
@@ -52,6 +52,25 @@ export default function NewKey({ n=2, a, b, isActive }: KeyProps) {
           ))}
         </div>}
       </div>
+
+      <style jsx>{`
+        .shadow-yellow-pulse {
+          filter: drop-shadow(0 0 10px yellow);
+          animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+          0% {
+        filter: drop-shadow(0 0 5px yellow);
+          }
+          50% {
+        filter: drop-shadow(0 0 10px yellow);
+          }
+          100% {
+        filter: drop-shadow(0 0 5px yellow);
+          }
+        }
+      `}</style>
     </div>
   );
 }

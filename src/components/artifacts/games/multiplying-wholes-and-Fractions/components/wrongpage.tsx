@@ -13,7 +13,7 @@ interface WrongPageProps extends BaseProps {
   setShowWrongPage: Dispatch<SetStateAction<boolean>>;
 }
 
-export default function WrongPageProps({ level, whole, numerator, denominator, sendAdminMessage, setSelectedFraction, setShowWrongPage }: WrongPageProps) {
+export default function WrongPage({ level, whole, numerator, denominator, sendAdminMessage, setSelectedFraction, setShowWrongPage }: WrongPageProps) {
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const [value1, setValue1] = useState('');
