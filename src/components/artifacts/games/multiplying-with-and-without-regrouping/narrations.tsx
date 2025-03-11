@@ -77,4 +77,49 @@ export const narrations: { [key: string]: Message } = {
     content: 'Awesome! ${a} × ${b} = ${c}. You did it!',
     send: true
   },
+  Screen4Step0Message1: {
+    role: 'agent',
+    content: 'Let\'s try a challenging multiplication problem!',
+    send: true
+  },
+  Screen4Step1Message1: {
+    role: 'agent',
+    content: 'Let\'s start by multiplying the one\'s place: ${a} × ${b}',
+    send: true
+  },  
+  Screen4Step1Message2: {
+    role: 'agent',
+    content: 'That\'s great! When we multiply ${a} × ${b} we get ${c}. We take ${d} in the ones place and carry the ${e} to the tens place.',
+    send: true
+  },  
+  Screen4Step2Message1: {
+    role: 'agent',
+    content: 'Uh-oh! ${a} is too big for this box! Let\'s regroup.',
+    send: true
+  },
+  Screen4Step3Message1: {
+    role: 'agent',
+    content: 'Now, let\'s multiply the tens place: ${a} × ${b}',
+    send: true
+  },
+  Screen4Step3Message2: {
+    role: 'agent',
+    content: 'Great that you remembered to add the carry number after multiplying!',
+    send: true
+  },
+  Screen4Step3Message3: {
+    role: 'agent',
+    content: 'Wait! We still have ${a} left from before. What should we do?',
+    send: true
+  },  
+  Screen4Step3Message4: {
+    role: 'agent',
+    content: 'We add ${a} to ${b}, making it ${c}!',
+    send: true
+  },
+  Screen4Step4Message1: {
+    role: 'agent',
+    content: 'And that\'s our final answer! ${a} × ${b} = ${c}. Well done!',
+    send: true
+  },
 };
