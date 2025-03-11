@@ -77,6 +77,9 @@ export default function Screen4Step2({ sendAdminMessage }: BaseProps) {
 
   function handleRegroup() {
     setOnRegroup(prev => !prev);
+    setTimeout(() => {
+      goToStep('fourth', setGameStateRef, 3);
+    }, 2000);
   }
 
   return (
