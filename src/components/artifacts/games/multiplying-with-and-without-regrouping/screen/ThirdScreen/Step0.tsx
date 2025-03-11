@@ -4,7 +4,7 @@ import { images } from "../../utils/image";
 import hintbutton from "../../components/hintbutton.png";
 import { useEffect, useRef, useState } from "react";
 import { NewInput } from "@/components/ui/newinput";
-import { formatMessage, goToStep } from "../../utils/helper";
+import { formatMessage, goToScreen, goToStep } from "../../utils/helper";
 
 export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
 
@@ -71,6 +71,9 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
     if (narrations.Screen3Step0Message2.send) {
       sendAdminMessage(narrations.Screen3Step0Message2.role, formatMessage(narrations.Screen3Step0Message2.content, { a: number1, b: number2, c: number1 * number2 }));
     }
+    setTimeout(() => {
+      goToScreen('fourth', setGameStateRef);
+    }, 7000);
   }
 
   function handleCorrectPart3() {
