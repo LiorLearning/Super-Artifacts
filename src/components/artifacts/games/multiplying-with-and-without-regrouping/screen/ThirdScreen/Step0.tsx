@@ -1,0 +1,170 @@
+import { BaseProps } from "../../utils/types";
+import { useGameState, useNarrations } from "../../state-utils";
+import { images } from "../../utils/image";
+import hintbutton from "../../components/hintbutton.png";
+import { useEffect, useRef, useState } from "react";
+import { NewInput } from "@/components/ui/newinput";
+import { formatMessage, goToScreen, goToStep } from "../../utils/helper";
+
+export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
+
+  const { gameStateRef, setGameStateRef } = useGameState();
+  const narrations = useNarrations();
+
+  const { number1, number2 } = gameStateRef.current.state3;
+  const [hideInput, setHideInput] = useState({
+    part1: true,
+    part2: true,
+    part3: true
+  });
+  const [correctValue, setCorrectValue] = useState({
+    part1: false,
+    part2: false,
+    part3: false
+  });
+  const InputPart1 = useRef<HTMLInputElement>(null);
+  const InputPart2 = useRef<HTMLInputElement>(null);
+  const InputPart3 = useRef<HTMLInputElement>(null);
+  const [value1, setValue1] = useState('');
+  const [value2, setValue2] = useState('');
+  const [value3, setValue3] = useState('');
+
+  const hasGameStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      if (narrations.Screen3Step0Message1.send) {
+        sendAdminMessage(narrations.Screen3Step0Message1.role, narrations.Screen3Step0Message1.content);
+      }
+      setHideInput(prev => ({
+        ...prev,
+        part3: false
+      }));
+      setTimeout(() => {
+        if (InputPart3.current) {
+          InputPart3.current.focus();
+        }
+      }, 100);
+    }
+  }, []);
+
+  function handleCorrectPart2() {
+    setCorrectValue(prev => ({
+      ...prev,
+      part2: true
+    }));
+    setHideInput(prev => ({
+      ...prev,
+      part1: false
+    }));
+    setTimeout(() => {
+      InputPart1.current?.focus();
+    }, 100);
+  }
+
+  function handleCorrectPart1() {
+    setCorrectValue(prev => ({
+      ...prev,
+      part1: true
+    }));
+    if (narrations.Screen3Step0Message2.send) {
+      sendAdminMessage(narrations.Screen3Step0Message2.role, formatMessage(narrations.Screen3Step0Message2.content, { a: number1, b: number2, c: number1 * number2 }));
+    }
+    setTimeout(() => {
+      goToScreen('fourth', setGameStateRef);
+    }, 7000);
+  }
+
+  function handleCorrectPart3() {
+    setCorrectValue(prev => ({
+      ...prev,
+      part3: true
+    }));
+    setHideInput(prev => ({
+      ...prev,
+      part2: false
+    }));
+    setTimeout(() => {
+      InputPart2.current?.focus();
+    }, 100);
+  }
+
+  return (
+    <div className="h-full flex justify-center items-center"
+      style={{ backgroundImage: `url(${images.practiceBg})`, backgroundSize: '100% 100%' }}>
+
+      <div className="relative flex flex-col items-center justify-center gap-[2vh]">
+        <div className='flex justify-center items-center gap-[1vh]'>
+          <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white `}>{number1.toString()[0]}</div>
+          <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white `}>{number1.toString()[1]}</div>
+          <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white `}>{number1.toString()[2]}</div>
+
+          <div className="absolute top-0 left-0 translate-x-[35vh] bg-[#00ccff]  p-[1.2vh] shadow-[0.1vh_0.1vh_0_0_#005d74] rounded-full hover:cursor-pointer hover:scale-110 transition-all duration-200"
+            onClick={() => goToStep('third', setGameStateRef, 1)}>
+            <div className="text-[4vh] border-[0.2vh] rounded-full border-white leading-none w-[4.5vh] h-[4.5vh] flex justify-center items-center text-white text-center bg-[#009bc1]">?</div>
+          </div>
+
+        </div>
+
+        <div className='flex justify-center items-center gap-[1vh]'>
+          <div className='leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center'>x</div>
+          <div className='leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center opacity-0'>x</div>
+          <div className='leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white'>{number2}</div>
+        </div>
+
+        <div className='w-[20vh] border-[0.2vh] border-black'></div>
+
+        <div className='flex justify-center items-center gap-[1vh]'>
+          <NewInput
+            value={value1}
+            onValueChange={(value1) => {
+              setValue1(value1)
+            }}
+            ref={InputPart1}
+            placeholder='?'
+            className={`w-[7vh] ${correctValue.part1 ? 'bg-[#5c9f00]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white z-[10] text-center text-[6vh] leading-none ${hideInput.part1 ? 'opacity-50' : 'opacity-100'}`}
+            onCorrect={handleCorrectPart1}
+            correctValue={(Number(number1.toString()[0]) * number2).toString()}
+            disabled={hideInput.part1}
+            onIncorrect={(attempt, correct) => {
+              sendAdminMessage('admin', `User has answerd incorrectly (that is ${attempt}) for multiplying the hundreds place digit of ${number1} which is ${number1.toString()[0]} with ${number2}, correct the user mistake soratically without telling the correct answer`);
+            }}
+          />
+          <NewInput
+            value={value2}
+            onValueChange={(value2) => {
+              setValue2(value2)
+            }}
+            ref={InputPart2}
+            placeholder='?'
+            className={`w-[7vh] ${correctValue.part2 ? 'bg-[#5c9f00]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none ${hideInput.part2 ? 'opacity-50' : 'opacity-100'}`}
+            onCorrect={handleCorrectPart2}
+            correctValue={(Number(number1.toString()[1]) * number2).toString()}
+            disabled={hideInput.part2}
+            onIncorrect={(attempt, correct) => {
+              sendAdminMessage('admin', `User has answerd incorrectly (that is ${attempt}) for multiplying the tens place digit of ${number1} which is ${number1.toString()[1]} with ${number2}, correct the user mistake soratically without telling the correct answer`);
+            }}
+          />
+          <NewInput
+            value={value3}
+            onValueChange={(value3) => {
+              setValue3(value3)
+            }}
+            ref={InputPart3}
+            placeholder='?'
+            className={`w-[7vh] ${correctValue.part3 ? 'bg-[#5c9f00]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none ${hideInput.part3 ? 'opacity-50' : 'opacity-100'}`}
+            onCorrect={handleCorrectPart3}
+            correctValue={(Number(number1.toString()[2]) * number2).toString()}
+            disabled={hideInput.part3}
+            onIncorrect={(attempt, correct) => {
+              sendAdminMessage('admin', `User has answerd incorrectly (that is ${attempt}) for multiplying the ones place digit of ${number1} which is ${number1.toString()[2]} with ${number2}, correct the user mistake soratically without telling the correct answer`);
+            }}
+          />
+
+        </div>
+      </div>
+
+    </div>
+  )
+}
