@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useRef } from 'react';
 import FirstScreen from './screen/FirstScreen/first';
-// import SecondScreen from './screen/SecondScreen/first';
-// import ThirdScreen from './screen/ThirdScreen/third';
+import SecondScreen from './screen/SecondScreen/second';
+import ThirdScreen from './screen/ThirdScreen/third';
 // import FourthScreen from './screen/FourthScreen/fourth';
 // import FifthScreen from './screen/FifthScreen/fifth';
 // import SixthScreen from './screen/SixthScreen/sixth';
@@ -52,9 +52,9 @@ export default function Game({sendAdminMessage}: GameProps) {
       <DevHelper />
       {/* Game screens */}
       {screen === 'first' && <FirstScreen sendAdminMessage={sendAdminMessage} />}
-      {/* {screen === 'second' && <SecondScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'second' && <SecondScreen sendAdminMessage={sendAdminMessage} />}
       {screen === 'third' && <ThirdScreen sendAdminMessage={sendAdminMessage} />}
-      {screen === 'fourth' && <FourthScreen sendAdminMessage={sendAdminMessage} />}
+      {/* {screen === 'fourth' && <FourthScreen sendAdminMessage={sendAdminMessage} />}
       {screen === 'fifth' && <FifthScreen sendAdminMessage={sendAdminMessage} />}
       {screen === 'sixth' && <SixthScreen sendAdminMessage={sendAdminMessage} />} */}
       <div ref={bottomRef} style={{ height: 0 }} />
