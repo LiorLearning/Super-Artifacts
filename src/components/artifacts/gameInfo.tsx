@@ -190,6 +190,7 @@ export const gameInfo: Record<string, GameInfo> = {
     game: MultiplyingWithAndWithoutRegrouping,
     useState: MultiplyingWithAndWithoutRegroupingGameState,
     provider: MultiplyingWithAndWithoutRegroupingGameStateProvider,
-    initialGameState: multiplyingWithAndWithoutRegroupingInitialState
+    initialGameState: multiplyingWithAndWithoutRegroupingInitialState,
+    narrations: multiplyingWithAndWithoutRegroupingNarrations
   }
 };

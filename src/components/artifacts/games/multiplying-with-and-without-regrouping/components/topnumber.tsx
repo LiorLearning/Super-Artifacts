@@ -6,9 +6,10 @@ import { goToStep } from '../utils/helper';
 interface TopNumberProps extends BaseProps {
   number1: number;
   number2: number;
+  goToStep: () => void;
 }
 
-export function TopNumber({ number1, number2, sendAdminMessage }: TopNumberProps) {
+export function TopNumber({ number1, number2, sendAdminMessage, goToStep }: TopNumberProps) {
 
   const narrations = useNarrations();
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -21,7 +22,7 @@ export function TopNumber({ number1, number2, sendAdminMessage }: TopNumberProps
         sendAdminMessage(narrations.Screen1Step0Message2.role, narrations.Screen1Step0Message2.content);
       } 
       setTimeout(() => {
-        goToStep('first', setGameStateRef, 1);
+        goToStep();
       }, 6000);
     } else if(number === number2) {
       if(narrations.Screen1Step0Message3.send) {

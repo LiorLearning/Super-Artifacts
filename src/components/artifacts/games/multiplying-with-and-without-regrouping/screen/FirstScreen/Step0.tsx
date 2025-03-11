@@ -22,7 +22,7 @@ export default function Screen1Step0({sendAdminMessage}: BaseProps) {
   return (
     <div className="realtive h-full flex justify-center items-center"
     style={{ backgroundImage: `url(${images.practiceBg})`, backgroundSize: '100% 100%' }}>
-      {!next ? <Intro number1={number1} number2={number2} onNext={onNext} /> : <TopNumber number1={number1} number2={number2} sendAdminMessage={sendAdminMessage} />}
+      {!next ? <Intro number1={number1} number2={number2} onNext={onNext} /> : <TopNumber number1={number1} number2={number2} sendAdminMessage={sendAdminMessage} goToStep={() => goToStep('first', setGameStateRef, 1)} />}
     </div>
   )
 }
