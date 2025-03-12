@@ -20,15 +20,12 @@ interface GameComponentProps {
 
 const GameComponent = ({ currentGame, sendAdminMessage }: GameComponentProps) => {
   const gameKey = gameInfo[currentGame] ? currentGame : 'template-game';
-  const Provider = gameInfo[gameKey].provider;
   const Game = gameInfo[gameKey].game;
 
   return (
-    <Provider>
-      <div className="font-jersey h-full">
-        <Game sendAdminMessage={sendAdminMessage} />
-      </div>
-    </Provider>
+    <div className="font-jersey h-full">
+      <Game sendAdminMessage={sendAdminMessage} />
+    </div>
   );
 }
 
