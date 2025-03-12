@@ -122,4 +122,9 @@ export const narrations: { [key: string]: Message } = {
     content: 'And that\'s our final answer! ${a} × ${b} = ${c}. Well done!',
     send: true
   },
+  Screen5Step0Message1: {
+    role: 'agent',
+    content: 'Let\'s solve this multiplication step by step! Fill in the boxes one by one.',
+    send: true
+  },
 };
