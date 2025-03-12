@@ -15,12 +15,16 @@ import MultiplyingWholesAndFractionsGame from './games/multiplying-wholes-and-Fr
 import CommonDecimalsFractions from './games/common-decimals-fractions/game';
 import CommonDecimalsAndFractions from './games/Common-Decimals-And-Fractions/game';
 import Multiplying2DigitsBy1DigitWithPartialProducts from './games/multiplying-2-digits-by-1-digit-with-partial-products/game'
+import PenguineReminder from './games/penguine-reminder/game'
+
 import Multiplying2DigitsNumbers from './games/multiplying-2-digits-numbers/game'
 
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
 
 import { initialGameState as multiplying2DigitsNumbersInitialState } from './games/multiplying-2-digits-numbers/game-state';
 import { initialGameState as multiplying2DigitsBy1DigitWithPartialProductsInitialState } from './games/multiplying-2-digits-by-1-digit-with-partial-products/game-state';
+import { initialGameState as PenguineReminderInitialState } from './games/penguine-reminder/game-state';
+
 import { initialGameState as commonDecimalsFractionsInitialState } from './games/common-decimals-fractions/game-state';
 import { initialGameState as templateInitialState } from './games/template/game-state';
 import { initialGameState as fractionAdditionInitialState } from './games/add-fractions-with-common-denominator/game-state';
@@ -40,6 +44,8 @@ import { initialGameState as commonDecimalsAndFractionsInitialState } from './ga
 
 import { GameStateProvider as Multiplying2DigitsNumbersGameStateProvider, useGameState as Multiplying2DigitsNumbersGameState } from './games/multiplying-2-digits-numbers/state-utils'
 import { GameStateProvider as Multiplying2DigitsBy1DigitWithPartialProductsGameStateProvider, useGameState as Multiplying2DigitsBy1DigitWithPartialProductsGameState } from './games/multiplying-2-digits-by-1-digit-with-partial-products/state-utils'
+import { GameStateProvider as PenguineReminderGameStateProvider, useGameState as PenguineReminderGameState } from './games/penguine-reminder/state-utils'
+
 import { GameStateProvider as CommonDecimalsFractionsGameStateProvider, useGameState as CommonDecimalsFractionsGameState } from './games/common-decimals-fractions/state-utils'
 import { GameStateProvider as TemplateGameStateProvider, useGameState as TemplateGameState } from './games/template/state-utils'
 import { GameStateProvider as FractionAdditionGameStateProvider, useGameState as FractionAdditionGameState } from './games/add-fractions-with-common-denominator/state-utils'
@@ -167,6 +173,12 @@ export const gameInfo: Record<string, GameInfo> = {
     useState: Multiplying2DigitsBy1DigitWithPartialProductsGameState,
     provider: Multiplying2DigitsBy1DigitWithPartialProductsGameStateProvider,
     initialGameState: multiplying2DigitsBy1DigitWithPartialProductsInitialState
+  },
+  'penguine-reminder': {
+    game: PenguineReminder,
+    useState: PenguineReminderGameState,
+    provider: PenguineReminderGameStateProvider,
+    initialGameState: PenguineReminderInitialState
   },
   'writing-mixed-numbers-as-improper-fractions': {
     game: MixedNumberToImproperFractionGame,
