@@ -1,4 +1,4 @@
-export type GameScreen = 'first' | 'second' | 'third' | 'fourth' | 'fifth' | 'sixth' | 'seventh';
+export type GameScreen = 'first' | 'second' | 'third' | 'fourth' | 'fifth' | 'sixth';
 
 interface Description {
   title: GameScreen;
@@ -36,11 +36,6 @@ export const descriptions: Description[] = [
     title: 'sixth',
     oneliner: 'Advanced Multiplication Challenge',
     description: 'Take on a bigger challenge with larger 2-digit numbers! Use the partial products strategy to break down this multiplication into four parts. Multiply tens by tens, tens by ones, ones by tens, and ones by ones, then add all results. This exercise builds confidence in handling more complex multiplications. Trust in your understanding of the process rather than seeking the final answer.'
-  },
-  {
-    title: 'seventh',
-    oneliner: 'Final Challenge',
-    description: 'Congratulations! You\'ve mastered the partial products method for 2-digit multiplication. Now, try solving a final challenge with larger 2-digit numbers. Apply the same strategy: break down each number, find the four partial products, and add them together. This final exercise solidifies your mastery of the partial products method. Remember, success comes from understanding the process, not from memorizing answers!'
   }
 ];
 
@@ -80,12 +75,6 @@ interface State6 {
   number2: number;
 }
 
-interface State7 {
-  step: number;
-  number1: number;
-  number2: number;
-}
-
 export interface GameState {
   screen: GameScreen;
   state1: State1;  
@@ -94,7 +83,6 @@ export interface GameState {
   state4: State4;
   state5: State5;
   state6: State6;
-  state7: State7;
 }
 
 export const initialGameState: GameState = {
@@ -121,18 +109,13 @@ export const initialGameState: GameState = {
   },
   state5: {
     step: 0,
-    number1: 28,
-    number2: 14
+    number1: 35,
+    number2: 6
   },
   state6: {
     step: 0,
-    number1: 45,
-    number2: 24
-  },
-  state7: {
-    step: 0,
-    number1: 63,
-    number2: 55
+    number1: 486,
+    number2: 3
   }
 };
 

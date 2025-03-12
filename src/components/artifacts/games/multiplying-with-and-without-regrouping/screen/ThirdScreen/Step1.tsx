@@ -142,8 +142,8 @@ export default function Screen3Step1({ sendAdminMessage }: BaseProps) {
           <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white`}>{number1.toString()[1]}</div>
           <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white`}>{number1.toString()[2]}</div>
 
-          <div className="select-none absolute top-0 left-0 translate-x-[35vh] bg-[#767676]/60 p-[1.2vh] shadow-[0.1vh_0.1vh_0_0_#005d74] rounded-full hover:cursor-default transition-all duration-200">
-            <div className="text-[4vh] border-[0.2vh] rounded-full border-white leading-none w-[4.5vh] h-[4.5vh] flex justify-center items-center text-white text-center bg-[#3d3d3d]/60">?</div>
+          <div className="select-none absolute top-0 left-0 translate-x-[35vh] bg-[#00ccff] p-[1.2vh] shadow-[0.1vh_0.1vh_0_0_#005d74] rounded-full hover:cursor-default transition-all duration-200">
+            <div className="text-[4vh] border-[0.2vh] rounded-full border-white leading-none w-[4.5vh] h-[4.5vh] flex justify-center items-center text-white text-center bg-[#009bc1]">?</div>
           </div>
 
           <img src={circle.src} alt="circle" className={`absolute top-0 left-0 -rotate-[58deg] translate-x-[5vh] -translate-y-[16.5vh] w-[16vh] h-[50vh] ${showCircle.part1 ? 'opacity-100' : 'opacity-0'}`} />

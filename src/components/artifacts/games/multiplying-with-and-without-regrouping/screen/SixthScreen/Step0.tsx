@@ -1,0 +1,300 @@
+import { BaseProps } from "../../utils/types";
+import { useGameState, useNarrations } from "../../state-utils";
+import { images } from "../../utils/image";
+import circle from "../../components/circle.gif";
+import { useEffect, useRef, useState } from "react";
+import { formatMessage, goToStep } from "../../utils/helper";
+
+export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
+
+  const { gameStateRef, setGameStateRef } = useGameState();
+  const narrations = useNarrations();
+
+  const hasStarted = useRef(false);
+
+  useEffect(() => {
+    if (!hasStarted.current) {
+      hasStarted.current = true;
+      if (narrations.Screen6Step0Message1) {
+        sendAdminMessage(narrations.Screen6Step0Message1.role, formatMessage(narrations.Screen6Step0Message1.content, {}));
+      }
+      setTimeout(() => {
+        InputPart.current?.focus();
+      }, 50);
+    }
+  }, []);
+
+  const { number1, number2 } = gameStateRef.current.state6;
+  const [carryTransition, setCarryTransition] = useState(false);
+  const [showAddition, setShowAddition] = useState(false);
+  const [correctValue, setCorrectValue] = useState(false);
+  const [correctCarry, setCorrectCarry] = useState(false);
+  const [wrongCorrect, setWrongCorrect] = useState(false);
+  const [hintAnimation, setHintAnimation] = useState(false);
+  const [showCircle, setShowCircle] = useState(false);
+
+  const InputPart = useRef<HTMLInputElement>(null);
+  const InputPart2 = useRef<HTMLInputElement>(null);
+  const CarryPart = useRef<HTMLInputElement>(null);
+  const readInput = useRef(false);
+  const readCarry = useRef(false);
+  const wrongAttempts = useRef(0);
+
+  const [inputValue, setInputValue] = useState('');
+  const debouncedInputValue = useDebouncedValue(inputValue, 1000);
+  const [carryValue, setCarryValue] = useState('');
+  const debouncedCarryValue = useDebouncedValue(carryValue, 1000);
+  const [showCarry, setShowCarry] = useState(false);
+
+  const carry = Number((((number1 % 10) * number2)).toString()[0]);
+  const onesDigit = number1 % 10;
+
+  // Hint Button
+  function handlehint() {
+    if(debouncedInputValue === ((onesDigit * number2).toString())) {
+      setCarryTransition(true);
+      setInputValue('');
+      setTimeout(() => {
+        setCarryTransition(false);
+        setInputValue('');
+      }, 1500);
+      setTimeout(() => {
+        InputPart.current?.focus();
+      }, 50);
+    } else if(debouncedInputValue != (((onesDigit * number2) % 10).toString())) {
+      setShowCircle(true);
+      setInputValue('');
+      setTimeout(() => {
+        InputPart.current?.focus();
+      }, 50);
+    } else if(correctCarry) {
+      setShowAddition(true);
+      setTimeout(() => {
+        InputPart2.current?.focus();
+      }, 50);
+    }
+  }
+
+  // Ones Read Effect
+  useEffect(() => {
+    if (debouncedInputValue === '' && !readInput.current) {
+      const timerInput = setTimeout(() => {
+        if (debouncedInputValue === '') {
+          readInput.current = true;
+          if (narrations.Screen6Step0Message2) {
+            sendAdminMessage(narrations.Screen6Step0Message2.role, narrations.Screen6Step0Message2.content);
+          }
+          setHintAnimation(true);
+          setTimeout(() => {
+            setHintAnimation(false);
+          }, 3000);
+        }
+      }, 10000);
+      
+      return () => clearTimeout(timerInput);
+    }
+  }, [debouncedInputValue]);
+
+
+  // Ones Value Change
+  useEffect(() => {
+    if (debouncedInputValue) {
+      readInput.current = true;
+      setShowCircle(false);
+      readInput.current = true;
+      if (debouncedInputValue === (((onesDigit * number2) % 10).toString())) {
+        setShowCircle(false);
+        setCorrectValue(true);
+        setShowCarry(true);
+        setTimeout(() => {
+          CarryPart.current?.focus();
+        }, 50);
+      } else if(debouncedInputValue === (((onesDigit * number2)).toString())) {
+        setWrongCorrect(true);
+        setTimeout(() => {
+          setWrongCorrect(false);
+        }, 1500);
+        if (narrations.Screen6Step0Message3) {
+          sendAdminMessage(narrations.Screen6Step0Message3.role, narrations.Screen6Step0Message3.content);
+        }
+      } else {
+        wrongAttempts.current++;
+        setWrongCorrect(true);
+        setTimeout(() => {
+          setWrongCorrect(false);
+        }, 1500);
+        if(wrongAttempts.current === 2) {
+          if (narrations.Screen6Step0Message2) {
+            sendAdminMessage(narrations.Screen6Step0Message2.role, narrations.Screen6Step0Message2.content);
+          }
+          setHintAnimation(true);
+          setTimeout(() => {
+            setHintAnimation(false);
+          }, 4000);
+        } else {
+          if (narrations.Screen6Step0Message4) {
+            sendAdminMessage(narrations.Screen6Step0Message4.role, formatMessage(narrations.Screen6Step0Message4.content, { 
+              value: debouncedInputValue,
+              num: number1,
+              digit: onesDigit,
+              multiplier: number2
+            }));
+          }
+        }
+      }
+    }
+  }, [debouncedInputValue]);
+
+
+
+
+  
+  // Carry Value Change
+  useEffect(() => {
+    if(debouncedCarryValue) {
+      readCarry.current = true;
+      if(debouncedCarryValue === (carry).toString()[0]) {
+        setCorrectCarry(true);
+        setTimeout(() => {
+          InputPart2.current?.focus();
+        }, 50);
+        setTimeout(() => {
+          goToStep('sixth', setGameStateRef, 1);
+        }, 500);
+      } else {
+        if (narrations.Screen6Step0Message5) {
+          sendAdminMessage(narrations.Screen6Step0Message5.role, formatMessage(narrations.Screen6Step0Message5.content, {
+            value: debouncedCarryValue,
+            digit: onesDigit,
+            multiplier: number2
+          }));
+        }
+      }
+    }
+  }, [debouncedCarryValue]);
+
+
+  const shakeKeyframes = `
+    @keyframes shake {
+      0% { transform: translate(35vh, 0); }
+      20% { transform: translate(34.8vh, 0.2vh); }
+      40% { transform: translate(34.8vh, -0.2vh); }
+      60% { transform: translate(34.85vh, -0.15vh); }
+      80% { transform: translate(34.9vh, 0.1vh); }
+      100% { transform: translate(35vh, 0); }
+    }
+  `;
+
+  const upKeyframes = `
+  @keyframes up {
+    0% { transform: translate(20vh, 22vh) rotate(0deg); }
+    10% { transform: translate(19vh, 18vh) rotate(5deg); }
+    20% { transform: translate(18vh, 14vh) rotate(10deg); }
+    30% { transform: translate(17vh, 10vh) rotate(15deg); }
+    40% { transform: translate(16vh, 6vh) rotate(20deg); }
+    50% { transform: translate(15vh, 2vh) rotate(15deg); }
+    60% { transform: translate(14vh, -0.5vh) rotate(10deg); }
+    70% { transform: translate(13.5vh, -2.5vh) rotate(8deg); }
+    80% { transform: translate(13vh, -4vh) rotate(5deg); }
+    90% { transform: translate(12.6vh, -5.5vh) rotate(2deg); }
+    100% { transform: translate(12.3vh, -6.5vh) rotate(0deg);}
+  }
+`;
+
+
+  return (
+    <div className="h-full flex justify-center items-center"
+      style={{ backgroundImage: `url(${images.practiceBg})`, backgroundSize: '100% 100%' }}>
+
+      <style jsx global>{`
+        ${shakeKeyframes}
+        ${upKeyframes}
+      `}</style>
+
+      <div className="relative flex flex-col items-center justify-center gap-[2vh]">
+
+        <div className={`absolute top-0 left-0 bg-[#00ccff] p-[1.2vh] shadow-[0.1vh_0.1vh_0_0_#005d74] rounded-full hover:cursor-pointer hover:shadow-[0.3vh_0.3vh_0_0_#005d74] hover:scale-110 transition-all duration-200 ${hintAnimation ? 'animate-[shake_2s_ease-in-out_infinite]' : ''} translate-x-[35vh]`}
+          onClick={handlehint}>
+          <div className="text-[4vh] border-[0.2vh] rounded-full border-white leading-none w-[4.5vh] h-[4.5vh] flex justify-center items-center text-white text-center bg-[#009bc1]">?</div>
+        </div>
+
+        {carryTransition && <span
+          className='absolute translate-y-[-6.5vh] translate-x-[12.3vh] text-[4vh] leading-none left-0 top-0 bg-[#ff8800] py-[0.5vh] text-white z-[20] w-[5vh] text-center'
+          style={{
+            animation: 'up 1s ease-out 1',
+          }}
+        >{carry}</span>}
+
+        <input
+          type="text"
+          placeholder="?"
+          className={`absolute translate-y-[-6.5vh] translate-x-[12.3vh] text-[4vh] leading-none left-0 top-0 py-[0.5vh] text-white outline-none placeholder:text-white z-[10] w-[5vh] text-center transition-all duration-700 ${showCarry ? 'opacity-100' : 'opacity-30'} ${correctCarry ? 'bg-[#5c9f00]' : 'bg-[#ff8800]'}  `}
+          value={carryValue}
+          onChange={(e) => setCarryValue(e.target.value)}
+          disabled={!showCarry || correctCarry}
+          ref={CarryPart}
+        />
+
+        <div className={`absolute translate-y-[-6.5vh] translate-x-[4.5vh] text-[4vh] leading-none left-0 top-0 py-[0.5vh] text-white outline-none placeholder:text-white z-[10] w-[5vh] text-center transition-all duration-700 bg-[#ff8800] opacity-30`}>
+          ?
+        </div>
+
+        <div className='flex justify-center items-center gap-[1vh]'>
+          <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white`}>{number1.toString()[0]}</div>
+          <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white`}>{number1.toString()[1]}</div>
+          <div className={`leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white`}>{number1.toString()[2]}</div>
+          
+
+          {showCircle && <img src={circle.src} alt="circle" className={`absolute top-0 left-0 translate-x-[16.2vh] -translate-y-[8vh] w-[15vh] h-[35vh]`} />}
+        </div>
+
+        <div className='flex justify-center items-center gap-[1vh]'>
+          <div className='leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center'>x</div>
+          <div className='leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white opacity-0'>{number2}</div>
+          <div className='leading-none text-[6vh] py-[0.7vh] w-[7vh] text-center bg-white'>{number2}</div>
+        </div>
+
+        <div className='w-[30vh] border-[0.2vh] border-black'></div>
+
+        <div className='flex justify-center items-center gap-[1vh]'>
+          <div
+            ref={InputPart2}
+            className={`w-[7vh] bg-[#ff8800] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none opacity-30`}>
+            {'?'}
+          </div>
+          <div
+            ref={InputPart2}
+            className={`w-[7vh] bg-[#ff8800] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none opacity-30`}>
+            {'?'}
+          </div>
+          <input
+            type="text"
+            ref={InputPart}
+            placeholder='?'
+            className={`w-[7vh] ${correctValue ? 'bg-[#5c9f00]' : wrongCorrect ? 'bg-[#ff0000]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none`}
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            disabled={showCarry}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+function useDebouncedValue<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}

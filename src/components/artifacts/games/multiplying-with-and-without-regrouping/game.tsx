@@ -4,12 +4,13 @@ import FirstScreen from './screen/FirstScreen/first';
 import SecondScreen from './screen/SecondScreen/second';
 import ThirdScreen from './screen/ThirdScreen/third';
 import FourthScreen from './screen/FourthScreen/fourth';
-// import FifthScreen from './screen/FifthScreen/fifth';
-// import SixthScreen from './screen/SixthScreen/sixth';
+import FifthScreen from './screen/FifthScreen/fifth';
+import SixthScreen from './screen/SixthScreen/sixth';
 import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
 import { sounds } from './utils/sound';
 import { preloadAssets } from './utils/preloader';
+
 
 interface GameProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
@@ -55,8 +56,8 @@ export default function Game({sendAdminMessage}: GameProps) {
       {screen === 'second' && <SecondScreen sendAdminMessage={sendAdminMessage} />}
       {screen === 'third' && <ThirdScreen sendAdminMessage={sendAdminMessage} />}
       {screen === 'fourth' && <FourthScreen sendAdminMessage={sendAdminMessage} />}
-      {/* {screen === 'fifth' && <FifthScreen sendAdminMessage={sendAdminMessage} />}
-      {screen === 'sixth' && <SixthScreen sendAdminMessage={sendAdminMessage} />} */}
+      {screen === 'fifth' && <FifthScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'sixth' && <SixthScreen sendAdminMessage={sendAdminMessage} />}
       <div ref={bottomRef} style={{ height: 0 }} />
 
       {/* Select font */}

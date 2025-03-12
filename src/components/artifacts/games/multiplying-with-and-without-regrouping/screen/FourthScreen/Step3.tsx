@@ -101,7 +101,7 @@ export default function Screen4Step3({ sendAdminMessage }: BaseProps) {
             }}
             ref={InputPart}
             placeholder='?'
-            className={`w-[7vh] ${correctValue ? actualCorrect ? 'bg-[#5c9f00] text-white' : 'bg-white text-[#5c9f00]' : actualCorrect ? 'bg-[#5c9f00] text-white' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none`}
+            className={`w-[7vh] ${correctValue ? actualCorrect ? 'bg-[#5c9f00] text-white' : 'bg-white text-[#5c9f00]' : actualCorrect ? 'bg-[#5c9f00] text-white' : 'bg-[#ff8800]'} py-[0.7vh] outline-none placeholder:text-white text-center z-[10] text-[6vh] leading-none`}
             onCorrect={handleCorrect}
             correctValue={(Number(number1.toString()[0]) * number2).toString()}
             onIncorrect={(attempt, correct) => {
