@@ -1,13 +1,11 @@
 import { BaseProps } from "../../utils/types";
 import { useGameState, useNarrations } from "../../state-utils";
 import { images } from "../../utils/image";
-import { TopNumber } from "../../components/topnumber";
 import circle from "../../components/circle.gif";
 import { useEffect, useRef, useState } from "react";
-import { NewInput } from "@/components/ui/newinput";
 import { formatMessage, goToScreen } from "../../utils/helper";
-import Input from "../../components/input";
 import SuccessAnimation from "@/components/artifacts/utils/success-animate";
+
 export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
 
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -99,7 +97,9 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
       const timerInput = setTimeout(() => {
         if (debouncedInputValue === '') {
           readInput.current = true;
-          sendAdminMessage('agent', `Not sure what to do? Tap the blue hint button anytime!`);
+          if (narrations.Screen5Step0Message2) {
+            sendAdminMessage(narrations.Screen5Step0Message2.role, narrations.Screen5Step0Message2.content);
+          }
           setHintAnimation(true);
           setTimeout(() => {
             setHintAnimation(false);
@@ -126,19 +126,30 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
         }, 50);
       } else if(debouncedInputValue === (((number1 % 10) * number2)).toString()) {
         setWrongCorrect(true);
-        sendAdminMessage('agent', `Correctly multiplied, but you forgot to take the carry into account. Try again!`, () => {
-          setWrongCorrect(false);
-        });
+        if (narrations.Screen5Step0Message3) {
+          sendAdminMessage(narrations.Screen5Step0Message3.role, narrations.Screen5Step0Message3.content, () => {
+            setWrongCorrect(false);
+          });
+        }
       } else {
         wrongAttempts.current++;
         if(wrongAttempts.current === 2) {
-          sendAdminMessage('agent', `If you need help, tap the blue hint button anytime!`);
+          if (narrations.Screen5Step0Message4) {
+            sendAdminMessage(narrations.Screen5Step0Message4.role, narrations.Screen5Step0Message4.content);
+          }
           setHintAnimation(true);
           setTimeout(() => {
             setHintAnimation(false);
           }, 4000);
         } else {
-          sendAdminMessage('admin', `User has answered incorrectly (that is ${debouncedInputValue}) for multiplying the ones place digit of ${number1} which is ${number1.toString()[1]} with ${number2}, correct the user mistake soratically without telling the correct answer`);
+          if (narrations.Screen5Step0Message5) {
+            sendAdminMessage(narrations.Screen5Step0Message5.role, formatMessage(narrations.Screen5Step0Message5.content, { 
+              value: debouncedInputValue,
+              num: number1,
+              digit: number1.toString()[1],
+              multiplier: number2
+            }));
+          }
         }
       }
     }
@@ -152,7 +163,9 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
       const timerCarry = setTimeout(() => {
         if (debouncedCarryValue === '') {
           readCarry.current = true;
-          sendAdminMessage('agent', `Not sure what to do? Tap the blue hint button anytime!`);
+          if (narrations.Screen5Step0Message2) {
+            sendAdminMessage(narrations.Screen5Step0Message2.role, narrations.Screen5Step0Message2.content);
+          }
           setHintAnimation(true);
           setTimeout(() => {
             setHintAnimation(false);
@@ -175,7 +188,13 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
           InputPart2.current?.focus();
         }, 50);
       } else {
-        sendAdminMessage('admin', `User has entered an incorrect carry value (${debouncedCarryValue}). The correct carry value comes when multiplying ${number1.toString()[1]} with ${number2}. Please guide them to find the correct carry value without revealing the answer directly. Although user has correctly answered the ones place digit, they have made a mistake in the carry value.`);
+        if (narrations.Screen5Step0Message6) {
+          sendAdminMessage(narrations.Screen5Step0Message6.role, formatMessage(narrations.Screen5Step0Message6.content, {
+            value: debouncedCarryValue,
+            digit: number1.toString()[1],
+            multiplier: number2
+          }));
+        }
       }
     }
   }, [debouncedCarryValue]);
@@ -188,7 +207,9 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
       const timerInput2 = setTimeout(() => {
         if (debouncedInputValue2 === '') {
           readInput2.current = true;
-          sendAdminMessage('agent', `Not sure what to do? Tap the blue hint button anytime!`);
+          if (narrations.Screen5Step0Message2) {
+            sendAdminMessage(narrations.Screen5Step0Message2.role, narrations.Screen5Step0Message2.content);
+          }
           setHintAnimation(true);
           setTimeout(() => {
             setHintAnimation(false);
@@ -209,23 +230,39 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
       readInput2.current = true;
       if(debouncedInputValue2 === (Number(number1.toString()[0]) * number2 + carry).toString()) {
         setCorrectValue2(true);
-        sendAdminMessage('agent', `That's right! ${number1} x ${number2} equals ${number1 * number2}`);
+        if (narrations.Screen5Step0Message7) {
+          sendAdminMessage(narrations.Screen5Step0Message7.role, formatMessage(narrations.Screen5Step0Message7.content, {
+            num1: number1,
+            num2: number2,
+            result: number1 * number2
+          }));
+        }
         setTimeout(() => {
           goToScreen('sixth', setGameStateRef);
         }, 6500);
 
       } else if(debouncedInputValue2 === (Number(number1.toString()[0]) * number2).toString()) {
         setWrongCorrect2(true);
-        sendAdminMessage('agent', `Correctly multiplied, but you forgot to add the carry value. Try again!`, () => {
-          setWrongCorrect2(false);
-        });
+        if (narrations.Screen5Step0Message8) {
+          sendAdminMessage(narrations.Screen5Step0Message8.role, narrations.Screen5Step0Message8.content, () => {
+            setWrongCorrect2(false);
+          });
+        }
       } else {
         wrongAttempts2.current++;
         if(wrongAttempts2.current === 2) {
-          sendAdminMessage('agent', `If you need help, tap the blue hint button anytime!`);
+          if (narrations.Screen5Step0Message4) {
+            sendAdminMessage(narrations.Screen5Step0Message4.role, narrations.Screen5Step0Message4.content);
+          }
           setHintAnimation(true);
         } else {
-          sendAdminMessage('admin', `User has entered an incorrect value (${debouncedInputValue2}). The correct value comes when multiplying ${number1.toString()[0]} with ${number2} and adding the carry value. Please guide them to find the correct value without revealing the answer directly.`);
+          if (narrations.Screen5Step0Message9) {
+            sendAdminMessage(narrations.Screen5Step0Message9.role, formatMessage(narrations.Screen5Step0Message9.content, {
+              value: debouncedInputValue2,
+              digit: number1.toString()[0],
+              multiplier: number2
+            }));
+          }
         }
       }
     }
