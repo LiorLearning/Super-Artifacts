@@ -49,7 +49,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen3Step0Message1: {
     role: 'agent',
-    content: 'Let\'s try multiplying by a three-digit number.',
+    content: 'Let\'s try multiplying a three-digit number.',
     send: true
   },
   Screen3Step0Message2: {
@@ -166,5 +166,70 @@ export const narrations: { [key: string]: Message } = {
     role: 'admin',
     content: 'User has entered an incorrect value (${value}). The correct value comes when multiplying ${digit} with ${multiplier} and adding the carry value. Please guide them to find the correct value without revealing the answer directly.',
     send: true
-  }
+  },
+  Screen6Step0Message1: {
+    role: 'agent',
+    content: 'Let\'s try multiplying by a three-digit number. Fill in the boxes one by one.',
+    send: true
+  },
+  Screen6Step0Message2: {
+    role: 'agent',
+    content: 'Not sure what to do? Tap the blue hint button anytime!',
+    send: true
+  },
+  Screen6Step0Message3: {
+    role: 'agent',
+    content: 'Correctly multiplied, but you forgot to take the carry into account. Try again!',
+    send: true
+  },
+  Screen6Step0Message4: {
+    role: 'agent',
+    content: 'User has answered incorrectly (that is ${value}) for multiplying the ones place digit of ${num} which is ${digit} with ${multiplier}, correct the user mistake soratically.',
+    send: true
+  },
+  Screen6Step0Message5: {
+    role: 'agent',
+    content: 'User has entered an incorrect carry value (${value}). The correct carry value comes when multiplying ${digit} with ${multiplier}. Please guide them to find the correct carry value without revealing the answer directly.',
+    send: true
+  },
+  Screen6Step1Message1: {
+    role: 'agent',
+    content: 'Correctly multiplied, but you forgot to take the carry into account. Try again!',
+    send: true
+  },
+  Screen6Step1Message2: {
+    role: 'agent',
+    content: 'Correctly multiplied, but you forgot to add the carry value. Try again!',
+    send: true
+  },
+  Screen6Step1Message3: {
+    role: 'agent',
+    content: 'If you need help, tap the blue hint button anytime!',
+    send: true
+  },
+  Screen6Step1Message4: {
+    role: 'agent',
+    content: 'User has entered an incorrect value (${value}). The correct value comes when multiplying the tens place digit ${digit} with ${multiplier} and adding the carry value. Please guide them to find the correct value without revealing the answer directly.',
+    send: true
+  },
+  Screen6Step2Message1: {
+    role: 'agent',
+    content: 'Correctly multiplied, but you forgot to add the carry value. Try again!',
+    send: true
+  },
+  Screen6Step2Message2: {
+    role: 'agent',
+    content: 'If you need help, tap the blue hint button anytime!',
+    send: true
+  },
+  Screen6Step2Message3: {
+    role: 'agent',
+    content: 'User has entered an incorrect value (${value}). The correct value comes when multiplying the hundreds digit ${digit} with ${multiplier} and adding the carry value. Please guide them to find the correct value without revealing the answer directly.',
+    send: true
+  },
+  Screen6Step2Message4: {
+    role: 'agent',
+    content: 'Awesome! ${a} × ${b} = ${c}. You did it!',
+    send: true
+  },
 };

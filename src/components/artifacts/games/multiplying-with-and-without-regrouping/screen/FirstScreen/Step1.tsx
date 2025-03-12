@@ -5,7 +5,7 @@ import { TopNumber } from "../../components/topnumber";
 import circle from "../../components/circle.gif";
 import { useEffect, useRef, useState } from "react";
 import { NewInput } from "@/components/ui/newinput";
-import { formatMessage } from "../../utils/helper";
+import { formatMessage, goToScreen } from "../../utils/helper";
 
 export default function Screen1Step1({ sendAdminMessage }: BaseProps) {
 
@@ -113,6 +113,9 @@ export default function Screen1Step1({ sendAdminMessage }: BaseProps) {
     if(narrations.Screen1Step1Message4.send) {
       sendAdminMessage(narrations.Screen1Step1Message4.role, formatMessage(narrations.Screen1Step1Message4.content, { a: number1, b: number2, c: number1 * number2 }));
     }
+    setTimeout(() => {
+      goToScreen('second', setGameStateRef);
+    }, 5000)
   }
 
   return (

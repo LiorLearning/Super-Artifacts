@@ -126,6 +126,9 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
         }, 50);
       } else if(debouncedInputValue === (((number1 % 10) * number2)).toString()) {
         setWrongCorrect(true);
+        setTimeout(() => {
+          setWrongCorrect(false);
+        }, 1500);
         if (narrations.Screen5Step0Message3) {
           sendAdminMessage(narrations.Screen5Step0Message3.role, narrations.Screen5Step0Message3.content, () => {
             setWrongCorrect(false);
@@ -156,26 +159,6 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
   }, [debouncedInputValue]);
 
   
-
-  // Carry Read Effect
-  useEffect(() => {
-    if (debouncedCarryValue === '' && !readCarry.current && correctValue) {
-      const timerCarry = setTimeout(() => {
-        if (debouncedCarryValue === '') {
-          readCarry.current = true;
-          if (narrations.Screen5Step0Message2) {
-            sendAdminMessage(narrations.Screen5Step0Message2.role, narrations.Screen5Step0Message2.content);
-          }
-          setHintAnimation(true);
-          setTimeout(() => {
-            setHintAnimation(false);
-          }, 3000);
-        }
-      }, 10000);
-      
-      return () => clearTimeout(timerCarry);
-    }
-  }, [debouncedCarryValue, correctValue]);
 
   
   // Carry Value Change

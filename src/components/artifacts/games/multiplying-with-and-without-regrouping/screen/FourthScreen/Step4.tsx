@@ -19,7 +19,7 @@ export default function Screen4Step4({ sendAdminMessage }: BaseProps) {
         sendAdminMessage(narrations.Screen4Step4Message1.role, formatMessage(narrations.Screen4Step4Message1.content, { a: number1, b: number2, c: number1 * number2 }));
       }
       setTimeout(() => {
-        // goToScreen('fifth', setGameStateRef);
+        goToScreen('fifth', setGameStateRef);
       }, 7500);
     }
   }, []);

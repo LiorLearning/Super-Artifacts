@@ -114,7 +114,7 @@ export const initialGameState: GameState = {
   },
   state6: {
     step: 0,
-    number1: 436,
+    number1: 486,
     number2: 3
   }
 };
