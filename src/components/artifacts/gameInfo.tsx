@@ -17,9 +17,11 @@ import CommonDecimalsAndFractions from './games/Common-Decimals-And-Fractions/ga
 import Multiplying2DigitsBy1DigitWithPartialProducts from './games/multiplying-2-digits-by-1-digit-with-partial-products/game'
 import Multiplying2DigitsNumbers from './games/multiplying-2-digits-numbers/game'
 import MultiplyingWithAndWithoutRegrouping from './games/multiplying-with-and-without-regrouping/game'
+import Multiplying2DigitsNumbersV2 from './games/multiplying-2-digits-numbers-v2/game'
 
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
 import { narrations as multiplyingWithAndWithoutRegroupingNarrations } from './games/multiplying-with-and-without-regrouping/narrations';
+import { narrations as multiplying2DigitsNumbersV2Narrations } from './games/multiplying-2-digits-numbers-v2/narrations';
 
 import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
 import { initialGameState as multiplying2DigitsNumbersInitialState } from './games/multiplying-2-digits-numbers/game-state';
@@ -40,6 +42,7 @@ import { initialGameState as mixedNumberToImproperFractionGameInitialState } fro
 import { initialGameState as multiplyingWholesAndFractionsGameInitialState } from './games/multiplying-wholes-and-Fractions/game-state';
 import { initialGameState as mixedFractionWithoutRegoupingInitialState } from './games/add-and-subtract-mixed-numbers-without-regouping/game-state';
 import { initialGameState as commonDecimalsAndFractionsInitialState } from './games/Common-Decimals-And-Fractions/game-state';
+import { initialGameState as multiplying2DigitsNumbersV2InitialState } from './games/multiplying-2-digits-numbers-v2/game-state';
 
 
 import { GameStateProvider as MultiplyingWithAndWithoutRegroupingGameStateProvider, useGameState as MultiplyingWithAndWithoutRegroupingGameState } from './games/multiplying-with-and-without-regrouping/state-utils'
@@ -61,6 +64,7 @@ import { GameStateProvider as MixedFractionWithRegoupingGameStateProvider, useGa
 import { GameStateProvider as MixedNumberToImproperFractionGameStateProvider, useGameState as MixedNumberToImproperFractionGameState } from './games/writing-mixed-numbers-as-improper-fractions/state-utils'
 import { GameStateProvider as MultiplyingWholesAndFractionsGameStateProvider, useGameState as MultiplyingWholesAndFractionsGameState } from './games/multiplying-wholes-and-Fractions/state-utils'
 import { GameStateProvider as CommonDecimalsAndFractionsProvider, useGameState as CommonDecimalsAndFractionsState } from './games/Common-Decimals-And-Fractions/state-utils';
+import { GameStateProvider as Multiplying2DigitsNumbersV2GameStateProvider, useGameState as Multiplying2DigitsNumbersV2GameState } from './games/multiplying-2-digits-numbers-v2/state-utils';
 
 interface GameInfo {
   game: React.ComponentType<{ sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string> }>;
@@ -192,5 +196,11 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: MultiplyingWithAndWithoutRegroupingGameStateProvider,
     initialGameState: multiplyingWithAndWithoutRegroupingInitialState,
     narrations: multiplyingWithAndWithoutRegroupingNarrations
+  },
+  'multiplying-2-digits-numbers-v2': {
+    game: Multiplying2DigitsNumbersV2,
+    useState: Multiplying2DigitsNumbersV2GameState,
+    provider: Multiplying2DigitsNumbersV2GameStateProvider,
+    initialGameState: multiplying2DigitsNumbersV2InitialState,
   }
 };
