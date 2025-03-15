@@ -18,6 +18,17 @@ interface MultiplyBoxProps4 extends BaseProps {
   setTiloHappy: (value: boolean) => void;
   setVerticalSliderValue: (value: number) => void;
   onCorrect: () => void;
+  isBlue: boolean;
+  isYellow: boolean;
+  isOrange: boolean;
+  isGreen: boolean;
+  setIsBlue: (value: boolean) => void;
+  setIsYellow: (value: boolean) => void;
+  setIsOrange: (value: boolean) => void;
+  setIsGreen: (value: boolean) => void;
+  setSumPopup: (value: boolean) => void;
+  showAnswer: boolean;
+  setShowAnswer: (value: boolean) => void;
 }
 
 export default function MultiplyBox4({
@@ -31,22 +42,25 @@ export default function MultiplyBox4({
   tiloHappy,
   setTiloHappy,
   sendAdminMessage,
-  onCorrect
+  onCorrect,
+  isBlue,
+  isYellow,
+  isOrange,
+  isGreen,
+  setIsBlue,
+  setIsYellow,
+  setIsOrange,
+  setIsGreen,
+  setSumPopup,
+  showAnswer,
+  setShowAnswer
 }: MultiplyBoxProps4) {
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narrations = useNarrations();
   const [value, setValue] = useState('');
-  const [isGreen, setIsGreen] = useState(false);
-  const [isOrange, setIsOrange] = useState(false);
-  const [isYellow, setIsYellow] = useState(false);
-  const [isBlue, setIsBlue] = useState(false);
   const [bounce, setBounce] = useState(true);
   const [isCorrect, setIsCorrect] = useState(false);
-  const [showSum, setShowSum] = useState(false);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [sumValue, setSumValue] = useState('');
-  const [sumBounce, setSumBounce] = useState(true);
 
   const hasGameStartedRef = useRef(false);
 
@@ -71,8 +85,8 @@ export default function MultiplyBox4({
 
   useEffect(() => {
     if (isCorrect) {
-      setShowSum(true);
       setTimeout(() => {
+        setSumPopup(true);
         setTiloHappy(true);
       }, 600);
       if (narrations.Screen2Step4Message1.send) {
@@ -84,7 +98,7 @@ export default function MultiplyBox4({
   return (
     <div className="flex  h-auto w-auto relative">
 
-      <div className={'absolute w-fit h-[10vh] -translate-x-[34vh] -translate-y-[25vh] z-50 flex items-center justify-center gap-[1.7vh]'}>
+      <div className={`absolute w-fit h-[10vh] ${showAnswer ? '-translate-x-[34vh]' : '-translate-x-[28vh]'}  -translate-y-[25vh] z-50 flex items-center justify-center gap-[1.7vh]`}>
         <div className={`bg-[#ffffff] border-[#7f7f7f] border-[0.2vh] w-[13vh] content-center rounded-[1vh] text-[#003a43] leading-none text-[3vh] flex items-center justify-center py-[1.5vh] shadow-[0.2vh_0.2vh_0_0_#7f7f7f]`}>
           {number1} x {number2}
         </div>
@@ -134,27 +148,13 @@ export default function MultiplyBox4({
           <div className='w-[10vh] border-b-[0.2vh] border-[#003a43]'></div>
         </div>
 
-        {isCorrect && <><div className='text-[4vh] leading-none text-[#003a43]'>=</div>
-
-          <div style={{ backgroundImage: `url(${images.grayinput})`, backgroundSize: '100% 100%' }} className={`w-[12vh] h-[8vh] m-0 flex items-center justify-center ${sumBounce ? 'animate-bounce' : ''}`}>
-            <NewInput
-              value={sumValue.toString()}
-              onValueChange={(value) => { setSumValue(value); setSumBounce(false) }}
-              className='text-[3vh] leading-none text-[#003a43] bg-white/0 placeholder:text-[#003a43] ml-[1.5vh] w-[8.5vh] outline-none text-center'
-              placeholder='?'
-              correctValue={(number1 * number2).toString()}
-              onCorrect={() => {
-                sounds.right();
-                setCorrectSum(true);
-                setShowAnswer(true);
-                onCorrect();
-              }}
-              onIncorrect={(attempt, correct) => {
-                sounds.wronginput();
-                sendAdminMessage('admin', `User has entered ${attempt} which is wrong for ${number1} x ${number2}, the answer is ${correct}, the question is ${number1} x ${number2} partial product, diagnose socratically with respect to user's current game state`);
-              }}
-            />
+        {showAnswer && <><div className='text-[4vh] leading-none text-[#003a43]'>=</div>
+          <div style={{ backgroundImage: `url(${images.grayinput})`, backgroundSize: '100% 100%' }} className={`w-[12vh] h-[8vh] m-0 flex items-center justify-center `}>
+            <span className='text-[3vh] leading-none text-[#003a43] mt-[0.5vh] ml-[1.3vh] w-[8.5vh] outline-none text-center'>
+              {number1 * number2}
+            </span>
           </div></>}
+
       </div>
 
 
