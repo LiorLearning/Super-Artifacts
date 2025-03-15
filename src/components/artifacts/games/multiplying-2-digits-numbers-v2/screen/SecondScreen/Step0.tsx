@@ -6,7 +6,6 @@ import { goToStep } from "../../utils/helper";
 import { useGameState, useNarrations } from "../../state-utils";
 import MultiplyBox0 from "../../components/multiplybox0";
 import { formatMessage } from "../../components/commonFunctions";
-import HintPopup from "../../components/hintpopup";
 
 interface Screen2Step0Props extends BaseProps {
   horizontalSliderValue: number;
@@ -25,7 +24,6 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
   const [correctSplit, setCorrectSplit] = useState(false);
   const [lockPopup, setLockPopup] = useState(false);
   const [lockBounce, setLockBounce] = useState(false);
-  const [hintPopup, setHintPopup] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -66,8 +64,6 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
           </button>
         </div>
       </div>}
-
-      {hintPopup && <>{breakNumber2 ? <HintPopup number={number2} setHintPopup={setHintPopup} sendAdminMessage={sendAdminMessage}/> : <HintPopup number={number1} setHintPopup={setHintPopup} sendAdminMessage={sendAdminMessage}/>}</> }
       
       <div className="absolute -translate-y-[8vh] translate-x-[22vh] flex justify-center items-center z-30">
         <MultiplyBox0 
@@ -82,8 +78,6 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
         setCorrectSplit={setCorrectSplit} 
         setLockPopup={setLockPopup}
         lockPopup={lockPopup}
-        setHintPopup={setHintPopup}
-        hintPopup={hintPopup}
         onCorrect={onCorrect}
         lockBounce={lockBounce}
         />

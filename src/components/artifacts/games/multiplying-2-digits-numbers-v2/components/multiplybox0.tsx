@@ -18,8 +18,6 @@ interface MultiplyBoxProps0 extends BaseProps {
   setCorrectSplit: (value: boolean) => void;
   lockPopup: boolean;
   setLockPopup: (value: boolean) => void;
-  hintPopup: boolean;
-  setHintPopup: (value: boolean) => void;
   onCorrect: () => void;
   lockBounce: boolean;
 }
@@ -35,8 +33,6 @@ export default function MultiplyBox0({
   setCorrectSplit,
   lockPopup,
   setLockPopup,
-  hintPopup,
-  setHintPopup,
   sendAdminMessage,
   onCorrect,
   lockBounce
@@ -352,13 +348,9 @@ export default function MultiplyBox0({
             onClick={() => lockAvailable ? handleLock() : undefined}>
             LOCK
           </button>
-          <div className={`bg-[#ffffff] border-[#7f7f7f] border-[0.2vh] rounded-[1vh] text-[#003a43] leading-none text-[3vh] px-[2vh] py-[1vh] shadow-[0.2vh_0.2vh_0_0_#7f7f7f]`}>
+          <div className={`bg-[#ffffff] border-[#7f7f7f] border-[0.2vh] rounded-[1vh] text-[#003a43] leading-none text-[3vh] px-[4vh] py-[1vh] shadow-[0.2vh_0.2vh_0_0_#7f7f7f]`}>
             {number1} x {number2}
           </div>
-          <button className={` border-[0.2vh] rounded-[1vh] text-white text-[2.5vh] py-[0.5vh] shadow-[0.2vh_0.2vh_0_0_#ffffff] w-[8vh] text-center transition-all duration-500 ${hintAvailable ? 'opacity-100 bg-[#8445e2] ' + (hintBounce ? 'animate-[bounce_0.5s_ease-in-out_infinite]' : '') : 'opacity-80 bg-[#8e8e8e]'}`}
-            onClick={() => hintAvailable ? setHintPopup(true) : undefined}>
-            HINT
-          </button>
         </div>
       </div>
       <style jsx>{`
