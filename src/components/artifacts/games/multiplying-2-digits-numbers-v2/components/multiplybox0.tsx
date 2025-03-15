@@ -49,10 +49,8 @@ export default function MultiplyBox0({
   const [showVerticalHand, setShowVerticalHand] = useState(false);
   const [isCorrectHorizontalLock, setIsCorrectHorizontalLock] = useState(false);
   const [isCorrectVerticalLock, setIsCorrectVerticalLock] = useState(false);
-  const [hintBounce, setHintBounce] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [lockAvailable, setLockAvailable] = useState(false);
-  const [hintAvailable, setHintAvailable] = useState(false);    
   const wrongAttempt = useRef<number>(0);
   const narrations = useNarrations();
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -95,7 +93,6 @@ export default function MultiplyBox0({
         setVerticalStep(true);
         wrongAttempt.current = 0;
         setBreakNumber2(true);
-        setHintAvailable(false);
         setTimeout(() => {
           setShowVerticalHand(true);
         }, 300);
@@ -104,21 +101,16 @@ export default function MultiplyBox0({
         setCorrectHorizontalSplit(false);
         wrongAttempt.current++;
 
-        if(narrations.Screen2Step0Message4.send && wrongAttempt.current === 1) {
-          sendAdminMessage(narrations.Screen2Step0Message4.role, formatMessage(narrations.Screen2Step0Message4.content, {
-            number: number1, 
-            a: horizontalSliderValue, 
-            b: number1 - horizontalSliderValue, 
-            c: Math.floor(number1 / 10) * 10, 
-            d: number1 % 10
-          }));
-        } else if(narrations.Screen2Step0Message5.send && wrongAttempt.current === 2) {
-          sendAdminMessage(narrations.Screen2Step0Message5.role, formatMessage(narrations.Screen2Step0Message5.content, {}));
-          setHintAvailable(true);
-          setHintBounce(true);
-          setTimeout(() => {
-            setHintBounce(false);
-          }, 3000);
+        if(narrations.Screen2Step0Message11.send && wrongAttempt.current === 1) {
+          sendAdminMessage(narrations.Screen2Step0Message11.role, formatMessage(narrations.Screen2Step0Message11.content, {number: number1, a: horizontalSliderValue, b: number1 - horizontalSliderValue}));
+        } else if(narrations.Screen2Step0Message12.send && wrongAttempt.current === 2) {
+          sendAdminMessage(narrations.Screen2Step0Message12.role, formatMessage(narrations.Screen2Step0Message12.content, {number: number1, a: horizontalSliderValue, b: number1 - horizontalSliderValue}));
+        } else if(narrations.Screen2Step0Message13.send && wrongAttempt.current === 3) {
+          sendAdminMessage(narrations.Screen2Step0Message13.role, formatMessage(narrations.Screen2Step0Message13.content, {number: number1, a: horizontalSliderValue, b: number1 - horizontalSliderValue}));
+        } else {
+          if(narrations.Screen2Step0Message14.send) {
+            sendAdminMessage(narrations.Screen2Step0Message14.role, formatMessage(narrations.Screen2Step0Message14.content, {number: number1, a: horizontalSliderValue, b: number1 - horizontalSliderValue}));
+          }
         }
         
       }
@@ -143,18 +135,17 @@ export default function MultiplyBox0({
         setCorrectVerticalSplit(false);
         sounds.wrong();
 
-        if(narrations.Screen2Step0Message4.send && wrongAttempt.current === 1) {
-          sendAdminMessage(narrations.Screen2Step0Message4.role, formatMessage(narrations.Screen2Step0Message4.content, {
-            number: number2, 
-            a: verticalSliderValue, 
-            b: number2 - verticalSliderValue, 
-            c: Math.floor(number2 / 10) * 10, 
-            d: number2 % 10
-          }));
-        } else if(narrations.Screen2Step0Message5.send && wrongAttempt.current === 2) {
-          sendAdminMessage(narrations.Screen2Step0Message5.role, formatMessage(narrations.Screen2Step0Message5.content, {}));
-          setHintAvailable(true);
-        }
+        if(narrations.Screen2Step0Message11.send && wrongAttempt.current === 1) {
+          sendAdminMessage(narrations.Screen2Step0Message11.role, formatMessage(narrations.Screen2Step0Message11.content, {number: number2, a: verticalSliderValue, b: number2 - verticalSliderValue}));
+        } else if(narrations.Screen2Step0Message12.send && wrongAttempt.current === 2) {
+          sendAdminMessage(narrations.Screen2Step0Message12.role, formatMessage(narrations.Screen2Step0Message12.content, {number: number2, a: verticalSliderValue, b: number2 - verticalSliderValue}));
+        } else if(narrations.Screen2Step0Message13.send && wrongAttempt.current === 3) {
+          sendAdminMessage(narrations.Screen2Step0Message13.role, formatMessage(narrations.Screen2Step0Message13.content, {number: number2, a: verticalSliderValue, b: number2 - verticalSliderValue}));
+        } else {
+          if(narrations.Screen2Step0Message14.send) {
+            sendAdminMessage(narrations.Screen2Step0Message14.role, formatMessage(narrations.Screen2Step0Message14.content, {number: number2, a: verticalSliderValue, b: number2 - verticalSliderValue}));
+          }
+        }   
       }
     }
   }

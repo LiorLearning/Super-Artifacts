@@ -14,18 +14,18 @@ export const descriptions: Description[] = [
   },
   {
     title: 'second',
-    oneliner: 'Learn Partial Products with Tile Board', 
-    description: 'Practice multiplying two 2-digit numbers using the multiplying tile board. Use the sliders to split each number into tens and ones. Then multiply each part separately to find the four partial products. The board will help you visualize how breaking down numbers through slider and makes multiplication easier. Focus on understanding the method rather than rushing to get answers.'
+    oneliner: 'Learn Tilo\'s Rules and Partial Products',
+    description: 'Meet Tilo, your multiplication helper who has special rules: they can only multiply single-digit numbers (1-9) or numbers ending in zero (like 10, 20, 30). Use the sliders to split the numbers strategically into parts that Tilo can handle. The goal is to break down the multiplication into four simpler parts that follow Tilo\'s rules, then add these partial products together to find the final answer. The board will help you visualize how smart splitting makes multiplication easier!'
   },
   {
     title: 'third',
-    oneliner: 'Master Tile Board Multiplication',
-    description: 'Continue practicing with the multiplying tile board using new 2-digit numbers. Split each number into tens and ones using the sliders, then find the four partial products. The visual board helps reinforce how breaking down numbers through slider and multiplication makes multiplication more manageable. Remember to work through each step carefully without seeking shortcuts to the answer.'
+    oneliner: 'Practice Strategic Splitting',
+    description: 'Continue practicing with new 2-digit numbers, keeping Tilo\'s rules in mind. Remember, Tilo can only multiply single digits (1-9) or numbers ending in zero! Use the sliders to split each number strategically into parts that Tilo can handle. The visual board helps reinforce how smart splitting and Tilo\'s rules make multiplication more manageable. Work through each partial product carefully, then add them all together for your final answer.'
   },
   {
     title: 'fourth',
-    oneliner: 'Begin Abstract Multiplication',
-    description: 'Continue practicing with the multiplying tile board using new 2-digit numbers. Split each number into tens and ones using the sliders, then find the four partial products. The visual board helps reinforce how breaking down numbers through slider and multiplication makes multiplication more manageable. Focus on mastering each step of the process.'
+    oneliner: 'Master Strategic Multiplication',
+    description: 'Apply your understanding of Tilo\'s rules with more 2-digit numbers. Split the numbers wisely using the sliders to create parts that Tilo can multiply (single digits or numbers ending in zero). Find all four partial products and add them together to get your final answer. Focus on mastering both the strategy of smart splitting and following Tilo\'s rules, as well as combining the partial products correctly.'
   },
   {
     title: 'fifth',
