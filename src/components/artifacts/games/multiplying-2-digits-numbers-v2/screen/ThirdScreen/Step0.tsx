@@ -24,6 +24,8 @@ export default function Screen3Step0({sendAdminMessage, horizontalSliderValue, s
   const [correctSplit, setCorrectSplit] = useState(false);
   const [lockPopup, setLockPopup] = useState(false);
   const [lockBounce, setLockBounce] = useState(false);
+  const [correctHorizontalSplit, setCorrectHorizontalSplit] = useState(true);
+  const [correctVerticalSplit, setCorrectVerticalSplit] = useState(true);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -81,15 +83,17 @@ export default function Screen3Step0({sendAdminMessage, horizontalSliderValue, s
         lockPopup={lockPopup}
         onCorrect={onCorrect}
         lockBounce={lockBounce}
+        setCorrectHorizontalSplit={setCorrectHorizontalSplit}
+        setCorrectVerticalSplit={setCorrectVerticalSplit}
         />
       </div>
 
       <div className={`absolute ml-[8vw] max-w-[12vw] text-[2.5vh] -translate-y-[20vw] left-0 bg-white p-[1vw] border-[0.1vw] border-black z-20 drop-shadow-lg`}>
         {!correctSplit ? <><div className={`transition-opacity duration-500 ${breakNumber2 ? 'opacity-0 hidden' : 'opacity-100'}`}>
-          How many full tens fit inside {number1}? And how many ones are left?
+          {correctHorizontalSplit ? `Split the number where multiplying gets easier for me!` : `${horizontalSliderValue > number1 - horizontalSliderValue ? horizontalSliderValue : number1 - horizontalSliderValue} doesn’t end in zero! I can only handle single digits or numbers ending in zero.`}
         </div>
         <div className={`transition-opacity duration-500 ${breakNumber2 && !correctSplit ? 'opacity-100' : 'opacity-0 hidden'}`}>
-          Now, how many full tens fit inside {number2}? And how many ones are left?
+          {correctVerticalSplit ? `Split the number where multiplying gets easier for me!` : `${verticalSliderValue > number2 - verticalSliderValue ? verticalSliderValue : number2 - verticalSliderValue} doesn’t end in zero! I can only handle single digits or numbers ending in zero.`}
         </div></> : <div className={`transition-opacity duration-500 ${correctSplit ? 'opacity-100' : 'opacity-0'}`}>
           That's right!
         </div>}

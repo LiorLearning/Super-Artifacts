@@ -20,6 +20,8 @@ interface MultiplyBoxProps0 extends BaseProps {
   setLockPopup: (value: boolean) => void;
   onCorrect: () => void;
   lockBounce: boolean;
+  setCorrectHorizontalSplit: (value: boolean) => void;
+  setCorrectVerticalSplit: (value: boolean) => void;
 }
 
 export default function MultiplyBox0({
@@ -35,7 +37,9 @@ export default function MultiplyBox0({
   setLockPopup,
   sendAdminMessage,
   onCorrect,
-  lockBounce
+  lockBounce,
+  setCorrectHorizontalSplit,
+  setCorrectVerticalSplit
 }: MultiplyBoxProps0) {
 
   
@@ -87,6 +91,7 @@ export default function MultiplyBox0({
           sendAdminMessage(narrations.Screen2Step0Message2.role, formatMessage(narrations.Screen2Step0Message2.content, {}));
         }
         setHorizontalStep(false);
+        setCorrectHorizontalSplit(true);
         setVerticalStep(true);
         wrongAttempt.current = 0;
         setBreakNumber2(true);
@@ -96,6 +101,7 @@ export default function MultiplyBox0({
         }, 300);
       } else {
         sounds.wrong();
+        setCorrectHorizontalSplit(false);
         wrongAttempt.current++;
 
         if(narrations.Screen2Step0Message4.send && wrongAttempt.current === 1) {
@@ -128,11 +134,13 @@ export default function MultiplyBox0({
           onCorrect();
         }, 4000);
         setShowHorizontalHand(false);
+        setCorrectVerticalSplit(true);
         setShowVerticalHand(false);
         setVerticalStep(false);
         setHorizontalStep(false);
       } else {
         wrongAttempt.current++;
+        setCorrectVerticalSplit(false);
         sounds.wrong();
 
         if(narrations.Screen2Step0Message4.send && wrongAttempt.current === 1) {
@@ -177,6 +185,7 @@ export default function MultiplyBox0({
           value={horizontalSliderValue}
           onChange={(e) => {
             setHorizontalSliderValue(Number(e.target.value));
+            setCorrectHorizontalSplit(true);
             setShowHorizontalHand(false);
             setIsDragging(true);
           }}
@@ -281,6 +290,7 @@ export default function MultiplyBox0({
           value={verticalSliderValue}
           onChange={(e) => {
             setVerticalSliderValue(Number(e.target.value));
+            setCorrectVerticalSplit(true);
             setShowVerticalHand(false);
           }}
           className='absolute cursor-pointer rotate-90 z-20 opacity-0'
