@@ -43,11 +43,12 @@ export default function Screen4Step4({ sendAdminMessage }: BaseProps) {
         <div className='w-[20vh] border-[0.2vh] border-black'></div>
 
         <div className='flex justify-center items-center gap-[1vh]'>
-          <div className={`w-[7vh] bg-[#5c9f00] py-[0.7vh] outline-none text-white placeholder:text-white z-[10] text-center text-[6vh] leading-none`}>
-            {(number1 * number2).toString()[0]}
-          </div>
-          <div className={`w-[7vh] bg-[#5c9f00] py-[0.7vh] outline-none text-white placeholder:text-white z-[10] text-center text-[6vh] leading-none`}>
-            {(number1 * number2).toString()[1]}
+          <div className={`w-[15vh] bg-[#5c9f00] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none px-[2vh] flex justify-between items-center`}>
+            {Array.from(String(number1 * number2)).map((digit, index) => (
+              <span key={index} className="inline-block">
+                {digit}
+              </span>
+            ))}
           </div>
         </div>
       </div>

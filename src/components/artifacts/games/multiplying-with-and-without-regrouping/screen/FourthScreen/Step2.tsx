@@ -1,8 +1,6 @@
 import { BaseProps } from "../../utils/types";
 import { useGameState, useNarrations } from "../../state-utils";
 import { images } from "../../utils/image";
-import { TopNumber } from "../../components/topnumber";
-import circle from "../../components/circle.gif";
 import { useEffect, useRef, useState } from "react";
 import { NewInput } from "@/components/ui/newinput";
 import { formatMessage, goToStep } from "../../utils/helper";
@@ -69,7 +67,7 @@ export default function Screen4Step2({ sendAdminMessage }: BaseProps) {
           sendAdminMessage(narrations.Screen4Step2Message1.role, formatMessage(narrations.Screen4Step2Message1.content, { a: number1 % 10 * number2 }));
         }
         setShowRegroup(true);
-      }, 4000);
+      }, 2000);
     }
   }, []);
 

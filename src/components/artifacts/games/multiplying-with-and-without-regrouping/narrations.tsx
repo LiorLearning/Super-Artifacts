@@ -94,7 +94,7 @@ export const narrations: { [key: string]: Message } = {
   },  
   Screen4Step2Message1: {
     role: 'agent',
-    content: 'Uh-oh! ${a} is too big for this box! Let\'s regroup.',
+    content: 'Ah, seems like it gets too tight in there for ${a}! Let\'s regroup.',
     send: true
   },
   Screen4Step3Message1: {
@@ -183,12 +183,12 @@ export const narrations: { [key: string]: Message } = {
     send: true
   },
   Screen6Step0Message4: {
-    role: 'agent',
+    role: 'admin',
     content: 'User has answered incorrectly (that is ${value}) for multiplying the ones place digit of ${num} which is ${digit} with ${multiplier}, correct the user mistake soratically.',
     send: true
   },
   Screen6Step0Message5: {
-    role: 'agent',
+    role: 'admin',
     content: 'User has entered an incorrect carry value (${value}). The correct carry value comes when multiplying ${digit} with ${multiplier}. Please guide them to find the correct carry value without revealing the answer directly.',
     send: true
   },
@@ -208,7 +208,7 @@ export const narrations: { [key: string]: Message } = {
     send: true
   },
   Screen6Step1Message4: {
-    role: 'agent',
+    role: 'admin',
     content: 'User has entered an incorrect value (${value}). The correct value comes when multiplying the tens place digit ${digit} with ${multiplier} and adding the carry value. Please guide them to find the correct value without revealing the answer directly.',
     send: true
   },
@@ -223,7 +223,7 @@ export const narrations: { [key: string]: Message } = {
     send: true
   },
   Screen6Step2Message3: {
-    role: 'agent',
+    role: 'admin',
     content: 'User has entered an incorrect value (${value}). The correct value comes when multiplying the hundreds digit ${digit} with ${multiplier} and adding the carry value. Please guide them to find the correct value without revealing the answer directly.',
     send: true
   },
