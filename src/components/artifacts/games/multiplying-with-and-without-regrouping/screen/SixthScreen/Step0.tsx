@@ -113,7 +113,7 @@ export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
         setWrongCorrect(true);
         setTimeout(() => {
           setWrongCorrect(false);
-        }, 1500);
+        }, 3500);
         if (narrations.Screen6Step0Message3) {
           sendAdminMessage(narrations.Screen6Step0Message3.role, narrations.Screen6Step0Message3.content);
         }
@@ -201,6 +201,22 @@ export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
   }
 `;
 
+const bounceKeyframes = `
+@keyframes bouncing {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(1vh, -0.8vh) rotate(5deg); }
+  20% { transform: translate(-1vh, 0.8vh) rotate(-5deg); }
+  30% { transform: translate(1vh, 0.8vh) rotate(5deg); }
+  40% { transform: translate(-1vh, -0.8vh) rotate(-5deg); }
+  50% { transform: translate(0.8vh, 1vh) rotate(3deg); }
+  60% { transform: translate(-0.8vh, -1vh) rotate(-3deg); }
+  70% { transform: translate(0.5vh, -1vh) rotate(2deg); }
+  80% { transform: translate(-0.5vh, 1vh) rotate(-2deg); }
+  90% { transform: translate(0.3vh, -0.3vh) rotate(1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+`;
+
 
   return (
     <div className="h-full flex justify-center items-center"
@@ -209,6 +225,7 @@ export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
       <style jsx global>{`
         ${shakeKeyframes}
         ${upKeyframes}
+        ${bounceKeyframes}
       `}</style>
 
       <div className="relative flex flex-col items-center justify-center gap-[2vh]">
@@ -267,7 +284,7 @@ export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
             className={`w-[7vh] bg-[#ff8800] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none opacity-30`}>
             {'?'}
           </div>
-          <input
+          {!wrongCorrect ? <input
             type="text"
             ref={InputPart}
             placeholder='?'
@@ -275,7 +292,18 @@ export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             disabled={showCarry}
-          />
+          /> : <div className="h-[7.4vh] w-[7vh] bg-[#ff0000] py-[0.7vh] outline-none text-white placeholder:text-white z-[10] text-center flex justify-center items-center text-[6vh] leading-none overflow-hidden relative">
+            <span
+              className='text-[4vh]'
+              style={{
+                position: 'absolute',
+                animation: 'bouncing 3.5s ease-in-out 1',
+                transformOrigin: 'center',
+                display: 'inline-block',
+                padding: '0 0.5vh',
+              }}
+            >{Number(number1.toString()[2]) * number2}</span>
+          </div>}
         </div>
       </div>
     </div>

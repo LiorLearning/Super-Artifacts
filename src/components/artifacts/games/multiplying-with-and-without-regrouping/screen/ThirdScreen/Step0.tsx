@@ -71,9 +71,9 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
     if (narrations.Screen3Step0Message2.send) {
       sendAdminMessage(narrations.Screen3Step0Message2.role, formatMessage(narrations.Screen3Step0Message2.content, { a: number1, b: number2, c: number1 * number2 }));
     }
-    setTimeout(() => {
-      goToScreen('fourth', setGameStateRef);
-    }, 7000);
+    // setTimeout(() => {
+    //   goToScreen('fourth', setGameStateRef);
+    // }, 7000);
   }
 
   function handleCorrectPart3() {
@@ -116,7 +116,7 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
         <div className='w-[20vh] border-[0.2vh] border-black'></div>
 
         <div className='flex justify-center items-center gap-[1vh]'>
-          <NewInput
+          {!(correctValue.part1 && correctValue.part2 && correctValue.part3) ? <><NewInput
             value={value1}
             onValueChange={(value1) => {
               setValue1(value1)
@@ -160,7 +160,15 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
             onIncorrect={(attempt, correct) => {
               sendAdminMessage('admin', `User has answerd incorrectly (that is ${attempt}) for multiplying the ones place digit of ${number1} which is ${number1.toString()[2]} with ${number2}, correct the user mistake soratically without telling the correct answer`);
             }}
-          />
+          /> </> :
+          <div className={`w-[23vh] bg-[#5c9f00] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none px-[2vh] flex justify-between items-center`}>
+            {Array.from(String(number1 * number2)).map((digit, index) => (
+              <span key={index} className="inline-block">
+                {digit}
+              </span>
+            ))}
+          </div>
+          }
 
         </div>
       </div>

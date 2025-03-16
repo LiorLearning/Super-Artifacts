@@ -43,7 +43,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
   const readCarry = useRef(false);
   const readInput2 = useRef(false);
   const wrongAttempts = useRef(0);
-  const wrongCarryAttempts = useRef(0); 
+  const wrongCarryAttempts = useRef(0);
   const wrongAttempts2 = useRef(0);
 
   const [inputValue, setInputValue] = useState('');
@@ -60,7 +60,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
 
   // Hint Button
   function handlehint() {
-    if(debouncedInputValue === ((number1 % 10) * number2).toString()) {
+    if (debouncedInputValue === ((number1 % 10) * number2).toString()) {
       setCarryTransition(true);
       setInputValue('');
       setTimeout(() => {
@@ -70,19 +70,19 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
       setTimeout(() => {
         InputPart.current?.focus();
       }, 50);
-    } else if(debouncedInputValue != (((number1 % 10) * number2) % 10).toString()) {
+    } else if (debouncedInputValue != (((number1 % 10) * number2) % 10).toString()) {
       setShowCircle(true);
       setInputValue('');
       setTimeout(() => {
         InputPart.current?.focus();
       }, 50);
-    } else if(correctCarry && debouncedInputValue2 === ((Number(number1.toString()[0]) * number2)).toString()) {
+    } else if (correctCarry && debouncedInputValue2 === ((Number(number1.toString()[0]) * number2)).toString()) {
       setShowAddition(true);
       setInputValue2('');
       setTimeout(() => {
         InputPart2.current?.focus();
       }, 50);
-    } else if(correctCarry && debouncedInputValue2 !== (Number(number1.toString()[0]) * number2 + carry).toString()) {
+    } else if (correctCarry && debouncedInputValue2 !== (Number(number1.toString()[0]) * number2 + carry).toString()) {
       setShowCircle2(true);
       setInputValue2('');
       setTimeout(() => {
@@ -106,7 +106,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
           }, 3000);
         }
       }, 10000);
-      
+
       return () => clearTimeout(timerInput);
     }
   }, [debouncedInputValue]);
@@ -124,19 +124,17 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
         setTimeout(() => {
           CarryPart.current?.focus();
         }, 50);
-      } else if(debouncedInputValue === (((number1 % 10) * number2)).toString()) {
+      } else if (debouncedInputValue === (((number1 % 10) * number2)).toString()) {
         setWrongCorrect(true);
         setTimeout(() => {
           setWrongCorrect(false);
-        }, 1500);
+        }, 3000);
         if (narrations.Screen5Step0Message3) {
-          sendAdminMessage(narrations.Screen5Step0Message3.role, narrations.Screen5Step0Message3.content, () => {
-            setWrongCorrect(false);
-          });
+          sendAdminMessage(narrations.Screen5Step0Message3.role, narrations.Screen5Step0Message3.content);
         }
       } else {
         wrongAttempts.current++;
-        if(wrongAttempts.current === 2) {
+        if (wrongAttempts.current === 2) {
           if (narrations.Screen5Step0Message4) {
             sendAdminMessage(narrations.Screen5Step0Message4.role, narrations.Screen5Step0Message4.content);
           }
@@ -146,7 +144,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
           }, 4000);
         } else {
           if (narrations.Screen5Step0Message5) {
-            sendAdminMessage(narrations.Screen5Step0Message5.role, formatMessage(narrations.Screen5Step0Message5.content, { 
+            sendAdminMessage(narrations.Screen5Step0Message5.role, formatMessage(narrations.Screen5Step0Message5.content, {
               value: debouncedInputValue,
               num: number1,
               digit: number1.toString()[1],
@@ -158,14 +156,14 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
     }
   }, [debouncedInputValue]);
 
-  
 
-  
+
+
   // Carry Value Change
   useEffect(() => {
-    if(debouncedCarryValue) {
+    if (debouncedCarryValue) {
       readCarry.current = true;
-      if(debouncedCarryValue === (((number1 % 10) * number2)).toString()[0]) {
+      if (debouncedCarryValue === (((number1 % 10) * number2)).toString()[0]) {
         setCorrectCarry(true);
         setTimeout(() => {
           InputPart2.current?.focus();
@@ -199,7 +197,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
           }, 3000);
         }
       }, 10000);
-      
+
       return () => clearTimeout(timerInput2);
     }
   }, [debouncedInputValue2, correctCarry]);
@@ -207,11 +205,11 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
 
   // Tens Value Change
   useEffect(() => {
-    if(debouncedInputValue2) {
+    if (debouncedInputValue2) {
       setShowCircle2(false);
       setShowAddition(false);
       readInput2.current = true;
-      if(debouncedInputValue2 === (Number(number1.toString()[0]) * number2 + carry).toString()) {
+      if (debouncedInputValue2 === (Number(number1.toString()[0]) * number2 + carry).toString()) {
         setCorrectValue2(true);
         if (narrations.Screen5Step0Message7) {
           sendAdminMessage(narrations.Screen5Step0Message7.role, formatMessage(narrations.Screen5Step0Message7.content, {
@@ -224,7 +222,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
           goToScreen('sixth', setGameStateRef);
         }, 6500);
 
-      } else if(debouncedInputValue2 === (Number(number1.toString()[0]) * number2).toString()) {
+      } else if (debouncedInputValue2 === (Number(number1.toString()[0]) * number2).toString()) {
         setWrongCorrect2(true);
         if (narrations.Screen5Step0Message8) {
           sendAdminMessage(narrations.Screen5Step0Message8.role, narrations.Screen5Step0Message8.content, () => {
@@ -233,7 +231,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
         }
       } else {
         wrongAttempts2.current++;
-        if(wrongAttempts2.current === 2) {
+        if (wrongAttempts2.current === 2) {
           if (narrations.Screen5Step0Message4) {
             sendAdminMessage(narrations.Screen5Step0Message4.role, narrations.Screen5Step0Message4.content);
           }
@@ -278,6 +276,23 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
   }
 `;
 
+
+  const bounceKeyframes = `
+@keyframes bouncing {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(1vh, -0.8vh) rotate(5deg); }
+  20% { transform: translate(-1vh, 0.8vh) rotate(-5deg); }
+  30% { transform: translate(1vh, 0.8vh) rotate(5deg); }
+  40% { transform: translate(-1vh, -0.8vh) rotate(-5deg); }
+  50% { transform: translate(0.8vh, 1vh) rotate(3deg); }
+  60% { transform: translate(-0.8vh, -1vh) rotate(-3deg); }
+  70% { transform: translate(0.5vh, -1vh) rotate(2deg); }
+  80% { transform: translate(-0.5vh, 1vh) rotate(-2deg); }
+  90% { transform: translate(0.3vh, -0.3vh) rotate(1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+`;
+
   return (
     <div className="h-full flex justify-center items-center"
       style={{ backgroundImage: `url(${images.practiceBg})`, backgroundSize: '100% 100%' }}>
@@ -285,11 +300,12 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
       <style jsx global>{`
         ${shakeKeyframes}
         ${upKeyframes}
+        ${bounceKeyframes}
       `}</style>
 
       <div className="relative flex flex-col items-center justify-center gap-[2vh]">
 
-        <div className={`absolute top-0 left-0 bg-[#00ccff] p-[1.2vh] shadow-[0.1vh_0.1vh_0_0_#005d74] rounded-full hover:cursor-pointer hover:shadow-[0.3vh_0.3vh_0_0_#005d74] hover:scale-110 transition-all duration-200 ${hintAnimation ? 'animate-[shake_2s_ease-in-out_infinite]' : ''} translate-x-[35vh]`}
+        <div className={`absolute top-0 left-0 bg-[#00ccff] p-[1.2vh] shadow-[0.1vh_0.1vh_0_0_#005d74] rounded-full hover:cursor-pointer hover:shadow-[0.3vh_0.3vh_0_0_#005d74] hover:scale-110 transition-all duration-200 ${hintAnimation ? 'animate-[shake_4s_ease-in-out_infinite]' : ''} translate-x-[35vh]`}
           onClick={handlehint}>
           <div className="text-[4vh] border-[0.2vh] rounded-full border-white leading-none w-[4.5vh] h-[4.5vh] flex justify-center items-center text-white text-center bg-[#009bc1]">?</div>
         </div>
@@ -334,24 +350,44 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
         <div className='w-[20vh] border-[0.2vh] border-black'></div>
 
         <div className='flex justify-center items-center gap-[1vh]'>
-          <input
-            type="text"
-            ref={InputPart2}
-            placeholder='?'
-            className={`w-[7vh] ${correctValue2 ? 'bg-[#5c9f00]' : wrongCorrect2 ? 'bg-[#ff0000]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none ${correctCarry ? 'opacity-100' : 'opacity-30'}`}
-            value={inputValue2}
-            onChange={(e) => setInputValue2(e.target.value)}
-            disabled={!correctCarry || correctValue2}
-          />
-          <input
-            type="text"
-            ref={InputPart}
-            placeholder='?'
-            className={`w-[7vh] ${correctValue ? 'bg-[#5c9f00]' : wrongCorrect ? 'bg-[#ff0000]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none`}
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            disabled={showCarry}
-          />
+          {!correctValue2 ?
+            <><input
+              type="text"
+              ref={InputPart2}
+              placeholder='?'
+              className={`w-[7vh] ${correctValue2 ? 'bg-[#5c9f00]' : wrongCorrect2 ? 'bg-[#ff0000]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none ${correctCarry ? 'opacity-100' : 'opacity-30'}`}
+              value={inputValue2}
+              onChange={(e) => setInputValue2(e.target.value)}
+              disabled={!correctCarry || correctValue2}
+            />
+              {!wrongCorrect ? <input
+                type="text"
+                ref={InputPart}
+                placeholder='?'
+                className={`w-[7vh] ${correctValue ? 'bg-[#5c9f00]' : wrongCorrect ? 'bg-[#ff0000]' : 'bg-[#ff8800]'} py-[0.7vh] outline-none text-white placeholder:text-white text-center z-[10] text-[6vh] leading-none`}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                disabled={showCarry}
+              /> : <div className="h-[7.4vh] w-[7vh] bg-[#ff0000] py-[0.7vh] outline-none text-white placeholder:text-white z-[10] text-center flex justify-center items-center text-[6vh] leading-none overflow-hidden relative">
+                <span
+                  className='text-[4vh]'
+                  style={{
+                    position: 'absolute',
+                    animation: 'bouncing 3.5s ease-in-out 1',
+                    transformOrigin: 'center',
+                    display: 'inline-block',
+                    padding: '0 0.5vh',
+                  }}
+                >{Number(number1.toString()[1]) * number2}</span>
+              </div>}</> :
+            <div className={`w-[15vh] bg-[#5c9f00] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none px-[2vh] flex justify-between items-center`}>
+              {Array.from(String(number1 * number2)).map((digit, index) => (
+                <span key={index} className="inline-block">
+                  {digit}
+                </span>
+              ))}
+            </div>
+          }
         </div>
       </div>
       {success && <SuccessAnimation />}

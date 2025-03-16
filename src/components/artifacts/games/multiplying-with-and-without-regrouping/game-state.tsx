@@ -9,33 +9,33 @@ interface Description {
 export const descriptions: Description[] = [
   {
     title: 'first',
-    oneliner: 'Meet Tilo and the Multiplying Board',
-    description: 'Welcome to multiplication with partial products! Meet Tilo, your friendly guide who will introduce you to the multiplying tile board. This interactive board will help you understand how to break down 2-digit by 2-digit multiplication into smaller, manageable steps using the partial products method. Remember, the goal is to learn the process - never share or look for the final answer!'
+    oneliner: 'Two-Digit × One-Digit Multiplication Without Regrouping',
+    description: 'Start with a two-digit × one-digit multiplication problem that doesn\'t require regrouping. The problem appears at the top with the larger number selected first. The ones place is highlighted, prompting you to enter the correct product. Once correct, the tens place is highlighted, and you\'ll enter the next product to complete the answer. Focus on understanding each step of the process.'
   },
   {
     title: 'second',
-    oneliner: 'Learn Partial Products with Tile Board', 
-    description: 'Practice multiplying two 2-digit numbers using the multiplying tile board. Use the sliders to split each number into tens and ones. Then multiply each part separately to find the four partial products. The board will help you visualize how breaking down numbers through slider and makes multiplication easier. Focus on understanding the method rather than rushing to get answers.'
+    oneliner: 'Multiplication With Hints', 
+    description: 'Continue practicing two-digit × one-digit multiplication without regrouping, now with a hint feature. If you struggle at any step, click the "Hint" button for visual guidance highlighting the correct numbers to multiply. Follow the same digit-by-digit process, starting with the ones place and moving to the tens place to complete the answer. The hints help reinforce the correct multiplication strategy.'
   },
   {
     title: 'third',
-    oneliner: 'Master Tile Board Multiplication',
-    description: 'Continue practicing with the multiplying tile board using new 2-digit numbers. Split each number into tens and ones using the sliders, then find the four partial products. The visual board helps reinforce how breaking down numbers through slider and multiplication makes multiplication more manageable. Remember to work through each step carefully without seeking shortcuts to the answer.'
+    oneliner: 'Three-Digit × One-Digit Multiplication Without Regrouping',
+    description: 'Take on three-digit × one-digit multiplication problems without regrouping. Follow the structured approach from previous screens, starting with the ones place, then tens, and finally the hundreds place. The hint button provides assistance by visually highlighting the correct steps if needed. This exercise builds your confidence in handling larger numbers while maintaining the same methodical approach.'
   },
   {
     title: 'fourth',
-    oneliner: 'Begin Abstract Multiplication',
-    description: 'Continue practicing with the multiplying tile board using new 2-digit numbers. Split each number into tens and ones using the sliders, then find the four partial products. The visual board helps reinforce how breaking down numbers through slider and multiplication makes multiplication more manageable. Focus on mastering each step of the process.'
+    oneliner: 'Introduction to Multiplication With Regrouping',
+    description: 'This screen introduces multiplication with regrouping. The ones place is highlighted first, and if the product exceeds a single digit, the answer box shakes to indicate regrouping is needed. Click the "Regroup" button to see an animation that splits the product into a ones digit and a carry digit. After handling the ones place, multiply the tens place, remembering to add any carry. If you forget, an animation will remind you of the carry box.'
   },
   {
     title: 'fifth',
-    oneliner: 'Practice Abstract Multiplication',
-    description: 'Now try solving without the tile board! Apply what you learned about partial products in a more abstract way. Break down both 2-digit numbers into tens and ones, multiply each part to get four partial products, and add the results. This helps transition from concrete visual aids to mental math strategies. Remember to work through each step independently without looking for answers.'
+    oneliner: 'Multiplication With Regrouping and Hints',
+    description: 'Continue practicing multiplication with regrouping, now with helpful hints. If you struggle, hints will highlight the correct numbers to multiply, explain the regrouping process, and visually indicate carry-forwarding. If you correctly multiply but forget to regroup, an animation shows how the product breaks into carry and ones digits. If the carry isn\'t added in the next step, the animation nudges the carry number as a reminder.'
   },
   {
     title: 'sixth',
-    oneliner: 'Advanced Multiplication Challenge',
-    description: 'Take on a bigger challenge with larger 2-digit numbers! Use the partial products strategy to break down this multiplication into four parts. Multiply tens by tens, tens by ones, ones by tens, and ones by ones, then add all results. This exercise builds confidence in handling more complex multiplications. Trust in your understanding of the process rather than seeking the final answer.'
+    oneliner: 'Three-Digit × One-Digit Multiplication With Regrouping',
+    description: 'Take on the challenge of three-digit × one-digit problems with regrouping. Follow the structured steps from previous screens, multiplying each digit while handling regrouping appropriately. Visual hints and animations reinforce the importance of carrying over numbers. At the end, you\'ll have the option to practice more problems or retry the exercise to strengthen your multiplication skills.'
   }
 ];
 

@@ -139,7 +139,7 @@ export default function Screen1Step1({ sendAdminMessage }: BaseProps) {
         <div className='w-[20vh] border-[0.2vh] border-black'></div>
 
         <div className='flex justify-center items-center gap-[1vh]'>
-          <NewInput
+          {!(correctValue.part1 && correctValue.part2) ? <><NewInput
             value={value1}
             onValueChange={(value1) => {
               setValue1(value1)
@@ -152,6 +152,7 @@ export default function Screen1Step1({ sendAdminMessage }: BaseProps) {
             onIncorrect={(attempt, correct) => {
               sendAdminMessage('admin', `User has answerd incorrectly (that is ${attempt}) for multiplying the tens place digit of ${number1} which is ${number1.toString()[0]} with ${number2}, correct the user mistake soratically without telling the correct answer`);
             }}
+            disabled={!correctValue.part2}
           />
           <NewInput
             value={value2}
@@ -166,13 +167,18 @@ export default function Screen1Step1({ sendAdminMessage }: BaseProps) {
             onIncorrect={(attempt, correct) => {
               sendAdminMessage('admin', `User has answerd incorrectly (that is ${attempt}) for multiplying the ones place digit of ${number1} which is ${number1.toString()[1]} with ${number2}, correct the user mistake soratically without telling the correct answer`);
             }}
+            
           />
+          </> :
+          <div className={`w-[15vh] bg-[#5c9f00] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none px-[2vh] flex justify-between items-center`}>
+            {Array.from(String(number1 * number2)).map((digit, index) => (
+              <span key={index} className="inline-block">
+                {digit}
+              </span>
+            ))} 
+          </div>}
         </div>
-
-        
-        
       </div>
-
     </div>
   )
 }

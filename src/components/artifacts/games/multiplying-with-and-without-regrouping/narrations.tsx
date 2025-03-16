@@ -94,7 +94,7 @@ export const narrations: { [key: string]: Message } = {
   },  
   Screen4Step2Message1: {
     role: 'agent',
-    content: 'Uh-oh! ${a} is too big for this box! Let\'s regroup.',
+    content: 'Ah, seems like it gets too tight in there for ${a}! Let\'s regroup.',
     send: true
   },
   Screen4Step3Message1: {
