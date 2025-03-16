@@ -115,7 +115,7 @@ export default function Screen6Step2({ sendAdminMessage }: BaseProps) {
         }
         setTimeout(() => {
           setPlayAgainPopup(true);
-        }, 7000);
+        }, 8000);
       } else {
 
         wrongAttempts.current++;
@@ -225,6 +225,10 @@ function playAgain() {
         <button className="bg-[#007179] mt-[3vh] border-[2vh] border-white text-white text-[4vh] py-[1vh] px-[7vh] rounded-[8vw] hover:scale-105 hover:bg-[#246468] transition-all duration-300"
           onClick={() => playAgain()}>
           {'PLAY AGAIN <<'}
+        </button>
+        <button className="bg-[#007179] mt-[3vh] border-[2vh] border-white text-white text-[4vh] py-[1vh] px-[7vh] rounded-[8vw] hover:scale-105 hover:bg-[#246468] transition-all duration-300"
+          onClick={() => {setPlayAgainPopup(false); }}>
+          {'DONE 👍'}
         </button>
       </div>}
 

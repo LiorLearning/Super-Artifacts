@@ -55,6 +55,8 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
   const debouncedInputValue2 = useDebouncedValue(inputValue2, 1000);
   const [success, setSuccess] = useState(false);
 
+  const [bouncing, setBouncing] = useState(false);
+
   const carry = Number((((number1 % 10) * number2) / 10).toString()[0]);
 
 
@@ -125,14 +127,18 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
           CarryPart.current?.focus();
         }, 50);
       } else if (debouncedInputValue === (((number1 % 10) * number2)).toString()) {
-        setWrongCorrect(true);
+        setBouncing(true);
         setTimeout(() => {
-          setWrongCorrect(false);
+          setBouncing(false);
         }, 3000);
         if (narrations.Screen5Step0Message3) {
           sendAdminMessage(narrations.Screen5Step0Message3.role, narrations.Screen5Step0Message3.content);
         }
       } else {
+        setWrongCorrect(true);
+        setTimeout(() => {
+          setWrongCorrect(false);
+        }, 1500);
         wrongAttempts.current++;
         if (wrongAttempts.current === 2) {
           if (narrations.Screen5Step0Message4) {
@@ -224,6 +230,9 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
 
       } else if (debouncedInputValue2 === (Number(number1.toString()[0]) * number2).toString()) {
         setWrongCorrect2(true);
+        setTimeout(() => {
+          setWrongCorrect2(false);
+        }, 1500);
         if (narrations.Screen5Step0Message8) {
           sendAdminMessage(narrations.Screen5Step0Message8.role, narrations.Screen5Step0Message8.content, () => {
             setWrongCorrect2(false);
@@ -360,7 +369,7 @@ export default function Screen5Step0({ sendAdminMessage }: BaseProps) {
               onChange={(e) => setInputValue2(e.target.value)}
               disabled={!correctCarry || correctValue2}
             />
-              {!wrongCorrect ? <input
+              {!bouncing ? <input
                 type="text"
                 ref={InputPart}
                 placeholder='?'
