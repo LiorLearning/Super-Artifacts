@@ -3,7 +3,7 @@ import { useGameState, useNarrations } from "../../state-utils";
 import { images } from "../../utils/image";
 import circle from "../../components/circle.gif";
 import { useEffect, useRef, useState } from "react";
-import { formatMessage, goToScreen } from "../../utils/helper";
+import { formatMessage, goToScreen, goToStep } from "../../utils/helper";
 import SuccessAnimation from "@/components/artifacts/utils/success-animate";
 
 export default function Screen6Step2({ sendAdminMessage }: BaseProps) {
@@ -47,6 +47,7 @@ export default function Screen6Step2({ sendAdminMessage }: BaseProps) {
   const carry2 = Number((Number((tensDigit * number2) + carry1).toString()[0]));
   const hundredsDigit = Number(number1.toString()[0]);
 
+  const [playAgainPopup, setPlayAgainPopup] = useState(false);
 
   // Hint Button
   function handlehint() {
@@ -112,6 +113,9 @@ export default function Screen6Step2({ sendAdminMessage }: BaseProps) {
             c: number1 * number2
           }));
         }
+        setTimeout(() => {
+          setPlayAgainPopup(true);
+        }, 7000);
       } else {
 
         wrongAttempts.current++;
@@ -172,6 +176,42 @@ export default function Screen6Step2({ sendAdminMessage }: BaseProps) {
 `;
 
 
+function generateRandomNumber() {
+  const n2Array = [2, 3, 4, 5, 6, 7, 8, 9];
+  const n2 = n2Array[Math.floor(Math.random() * n2Array.length)];
+
+  let validDigits = [];
+
+  for (let i = Math.ceil(10/n2); i <= 9; i++) {
+    validDigits.push(i);
+  }
+
+  const digit1 = validDigits[Math.floor(Math.random() * validDigits.length)];
+  const digit2 = validDigits[Math.floor(Math.random() * validDigits.length)];
+  const digit3 = validDigits[Math.floor(Math.random() * validDigits.length)];
+
+  const n1 = 100 * digit1 + 10 * digit2 + digit3;
+
+  return { n1, n2 };
+}
+
+function playAgain() {
+
+  const { n1, n2 } = generateRandomNumber();
+
+  setGameStateRef((prevState) => ({
+    ...prevState,
+    state6: {
+      step: 0,
+      number1: n1,
+      number2: n2,
+    }
+  }));
+
+  goToStep('sixth', setGameStateRef, 0);
+} 
+
+
   return (
     <div className="h-full flex justify-center items-center"
       style={{ backgroundImage: `url(${images.practiceBg})`, backgroundSize: '100% 100%' }}>
@@ -180,6 +220,13 @@ export default function Screen6Step2({ sendAdminMessage }: BaseProps) {
         ${shakeKeyframes}
         ${upKeyframes}
       `}</style>
+
+      {playAgainPopup && <div className="fixed inset-0 bg-black/50 z-50 flex flex-col gap-[2vh] items-center justify-center ml-[25.2%] w-[74.5%]">
+        <button className="bg-[#007179] mt-[3vh] border-[2vh] border-white text-white text-[4vh] py-[1vh] px-[7vh] rounded-[8vw] hover:scale-105 hover:bg-[#246468] transition-all duration-300"
+          onClick={() => playAgain()}>
+          {'PLAY AGAIN <<'}
+        </button>
+      </div>}
 
       <div className="relative flex flex-col items-center justify-center gap-[2vh]">
 

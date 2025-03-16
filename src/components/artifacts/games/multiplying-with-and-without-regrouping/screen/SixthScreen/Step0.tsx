@@ -46,6 +46,8 @@ export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
   const debouncedCarryValue = useDebouncedValue(carryValue, 1000);
   const [showCarry, setShowCarry] = useState(false);
 
+  const [bouncing, setBouncing] = useState(false);
+
   const carry = Number((((number1 % 10) * number2)).toString()[0]);
   const onesDigit = number1 % 10;
 
@@ -110,9 +112,9 @@ export default function Screen6Step0({ sendAdminMessage }: BaseProps) {
           CarryPart.current?.focus();
         }, 50);
       } else if(debouncedInputValue === (((onesDigit * number2)).toString())) {
-        setWrongCorrect(true);
+        setBouncing(true);
         setTimeout(() => {
-          setWrongCorrect(false);
+          setBouncing(false);
         }, 3500);
         if (narrations.Screen6Step0Message3) {
           sendAdminMessage(narrations.Screen6Step0Message3.role, narrations.Screen6Step0Message3.content);
@@ -284,7 +286,7 @@ const bounceKeyframes = `
             className={`w-[7vh] bg-[#ff8800] py-[0.7vh] text-white text-center z-[10] text-[6vh] leading-none opacity-30`}>
             {'?'}
           </div>
-          {!wrongCorrect ? <input
+          {!bouncing ? <input
             type="text"
             ref={InputPart}
             placeholder='?'

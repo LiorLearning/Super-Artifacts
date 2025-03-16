@@ -29,6 +29,8 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
   const [value2, setValue2] = useState('');
   const [value3, setValue3] = useState('');
 
+  const [playAgainPopup, setPlayAgainPopup] = useState(false);
+
   const hasGameStartedRef = useRef(false);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
     }));
     setTimeout(() => {
       InputPart1.current?.focus();
-    }, 100);
+    }, 50);
   }
 
   function handleCorrectPart1() {
@@ -71,9 +73,9 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
     if (narrations.Screen3Step0Message2.send) {
       sendAdminMessage(narrations.Screen3Step0Message2.role, formatMessage(narrations.Screen3Step0Message2.content, { a: number1, b: number2, c: number1 * number2 }));
     }
-    // setTimeout(() => {
-    //   goToScreen('fourth', setGameStateRef);
-    // }, 7000);
+    setTimeout(() => {
+      setPlayAgainPopup(true);
+    }, 7000);
   }
 
   function handleCorrectPart3() {
@@ -87,12 +89,80 @@ export default function Screen3Step0({ sendAdminMessage }: BaseProps) {
     }));
     setTimeout(() => {
       InputPart2.current?.focus();
+    }, 50);
+  }
+
+
+  function generateRandomNumber() {
+
+    const n2Array = [1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 6, 7, 8, 9]
+    const n2 = n2Array[Math.floor(Math.random() * n2Array.length)];
+
+    // Create arrays of valid digits based on n2 (digits that won't cause regrouping)
+    const validDigits = Array.from({ length: Math.floor(9 / n2) }, (_, i) => i + 1);
+
+    console.log('Number 2', n2);
+    console.log('Valid Digits', validDigits); 
+    
+    // Select random digits from the valid options
+    const digit1 = validDigits[Math.floor(Math.random() * validDigits.length)];
+    const digit2 = validDigits[Math.floor(Math.random() * validDigits.length)];
+    const digit3 = validDigits[Math.floor(Math.random() * validDigits.length)];
+
+    const n1 = digit1 * 100 + digit2 * 10 + digit3;
+    
+    return { n1, n2 };
+  }
+
+  
+
+  function playAgain() {
+
+    const { n1, n2 } = generateRandomNumber();
+
+    setPlayAgainPopup(false);
+    setValue1('');
+    setValue2('');
+    setValue3('');
+    setCorrectValue({
+      part1: false,
+      part2: false,
+      part3: false
+    });
+    setHideInput({
+      part1: true,
+      part2: true,
+      part3: false
+    });
+    setGameStateRef((prevState) => ({
+      ...prevState,
+      state3: {
+        step: 0,
+        number1: n1,
+        number2: n2,
+      }
+    }));
+    setTimeout(() => {
+      InputPart3.current?.focus();
     }, 100);
+    goToStep('third', setGameStateRef, 0);
   }
 
   return (
     <div className="h-full flex justify-center items-center"
       style={{ backgroundImage: `url(${images.practiceBg})`, backgroundSize: '100% 100%' }}>
+
+      {playAgainPopup && <div className="fixed inset-0 bg-black/50 z-50 flex flex-col gap-[2vh] items-center justify-center ml-[25.2%] w-[74.5%]">
+        <button className="bg-[#007179] mt-[3vh] border-[2vh] border-white text-white text-[4vh] py-[1vh] px-[7vh] rounded-[8vw] hover:scale-105 hover:bg-[#246468] transition-all duration-300"
+          onClick={() => playAgain()}>
+          {'PLAY AGAIN <<'}
+        </button>
+
+        <button className="bg-[#007179] mt-[3vh] border-[2vh] border-white text-white text-[4vh] py-[1vh] px-[7vh] rounded-[8vw] hover:scale-105 hover:bg-[#246468] transition-all duration-300"
+          onClick={() => { goToScreen('fourth', setGameStateRef); }}>
+          {'NEXT LEVEL >>'}
+        </button>
+      </div>}
 
       <div className="relative flex flex-col items-center justify-center gap-[2vh]">
         <div className='flex justify-center items-center gap-[1vh]'>

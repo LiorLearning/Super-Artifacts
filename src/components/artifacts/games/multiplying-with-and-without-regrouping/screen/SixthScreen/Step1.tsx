@@ -49,6 +49,8 @@ export default function Screen6Step1({ sendAdminMessage }: BaseProps) {
   const tensDigit = Number(number1.toString()[1]);
   const carry = Number((tensDigit * number2 + prevcarry).toString()[0]);
 
+  const [bouncing, setBouncing] = useState(false);
+
 
   // Hint Button
   function handlehint() {
@@ -104,14 +106,18 @@ export default function Screen6Step1({ sendAdminMessage }: BaseProps) {
       setShowAddition(false);
       setShowCircle(false);
       if(debouncedInputValue === (tensDigit * number2 + prevcarry).toString()) {
-        setWrongCorrect(true);
+        setBouncing(true);
         setTimeout(() => {
-          setWrongCorrect(false);
+          setBouncing(false);
         }, 3500);
         if (narrations.Screen6Step1Message1) {
           sendAdminMessage(narrations.Screen6Step1Message1.role, narrations.Screen6Step1Message1.content);
         }
-      } else if(debouncedInputValue === (tensDigit * number2).toString()) {   
+      } else if(debouncedInputValue === (tensDigit * number2).toString()) { 
+        setWrongCorrect(true);
+        setTimeout(() => {
+          setWrongCorrect(false);
+        }, 1500);
         if (narrations.Screen6Step1Message2) {
           sendAdminMessage(narrations.Screen6Step1Message2.role, narrations.Screen6Step1Message2.content);
         }
@@ -287,7 +293,7 @@ const bounceKeyframes = `
             className={`w-[7vh] bg-[#ff8800] py-[0.7vh] text-white text-center text-[6vh] leading-none ${showAddition ? 'opacity-0' : 'opacity-30'}`}>
             {'?'}
           </div>
-          {!wrongCorrect ? <input
+          {!bouncing ? <input
             type="text"
             ref={InputPart}
             placeholder='?'
