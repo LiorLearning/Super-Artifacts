@@ -29,7 +29,7 @@ export default function Game({sendAdminMessage}: GameProps) {
   }, [step1, step2, step3, step4]);
 
   return (
-    <div className="mx-auto game font-jersey">
+    <div className="mx-auto h-full game font-jersey">
       <div ref={bottomRef} style={{ height: 0 }} />
       <DevHelper />
       {/* Game screens */}

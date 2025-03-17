@@ -22,6 +22,7 @@ import Multiplying2DigitsNumbersV2 from './games/multiplying-2-digits-numbers-v2
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
 import { narrations as multiplyingWithAndWithoutRegroupingNarrations } from './games/multiplying-with-and-without-regrouping/narrations';
 import { narrations as multiplying2DigitsNumbersV2Narrations } from './games/multiplying-2-digits-numbers-v2/narrations';
+import { narrations as commonDecimalsFractionsNarrations } from './games/common-decimals-fractions/narrations';
 
 import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
 import { initialGameState as multiplying2DigitsNumbersInitialState } from './games/multiplying-2-digits-numbers/game-state';
@@ -157,7 +158,8 @@ export const gameInfo: Record<string, GameInfo> = {
     game: CommonDecimalsFractions,
     useState: CommonDecimalsFractionsGameState,
     provider: CommonDecimalsFractionsGameStateProvider,
-    initialGameState: commonDecimalsFractionsInitialState
+    initialGameState: commonDecimalsFractionsInitialState,
+    narrations: commonDecimalsFractionsNarrations
   },
   'subtract-fractions-with-common-denominator': {
     game: FractionSubtractionGame,
@@ -202,5 +204,6 @@ export const gameInfo: Record<string, GameInfo> = {
     useState: Multiplying2DigitsNumbersV2GameState,
     provider: Multiplying2DigitsNumbersV2GameStateProvider,
     initialGameState: multiplying2DigitsNumbersV2InitialState,
+    narrations: multiplying2DigitsNumbersV2Narrations
   }
 };

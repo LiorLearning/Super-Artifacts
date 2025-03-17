@@ -124,3 +124,7 @@ export const prevStep = (
     setGameStateRef(prev => ({ ...prev, state4: { ...prev.state4, step: Math.max(prev.state4.step - 1, 0) } }));
   } 
 }
+
+export function formatMessage(template: string, values: object) {
+  return new Function(...Object.keys(values), `return \`${template}\`;`)(...Object.values(values));
+}
