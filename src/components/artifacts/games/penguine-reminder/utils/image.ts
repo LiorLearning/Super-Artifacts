@@ -5,6 +5,8 @@ export const images = {
   surface: `${BASE_URL}/surface.png`,
   icesurface: `${BASE_URL}/icesurface.png`,
   surfascebox: `${BASE_URL}/surfacebox.png`,
+  surfascebox2: `${BASE_URL}/icebox2.png`,
+
 
   sky: `${BASE_URL}/sky.png`,
   pengiune: `${BASE_URL}/penguine.png`,
