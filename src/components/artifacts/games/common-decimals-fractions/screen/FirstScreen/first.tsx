@@ -38,7 +38,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   if(gameStateRef.current.state1.step == 3) {
     return (
-      <Screen1Step3 sendAdminMessage={sendAdminMessage} decimal={decimal} setDecimal={setDecimal}/>
+      <Screen1Step3 sendAdminMessage={sendAdminMessage}/>
     )
   }
 

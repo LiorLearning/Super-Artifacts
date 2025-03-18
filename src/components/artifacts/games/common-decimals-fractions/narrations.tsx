@@ -5,8 +5,12 @@ interface Message {
 }
 
 
-
 export const narrations: { [key: string]: Message } = {
+  Screen1Step0Message1: {
+    role: 'agent',
+    content: 'Welcome',
+    send: true
+  },
   Screen1Step1Message1: {
     role: 'agent',
     content: 'dialogbox1 chest1',
@@ -22,9 +26,24 @@ export const narrations: { [key: string]: Message } = {
     content: 'dialogbox1 chest2',
     send: true
   },
-  Screen1Step1Message4: {
+  Screen1Step2Message1: {
     role: 'agent',
-    content: 'dialogbox1 chest4',
+    content: 'dialogbox2 chest1',
     send: true
-  }
+  },
+  Screen1Step2Message2: {
+    role: 'agent',
+    content: 'dialogbox2 chest2',
+    send: true
+  },
+  Screen1Step2Message3: {
+    role: 'agent',
+    content: 'dialogbox2 chest3',
+    send: true
+  },
+  Screen1Step3Message4: {
+    role: 'agent',
+    content: 'dialogbox3 chest1',
+    send: true
+  },
 };

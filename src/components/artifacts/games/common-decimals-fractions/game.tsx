@@ -29,7 +29,7 @@ export default function Game({sendAdminMessage}: GameProps) {
   }, [step1, step2, step3, step4]);
 
   return (
-    <div className="mx-auto h-full game font-jersey">
+    <div className="mx-auto h-full game font-patrick">
       <div ref={bottomRef} style={{ height: 0 }} />
       <DevHelper />
       {/* Game screens */}
@@ -40,13 +40,15 @@ export default function Game({sendAdminMessage}: GameProps) {
       
       {/* Select font */}
       <style jsx global>{`
-          @import url('https://fonts.googleapis.com/css2?family=Jersey+25&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
           .font-jersey {
             font-family: 'Jersey 25', cursive;
           }
           @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
           .font-patrick {
-            font-family: 'Patrick Hand', cursive;
+            font-family: "Patrick Hand", cursive;
+            font-weight: 400;
+            font-style: normal;
           }
         `}</style>
 

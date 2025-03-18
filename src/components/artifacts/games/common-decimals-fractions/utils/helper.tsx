@@ -32,7 +32,7 @@ export const DevHelper = () => {
   }
 
   return (
-    <div className="flex items-center justify-between my-2">
+    <div className="flex items-center justify-between my-2 font-jersey">
       <Button className='m-2' onClick={() => prevStep(screen, setGameStateRef)}>Previous Step</Button>
       <div className="text-lg">
         <Select 

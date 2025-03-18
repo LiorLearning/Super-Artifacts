@@ -4,7 +4,8 @@ import key from '../assets/key.png'
 import chestwithkey from '../assets/chest-with-key-without-shadow.png'
 import { useEffect, useRef } from 'react';
 import { BaseProps } from '../utils/types';
-import { useNarrations } from '../state-utils';
+import { useGameState, useNarrations } from '../state-utils';
+import { goToStep } from '../utils/helper';
 
 interface DialogBox1Props extends BaseProps  {
   cross: boolean;
@@ -15,7 +16,7 @@ interface DialogBox1Props extends BaseProps  {
 export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage }: DialogBox1Props) {
 
   const hasGameStartedRef = useRef(false);
-
+  const {gameStateRef, setGameStateRef} = useGameState();
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
@@ -27,55 +28,57 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
 
   return (
     <div className='fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]'>
-      <div className={`bg-[#4d2c00] border-[1vh] rounded-[5vh] flex flex-col items-center p-[3vh] text-white justify-center`}>
-        <div className={`flex items-center text-[#4d2c00] justify-center h-[10vh] text-[3vh] w-[50vh] pb-[1vh] pl-[2vh]`}
+      <div className={`bg-[#4d2c00] border-[1vh] rounded-[5vh] flex flex-col items-center w-[85%] p-[3vh] text-white justify-center`}>
+        <div className={`flex items-center text-[#8A1900] justify-center h-[10vh] text-[2.4vh] w-[50vh] pb-[1vh] pl-[2vh]`}
           style={{ backgroundImage: `url(${downbanner.src})`, backgroundSize: '100% 100%' }}>
           FIND EQUIVALENT FRACTION
         </div>
 
-        <div className={`flex items-center justify-center gap-[2vh] mt-[4vh]`}>
-
+        <div className={`flex items-center justify-center gap-[2.5vh] mt-[3vh] scale-[0.8]`}>
           <div className={`flex flex-col items-center justify-start relative`}>
-            <div style={{ backgroundImage: `url(${chestwithoutborder.src})`, backgroundSize: '100% 100%' }} className={`w-[40vh] h-[27vh] mb-[3vh]`}></div>
-            <div className='absolute top-[7.5vh] left-[3vh] flex flex-col justify-center items-center pb-[3vh] z-10 text-[3.5vh] scale-[0.5]'>
-              <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none text-black'>1</div>
-              <div className='px-[2vw] border-b-[0.2vh] my-[0.5vh] border-white'></div>
-              <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none text-black'>2</div>
+            <div style={{ backgroundImage: `url(${chestwithoutborder.src})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[14.21vw] mb-[1.58vw]`}></div>
+            <div className='absolute top-[3.95vw] left-[1.58vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
+              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>1</div>
+              <div className='px-[2vw] border-b-[0.11vw] my-[0.26vw] border-white'></div>
+              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>2</div>
             </div>
           </div>
 
-          <div className={`text-[7vh]`}>+</div>
+          <div className={`text-[3.68vw] pb-[2.5vw]`}>+</div>
 
-          <div className={`flex flex-col items-center justify-start relative`}>
-            <div style={{ backgroundImage: `url(${key.src})`, backgroundSize: '100% 100%' }} className={`w-[13vh] h-[20vh] mx-[2vh]`}></div>
-            <div className={`text-[7vh] absolute top-[0.7vh] left-1/2 -translate-x-1/2`}>?</div>
+          <div className={`flex flex-col items-center justify-start relative -translate-y-[1vw]`}>
+            <div style={{ backgroundImage: `url(${key.src})`, backgroundSize: '100% 100%' }} className={`w-[6.32vw] h-[10.53vw] mx-[1.05vw]`}></div>
+            <div className={`text-[3.68vw] absolute top-[0.21vw] left-1/2 -translate-x-1/2`}>?</div>
           </div>
 
-          <div className={`text-[7vh]`}>=</div>
+          <div className={`text-[3.68vw] pb-[2.5vw]`}>=</div>
 
 
           <div className={`flex flex-col items-center justify-start relative`}>
-            <div style={{ backgroundImage: `url(${chestwithkey.src})`, backgroundSize: '100% 100%' }} className={`w-[40vh] h-[30vh]`}></div>
+            <div style={{ backgroundImage: `url(${chestwithkey.src})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[15.79vw]`}></div>
 
-            <div className='absolute top-[7.5vh] left-[3vh] flex flex-col justify-center items-center pb-[3vh] z-10 text-[3.5vh] scale-[0.5]'>
-              <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none text-black'>{numerator}</div>
-              <div className='px-[2vw] border-b-[0.2vh] my-[0.5vh] border-white'></div>
-              <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none text-black'>{denominator}</div>
+            <div className='absolute top-[3.95vw] left-[1.58vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
+              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>{numerator}</div>
+              <div className='px-[2vw] border-b-[0.11vw] my-[0.26vw] border-white'></div>
+              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>{denominator}</div>
             </div>
 
-            <div className='absolute top-[7.5vh] right-[10.5vh] flex flex-col justify-center items-center pb-[3vh] z-10 text-[3.5vh] scale-[0.5]'>
-              <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none text-black'>?</div>
-              <div className='px-[2vw] border-b-[0.2vh] my-[0.5vh] border-white'></div>
-              <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none text-black'>?</div>
+            <div className='absolute top-[3.95vw] right-[5.2vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
+              <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>?</div>
+              <div className='px-[2vw] border-b-[0.11vw] my-[0.26vw] border-white'></div>
+              <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>?</div>
             </div>
           </div>
         </div>
 
-        <button className={`bg-[#ffd700] border-[0.2vh] border-black px-[3.5vh] leading-none py-[1vh] rounded-[3vh] text-black text-[3vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300`}>
+        <button className={`bg-[#ffd700] border-[0.2vh] border-black px-[3.5vh] leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300`}
+          onClick={() => {
+            goToStep('first', setGameStateRef, 2);
+          }}>
           {'NEXT >>'}
         </button>
 
-        <div className={'flex justify-center items-center gap-[2vh] mt-[4vh]'}>
+        <div className={'flex justify-center items-center  gap-[2vh] mt-[4vh]'}>
           <div className={`w-[8vh] h-[0.7vh] bg-green-500`}></div>
           <div className={`w-[8vh] h-[0.7vh] bg-white`}></div>
         </div>
