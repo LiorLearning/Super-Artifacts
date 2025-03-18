@@ -43,7 +43,7 @@ export default function Screen3Step0({sendAdminMessage, horizontalSliderValue, s
 
 
   return (
-    <div className="realtive bg-[#B9F7FF] min-h-screen overflow-hidden flex justify-center items-end">
+    <div className="realtive bg-[#B9F7FF] h-full overflow-hidden flex justify-center items-end">
 
       {lockPopup && <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]">
         <div className="z-50 flex flex-col items-center justify-center gap-[1vh] content-center w-[65vh] px-[2vw] py-[2vh] bg-white border-[1.5vh] border-[#007179] rounded-[5vh]">

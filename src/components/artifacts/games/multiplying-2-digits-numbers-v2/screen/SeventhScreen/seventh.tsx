@@ -49,12 +49,12 @@ export default function SeventhScreen({ sendAdminMessage }: BaseProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#B9F7FF] overflow-hidden flex flex-col items-center justify-end">
+    <div className="h-full bg-[#B9F7FF] overflow-hidden flex flex-col items-center justify-end">
       <div className="absolute w-full h-[25vh] "
         style={{ backgroundImage: `url(${images.grass})`, backgroundSize: '100% 100%' }}>
       </div>
 
-      <div className="flex flex-col items-center gap-[2vh] justify-center min-h-screen drop-shadow-xl">
+      <div className="flex flex-col items-center gap-[2vh] justify-center h-full drop-shadow-xl">
         <div className={`flex items-center justify-center leading-none text-center bg-white text-[4vh]`}>
           <h1 className="p-[1.5vh] text-center w-[7vh]">{Math.floor(number1 / 10)}</h1>
           <h1 className="p-[1.5vh] text-center w-[7vh]">{number1 % 10}</h1>

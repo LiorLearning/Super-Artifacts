@@ -33,7 +33,7 @@ export default function Screen3Step3({sendAdminMessage, horizontalSliderValue, s
 
 
   return (
-    <div className="realtive bg-[#B9F7FF] min-h-screen overflow-hidden flex justify-center items-end">
+    <div className="realtive bg-[#B9F7FF] h-full overflow-hidden flex justify-center items-end">
       
       <div className="absolute -translate-y-[8vh] translate-x-[17vh] flex justify-center items-center z-30">
         <MultiplyBox3 number1={number1} number2={number2} sendAdminMessage={sendAdminMessage} horizontalSliderValue={horizontalSliderValue} setHorizontalSliderValue={setHorizontalSliderValue} verticalSliderValue={verticalSliderValue} setVerticalSliderValue={setVerticalSliderValue} onCorrect={onCorrect}/>
