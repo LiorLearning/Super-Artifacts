@@ -223,10 +223,10 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
 
       <div className={`absolute ml-[8vw] max-w-[12vw] text-[2.5vh] -translate-y-[20vw] left-0 bg-white p-[1vw] border-[0.1vw] border-black z-20 drop-shadow-lg`}>
         {!correctSplit ? <><div className={`transition-opacity duration-500 ${breakNumber2 ? 'opacity-0 hidden' : 'opacity-100'}`}>
-          {correctHorizontalSplit ? `Split the number where multiplying gets easier for me!` : `${horizontalSliderValue > number1 - horizontalSliderValue ? horizontalSliderValue : number1 - horizontalSliderValue} doesn't end in zero! I can only handle single digits or numbers ending in zero.`}
+          {correctHorizontalSplit ? `Split the number where multiplying gets easier for me!` : `${horizontalSliderValue > number1 - horizontalSliderValue ? horizontalSliderValue : number1 - horizontalSliderValue} doesn't end in zero! I can only multiply single digits or numbers ending in zero.`}
         </div>
         <div className={`transition-opacity duration-500 ${breakNumber2 && !correctSplit ? 'opacity-100' : 'opacity-0 hidden'}`}>
-          {correctVerticalSplit ? `Split the number where multiplying gets easier for me!` : `${verticalSliderValue > number2 - verticalSliderValue ? verticalSliderValue : number2 - verticalSliderValue} doesn't end in zero! I can only handle single digits or numbers ending in zero.`}
+          {correctVerticalSplit ? `Split the number where multiplying gets easier for me!` : `${verticalSliderValue > number2 - verticalSliderValue ? verticalSliderValue : number2 - verticalSliderValue} doesn't end in zero! I can only multiply single digits or numbers ending in zero.`}
         </div></> : <div className={`transition-opacity duration-500 ${correctSplit ? 'opacity-100' : 'opacity-0'}`}>
           That's right!
         </div>}
