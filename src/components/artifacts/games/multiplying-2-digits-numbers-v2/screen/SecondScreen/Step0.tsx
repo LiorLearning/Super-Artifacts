@@ -20,7 +20,7 @@ interface Screen2Step0Props extends BaseProps {
   setVerticalSliderValue: (value: number) => void;
 }
 
-export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, setHorizontalSliderValue, verticalSliderValue, setVerticalSliderValue}: Screen2Step0Props) {
+export default function Screen2Step0({ sendAdminMessage, horizontalSliderValue, setHorizontalSliderValue, verticalSliderValue, setVerticalSliderValue }: Screen2Step0Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narrations = useNarrations();
   const hasGameStartedRef = useRef(false);
@@ -39,6 +39,7 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
   const [showCombinations, setShowCombinations] = useState(false);
   const [clickedButtons, setClickedButtons] = useState<{ [key: string]: boolean }>({});
   const [wrongAnimations, setWrongAnimations] = useState<Set<string>>(new Set());
+  const [hintHighlight, setHintHighlight] = useState(false);
   const correctCombinations = useRef(0)
 
   const multiplyButtons: MultiplyButton[][] = [
@@ -65,15 +66,15 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
       correctCombinations.current++;
     } else {
       setWrongAnimations(prev => new Set(prev).add(numbers));
-      if(narrations.Screen2Step0Message4.send) {
-        sendAdminMessage(narrations.Screen2Step0Message4.role, formatMessage(narrations.Screen2Step0Message4.content, {numbers: numbers}));
+      if (narrations.Screen2Step0Message4.send) {
+        sendAdminMessage(narrations.Screen2Step0Message4.role, formatMessage(narrations.Screen2Step0Message4.content, { numbers: numbers }));
       }
     }
   };
 
   useEffect(() => {
     if (correctCombinations.current === multiplyButtons.flat().filter(button => button.isValid).length) {
-      
+
     }
   }, [correctCombinations]);
 
@@ -81,9 +82,9 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
       if (narrations.Screen2Step0Message5.send) {
-        sendAdminMessage(narrations.Screen2Step0Message5.role, formatMessage(narrations.Screen2Step0Message5.content, { }));
+        sendAdminMessage(narrations.Screen2Step0Message5.role, formatMessage(narrations.Screen2Step0Message5.content, {}));
       }
-      
+
 
       setTimeout(() => {
         setTiloRulesPopup(true);
@@ -91,17 +92,17 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
           setShowRule1(true);
         }, 500);
         if (narrations.Screen2Step0Message6.send) {
-          sendAdminMessage(narrations.Screen2Step0Message6.role, formatMessage(narrations.Screen2Step0Message6.content, { }));
+          sendAdminMessage(narrations.Screen2Step0Message6.role, formatMessage(narrations.Screen2Step0Message6.content, {}));
         }
         setTimeout(() => {
           setShowRule2(true);
           if (narrations.Screen2Step0Message7.send) {
-            sendAdminMessage(narrations.Screen2Step0Message7.role, formatMessage(narrations.Screen2Step0Message7.content, { }));
+            sendAdminMessage(narrations.Screen2Step0Message7.role, formatMessage(narrations.Screen2Step0Message7.content, {}));
           }
           setTimeout(() => {
             setShowCombinations(true);
             if (narrations.Screen2Step0Message8.send) {
-              sendAdminMessage(narrations.Screen2Step0Message8.role, formatMessage(narrations.Screen2Step0Message8.content, { }));
+              sendAdminMessage(narrations.Screen2Step0Message8.role, formatMessage(narrations.Screen2Step0Message8.content, {}));
             }
           }, 8500);
         }, 6000);
@@ -118,7 +119,7 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
   return (
     <div className="realtive bg-[#B9F7FF] h-full overflow-hidden flex justify-center items-end">
 
-      <Lightbulb className="absolute bg-white w-[5vh] h-[5vh] text-[#007179] shadow-[0.2vh_0.2vh_0_0_#393f3f] p-[0.8vh] border-[0.25vh] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all duration-200 hover:shadow-[0.5vh_0.5vh_0_0_#393f3f] rounded-full top-[3vh] right-[13vh]"
+      <Lightbulb className={`absolute bg-white w-[5vh] h-[5vh] text-[#007179] shadow-[0.2vh_0.2vh_0_0_#393f3f] p-[0.8vh] border-[0.25vh] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all hover:shadow-[0.5vh_0.5vh_0_0_#393f3f] rounded-full top-[3vh] right-[13vh] ${hintHighlight ? 'animate-[bounce_0.5s_ease-in-out_infinite]' : ''}`}
         onClick={() => {
           setTiloRulesPopup2(true);
         }} />
@@ -159,10 +160,10 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
       </div>}
 
 
-      { tiloRulesPopup && <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]">
+      {tiloRulesPopup && <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]">
         <div className="z-50 flex flex-col items-center justify-center gap-[3vh] content-center px-[2vw] py-[3vh] bg-white border-[1.5vh] border-[#007179] rounded-[5vh]">
           <div className={`text-[2.5vh] bg-[#007179] text-white px-[3vh] py-[0.7vh] rounded-[2vh] transition-all duration-500 ${showRule1 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[4vh]'}`}>
-            Tilo can multiply small numbers (1 to 9)          
+            Tilo can multiply small numbers (1 to 9)
           </div>
           <div className={`text-[2.5vh] bg-[#007179] text-white px-[3vh] py-[0.7vh] rounded-[2vh] transition-all duration-500 ${showRule2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[4vh]'}`}>
             Tilo can multiply a big number (10, 20, 30...) only if it ends in 0.
@@ -198,19 +199,19 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
 
             <button className={` text-white mt-[3vh] text-[2.5vh] py-[1vh] px-[3vh] rounded-[6vh] bg-[#007179] shadow-[0.2vh_0.2vh_0_0_#393f3f] hover:shadow-[0.4vh_0.4vh_0_0_#393f3f] transition-all duration-200 ${correctCombinations.current === multiplyButtons.flat().filter(button => button.isValid).length ? 'opacity-100' : 'opacity-70'}`}
               onClick={() => {
-                if(correctCombinations.current === multiplyButtons.flat().filter(button => button.isValid).length) {
-                  if(narrations.Screen2Step0Message9.send) {
-                    sendAdminMessage(narrations.Screen2Step0Message9.role, formatMessage(narrations.Screen2Step0Message9.content, { }));
+                if (correctCombinations.current === multiplyButtons.flat().filter(button => button.isValid).length) {
+                  if (narrations.Screen2Step0Message9.send) {
+                    sendAdminMessage(narrations.Screen2Step0Message9.role, formatMessage(narrations.Screen2Step0Message9.content, {}));
                   }
                   setTimeout(() => {
                     setTiloRulesPopup(false);
-                    if(narrations.Screen2Step0Message1.send) {
-                      sendAdminMessage(narrations.Screen2Step0Message1.role, formatMessage(narrations.Screen2Step0Message1.content, { }));
+                    if (narrations.Screen2Step0Message1.send) {
+                      sendAdminMessage(narrations.Screen2Step0Message1.role, formatMessage(narrations.Screen2Step0Message1.content, {}));
                     }
                   }, 5000);
                 } else {
-                  if(narrations.Screen2Step0Message10.send) {
-                    sendAdminMessage(narrations.Screen2Step0Message10.role, formatMessage(narrations.Screen2Step0Message10.content, { }));
+                  if (narrations.Screen2Step0Message10.send) {
+                    sendAdminMessage(narrations.Screen2Step0Message10.role, formatMessage(narrations.Screen2Step0Message10.content, {}));
                   }
                 }
               }}>
@@ -243,24 +244,25 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
           </button>
         </div>
       </div>}
-      
+
       <div className="absolute -translate-y-[8vh] translate-x-[22vh] flex justify-center items-center z-30">
-        <MultiplyBox0 
-        number1={number1} 
-        number2={number2} 
-        sendAdminMessage={sendAdminMessage} 
-        horizontalSliderValue={horizontalSliderValue} 
-        setHorizontalSliderValue={setHorizontalSliderValue} 
-        verticalSliderValue={verticalSliderValue} 
-        setVerticalSliderValue={setVerticalSliderValue} 
-        setBreakNumber2={setBreakNumber2} 
-        setCorrectSplit={setCorrectSplit} 
-        setLockPopup={setLockPopup}
-        lockPopup={lockPopup}
-        onCorrect={onCorrect}
-        lockBounce={lockBounce}
-        setCorrectHorizontalSplit={setCorrectHorizontalSplit}
-        setCorrectVerticalSplit={setCorrectVerticalSplit}
+        <MultiplyBox0
+          number1={number1}
+          number2={number2}
+          sendAdminMessage={sendAdminMessage}
+          horizontalSliderValue={horizontalSliderValue}
+          setHorizontalSliderValue={setHorizontalSliderValue}
+          verticalSliderValue={verticalSliderValue}
+          setVerticalSliderValue={setVerticalSliderValue}
+          setBreakNumber2={setBreakNumber2}
+          setCorrectSplit={setCorrectSplit}
+          setLockPopup={setLockPopup}
+          lockPopup={lockPopup}
+          onCorrect={onCorrect}
+          lockBounce={lockBounce}
+          setCorrectHorizontalSplit={setCorrectHorizontalSplit}
+          setCorrectVerticalSplit={setCorrectVerticalSplit}
+          setHintHighlight={setHintHighlight}
         />
       </div>
 
@@ -268,14 +270,14 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
         {!correctSplit ? <><div className={`transition-opacity duration-500 ${breakNumber2 ? 'opacity-0 hidden' : 'opacity-100'}`}>
           {correctHorizontalSplit ? `Split the number where multiplying gets easier for me!` : `${horizontalSliderValue > number1 - horizontalSliderValue ? horizontalSliderValue : number1 - horizontalSliderValue} doesn't end in zero! I can only multiply single digits or numbers ending in zero.`}
         </div>
-        <div className={`transition-opacity duration-500 ${breakNumber2 && !correctSplit ? 'opacity-100' : 'opacity-0 hidden'}`}>
-          {correctVerticalSplit ? `Split the number where multiplying gets easier for me!` : `${verticalSliderValue > number2 - verticalSliderValue ? verticalSliderValue : number2 - verticalSliderValue} doesn't end in zero! I can only multiply single digits or numbers ending in zero.`}
-        </div></> : <div className={`transition-opacity duration-500 ${correctSplit ? 'opacity-100' : 'opacity-0'}`}>
+          <div className={`transition-opacity duration-500 ${breakNumber2 && !correctSplit ? 'opacity-100' : 'opacity-0 hidden'}`}>
+            {correctVerticalSplit ? `Split the number where multiplying gets easier for me!` : `${verticalSliderValue > number2 - verticalSliderValue ? verticalSliderValue : number2 - verticalSliderValue} doesn't end in zero! I can only multiply single digits or numbers ending in zero.`}
+          </div></> : <div className={`transition-opacity duration-500 ${correctSplit ? 'opacity-100' : 'opacity-0'}`}>
           That's right!
         </div>}
       </div>
-      
-      <div style={{backgroundImage: `url(${images.boxShadow})`, backgroundSize: '100% 100%', width: `${(number1 * 2.2) + ((number1 - 1) * 0.5)}vh`, height: `10vh`}} className={`absolute z-20 translate-x-[9vw]`}></div>
+
+      <div style={{ backgroundImage: `url(${images.boxShadow})`, backgroundSize: '100% 100%', width: `${(number1 * 2.2) + ((number1 - 1) * 0.5)}vh`, height: `10vh` }} className={`absolute z-20 translate-x-[9vw]`}></div>
 
       <div className="absolute w-full h-[25vh] z-10"
         style={{ backgroundImage: `url(${images.grass})`, backgroundSize: '100% 100%' }}>
@@ -284,21 +286,21 @@ export default function Screen2Step0({sendAdminMessage, horizontalSliderValue, s
       {!breakNumber2 ? <><div className={`absolute left-0 -translate-y-[8vh] w-[12vw] h-[13vw] z-30 transition-all duration-500 translate-x-[7vw] opacity-100`}
         style={{ backgroundImage: `url(${images.tiloSad})`, backgroundSize: '100% 100%' }}>
       </div>
-      <div className="absolute left-0 translate-x-[8vw] -translate-y-[8vw] w-[10vw] h-[10vw] z-30"
-        style={{ backgroundImage: `url(${images.lost})`, backgroundSize: '100% 100%' }}>
-      </div></> : 
-      
-      !correctSplit ? <><div className={`absolute left-0 -translate-y-[8vh] w-[12vw] h-[13vw] z-30 transition-all duration-500 translate-x-[7vw] opacity-100`}
-        style={{ backgroundImage: `url(${images.tiloSad})`, backgroundSize: '100% 100%' }}>
-      </div></> : 
-      <>
-      <div className={`absolute left-0 -translate-y-[8vh] w-[12vw] h-[13vw] z-30 transition-all duration-500 translate-x-[7vw] opacity-100`}
-        style={{ backgroundImage: `url(${images.tiloHappy})`, backgroundSize: '100% 100%' }}>
-      </div>
-      <div className="absolute left-0 translate-x-[8vw] -translate-y-[8vw] w-[10vw] h-[10vw] z-30"
-        style={{ backgroundImage: `url(${images.happyGif})`, backgroundSize: '100% 100%' }}>
-      </div>
-      </>}
+        <div className="absolute left-0 translate-x-[8vw] -translate-y-[8vw] w-[10vw] h-[10vw] z-30"
+          style={{ backgroundImage: `url(${images.lost})`, backgroundSize: '100% 100%' }}>
+        </div></> :
+
+        !correctSplit ? <><div className={`absolute left-0 -translate-y-[8vh] w-[12vw] h-[13vw] z-30 transition-all duration-500 translate-x-[7vw] opacity-100`}
+          style={{ backgroundImage: `url(${images.tiloSad})`, backgroundSize: '100% 100%' }}>
+        </div></> :
+          <>
+            <div className={`absolute left-0 -translate-y-[8vh] w-[12vw] h-[13vw] z-30 transition-all duration-500 translate-x-[7vw] opacity-100`}
+              style={{ backgroundImage: `url(${images.tiloHappy})`, backgroundSize: '100% 100%' }}>
+            </div>
+            <div className="absolute left-0 translate-x-[8vw] -translate-y-[8vw] w-[10vw] h-[10vw] z-30"
+              style={{ backgroundImage: `url(${images.happyGif})`, backgroundSize: '100% 100%' }}>
+            </div>
+          </>}
 
       <div className={`absolute left-0 w-[12vw] h-[9vh] z-20 transition-all duration-500 translate-x-[6vw] opacity-100 `}
         style={{ backgroundImage: `url(${images.tiloShadow})`, backgroundSize: '100% 100%' }}>

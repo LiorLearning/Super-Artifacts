@@ -28,6 +28,7 @@ export default function Screen3Step0({ sendAdminMessage, horizontalSliderValue, 
   const [correctHorizontalSplit, setCorrectHorizontalSplit] = useState(true);
   const [correctVerticalSplit, setCorrectVerticalSplit] = useState(true);
   const [tiloRulesPopup, setTiloRulesPopup] = useState(false);
+  const [hintHighlight, setHintHighlight] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -47,7 +48,7 @@ export default function Screen3Step0({ sendAdminMessage, horizontalSliderValue, 
   return (
     <div className="realtive bg-[#B9F7FF] h-full overflow-hidden flex justify-center items-end">
 
-      <Lightbulb className="absolute bg-white w-[5vh] h-[5vh] text-[#007179] shadow-[0.2vh_0.2vh_0_0_#393f3f] p-[0.8vh] border-[0.25vh] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all duration-200 hover:shadow-[0.5vh_0.5vh_0_0_#393f3f] rounded-full top-[3vh] right-[13vh]"
+      <Lightbulb className={`absolute bg-white w-[5vh] h-[5vh] text-[#007179] shadow-[0.2vh_0.2vh_0_0_#393f3f] p-[0.8vh] border-[0.25vh] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all hover:shadow-[0.5vh_0.5vh_0_0_#393f3f] rounded-full top-[3vh] right-[13vh] ${hintHighlight ? 'animate-[bounce_0.5s_ease-in-out_infinite]' : ''}`}
         onClick={() => {
           setTiloRulesPopup(true);
         }} />
@@ -130,6 +131,7 @@ export default function Screen3Step0({ sendAdminMessage, horizontalSliderValue, 
           lockBounce={lockBounce}
           setCorrectHorizontalSplit={setCorrectHorizontalSplit}
           setCorrectVerticalSplit={setCorrectVerticalSplit}
+          setHintHighlight={setHintHighlight}
         />
       </div>
 
