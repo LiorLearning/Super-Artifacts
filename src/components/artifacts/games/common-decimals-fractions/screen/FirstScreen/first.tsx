@@ -12,10 +12,7 @@ import Screen1Step7 from './Step7';
 
 export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
-    const [decimal, setDecimal] = useState({
-      before: '',
-      after: ''
-    });
+  
   
 
   if (gameStateRef.current.state1.step == 0) {
@@ -44,13 +41,13 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   if(gameStateRef.current.state1.step == 4) {
     return (
-      <Screen1Step4 sendAdminMessage={sendAdminMessage} decimal={decimal} setDecimal={setDecimal}/>
+      <Screen1Step4 sendAdminMessage={sendAdminMessage}/>
     )
   }
 
   if(gameStateRef.current.state1.step == 5) {
     return (
-      <Screen1Step5 sendAdminMessage={sendAdminMessage} decimal={decimal} setDecimal={setDecimal}/>
+      <Screen1Step5 sendAdminMessage={sendAdminMessage}/>
     )
   }
 
