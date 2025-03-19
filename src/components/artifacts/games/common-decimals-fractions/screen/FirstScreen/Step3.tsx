@@ -1,37 +1,43 @@
 import { useState } from 'react';
-import { useGameState } from '../../state-utils';
+import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import NewKey from '../../components/newKey';
 import { NewInput } from '@/components/ui/newinput';
 import chest from '../../assets/chest-without-border.png';
 import background from '../../assets/bg-small-without-chest.png'
 import downbanner from '../../assets/down-banner.png'
+import { goToStep } from '../../utils/helper';
 
 export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
+  const narration = useNarrations();
   const n = gameStateRef.current.state1.key.numerator;
   const a = gameStateRef.current.state1.key.denominator_1;
   const b = gameStateRef.current.state1.key.denominator_2;
 
-  const [num, setNum] = useState('');
-  const [den, setDen] = useState('');
   const [hoveredKey, setHoveredKey] = useState<number | null>(null);
   const [clickedKeys, setClickedKeys] = useState<Set<number>>(new Set());
   const [isCorrectKeyClicked, setIsCorrectKeyClicked] = useState(false);
-
-  const inputClassName = 'p-[1vh] w-[3vw] text-center text-[1.7vw] leading-none bg-[#ffdc3e] text-center border border-black rounded-[1.2vh] outline-none shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)]';
 
   function handleCorrectKey() {
     if (isCorrectKeyClicked || clickedKeys.has(2)) return;
     setClickedKeys(prev => new Set([...prev, 2]));
     setIsCorrectKeyClicked(true);
-    // Add your success logic here
-  }
+
+    if(narration.Screen1Step3Message2.send) {
+      sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content, () => {
+        goToStep('first', setGameStateRef, 4);
+      });
+    } 
+  } 
 
   function handleIncorrectKey(keyIndex: number) {
     if (isCorrectKeyClicked || clickedKeys.has(keyIndex)) return;
     setClickedKeys(prev => new Set([...prev, keyIndex]));
-    // Add your failure logic here
+
+    if(narration.Screen1Step3Message1.send) {
+      sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content);
+    }
   }
 
   const getKeyClassName = (keyIndex: number) => {
@@ -70,7 +76,7 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
           onMouseEnter={() => setHoveredKey(0)}
           onMouseLeave={() => setHoveredKey(null)}
           onClick={() => handleIncorrectKey(0)}>
-          {clickedKeys.has(0) && <div className="absolute z-10 top-0 left-[12vw] w-[2px] h-[100%] bg-red-500 rotate-45 origin-top-left" />}
+          {clickedKeys.has(0) && <div className="absolute z-10 top-0 left-[18.5vh] w-[2px] h-[80%] bg-red-500 rotate-[37deg] origin-top-left" />}
           <div className='scale-[0.8]'>
             <NewKey n={3} a={2} b={2} isActive={true} />
           </div>
@@ -80,7 +86,7 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
           onMouseEnter={() => setHoveredKey(1)}
           onMouseLeave={() => setHoveredKey(null)}
           onClick={() => handleIncorrectKey(1)}>
-          {clickedKeys.has(1) && <div className="absolute z-10 top-0 left-[12vw] w-[2px] h-[100%] bg-red-500 rotate-45 origin-top-left" />}
+          {clickedKeys.has(1) && <div className="absolute z-10 top-0 left-[18.5vh] w-[2px] h-[80%] bg-red-500 rotate-[37deg] origin-top-left" />}
           <div className='scale-[0.8]'>
             <NewKey n={1} a={2} b={2} isActive={true}/>
           </div>
@@ -100,7 +106,7 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
           onMouseEnter={() => setHoveredKey(3)}
           onMouseLeave={() => setHoveredKey(null)}
           onClick={() => handleIncorrectKey(3)}>
-            {clickedKeys.has(3) && <div className="absolute z-10 top-0 left-[12vw] w-[2px] h-[100%] bg-red-500 rotate-45 origin-top-left" />}
+            {clickedKeys.has(3) && <div className="absolute z-10 top-0 left-[18.5vh] w-[2px] h-[80%] bg-red-500 rotate-[37deg] origin-top-left" />}
           <div className='scale-[0.8]'>
             <NewKey n={1} a={1} b={5} isActive={true} />
           </div>
@@ -112,6 +118,11 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
           className='scale-[1] h-[48vh] w-auto z-10 translate-y-[32vh] -translate-x-[3vh]'
           alt="chest"
         />
+        <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 translate-y-[32vh] -translate-x-[14vh] text-[3.5vh] scale-[0.7]'>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{n}</div>
+          <div className='px-[2vw] border-b-[0.2vh] my-[1vh] border-white'></div>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{a * b}</div>
+        </div>
       </div>
     </div>
   );

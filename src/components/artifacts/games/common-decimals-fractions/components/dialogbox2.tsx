@@ -136,8 +136,8 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
               <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.06vw_0.06vw_0px_0px_rgba(0,0,0)] p-[0.21vw] w-[1.155vw] text-center rounded-[0.24vw] border border-black leading-none text-black'>✓</div>
             </div>
 
-            <div className={`absolute top-[3.7vw] right-[0vw] flex flex-col justify-center items-center pb-[1.26vw] z-0 text-[1.47vw] ${transition2.chest3 ? 'animate-[blinkShadow_1s_ease-in-out_infinite]' : ''}`}>
-              <img src={lever.src} className='w-[4vw] h-auto' />
+            <div className={`absolute top-[3.85vw] right-[0.5vw] flex flex-col justify-center items-center  z-0 text-[1.47vw] ${transition2.chest3 ? 'animate-[blinkShadow_1s_ease-in-out_infinite]' : ''}`}>
+              <img src={lever.src} className='w-[3.4vw] h-auto' />
             </div>
 
             <div className='text-[1.3vw] text-center mr-[2.1vw] h-[4vw] w-[14.5vw] '>Pull the lever to unlock the chest</div>
