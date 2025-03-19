@@ -96,6 +96,11 @@ export const GameStateProvider: React.FC<{
 
   
   const narrations = useMemo(() => {
+    // Check if we're in a browser environment
+    if (typeof window === 'undefined') {
+      return defaultNarrations;
+    }
+    
     const currentGame = window.location.search.split('game=')[1]?.split('&')[0] || 'template-game';
     const narrationStorageKey = `${currentGame}-narrations`;
     const savedNarrationsString = localStorage.getItem(narrationStorageKey);
@@ -159,6 +164,3 @@ export const useNarrations = () => {
   }
   return context.narrations;
 };
-
-// Declare id to avoid TypeScript errors
-const id = undefined;
