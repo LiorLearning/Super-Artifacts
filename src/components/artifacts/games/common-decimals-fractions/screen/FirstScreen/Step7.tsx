@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useGameState } from '../../state-utils';
+import { useEffect, useRef, useState } from 'react';
+import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import background1 from '../../assets/bg-big-without-chest.png'
 import yellowbar from '../../assets/yellow-key-bar.png'
@@ -10,6 +10,7 @@ import coin from '../../assets/coin.png'
 
 export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
+  const narration = useNarrations();
   const n = gameStateRef.current.state1.key.numerator;
   const a = gameStateRef.current.state1.key.denominator_1;
   const b = gameStateRef.current.state1.key.denominator_2;
@@ -21,10 +22,24 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   const handleLeverClick = () => {
     if (leverState === "up") {
       setLeverState("down");
+      if(narration.Screen1Step7Message2.send){
+        sendAdminMessage(narration.Screen1Step7Message2.role, narration.Screen1Step7Message2.content);
+      }
     } else {
       setLeverState("up");
     }
   };
+
+  const hasGameStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      if(narration.Screen1Step7Message1.send){
+        sendAdminMessage(narration.Screen1Step7Message1.role, narration.Screen1Step7Message1.content);
+      }
+    }
+  }, []);
 
   return (
     <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${background1.src})`, backgroundSize: '100% 100%' }}>

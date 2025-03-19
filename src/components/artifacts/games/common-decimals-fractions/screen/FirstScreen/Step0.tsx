@@ -1,16 +1,31 @@
-import { useEffect, useState } from 'react';
-import { useGameState } from '../../state-utils';
+import { useEffect, useRef, useState } from 'react';
+import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import background1 from '../../assets/bg-big-without-chest.png'
-import yellowbar from '../../assets/yellow-key-bar.png'
-import chestopen from '../../assets/chest-open.png'
 import chestclose from '../../assets/chest-with-border.png'
-import SuccessAnimation from '@/components/artifacts/utils/success-animate';
-import coin from '../../assets/coin.png'
+import { goToStep } from '../../utils/helper';
 
 export default function Screen1Step0({ sendAdminMessage }: BaseProps) {
 
   const decimalClassName = 'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
+
+  const { gameStateRef, setGameStateRef } = useGameState();
+  const narration = useNarrations();
+
+  const n = gameStateRef.current.state1.key.numerator;
+  const a = gameStateRef.current.state1.key.denominator_1;
+  const b = gameStateRef.current.state1.key.denominator_2;
+
+  const hasGameStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (hasGameStartedRef.current) {
+      sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content);
+      setTimeout(() => {
+        goToStep('first', setGameStateRef, 1)
+      }, 3000);
+    }
+  }, []);
 
 
   return (

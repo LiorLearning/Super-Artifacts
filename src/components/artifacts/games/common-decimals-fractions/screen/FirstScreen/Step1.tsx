@@ -11,18 +11,10 @@ export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
   const {gameStateRef, setGameStateRef} = useGameState();
   const numerator = gameStateRef.current.state1.key.numerator;
   const denominator = gameStateRef.current.state1.key.denominator_1 * gameStateRef.current.state1.key.denominator_2;
-
-  useEffect(() => {
-    if (!hasGameStartedRef.current) {
-      hasGameStartedRef.current = true;
-      sendAdminMessage('agent', 'Game started');
-    }
-  }, [sendAdminMessage]);
   
   
   
-  
-  const decimalClassName = 'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
+  const decimalClassName =   'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
 
 
   return (
