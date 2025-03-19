@@ -38,7 +38,7 @@ interface GameStateProviderWrapperProps {
 
 export const GameStateProviderWrapper = ({ setComponentRef }: GameStateProviderWrapperProps) => {
   const searchParams = useSearchParams();
-  const gameParam = searchParams.get('game') as GameKey;
+  const gameParam = searchParams?.get('game') as GameKey;
   const [currentGame, setCurrentGame] = useState<GameKey>(gameParam || 'template-game');
   const gameKey = gameInfo[currentGame] ? currentGame : 'template-game';
   const Provider = gameInfo[gameKey].provider
