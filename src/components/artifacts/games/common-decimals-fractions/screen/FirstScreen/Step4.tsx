@@ -7,6 +7,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import Chest from '../../assets/chest-without-border.png';
 import background from '../../assets/bg-big-without-chest.png'
 import downbanner from '../../assets/down-banner.png'
+import { goToStep } from '../../utils/helper';
 
 const ItemTypes = {
   KEY: 'key'
@@ -76,6 +77,9 @@ export default function Screen1Step4({ sendAdminMessage }: BaseProps) {
 
   const handleDrop = () => {
     setIsDropped(true);
+    setTimeout(() => {
+      goToStep('first', setGameStateRef, 5);
+    }, 3000);
   };
 
   return (

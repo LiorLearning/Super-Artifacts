@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import NewKey from '../../components/newKey';
@@ -19,13 +19,25 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
   const [clickedKeys, setClickedKeys] = useState<Set<number>>(new Set());
   const [isCorrectKeyClicked, setIsCorrectKeyClicked] = useState(false);
 
+  const hasGameStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      if(narration.Screen1Step3Message1.send) {
+        sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content, () => {
+        });
+      }
+    }
+  }, []);
+
   function handleCorrectKey() {
     if (isCorrectKeyClicked || clickedKeys.has(2)) return;
     setClickedKeys(prev => new Set([...prev, 2]));
     setIsCorrectKeyClicked(true);
 
-    if(narration.Screen1Step3Message2.send) {
-      sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content, () => {
+    if(narration.Screen1Step3Message3.send) {
+      sendAdminMessage(narration.Screen1Step3Message3.role, narration.Screen1Step3Message3.content, () => {
         goToStep('first', setGameStateRef, 4);
       });
     } 
@@ -35,8 +47,8 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
     if (isCorrectKeyClicked || clickedKeys.has(keyIndex)) return;
     setClickedKeys(prev => new Set([...prev, keyIndex]));
 
-    if(narration.Screen1Step3Message1.send) {
-      sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content);
+    if(narration.Screen1Step3Message2.send) {
+      sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content);
     }
   }
 

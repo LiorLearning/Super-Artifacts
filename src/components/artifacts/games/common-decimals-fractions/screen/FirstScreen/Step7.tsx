@@ -29,16 +29,17 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   return (
     <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${background1.src})`, backgroundSize: '100% 100%' }}>
 
-      <div className='min-h-screen min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
-        {leverState==='up' ? <img src={chestclose.src}
-          className='absolute scale-[1.2] z-10 w-[83vh] h-auto'
-          alt="chest"
-        /> : 
-        <img src={chestopen.src}
-          className='absolute scale-[1.2] z-10 w-[83vh] h-auto -translate-y-[6.2vh]'
+      <div className='min-h-screen min-w-full pr-[5vw] translate-y-[15vh] flex flex-col justify-center items-center'>
+        
+        <img src={chestclose.src}
+          className={`absolute scale-[1.2] z-10 w-[83vh] h-auto transition-opacity duration-500 ${leverState === 'up' ? 'opacity-100' : 'opacity-0'}`}
           alt="chest"
         />
-        }
+        <img src={chestopen.src}
+          className={`absolute scale-[1.2] z-10 w-[83vh] h-auto transition-opacity duration-500 ${leverState === 'down' ? 'opacity-100' : 'opacity-0'} -translate-y-[6.2vh]`}
+          alt="chest"
+        />
+    
         <div className='flex flex-wrap content-start absolute -translate-y-[1.3vh] translate-x-[3.7vh] w-[17vh] h-[17.4vh] z-20'>
           {Array.from({ length: (10 / b) * n }, (_, i) => (
             true && (
@@ -53,11 +54,18 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
           ))}
         </div>
 
-        <div className={`absolute flex justify-center items-center gap-[0.5vw] z-10  ${leverState === 'up' ? 'translate-x-[3.2vh] -translate-y-[24.2vh]' : '-translate-y-[35vh] translate-x-[3.4vh]' }`}>
+        <div className={`absolute flex justify-center items-center gap-[0.5vw] z-10 translate-x-[3.2vh] -translate-y-[24.2vh] transition-opacity duration-500 ${leverState === 'up' ? '' : 'opacity-0' }`}>
           <div className={decimalClassName}>0</div>
           <div className='border-4 h-0 rounded-full border-white'></div>
           <div className={decimalClassName}>{((10 / b) * n).toString()}</div>
         </div>
+
+        <div className={`absolute flex justify-center items-center gap-[0.5vw] z-10 -translate-y-[35vh] translate-x-[3.4vh] transition-opacity duration-500 ${leverState === 'up' ? 'opacity-0' : '' }`}>
+          <div className={decimalClassName}>0</div>
+          <div className='border-4 h-0 rounded-full border-white'></div>
+          <div className={decimalClassName}>{((10 / b) * n).toString()}</div>
+        </div>
+
 
         <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 -translate-x-[15vh] text-[3.5vh]'>
           <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{n}</div>
@@ -71,7 +79,7 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
           <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh]  text-center rounded-[0.6vw] border border-black leading-none'>10</div>
         </div>
 
-        {leverState === "down" && <img className='absolute translate-y-[20vh] translate-x-[27.2vw] w-[5vw] h-[6vh]' src={coin.src} alt="coin" />}
+        <img className={`absolute  translate-x-[27.2vw] w-[5vw] h-[6vh] transition-all duration-500 ${leverState === 'down' ? 'opacity-100 translate-y-[15vh]' : 'opacity-0 translate-y-[10vh]'}`} src={coin.src} alt="coin" />
 
         <div className="absolute z-20 cursor-pointer w-[15vh] h-[20vh] -translate-y-[8vh]  translate-x-[45vh]"
           onClick={handleLeverClick}>

@@ -43,10 +43,15 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step3Message1: {
     role: 'agent',
-    content: 'Wrong answer',
+    content: 'Select the right key',
     send: true
   },
   Screen1Step3Message2: {
+    role: 'agent',
+    content: 'Wrong answer',
+    send: true
+  },
+  Screen1Step3Message3: {
     role: 'agent',
     content: 'Correct answer',
     send: true
@@ -54,6 +59,11 @@ export const narrations: { [key: string]: Message } = {
   Screen1Step4Message1: {
     role: 'agent',
     content: 'Drag the key to the chest',
+    send: true
+  },
+  Screen1Step5Message1: {
+    role: 'agent',
+    content: 'dialogbox3 key engaged',
     send: true
   },
 };
