@@ -5,9 +5,6 @@ import { useNarrations } from "../state-utils";
 import { useEffect } from "react";
 import { useRef } from "react";
 
-
-
-
 interface Dialogbox3Props extends BaseProps {
   onNext: () => void;
   numerator: number;

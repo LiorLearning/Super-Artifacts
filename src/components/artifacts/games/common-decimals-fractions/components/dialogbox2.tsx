@@ -1,6 +1,4 @@
 import downbanner from '../assets/down-banner.png'
-import chestwithoutborder from '../assets/chest-without-border-without-shadow.png'
-import key from '../assets/key.png'
 import chestwithkey from '../assets/chest-with-key-without-shadow.png'
 import lever from '../assets/lever.png'
 import { useEffect, useRef, useState } from 'react';
