@@ -1,12 +1,12 @@
 import downbanner from '../assets/down-banner.png'
 import chestwithoutborder from '../assets/chest-without-border-without-shadow.png'
-import key from '../assets/key.png'
+import key from '../assets/Key.png'
 import chestwithkey from '../assets/chest-with-key-without-shadow.png'
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BaseProps } from '../utils/types';
 import { useGameState, useNarrations } from '../state-utils';
 import { goToStep } from '../utils/helper';
-
+import { formatMessage } from '../utils/helper';
 interface DialogBox1Props extends BaseProps  {
   cross: boolean;
   numerator: number;
@@ -16,11 +16,33 @@ interface DialogBox1Props extends BaseProps  {
 export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage }: DialogBox1Props) {
 
   const hasGameStartedRef = useRef(false);
-  const {gameStateRef, setGameStateRef} = useGameState();
+  const {gameStateRef, setGameStateRef} = useGameState(); 
+  const narration = useNarrations();
+  
+  const [transition, setTransition] = useState({
+    part1: false,
+    part2: false,
+  });
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', 'Game started');
+      setTimeout(() => {
+        setTransition((prev) => ({
+          ...prev,
+          part1: true,
+        }));
+      }, 1000);
+      if(narration.Screen1Step1Message1.send){
+        sendAdminMessage(narration.Screen1Step1Message1.role, formatMessage(narration.Screen1Step1Message1.content, {n: numerator, d: denominator}), () => {
+          setTransition((prev) => ({
+            ...prev,
+            part2: true,
+          }));
+          if(narration.Screen1Step1Message2.send){
+            sendAdminMessage(narration.Screen1Step1Message2.role, narration.Screen1Step1Message2.content);
+          }
+        });
+      }
     }
   }, [sendAdminMessage]);
 
@@ -35,7 +57,7 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
         </div>
 
         <div className={`flex items-center justify-center gap-[2.5vh] mt-[3vh] scale-[0.8]`}>
-          <div className={`flex flex-col items-center justify-start relative`}>
+          <div className={`flex flex-col items-center justify-start relative transition-opacity duration-500 ${transition.part1 ? 'opacity-100' : 'opacity-0'}`}>
             <div style={{ backgroundImage: `url(${chestwithoutborder.src})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[14.21vw] mb-[1.58vw]`}></div>
             <div className='absolute top-[3.95vw] left-[1.58vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
               <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>1</div>
@@ -44,17 +66,17 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
             </div>
           </div>
 
-          <div className={`text-[3.68vw] pb-[2.5vw]`}>+</div>
+          <div className={`text-[3.68vw] pb-[2.5vw] transition-opacity duration-500 ${transition.part1 ? 'opacity-100' : 'opacity-0'}`}>+</div>
 
-          <div className={`flex flex-col items-center justify-start relative -translate-y-[1vw]`}>
+          <div className={`flex flex-col items-center justify-start relative -translate-y-[1vw] transition-opacity duration-500 ${transition.part1 ? 'opacity-100' : 'opacity-0'}`}>
             <div style={{ backgroundImage: `url(${key.src})`, backgroundSize: '100% 100%' }} className={`w-[6.32vw] h-[10.53vw] mx-[1.05vw]`}></div>
             <div className={`text-[3.68vw] absolute top-[0.21vw] left-1/2 -translate-x-1/2`}>?</div>
           </div>
 
-          <div className={`text-[3.68vw] pb-[2.5vw]`}>=</div>
+          <div className={`text-[3.68vw] pb-[2.5vw] transition-opacity duration-500 ${transition.part2 ? 'opacity-100' : 'opacity-0'}`}>=</div>
 
 
-          <div className={`flex flex-col items-center justify-start relative`}>
+          <div className={`flex flex-col items-center justify-start relative transition-opacity duration-500 ${transition.part2 ? 'opacity-100' : 'opacity-0'}`}>
             <div style={{ backgroundImage: `url(${chestwithkey.src})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[15.79vw]`}></div>
 
             <div className='absolute top-[3.95vw] left-[1.58vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
