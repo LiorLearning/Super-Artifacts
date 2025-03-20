@@ -89,7 +89,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen2Step0Message11: {
     role: 'admin',
-    content: 'Generate a hint that encourages the user to split the number where multiplication is easiest for Tilo in the partial product multiplication problem, without mentioning specific rules. The user has split the ${number} in ${a} and ${b}. The Rules are: Tilo can multiply small numbers (1 to 9). Tilo can multiply a big number (10, 20, 30...) only if it ends in 0.',
+    content: 'Generate a hint that encourages the user to split the number where multiplication is easiest for Tilo in the partial product multiplication problem, without mentioning specific rules. The user has split the ${number} in ${a} and ${b}. Remind the user to check the Hint button if they need help. Generate the message around the 20 word only.',
     send: true
   },
   Screen2Step0Message12: {

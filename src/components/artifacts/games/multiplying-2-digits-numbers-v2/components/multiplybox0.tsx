@@ -22,6 +22,7 @@ interface MultiplyBoxProps0 extends BaseProps {
   lockBounce: boolean;
   setCorrectHorizontalSplit: (value: boolean) => void;
   setCorrectVerticalSplit: (value: boolean) => void;
+  setHintHighlight: (value: boolean) => void;
 }
 
 export default function MultiplyBox0({
@@ -39,7 +40,8 @@ export default function MultiplyBox0({
   onCorrect,
   lockBounce,
   setCorrectHorizontalSplit,
-  setCorrectVerticalSplit
+  setCorrectVerticalSplit,
+  setHintHighlight
 }: MultiplyBoxProps0) {
 
   
@@ -103,6 +105,12 @@ export default function MultiplyBox0({
 
         if(narrations.Screen2Step0Message11.send && wrongAttempt.current === 1) {
           sendAdminMessage(narrations.Screen2Step0Message11.role, formatMessage(narrations.Screen2Step0Message11.content, {number: number1, a: horizontalSliderValue, b: number1 - horizontalSliderValue}));
+          setTimeout(() => {
+            setHintHighlight(true);
+          }, 9000);
+          setTimeout(() => {
+            setHintHighlight(false);
+          }, 15000);
         } else if(narrations.Screen2Step0Message12.send && wrongAttempt.current === 2) {
           sendAdminMessage(narrations.Screen2Step0Message12.role, formatMessage(narrations.Screen2Step0Message12.content, {number: number1, a: horizontalSliderValue, b: number1 - horizontalSliderValue}));
         } else if(narrations.Screen2Step0Message13.send && wrongAttempt.current === 3) {
@@ -137,6 +145,12 @@ export default function MultiplyBox0({
 
         if(narrations.Screen2Step0Message11.send && wrongAttempt.current === 1) {
           sendAdminMessage(narrations.Screen2Step0Message11.role, formatMessage(narrations.Screen2Step0Message11.content, {number: number2, a: verticalSliderValue, b: number2 - verticalSliderValue}));
+          setTimeout(() => {
+            setHintHighlight(true);
+          }, 9000);
+          setTimeout(() => {
+            setHintHighlight(false);
+          }, 15000);
         } else if(narrations.Screen2Step0Message12.send && wrongAttempt.current === 2) {
           sendAdminMessage(narrations.Screen2Step0Message12.role, formatMessage(narrations.Screen2Step0Message12.content, {number: number2, a: verticalSliderValue, b: number2 - verticalSliderValue}));
         } else if(narrations.Screen2Step0Message13.send && wrongAttempt.current === 3) {
