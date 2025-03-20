@@ -19,11 +19,13 @@ export default function Screen1Step0({ sendAdminMessage }: BaseProps) {
   const hasGameStartedRef = useRef(false);
 
   useEffect(() => {
-    if (hasGameStartedRef.current) {
-      sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content);
-      setTimeout(() => {
-        goToStep('first', setGameStateRef, 1)
-      }, 3000);
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      if(narration.Screen1Step0Message1.send){
+        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
+          goToStep('first', setGameStateRef, 1)
+        });
+      }
     }
   }, []);
 
@@ -43,9 +45,9 @@ export default function Screen1Step0({ sendAdminMessage }: BaseProps) {
         </div>
 
         <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 -translate-x-[15vh] text-[3.5vh]'>
-          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>1</div>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{n}</div>
           <div className='px-[2vw] border-b-[0.2vh] my-[1vh] border-white'></div>
-          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>2</div>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{a * b}</div>
         </div>
 
         <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 translate-x-[22.5vh] text-[3.5vh]'>

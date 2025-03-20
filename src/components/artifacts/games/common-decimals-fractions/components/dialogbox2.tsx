@@ -11,9 +11,10 @@ interface DialogBox2Props extends BaseProps {
   numerator: number;
   denominator: number;
   startfuntion: () => void;
+  onBack: () => void;
 }
 
-export default function DialogBox2({ cross, numerator, denominator, startfuntion, sendAdminMessage }: DialogBox2Props) {
+export default function DialogBox2({ cross, numerator, denominator, startfuntion, onBack, sendAdminMessage }: DialogBox2Props) {
 
   const hasGameStartedRef = useRef(false);
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -146,7 +147,7 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
         <div className={`flex justify-center items-center gap-[2vh]`}>
           <button className={`bg-[#ffd700] border-[0.2vh] border-black w-[18vh] text-center leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300`}
             onClick={() => {
-              goToStep('first', setGameStateRef, 1);
+              onBack();
             }}>
             {'<< BACK'}
           </button>

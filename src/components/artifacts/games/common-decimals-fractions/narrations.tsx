@@ -93,7 +93,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step7Message2: {
     role: 'agent',
-    content: 'Hurray! the decimal value for the fraction 1/2 is 0.5',
+    content: 'Hurray! the decimal value for the fraction ${n}/${d} is ${a}.${b}',
     send: true
   },
 };

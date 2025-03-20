@@ -3,16 +3,15 @@ import background1 from '../../assets/bg-big-without-chest.png'
 import chestclose from '../../assets/chest-with-border.png'
 import { useRef, useEffect } from 'react';
 import DialogBox1 from '../../components/dialogbox1';
-import { useGameState } from '../../state-utils';
+import { useGameState, useNarrations } from '../../state-utils';
+import { goToStep } from '../../utils/helper';
 
-export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
+export default function Screen1Step1({ sendAdminMessage }: BaseProps) {
 
-  const hasGameStartedRef = useRef(false);
   const {gameStateRef, setGameStateRef} = useGameState();
+  const narration = useNarrations();
   const numerator = gameStateRef.current.state1.key.numerator;
-  const denominator = gameStateRef.current.state1.key.denominator_1 * gameStateRef.current.state1.key.denominator_2;
-  
-  
+  const denominator = gameStateRef.current.state1.key.denominator_1 * gameStateRef.current.state1.key.denominator_2;  
   
   const decimalClassName =   'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
 
@@ -21,7 +20,7 @@ export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
     <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${background1.src})`, backgroundSize: '100% 100%' }}>
 
       {true &&<div className='inset-0 absolute z-10'>
-        <DialogBox1 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} />
+        <DialogBox1 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onNext={() => {goToStep('first', setGameStateRef, 2)}} />
       </div>}
 
       <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
@@ -36,9 +35,9 @@ export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
         </div>
 
         <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 -translate-x-[15vh] text-[3.5vh]'>
-          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>1</div>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{numerator}</div>
           <div className='px-[2vw] border-b-[0.2vh] my-[1vh] border-white'></div>
-          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>2</div>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{denominator}</div>
         </div>
 
         <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 translate-x-[22.5vh] text-[3.5vh]'>

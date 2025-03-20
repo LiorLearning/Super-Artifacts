@@ -7,6 +7,7 @@ import chestopen from '../../assets/chest-open.png'
 import chestclose from '../../assets/chest-with-border.png'
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import coin from '../../assets/coin.png'
+import { formatMessage } from '../../utils/helper';
 
 export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -23,7 +24,7 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
     if (leverState === "up") {
       setLeverState("down");
       if(narration.Screen1Step7Message2.send){
-        sendAdminMessage(narration.Screen1Step7Message2.role, narration.Screen1Step7Message2.content);
+        sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, a:0, b: (10/b*n)}));
       }
     } else {
       setLeverState("up");

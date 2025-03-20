@@ -120,7 +120,7 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
           onClick={() => handleIncorrectKey(3)}>
             {clickedKeys.has(3) && <div className="absolute z-10 top-0 left-[18.5vh] w-[2px] h-[80%] bg-red-500 rotate-[37deg] origin-top-left" />}
           <div className='scale-[0.8]'>
-            <NewKey n={1} a={1} b={5} isActive={true} />
+            <NewKey n={2} a={1} b={5} isActive={true} />
           </div>
         </div>
       </div>

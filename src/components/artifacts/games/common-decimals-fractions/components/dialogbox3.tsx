@@ -1,6 +1,7 @@
 import { BaseProps } from "../utils/types";
 import greenbar from '../assets/greenbanner.png'
 import half from '../assets/half.gif'
+import onefifth from '../assets/onefifth.gif'
 import { useNarrations } from "../state-utils";
 import { useEffect } from "react";
 import { useRef } from "react";
@@ -40,9 +41,13 @@ export default function Dialogbox3({ onNext, numerator, denominator, sendAdminMe
           <h1 className='text-white text-[1.3vw]'>KEY ENGAGED</h1>
         </div>
 
-        <div className='flex flex-col justify-center items-center'>
+        {numerator == 1 && denominator == 2 && <div className='flex flex-col justify-center items-center'>
           <img src={half.src} className='w-[17vw] h-auto' />
-        </div>
+        </div>}
+
+        {numerator == 1 && denominator == 5 && <div className='flex flex-col justify-center items-center'>
+          <img src={onefifth.src} className='w-[17vw] h-auto' />
+        </div>}
 
         <button className={`bg-[#ffd700] mt-[3vw] border-[0.2vh] border-black w-[9vw] text-center leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300`}
           onClick={() => {

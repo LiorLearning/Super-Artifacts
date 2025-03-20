@@ -11,9 +11,10 @@ interface DialogBox1Props extends BaseProps  {
   cross: boolean;
   numerator: number;
   denominator: number;
+  onNext?: () => void;
 }
 
-export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage }: DialogBox1Props) {
+export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage, onNext }: DialogBox1Props) {
 
   const hasGameStartedRef = useRef(false);
   const {gameStateRef, setGameStateRef} = useGameState(); 
@@ -44,7 +45,7 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
         });
       }
     }
-  }, [sendAdminMessage]);
+  }, []);
 
 
 
@@ -60,9 +61,9 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
           <div className={`flex flex-col items-center justify-start relative transition-opacity duration-500 ${transition.part1 ? 'opacity-100' : 'opacity-0'}`}>
             <div style={{ backgroundImage: `url(${chestwithoutborder.src})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[14.21vw] mb-[1.58vw]`}></div>
             <div className='absolute top-[3.95vw] left-[1.58vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
-              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>1</div>
+              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>{numerator}</div>
               <div className='px-[2vw] border-b-[0.11vw] my-[0.26vw] border-white'></div>
-              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>2</div>
+              <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>{denominator}</div>
             </div>
           </div>
 
@@ -95,7 +96,7 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
 
         <button className={`bg-[#ffd700] border-[0.2vh] border-black px-[3.5vh] leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300`}
           onClick={() => {
-            goToStep('first', setGameStateRef, 2);
+            onNext?.();
           }}>
           {'NEXT >>'}
         </button>

@@ -58,7 +58,7 @@ export default function Screen1Step6({ sendAdminMessage }: BaseProps) {
       }
       setTimeout(() => {
         goToStep('first', setGameStateRef, 7);
-      }, 3000)
+      }, 4000)
     } else if (decimal.before.length > 0 && decimal.after.length > 0) {
       if (narration.Screen1Step6Message4.send) {
         sendAdminMessage(narration.Screen1Step6Message4.role, formatMessage(narration.Screen1Step6Message4.content, {
@@ -160,7 +160,7 @@ export default function Screen1Step6({ sendAdminMessage }: BaseProps) {
             value={decimal.before}
             onValueChange={(value) => setDecimal({ ...decimal, before: value })}
             correctValue={'0'}
-            className={'w-[5vh] text-center border-[0.5vh] border-[#707070] text-[3vh] outline-none leading-none rounded-[0.6vw]'}
+            className={'w-[4vh] text-center border-[0.2vh] border-[#9c9b9b] text-[3vh] outline-none leading-none rounded-[0.6vw]'}
             placeholder='?'
             onCorrect={() => handleDecimalCorrect('before')}
             onIncorrect={(attempt) => handleDecimalIncorrect(attempt, 'before')}
@@ -170,7 +170,7 @@ export default function Screen1Step6({ sendAdminMessage }: BaseProps) {
             value={decimal.after}
             onValueChange={(value) => setDecimal({ ...decimal, after: value })}
             correctValue={((10 / b) * n).toString()}
-            className={'w-[5vh] text-center border-[0.5vh] border-[#707070] text-[3vh] outline-none leading-none rounded-[0.6vw]'}
+            className={'w-[4vh] text-center border-[0.2vh] border-[#9c9b9b] text-[3vh] outline-none leading-none rounded-[0.6vw]'}
             placeholder='?'
             onCorrect={() => handleDecimalCorrect('after')}
             onIncorrect={(attempt) => handleDecimalIncorrect(attempt, 'after')}
