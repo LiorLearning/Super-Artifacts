@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import NewKey from '../../components/newKey';
-import { NewInput } from '@/components/ui/newinput';
-import chest from '../../assets/chest-without-border.png';
-import background from '../../assets/bg-small-without-chest.png'
-import downbanner from '../../assets/down-banner.png'
+import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
 
 export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
@@ -69,9 +66,9 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
   };
 
   return (
-    <div className="h-full overflow-hidden flex flex-col justify-start items-center" style={{ backgroundImage: `url(${background.src})`, backgroundSize: '100% 100%' }}>
+    <div className="h-full overflow-hidden flex flex-col justify-start items-center" style={{ backgroundImage: `url(${images.bgSmall})`, backgroundSize: '100% 100%' }}>
 
-      <div style={{ backgroundImage: `url(${downbanner.src})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
+      <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
         className='w-[17vw] h-[13vh] flex justify-center items-center gap-[1vh] pb-[2vh] mt-[2vw]'>
         <h1 className='text-[#8A1900] text-[2.2vh]'>CLICK ON</h1>
         <div className='flex flex-col justify-center items-center text-[2vh]'>
@@ -126,7 +123,7 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
       </div>
 
       <div className='absolute h-full w-full flex justify-center items-center overflow-hidden'>
-        <img src={chest.src}
+        <img src={images.chest}
           className='scale-[1] h-[48vh] w-auto z-10 translate-y-[32vh] -translate-x-[3vh]'
           alt="chest"
         />

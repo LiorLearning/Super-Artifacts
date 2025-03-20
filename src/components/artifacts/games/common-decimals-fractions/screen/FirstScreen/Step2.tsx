@@ -1,10 +1,9 @@
 import { BaseProps } from '../../utils/types';
-import background1 from '../../assets/bg-big-without-chest.png'
-import chestclose from '../../assets/chest-with-border.png'
 import { useRef, useEffect } from 'react';
 import { useGameState } from '../../state-utils';
 import DialogBox2 from '../../components/dialogbox2';
 import { goToStep } from '../../utils/helper';
+import { images } from '../../utils/image';
 
 export default function Screen1Step2({ sendAdminMessage }: BaseProps) {
 
@@ -18,14 +17,14 @@ export default function Screen1Step2({ sendAdminMessage }: BaseProps) {
 
 
   return (
-    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${background1.src})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
       {true &&<div className='inset-0 absolute z-10'>
         <DialogBox2 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onBack={() => {goToStep('first', setGameStateRef, 1)}} startfuntion={() => {goToStep('first', setGameStateRef, 3)}}/>
       </div>}
 
       <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
-        <img src={chestclose.src}
+        <img src={images.chest}
           className='absolute scale-[1.2] z-10 w-[83vh] h-auto'
           alt="chest"
         />

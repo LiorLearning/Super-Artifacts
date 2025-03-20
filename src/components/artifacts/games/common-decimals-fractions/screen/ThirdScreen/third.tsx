@@ -9,6 +9,9 @@ import Screen3Step5 from './Step5';
 import Screen3Step6 from './Step6';
 import Screen3Step7 from './Step7';
 import Screen3Step8 from './Step8';
+import Screen3Step9 from './Step9';
+import Screen3Step10 from './Step10';
+
 
 
 export default function ThirdScreen({ sendAdminMessage }: BaseProps) {
@@ -60,10 +63,19 @@ export default function ThirdScreen({ sendAdminMessage }: BaseProps) {
         <Screen3Step7 sendAdminMessage={sendAdminMessage}/>
       )
     }
-
     if(gameStateRef.current.state3.step == 8) {
       return (
         <Screen3Step8 sendAdminMessage={sendAdminMessage}/>
+      )
+    }
+    if(gameStateRef.current.state3.step == 9) {
+      return (
+        <Screen3Step9 sendAdminMessage={sendAdminMessage}/>
+      )
+    }
+    if(gameStateRef.current.state3.step == 10) {
+      return (
+        <Screen3Step10 sendAdminMessage={sendAdminMessage}/>
       )
     }
 }

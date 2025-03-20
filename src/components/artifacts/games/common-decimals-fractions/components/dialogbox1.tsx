@@ -1,12 +1,9 @@
-import downbanner from '../assets/down-banner.png'
-import chestwithoutborder from '../assets/chest-without-border-without-shadow.png'
-import key from '../assets/Key.png'
-import chestwithkey from '../assets/chest-with-key-without-shadow.png'
 import { useEffect, useRef, useState } from 'react';
 import { BaseProps } from '../utils/types';
 import { useGameState, useNarrations } from '../state-utils';
-import { goToStep } from '../utils/helper';
+import { images } from '../utils/image';
 import { formatMessage } from '../utils/helper';
+
 interface DialogBox1Props extends BaseProps  {
   cross: boolean;
   numerator: number;
@@ -53,13 +50,13 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
     <div className='fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]'>
       <div className={`bg-[#4d2c00] border-[1vh] rounded-[5vh] flex flex-col items-center w-[85%] p-[3vh] text-white justify-center`}>
         <div className={`flex items-center text-[#8A1900] justify-center h-[10vh] text-[2.4vh] w-[50vh] pb-[1vh] pl-[2vh]`}
-          style={{ backgroundImage: `url(${downbanner.src})`, backgroundSize: '100% 100%' }}>
+          style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%' }}>
           FIND EQUIVALENT FRACTION
         </div>
 
         <div className={`flex items-center justify-center gap-[2.5vh] mt-[3vh] scale-[0.8]`}>
           <div className={`flex flex-col items-center justify-start relative transition-opacity duration-500 ${transition.part1 ? 'opacity-100' : 'opacity-0'}`}>
-            <div style={{ backgroundImage: `url(${chestwithoutborder.src})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[14.21vw] mb-[1.58vw]`}></div>
+            <div style={{ backgroundImage: `url(${images.chestNoShadow})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[12vw] mb-[4vw]`}></div>
             <div className='absolute top-[3.95vw] left-[1.58vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
               <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>{numerator}</div>
               <div className='px-[2vw] border-b-[0.11vw] my-[0.26vw] border-white'></div>
@@ -70,7 +67,7 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
           <div className={`text-[3.68vw] pb-[2.5vw] transition-opacity duration-500 ${transition.part1 ? 'opacity-100' : 'opacity-0'}`}>+</div>
 
           <div className={`flex flex-col items-center justify-start relative -translate-y-[1vw] transition-opacity duration-500 ${transition.part1 ? 'opacity-100' : 'opacity-0'}`}>
-            <div style={{ backgroundImage: `url(${key.src})`, backgroundSize: '100% 100%' }} className={`w-[6.32vw] h-[10.53vw] mx-[1.05vw]`}></div>
+            <div style={{ backgroundImage: `url(${images.Key})`, backgroundSize: '100% 100%' }} className={`w-[6.32vw] h-[10.53vw] mx-[1.05vw]`}></div>
             <div className={`text-[3.68vw] absolute top-[0.21vw] left-1/2 -translate-x-1/2`}>?</div>
           </div>
 
@@ -78,7 +75,7 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
 
 
           <div className={`flex flex-col items-center justify-start relative transition-opacity duration-500 ${transition.part2 ? 'opacity-100' : 'opacity-0'}`}>
-            <div style={{ backgroundImage: `url(${chestwithkey.src})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[15.79vw]`}></div>
+            <div style={{ backgroundImage: `url(${images.chestNoShadowKey})`, backgroundSize: '100% 100%' }} className={`w-[20vw] h-[15.79vw]`}></div>
 
             <div className='absolute top-[3.95vw] left-[1.58vw] flex flex-col justify-center items-center pb-[1.58vw] z-10 text-[1.84vw] scale-[0.5]'>
               <div className='bg-white p-[0.53vw] w-[2.89vw] text-center rounded-[0.6vw] border border-black leading-none text-black'>{numerator}</div>

@@ -1,8 +1,6 @@
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import Chest from '../../assets/chest-with-key.png';
-import background from '../../assets/bg-big-without-chest.png'
-import yellowbar from '../../assets/yellow-key-bar.png'
+import { images } from '../../utils/image';
 import Dialogbox3 from '../../components/dialogbox3';
 import { goToStep } from '../../utils/helper';
 
@@ -15,7 +13,7 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
   const narration = useNarrations();
 
   return (
-    <div className="mx-auto h-full overflow-hidden " style={{ backgroundImage: `url(${background.src})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden " style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
       {true && <div className='inset-0 absolute z-10'>
         <Dialogbox3 onNext={() => { goToStep('second', setGameStateRef, 6) }} numerator={n} denominator={a * b} sendAdminMessage={sendAdminMessage} />
@@ -31,7 +29,7 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
       </div> */}
 
         <div className='relative min-h-screen min-w-full transform -translate-x-[4vh] translate-y-[15vh] flex justify-center items-center'>
-          <img src={Chest.src}
+          <img src={images.chest}
             className='absolute scale-[1.2] h-[52vh] w-auto z-10'
             alt="chest"
           />
@@ -43,7 +41,7 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
                 key={`numerator-${i}`}
                 style={{ height: `${100 / a}%` }}
                 className='w-[1.7vh]'
-                src={yellowbar.src}
+                src={images.yellowKeyBar}
                 alt="numerator"
               />
             )

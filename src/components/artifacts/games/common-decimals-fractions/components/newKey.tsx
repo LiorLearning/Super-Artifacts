@@ -1,6 +1,4 @@
-import KeyImage from '../assets/Key.png';
-import NumeratorPart from '../assets/ColumnKey.png';
-import Dviders from '../assets/KeyDivider.png';
+  import { images } from '../utils/image';
 
 interface KeyProps {
   n: number;  //numerator
@@ -17,7 +15,7 @@ export default function NewKey({ n=2, a, b, isActive, className = '' }: KeyProps
   return (
     <div className={`flex flex-col justify-center items-center ${!isActive ? 'scale-[0.75] opacity-50' : 'scale-[1.1]'}`}>
       <div className={`relative`}>
-        <img className={`${imageClass} ${className}  w-[18vh] h-auto `} src={KeyImage.src} alt="key" />
+        <img className={`${imageClass} ${className}  w-[18vh] h-auto `} src={images.Key} alt="key" />
         <div className='flex flex-wrap content-start absolute w-[15.8vh] h-[49%] top-[1.2vh] left-[1.1vh] z-10'>
           {Array.from({ length: a * b }, (_, i) => (
             i < n && (
@@ -25,7 +23,7 @@ export default function NewKey({ n=2, a, b, isActive, className = '' }: KeyProps
                 key={`numerator-${i}`}
                 style={{ width: `${100 / b}%`, height: `${100 / a}%` }}
                 className={imageClass}
-                src={NumeratorPart.src}
+                src={images.ColumnKey}
                 alt="numerator"
               />
             )
@@ -36,7 +34,7 @@ export default function NewKey({ n=2, a, b, isActive, className = '' }: KeyProps
             <img
               key={`divider-${i}`}
               className={`h-[99%] ${imageClass}`}
-              src={Dviders.src}
+              src={images.KeyDivider}
               alt="divider"
             />
           ))}
@@ -46,7 +44,7 @@ export default function NewKey({ n=2, a, b, isActive, className = '' }: KeyProps
             <img
               key={`divider-${i}`}
               className={`h-[99%] ${imageClass}`}
-              src={Dviders.src}
+              src={images.KeyDivider}
               alt="divider"
             />
           ))}

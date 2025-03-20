@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import background1 from '../../assets/bg-big-without-chest.png'
-import chestclose from '../../assets/chest-with-border.png'
+import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
 
 export default function Screen1Step0({ sendAdminMessage }: BaseProps) {
@@ -21,20 +20,20 @@ export default function Screen1Step0({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      if(narration.Screen1Step0Message1.send){
-        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-          goToStep('first', setGameStateRef, 1)
-        });
-      }
+      // if(narration.Screen1Step0Message1.send){
+      //   sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
+      //     goToStep('first', setGameStateRef, 1)
+      //   });
+      // }
     }
   }, []);
 
 
   return (
-    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${background1.src})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
       <div className='min-h-screen min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
-        <img src={chestclose.src}
+        <img src={images.chest}
           className='absolute scale-[1.2] z-10 w-[83vh] h-auto'
           alt="chest"
         />

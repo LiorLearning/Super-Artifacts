@@ -1,55 +1,51 @@
-import { useState } from 'react';
-import { useGameState } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import NewKey from '../../components/newKey';
-import {NewInput} from '@/components/ui/newinput';
-import chest from '../../assets/chest-without-border.png';
-import background from '../../assets/bg-small-with-hammer.png'
-
+import { useRef, useEffect } from 'react';
+import { useGameState } from '../../state-utils';
+import DialogBox2 from '../../components/dialogbox2';
+import { goToStep } from '../../utils/helper';
+import { images } from '../../utils/image';
 
 export default function Screen3Step2({ sendAdminMessage }: BaseProps) {
-  const { gameStateRef, setGameStateRef } = useGameState();
-  const n = gameStateRef.current.state3.key.numerator;
-  const a = gameStateRef.current.state3.key.denominator_1;
-  const b = gameStateRef.current.state3.key.denominator_2;
 
-  const [num, setNum] = useState('');
-  const [den, setDen] = useState('');
+  const hasGameStartedRef = useRef(false);
+  const {gameStateRef, setGameStateRef} = useGameState();
+  const numerator = gameStateRef.current.state3.key.numerator;
+  const denominator = gameStateRef.current.state3.key.denominator_1 * gameStateRef.current.state3.key.denominator_2;  
+  
+  
+  const decimalClassName = 'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
 
-  const inputClassName = 'p-[1vh] w-[3vw] text-center text-[1.7vw] leading-none bg-[#ffdc3e] text-center border border-black rounded-[1.2vh] outline-none shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)]';
 
   return (
-    <div className="mx-auto min-h-screen overflow-hidden" style={{ backgroundImage: `url(${background.src})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      <div className='absolute flex justify-center items-center w-full translate-y-[7vh] gap-[4vh]'>
-        <div className='flex flex-col justify-center items-center  mb-[15vh]'>
-          <NewInput
-            value={num}
-            onValueChange={(value) => setNum(value)}
-            className={inputClassName}
-            correctValue={n.toString()}
-            placeholder='?'
-          />
-          <div className='px-[3vh] my-[1.5vh] border-b-2 border-[#c98600]'></div>
-          <NewInput
-            value={den}
-            onValueChange={(value) => setDen(value)}
-            className={inputClassName}
-            correctValue={(a*b).toString()}
-            placeholder='?'
-          />
-        </div>
-        <div className='mr-[11vh]'>
-          <NewKey n={n} a={a} b={b} isActive={true} />
-        </div>
-      </div>
+      {true &&<div className='inset-0 absolute z-10'>
+        <DialogBox2 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onBack={() => {goToStep('third', setGameStateRef, 1)}} startfuntion={() => {goToStep('third', setGameStateRef, 3)}}/>
+      </div>}
 
-      <div className='relative min-h-screen min-w-full transform -translate-x-[4vh] translate-y-[27vh] flex justify-center items-center'>
-        <img src={chest.src}
-          className='absolute scale-[1.2] h-[48vh] w-auto z-10 select-none'
+      <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
+        <img src={images.chest}
+          className='absolute scale-[1.2] z-10 w-[83vh] h-auto'
           alt="chest"
         />
-      </div>    
+        <div className={`absolute flex justify-center items-center gap-[0.5vw] z-10  translate-x-[3.2vh] -translate-y-[24.2vh]`}>
+          <div className={decimalClassName}></div>
+          <div className='border-4 h-0 rounded-full border-white'></div>
+          <div className={decimalClassName}></div>
+        </div>
+
+        <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 -translate-x-[15vh] text-[3.5vh]'>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>1</div>
+          <div className='px-[2vw] border-b-[0.2vh] my-[1vh] border-white'></div>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>2</div>
+        </div>
+
+        <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 translate-x-[22.5vh] text-[3.5vh]'>
+          <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>?</div>
+          <div className='px-[2vw] border-b-[0.2vh] my-[1vh] border-white'></div>
+          <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh]  text-center rounded-[0.6vw] border border-black leading-none'>?</div>
+        </div>
+      </div>
     </div>
   );
 }

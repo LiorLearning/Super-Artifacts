@@ -4,10 +4,8 @@ import { BaseProps } from '../../utils/types';
 import NewKey from '../../components/newKey';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import Chest from '../../assets/chest-without-border.png';
-import background from '../../assets/bg-big-without-chest.png'
-import downbanner from '../../assets/down-banner.png'
 import { goToStep } from '../../utils/helper';
+import { images } from '../../utils/image';
 
 const ItemTypes = {
   KEY: 'key'
@@ -84,8 +82,8 @@ export default function Screen1Step4({ sendAdminMessage }: BaseProps) {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto min-h-screen relative overflow-hidden" style={{ backgroundImage: `url(${background.src})`, backgroundSize: '100% 100%' }}>
-        <div style={{ backgroundImage: `url(${downbanner.src})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
+      <div className="mx-auto min-h-screen relative overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
+        <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
           className='w-[17vw] h-[13vh] scale-[1.2] flex justify-center items-center gap-[1vh] pb-[2vh] absolute left-1/2 transform -translate-x-1/2 translate-y-[10vh]'>
           <div className='flex flex-col justify-center items-center text-[2vh] ml-[2vh]'>
             <div className='bg-[#ffdc3e] leading-none w-[1.5vw] py-[0.1vw] text-center rounded-[0.2vw] border border-black shadow-[#c98600] shadow-[-0.2vw_0.2vw_0px_0px_rgba(0,0,0)]'>{numerator}</div>
@@ -99,7 +97,7 @@ export default function Screen1Step4({ sendAdminMessage }: BaseProps) {
         <DropTarget n={numerator} a={denominator_1} b={denominator_2} onDrop={handleDrop} isDropped={isDropped} />
 
         <div className='relative min-h-screen min-w-full transform -translate-x-[4vh] translate-y-[15vh] flex justify-center items-center'>
-          <img src={Chest.src}
+          <img src={images.chest}
             className='absolute scale-[1.2] h-[52vh] w-auto z-10'
             alt="chest"
           />
