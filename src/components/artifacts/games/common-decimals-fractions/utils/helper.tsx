@@ -32,7 +32,7 @@ export const DevHelper = () => {
   }
 
   return (
-    <div className="flex items-center justify-between my-2">
+    <div className="flex items-center justify-between my-2 font-jersey">
       <Button className='m-2' onClick={() => prevStep(screen, setGameStateRef)}>Previous Step</Button>
       <div className="text-lg">
         <Select 
@@ -123,4 +123,8 @@ export const prevStep = (
   } else if(screen === 'fourth') {
     setGameStateRef(prev => ({ ...prev, state4: { ...prev.state4, step: Math.max(prev.state4.step - 1, 0) } }));
   } 
+}
+
+export function formatMessage(template: string, values: object) {
+  return new Function(...Object.keys(values), `return \`${template}\`;`)(...Object.values(values));
 }

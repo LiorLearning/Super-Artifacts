@@ -1,7 +1,12 @@
 import { GameState } from "./game-state";
 
-export default function checkGameStateLimits(state?: Partial<GameState>): boolean {
-  if (!state) return false;
+interface ValidationResult {
+  isValid: boolean;
+  reason: string;
+}
+
+export default function checkGameStateLimits(state?: Partial<GameState>): ValidationResult {
+  if (!state) return { isValid: false, reason: "No game state provided" };
 
   // if (state.screen && !['first', 'second', 'third'].includes(state.screen)) {
   //   return false;
@@ -34,5 +39,5 @@ export default function checkGameStateLimits(state?: Partial<GameState>): boolea
   //   }
   // }
 
-  return true;
+  return {isValid: true, reason: ''};
 };
