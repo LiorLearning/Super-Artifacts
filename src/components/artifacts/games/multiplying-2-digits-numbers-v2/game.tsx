@@ -57,14 +57,14 @@ export default function Game({sendAdminMessage}: GameProps) {
     <div className="mx-auto h-full game font-jersey">
       <DevHelper />
       {isMuted ? (
-        <Volume2 className="absolute bg-white w-[5vh] h-[5vh] text-[#007179] p-[0.8vh] border-[0.25vh] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all duration-300 hover:shadow-lg rounded-full top-[5vh] right-[5vh]" 
+        <Volume2 className="absolute bg-white w-[5vh] h-[5vh] text-[#007179] p-[0.8vh] border-[0.25vh] shadow-[0.2vh_0.2vh_0_0_#393f3f] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all duration-200 hover:shadow-[0.5vh_0.5vh_0_0_#393f3f] rounded-full top-[3vh] right-[5vh]" 
         onClick={() => {
           setIsMuted(!isMuted);
           sounds.bgm();
         }}
       />
       ) : (
-        <VolumeOff className="absolute bg-white w-[5vh] h-[5vh] text-[#007179] p-[0.8vh] border-[0.25vh] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all duration-300 hover:shadow-lg rounded-full top-[5vh] right-[5vh]" 
+        <VolumeOff className="absolute bg-white w-[5vh] h-[5vh] text-[#007179] p-[0.8vh] border-[0.25vh] shadow-[0.2vh_0.2vh_0_0_#393f3f] border-[#003a43] hover:cursor-pointer hover:scale-110 transition-all duration-200 hover:shadow-[0.5vh_0.5vh_0_0_#393f3f] rounded-full top-[3vh] right-[5vh]" 
         onClick={() => {
           setIsMuted(!isMuted);
           sounds.stopBgm();

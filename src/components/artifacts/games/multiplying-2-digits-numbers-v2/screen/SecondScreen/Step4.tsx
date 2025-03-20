@@ -62,7 +62,7 @@ export default function Screen2Step4({ sendAdminMessage, horizontalSliderValue, 
 
 
   return (
-    <div className="realtive bg-[#B9F7FF] min-h-screen overflow-hidden flex justify-center items-end">
+    <div className="realtive bg-[#B9F7FF] h-full overflow-hidden flex justify-center items-end">
 
       {sumPopup && <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]">
         <div className="z-50 flex flex-col items-center justify-center content-center  px-[7vw] py-[2vh] bg-white border-[1.5vh] border-[#007179] rounded-[5vh]">
@@ -102,24 +102,29 @@ export default function Screen2Step4({ sendAdminMessage, horizontalSliderValue, 
           <div className='w-[15vh] my-[1vh] border-b-[0.3vh] border-[#003a43]'></div>
 
           <div style={{ backgroundImage: `url(${images.grayinput})`, backgroundSize: '100% 100%' }} className={`w-[12vh] h-[8vh] mr-[1.5vh] flex items-center justify-center ${sumBounce ? 'animate-bounce' : ''}`}>
-            <NewInput
-              value={sumValue.toString()}
-              useColor={true}
-              onValueChange={(value) => { setSumValue(value); setSumBounce(false)}}
+            <input
+              type="text"
+              value={sumValue}
+              onChange={(e) => { setSumValue(e.target.value); setSumBounce(false)}}
               className='text-[3vh] leading-none text-[#003a43] bg-white/0 placeholder:text-[#003a43] ml-[1.5vh] w-[7vh] mt-[0.25vh] outline-none text-center'
               placeholder='?'
-              correctValue={(number1 * number2).toString()}
-              onCorrect={() => {
+            />
+          </div>
+
+          <button className={` text-white mt-[3vh] text-[2.5vh] py-[1vh] px-[5vh] rounded-[6vh] bg-[#007179] shadow-[0.2vh_0.2vh_0_0_#393f3f] hover:shadow-[0.4vh_0.4vh_0_0_#393f3f] transition-all duration-200`}
+            onClick={() => {
+              const correctAnswer = (number1 * number2).toString();
+              if (sumValue === correctAnswer) {
                 sounds.right();
                 setCorrectSum(true);
                 onCorrect();
-              }}
-              onIncorrect={(attempt, correct) => {
+              } else {
                 sounds.wronginput();
-                sendAdminMessage('admin', `User has entered ${attempt} which is wrong for ${number1} x ${number2}, the answer is ${correct}, the question is ${number1} x ${number2} partial product, diagnose socratically with respect to user's current game state`);
-              }}
-            />
-          </div>
+                sendAdminMessage('admin', `User has entered ${sumValue} which is wrong for ${number1} x ${number2}, the answer is ${correctAnswer}, the question is ${number1} x ${number2} partial product, diagnose socratically with respect to user's current game state`);
+              }
+            }}>
+            {'SUBMIT'}
+          </button>
         </div>
 
       </div>}
