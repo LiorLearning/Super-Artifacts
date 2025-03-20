@@ -1,0 +1,33 @@
+const BASE_URL = 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/common-decimals';
+
+export const images = {
+  bgBig: `${BASE_URL}/bg-big.png`,
+  bgSmall: `${BASE_URL}/bg-small.png`,
+  chest: `${BASE_URL}/chest.png`,
+  chest2: `${BASE_URL}/chest2.png`,
+  chest2Key: `${BASE_URL}/chest2-key.png`,
+  chest2Open: `${BASE_URL}/chest2-open.png`,
+  chestKey: `${BASE_URL}/chest-key.png`,
+  chestNoShadow: `${BASE_URL}/chest-no-shadow.png`,
+  chestNoShadowKey: `${BASE_URL}/chest-no-shadow-key.png`,
+  chestOpen: `${BASE_URL}/chest-open.png`,
+  coin: `${BASE_URL}/coin.png`,
+  ColumnKey: `${BASE_URL}/ColumnKey.png`,
+  downBanner: `${BASE_URL}/down-banner.png`,
+  greenbanner: `${BASE_URL}/greenbanner.png`,
+  half: `${BASE_URL}/half.gif`,
+  hammer: `${BASE_URL}/hammer.png`,
+  Key: `${BASE_URL}/Key.png`,
+  KeyDivider: `${BASE_URL}/KeyDivider.png`,
+  lever: `${BASE_URL}/lever.png`,
+  locksplit: `${BASE_URL}/locksplit.png`,
+  onefifth: `${BASE_URL}/onefifth.gif`,
+  onefourthRight: `${BASE_URL}/onefourth-right.gif`,
+  onefourthWrong: `${BASE_URL}/onefourth-wrong.gif`,
+  redbanner: `${BASE_URL}/redbanner.png`,
+  threefourthRight: `${BASE_URL}/threefourth-right.gif`,
+  threefourthWrong: `${BASE_URL}/threefourth-wrong.gif`,
+  yellowKeyBar: `${BASE_URL}/yellow-key-bar.png`,
+  yellowSingleBar: `${BASE_URL}/yellow-single-bar.png`,
+}
+

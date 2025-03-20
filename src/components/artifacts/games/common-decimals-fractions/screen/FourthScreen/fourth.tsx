@@ -9,6 +9,9 @@ import Screen4Step5 from './Step5';
 import Screen4Step6 from './Step6';
 import Screen4Step7 from './Step7';
 import Screen4Step8 from './Step8';
+import Screen4Step9 from './Step9';
+import Screen4Step10 from './Step10';
+
 
 
 export default function FourthScreen({ sendAdminMessage }: BaseProps) {
@@ -60,10 +63,19 @@ export default function FourthScreen({ sendAdminMessage }: BaseProps) {
         <Screen4Step7 sendAdminMessage={sendAdminMessage}/>
       )
     }
-
     if(gameStateRef.current.state4.step == 8) {
       return (
         <Screen4Step8 sendAdminMessage={sendAdminMessage}/>
+      )
+    }
+    if(gameStateRef.current.state4.step == 9) {
+      return (
+        <Screen4Step9 sendAdminMessage={sendAdminMessage}/>
+      )
+    }
+    if(gameStateRef.current.state4.step == 10) {
+      return (
+        <Screen4Step10 sendAdminMessage={sendAdminMessage}/>
       )
     }
 }

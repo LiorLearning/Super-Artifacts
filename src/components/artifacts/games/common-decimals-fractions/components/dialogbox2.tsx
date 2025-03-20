@@ -1,6 +1,4 @@
-import downbanner from '../assets/down-banner.png'
-import chestwithkey from '../assets/chest-with-key-without-shadow.png'
-import lever from '../assets/lever.png'
+import { images } from '../utils/image';
 import { useEffect, useRef, useState } from 'react';
 import { BaseProps } from '../utils/types';
 import { useGameState, useNarrations } from '../state-utils';
@@ -57,8 +55,8 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
   return (
     <div className='fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]'>
       <div className={`bg-[#4d2c00] border-[1vh] rounded-[5vh] flex flex-col items-center w-[85%] p-[3vh] text-white justify-center`}>
-        <div className={`flex items-center text-[#8A1900] justify-center h-[10vh] text-[3vh] w-[55vh] pb-[1vh] pl-[2vh]`}
-          style={{ backgroundImage: `url(${downbanner.src})`, backgroundSize: '100% 100%' }}>
+        <div className={`flex items-center text-[#8A1900] justify-center h-[10vh] text-[2.4vh] w-[55vh] pb-[1vh] pl-[2vh]`}
+          style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%' }}>
           FIND DECIMAL REPRESENTATION
         </div>
 
@@ -66,7 +64,7 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
 
           {/* chest 1 */}
           <div className={`flex flex-col items-center justify-start relative transtion-all duration-1000 ${transition.chest1 ? 'opacity-100' : 'opacity-0'}`}>
-            <div style={{ backgroundImage: `url(${chestwithkey.src})`, backgroundSize: '100% 100%' }} className={`w-[16vw] h-[12.6vw]`}></div>
+            <div style={{ backgroundImage: `url(${images.chestNoShadowKey})`, backgroundSize: '100% 100%' }} className={`w-[16vw] h-[12.6vw]`}></div>
 
             <div className='absolute top-[4.5vw] left-[2.1vw] flex flex-col justify-center items-center pb-[0.63vw] z-10 text-[0.735vw]'>
               <div className='bg-white p-[0.21vw] w-[1.155vw] text-center rounded-[0.24vw] border border-black leading-none text-black'>{numerator}</div>
@@ -87,7 +85,7 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
 
           {/* chest 2 */}
           <div className={`flex flex-col items-center justify-start relative transtion-all duration-1000 ${transition.chest2 ? 'opacity-100' : 'opacity-0'}`}>
-            <div style={{ backgroundImage: `url(${chestwithkey.src})`, backgroundSize: '100% 100%' }} className={`w-[16vw] h-[12.6vw]`}></div>
+            <div style={{ backgroundImage: `url(${images.chestNoShadowKey})`, backgroundSize: '100% 100%' }} className={`w-[16vw] h-[12.6vw]`}></div>
 
             <div className={`absolute flex justify-center items-center gap-[0.18vw] z-10 top-[0.95vw] left-[5.5vw] ${transition2.chest2 ? 'animate-[shake_1s_ease-in-out_infinite]' : ''}`}>
               <div className={`w-[1vw] h-auto py-[0.08vw] text-black text-[0.7vw] leading-none text-center bg-white outline-none border-[0.07vw] border-[#9c9b9b] rounded-[0.2vw]`}>?</div>
@@ -114,7 +112,7 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
 
           {/* chest 3 */}
           <div className={`flex flex-col items-center justify-start relative transtion-all duration-1000 ${transition.chest3 ? 'opacity-100' : 'opacity-0'}`}>
-            <div style={{ backgroundImage: `url(${chestwithkey.src})`, backgroundSize: '100% 100%' }} className={`w-[16vw] h-[12.6vw] z-10`}></div>
+            <div style={{ backgroundImage: `url(${images.chestNoShadowKey})`, backgroundSize: '100% 100%' }} className={`w-[16vw] h-[12.6vw] z-10`}></div>
 
             <div className={`absolute flex justify-center items-center gap-[0.18vw] z-10 top-[0.95vw] left-[5.5vw]`}>
               <div className={`w-[1vw] h-auto py-[0.08vw] text-black text-[0.7vw] leading-none text-center bg-white outline-none border-[0.07vw] border-[#9c9b9b] rounded-[0.2vw]`}>✓</div>
@@ -136,7 +134,7 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
             </div>
 
             <div className={`absolute top-[3.85vw] right-[0.5vw] flex flex-col justify-center items-center  z-0 text-[1.47vw] ${transition2.chest3 ? 'animate-[blinkShadow_1s_ease-in-out_infinite]' : ''}`}>
-              <img src={lever.src} className='w-[3.4vw] h-auto' />
+              <img src={images.lever} className='w-[3.4vw] h-auto' />
             </div>
 
             <div className='text-[1.3vw] text-center mr-[2.1vw] h-[4vw] w-[14.5vw] '>Pull the lever to unlock the chest</div>

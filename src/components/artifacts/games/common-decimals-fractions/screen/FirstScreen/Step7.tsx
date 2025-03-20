@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import background1 from '../../assets/bg-big-without-chest.png'
-import yellowbar from '../../assets/yellow-key-bar.png'
-import chestopen from '../../assets/chest-open.png'
-import chestclose from '../../assets/chest-with-border.png'
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
-import coin from '../../assets/coin.png'
 import { formatMessage } from '../../utils/helper';
+import { images } from '../../utils/image';
 
 export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -24,7 +20,7 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
     if (leverState === "up") {
       setLeverState("down");
       if(narration.Screen1Step7Message2.send){
-        sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, a:0, b: (10/b*n)}));
+        sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, decimal: ((n / (a*b)))}));
       }
     } else {
       setLeverState("up");
@@ -43,15 +39,15 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   }, []);
 
   return (
-    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${background1.src})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
       <div className='min-h-screen min-w-full pr-[5vw] translate-y-[15vh] flex flex-col justify-center items-center'>
         
-        <img src={chestclose.src}
+        <img src={images.chest}
           className={`absolute scale-[1.2] z-10 w-[83vh] h-auto transition-opacity duration-500 ${leverState === 'up' ? 'opacity-100' : 'opacity-0'}`}
           alt="chest"
         />
-        <img src={chestopen.src}
+        <img src={images.chestOpen}
           className={`absolute scale-[1.2] z-10 w-[83vh] h-auto transition-opacity duration-500 ${leverState === 'down' ? 'opacity-100' : 'opacity-0'} -translate-y-[6.2vh]`}
           alt="chest"
         />
@@ -63,7 +59,7 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
                 key={`numerator-${i}`}
                 style={{ height: `${100 / a}%` }}
                 className='w-[1.7vh]'
-                src={yellowbar.src}
+                src={images.yellowKeyBar}
                 alt="numerator"
               />
             )
@@ -95,7 +91,7 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
           <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh]  text-center rounded-[0.6vw] border border-black leading-none'>10</div>
         </div>
 
-        <img className={`absolute  translate-x-[27.2vw] w-[5vw] h-[6vh] transition-all duration-500 ${leverState === 'down' ? 'opacity-100 translate-y-[15vh]' : 'opacity-0 translate-y-[10vh]'}`} src={coin.src} alt="coin" />
+        <img className={`absolute  translate-x-[27.2vw] w-[5vw] h-[6vh] transition-all duration-500 ${leverState === 'down' ? 'opacity-100 translate-y-[15vh]' : 'opacity-0 translate-y-[10vh]'}`} src={images.coin} alt="coin" />
 
         <div className="absolute z-20 cursor-pointer w-[15vh] h-[20vh] -translate-y-[8vh]  translate-x-[45vh]"
           onClick={handleLeverClick}>

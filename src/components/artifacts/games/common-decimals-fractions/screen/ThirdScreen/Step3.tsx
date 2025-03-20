@@ -1,93 +1,138 @@
-import { useState } from 'react';
-import { useGameState } from '../../state-utils';
+import { useEffect, useRef, useState } from 'react';
+import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import NewKey from '../../components/newKey';
-import { DndProvider, useDrag, useDrop } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
-import Chest from '../../assets/chest-without-border.png';
-import background from '../../assets/bg-big-without-chest.png'
-
-
-const ItemTypes = {
-  KEY: 'key'
-};
-
-const DraggableKey = ({ n, a, b }: { n: number; a: number; b: number }) => {
-  const [{ isDragging }, drag] = useDrag(() => ({
-    type: ItemTypes.KEY,
-    collect: (monitor) => ({
-      isDragging: !!monitor.isDragging()
-    })
-  }));
-
-  return (
-    <div
-      ref={drag as unknown as React.LegacyRef<HTMLDivElement>}
-      id='first'
-      className='absolute translate-x-[40vw] translate-y-[38vh] z-20 cursor-move'
-      style={{ opacity: isDragging ? 0 : 1 }}
-    >
-      <NewKey n={n} a={a} b={b} isActive={true} />
-    </div>
-  );
-};
-
-const DropTarget = ({ n, a, b, onDrop, isDropped }: { n: number; a: number; b: number; onDrop: () => void; isDropped: boolean }) => {
-  const [{ isOver }, drop] = useDrop(() => ({
-    accept: ItemTypes.KEY,
-    drop: () => {
-      onDrop();
-      return undefined;
-    },
-    collect: (monitor) => ({
-      isOver: !!monitor.isOver()
-    })
-  }));
-
-  return (
-    <div
-      ref={drop as unknown as React.LegacyRef<HTMLDivElement>}
-      id='second'
-      className={`absolute top-[50.2vh] w-full z-20 transition-opacity duration-300
-        ${isDropped ? 'opacity-100' : isOver ? 'opacity-50' : 'opacity-0'}`}
-    >
-      <NewKey n={n} a={a} b={b} isActive={true} />
-    </div>
-  );
-};
+import { goToStep } from '../../utils/helper';
+import { images } from '../../utils/image';
 
 export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
-  const { numerator, denominator_1, denominator_2, level } = gameStateRef.current.state3.key;
-  const [isDropped, setIsDropped] = useState(false);
+  const narration = useNarrations();
+  const n = gameStateRef.current.state3.key.numerator;
+  const a = gameStateRef.current.state3.key.denominator_1;
+  const b = gameStateRef.current.state3.key.denominator_2;
 
-  const handleDrop = () => {
-    setIsDropped(true);
-    sendAdminMessage('agent', `You have successfully placed the key in the chest`);
+  const [hoveredKey, setHoveredKey] = useState<number | null>(null);
+  const [clickedKeys, setClickedKeys] = useState<Set<number>>(new Set());
+  const [isCorrectKeyClicked, setIsCorrectKeyClicked] = useState(false);
+
+  const hasGameStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      if(narration.Screen1Step3Message1.send) {
+        sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content, () => {
+        });
+      }
+    }
+  }, []);
+
+  function handleCorrectKey() {
+    if (isCorrectKeyClicked || clickedKeys.has(2)) return;
+    setClickedKeys(prev => new Set([...prev, 2]));
+    setIsCorrectKeyClicked(true);
+
+    if(narration.Screen1Step3Message3.send) {
+      sendAdminMessage(narration.Screen1Step3Message3.role, narration.Screen1Step3Message3.content, () => {
+        goToStep('third', setGameStateRef, 4);
+      });
+    } 
+  } 
+
+  function handleIncorrectKey(keyIndex: number) {
+    if (isCorrectKeyClicked || clickedKeys.has(keyIndex)) return;
+    setClickedKeys(prev => new Set([...prev, keyIndex]));
+
+    if(narration.Screen1Step3Message2.send) {
+      sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content);
+    }
+  }
+
+  const getKeyClassName = (keyIndex: number) => {
+    const baseClasses = 'px-[2vh] transition-all duration-200 relative';
+    const isClicked = clickedKeys.has(keyIndex);
+    const isCorrect = keyIndex === 2;
+    
+    if (isCorrectKeyClicked) {
+      return `${baseClasses} ${isCorrect ? 'opacity-100' : 'opacity-30 pointer-events-none'}`;
+    }
+    
+    if (isClicked) {
+      return `${baseClasses} ${isCorrect ? 'opacity-100' : 'opacity-20 pointer-events-none'}`;
+    }
+    
+    return `${baseClasses} ${hoveredKey === null || hoveredKey === keyIndex ? 'opacity-100 hover:scale-[1.1]' : 'opacity-30'}`;
   };
 
   return (
-    <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto min-h-screen relative overflow-hidden" style={{ backgroundImage: `url(${background.src})`, backgroundSize: '100% 100%' }}>
-      <div className='bg-[#f5f8e5] px-[4vw] py-[2vh] text-[1.7vw] leading-none rounded-[2vw] absolute left-1/2 transform -translate-x-1/2 translate-y-[10vh] shadow-lg opacity-90 flex justify-center items-center gap-[2vh]'>
-        <div className='flex flex-col justify-center items-center'>
-          <div className='bg-[#ffdc3e] w-[5vh] text-center p-[0.3vh] rounded-[1vh] border border-black shadow-[#c98600] shadow-[-2px_2px_0px_0px_rgba(0,0,0)]'>{numerator}</div>
-          <div className='px-[3vh] border-b-[0.2vh] my-[0.8vh] border-[#8A1900]'></div>
-          <div className='bg-[#ffdc3e] w-[5vh] text-center p-[0.3vh] rounded-[1vh] border border-black shadow-[#c98600] shadow-[-2px_2px_0px_0px_rgba(0,0,0)]'>{denominator_1 * denominator_2}</div>
+    <div className="h-full overflow-hidden flex flex-col justify-start items-center" style={{ backgroundImage: `url(${images.bgSmall})`, backgroundSize: '100% 100%' }}>
+
+      <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
+        className='w-[17vw] h-[13vh] flex justify-center items-center gap-[1vh] pb-[2vh] mt-[2vw]'>
+        <h1 className='text-[#8A1900] text-[2.2vh]'>CLICK ON</h1>
+        <div className='flex flex-col justify-center items-center text-[2vh]'>
+          <div className='bg-[#ffdc3e]  leading-none w-[1.5vw] py-[0.1vw] text-center rounded-[0.2vw] border border-black shadow-[#c98600] shadow-[-0.2vw_0.2vw_0px_0px_rgba(0,0,0)]'>{n}</div>
+          <div className='px-[1.5vw] border-b-2 my-[0.5vh] border-[#8A1900]'></div>
+          <div className='bg-[#ffdc3e] leading-none w-[1.5vw] py-[0.1vw] text-center rounded-[0.2vw] border border-black shadow-[#c98600] shadow-[-0.2vw_0.2vw_0px_0px_rgba(0,0,0)]'>{a * b}</div>
         </div>
-        <h1 className='text-[#8A1900] scale-y-125'>Key is ready...</h1>
+        <h1 className='text-[#8A1900] text-[2.2vh]'>KEY</h1>
       </div>
 
-        {!isDropped && <DraggableKey n={numerator} a={denominator_1} b={denominator_2} />}
-        <DropTarget n={numerator} a={denominator_1} b={denominator_2} onDrop={handleDrop} isDropped={isDropped} />
-
-        <div className='relative min-h-screen min-w-full transform -translate-x-[4vh] translate-y-[10vh] flex justify-center items-center'>
-          <img src={Chest.src}
-            className='absolute scale-[1.2] h-[52vh] w-auto z-10 select-none'
-            alt="chest"
-          />
+      <div className='flex justify-center items-center w-full mt-[4vh] z-30 hover:cursor-pointer'>
+        <div 
+          className={getKeyClassName(0)}
+          onMouseEnter={() => setHoveredKey(0)}
+          onMouseLeave={() => setHoveredKey(null)}
+          onClick={() => handleIncorrectKey(0)}>
+          {clickedKeys.has(0) && <div className="absolute z-10 top-0 left-[18.5vh] w-[2px] h-[80%] bg-red-500 rotate-[37deg] origin-top-left" />}
+          <div className='scale-[0.8]'>
+            <NewKey n={3} a={2} b={2} isActive={true} />
+          </div>
+        </div>
+        <div 
+          className={getKeyClassName(2)}
+          onMouseEnter={() => setHoveredKey(2)}
+          onMouseLeave={() => setHoveredKey(null)}
+          onClick={() => handleCorrectKey()}>
+          {/* correct one */}
+          <div className='scale-[0.8]'>
+            <NewKey n={n} a={a} b={b} isActive={true} />
+          </div>
+        </div>
+        <div 
+          className={getKeyClassName(1)}
+          onMouseEnter={() => setHoveredKey(1)}
+          onMouseLeave={() => setHoveredKey(null)}
+          onClick={() => handleIncorrectKey(1)}>
+          {clickedKeys.has(1) && <div className="absolute z-10 top-0 left-[18.5vh] w-[2px] h-[80%] bg-red-500 rotate-[37deg] origin-top-left" />}
+          <div className='scale-[0.8]'>
+            <NewKey n={1} a={1} b={2} isActive={true}/>
+          </div>
+        </div>
+        <div 
+          className={getKeyClassName(3)}
+          onMouseEnter={() => setHoveredKey(3)}
+          onMouseLeave={() => setHoveredKey(null)}
+          onClick={() => handleIncorrectKey(3)}>
+            {clickedKeys.has(3) && <div className="absolute z-10 top-0 left-[18.5vh] w-[2px] h-[80%] bg-red-500 rotate-[37deg] origin-top-left" />}
+          <div className='scale-[0.8]'>
+            <NewKey n={2} a={1} b={5} isActive={true} />
+          </div>
         </div>
       </div>
-    </DndProvider>
+
+      <div className='absolute h-full w-full flex justify-center items-center overflow-hidden'>
+        <img src={images.chest}
+          className='scale-[1] h-[48vh] w-auto z-10 translate-y-[32vh] -translate-x-[3vh]'
+          alt="chest"
+        />
+        <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 translate-y-[32vh] -translate-x-[14vh] text-[3.5vh] scale-[0.7]'>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{n}</div>
+          <div className='px-[2vw] border-b-[0.2vh] my-[1vh] border-white'></div>
+          <div className='bg-white p-[1vh] w-[5.5vh] text-center rounded-[0.6vw] border border-black leading-none'>{a * b}</div>
+        </div>
+      </div>
+    </div>
   );
 }

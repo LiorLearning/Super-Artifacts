@@ -2,12 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { NewInput } from '@/components/ui/newinput';
-import Chest from '../../assets/chest-with-key.png';
-import background from '../../assets/bg-big-without-chest.png'
-import yellowbar from '../../assets/yellow-key-bar.png'
-import downbanner from '../../assets/down-banner.png'
 import { formatMessage, goToStep } from '../../utils/helper';
-
+import { images } from '../../utils/image';
 
 
 export default function Screen2Step6({ sendAdminMessage }: BaseProps) {
@@ -59,20 +55,13 @@ export default function Screen2Step6({ sendAdminMessage }: BaseProps) {
       setTimeout(() => {
         goToStep('second', setGameStateRef, 7);
       }, 4000)
-    } else if (decimal.before.length > 0 && decimal.after.length > 0) {
-      if (narration.Screen1Step6Message4.send) {
-        sendAdminMessage(narration.Screen1Step6Message4.role, formatMessage(narration.Screen1Step6Message4.content, {
-          n: n,
-          d: a * b,
-          a: ((10 / b) * n),
-          b: 0
-        }));
-      }
+    } else {
+      handleDecimalIncorrect(type);
     }
   }
 
-  function handleDecimalIncorrect(attempt: string, type: string) {
-    if (decimal.before.length > 0 && decimal.after.length > 0) {
+  function handleDecimalIncorrect(type: string) {
+    if ((type === 'before' && decimal.after.length > 0) || (type === 'after' && decimal.before.length > 0)) {
       if (narration.Screen1Step6Message4.send) {
         sendAdminMessage(narration.Screen1Step6Message4.role, formatMessage(narration.Screen1Step6Message4.content, {
           n: n,
@@ -124,21 +113,21 @@ export default function Screen2Step6({ sendAdminMessage }: BaseProps) {
   const decimalClassName = 'w-[4vh] h-auto py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
 
   return (
-    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${background.src})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      <div style={{ backgroundImage: `url(${downbanner.src})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
+      <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
         className='w-[40vh] h-[13vh] scale-[1.2] flex justify-center items-center gap-[1vh] pb-[2vh] absolute left-1/2 transform -translate-x-1/2 translate-y-[10vh]'>
         {/* <div className='flex flex-col justify-center items-center text-[2vh] ml-[2vh]'>
             <div className='bg-[#ffdc3e] leading-none w-[1.5vw] py-[0.1vw] text-center rounded-[0.2vw] border border-black shadow-[#c98600] shadow-[-0.2vw_0.2vw_0px_0px_rgba(0,0,0)]'>{n}</div>
             <div className='px-[1.5vw] border-b-2 my-[0.5vh] border-[#8A1900]'></div>
             <div className='bg-[#ffdc3e] leading-none w-[1.5vw] py-[0.1vw] text-center rounded-[0.2vw] border border-black shadow-[#c98600] shadow-[-0.2vw_0.2vw_0px_0px_rgba(0,0,0)]'>{a * b}</div>
           </div> */}
-        <h1 className='text-[#8A1900] text-[2.2vh] pl-[1vw]'>What fraction of the lock is yellow?</h1>
+        <h1 className='text-[#8A1900] text-[2.4vh] pl-[1vw]'>{showCode ? 'Now, what is decimal code?':'What fraction of the lock is yellow?'}</h1>
       </div>
 
 
       <div className='h-full min-w-full pr-[5vw] translate-y-[15vh] flex flex-col justify-center items-center'>
-        <img src={Chest.src}
+        <img src={images.chest}
           className='absolute scale-[1.2] z-10 h-[52vh] w-auto'
           alt="chest"
         />
@@ -149,7 +138,7 @@ export default function Screen2Step6({ sendAdminMessage }: BaseProps) {
                 key={`numerator-${i}`}
                 style={{ height: `${100 / a}%` }}
                 className='w-[1.7vh]'
-                src={yellowbar.src}
+                src={images.yellowKeyBar}
                 alt="numerator"
               />
             )
@@ -163,7 +152,7 @@ export default function Screen2Step6({ sendAdminMessage }: BaseProps) {
             className={'w-[4vh] text-center border-[0.2vh] border-[#9c9b9b] text-[3vh] outline-none leading-none rounded-[0.6vw]'}
             placeholder='?'
             onCorrect={() => handleDecimalCorrect('before')}
-            onIncorrect={(attempt) => handleDecimalIncorrect(attempt, 'before')}
+            onIncorrect={() => handleDecimalIncorrect('before')}
           />
           <div className='border-[0.3vw] mt-[1.5vh] h-0 rounded-full border-white '></div>
           <NewInput
@@ -173,7 +162,7 @@ export default function Screen2Step6({ sendAdminMessage }: BaseProps) {
             className={'w-[4vh] text-center border-[0.2vh] border-[#9c9b9b] text-[3vh] outline-none leading-none rounded-[0.6vw]'}
             placeholder='?'
             onCorrect={() => handleDecimalCorrect('after')}
-            onIncorrect={(attempt) => handleDecimalIncorrect(attempt, 'after')}
+            onIncorrect={() => handleDecimalIncorrect('after')}
           />
         </div>
         <div className='absolute flex flex-col justify-center items-center pb-[3vh] z-10 -translate-x-[15vh] text-[3.5vh]'>
