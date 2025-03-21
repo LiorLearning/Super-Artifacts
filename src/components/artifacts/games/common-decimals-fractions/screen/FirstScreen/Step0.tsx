@@ -3,6 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
+import { Search } from 'lucide-react';
 
 export default function Screen1Step0({ sendAdminMessage }: BaseProps) {
 
@@ -20,19 +21,22 @@ export default function Screen1Step0({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      // if(narration.Screen1Step0Message1.send){
-      //   sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-      //     goToStep('first', setGameStateRef, 1)
-      //   });
-      // }
+      if(narration.Screen1Step0Message1.send){
+        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
+          // goToStep('first', setGameStateRef, 1)
+        });
+      }
     }
   }, []);
 
 
   return (
-    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      <div className='min-h-screen min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
+
+      <Search style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%' }} className='absolute top-[10vh] left-[10vw] text-[2.4vh] w-[50vh] pb-[1vh] pl-[2vh]' />
+
+      <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
         <img src={images.chest}
           className='absolute scale-[1.2] z-10 w-[83vh] h-auto'
           alt="chest"

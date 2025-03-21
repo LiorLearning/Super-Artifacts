@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
-import { formatMessage } from '../../utils/helper';
+import { formatMessage, goToScreen } from '../../utils/helper';
 import { images } from '../../utils/image';
 import { getIfColored } from '../../components/commonFunctions';
 
@@ -22,6 +22,9 @@ export default function Screen3Step10({ sendAdminMessage }: BaseProps) {
       setLeverState("down");
       if(narration.Screen1Step7Message2.send){
         sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, decimal: ((n / (a*b)))}));
+        setTimeout(() => {
+          goToScreen('fourth', setGameStateRef);
+        }, 6000);
       }
     } else {
       setLeverState("up");

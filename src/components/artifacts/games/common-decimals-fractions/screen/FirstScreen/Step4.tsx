@@ -82,7 +82,7 @@ export default function Screen1Step4({ sendAdminMessage }: BaseProps) {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto min-h-screen relative overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
+      <div className="mx-auto h-full relative overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
         <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
           className='w-[17vw] h-[13vh] scale-[1.2] flex justify-center items-center gap-[1vh] pb-[2vh] absolute left-1/2 transform -translate-x-1/2 translate-y-[10vh]'>
           <div className='flex flex-col justify-center items-center text-[2vh] ml-[2vh]'>

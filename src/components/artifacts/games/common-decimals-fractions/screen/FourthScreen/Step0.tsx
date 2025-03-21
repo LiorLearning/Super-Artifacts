@@ -20,11 +20,11 @@ export default function Screen4Step0({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      // if(narration.Screen1Step0Message1.send){
-      //   sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-      //     goToStep('third', setGameStateRef, 1)
-      //   });
-      // }
+      if(narration.Screen1Step0Message1.send){
+        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
+          // goToStep('third', setGameStateRef, 1)
+        });
+      }
     }
   }, []);
 

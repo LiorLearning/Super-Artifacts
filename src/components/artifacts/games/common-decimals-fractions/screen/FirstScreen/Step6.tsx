@@ -54,8 +54,8 @@ export default function Screen1Step6({ sendAdminMessage }: BaseProps) {
         sendAdminMessage(narration.Screen1Step6Message5.role, narration.Screen1Step6Message5.content);
       }
       setTimeout(() => {
-        goToStep('second', setGameStateRef, 7);
-      }, 4000)
+        goToStep('first', setGameStateRef, 7);
+      }, 4500)
     } else {
       handleDecimalIncorrect(type);
     }

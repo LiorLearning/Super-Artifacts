@@ -22,7 +22,7 @@ export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
       hasGameStartedRef.current = true;
       if(narration.Screen1Step0Message1.send){
         sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-          goToStep('second', setGameStateRef, 1)
+          // goToStep('second', setGameStateRef, 1)
         });
       }
     }

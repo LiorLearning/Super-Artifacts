@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
-import { formatMessage } from '../../utils/helper';
+import { formatMessage, goToScreen } from '../../utils/helper';
 import { images } from '../../utils/image';
 
 export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
@@ -21,6 +21,9 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
       setLeverState("down");
       if(narration.Screen1Step7Message2.send){
         sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, decimal: ((n / (a*b)))}));
+        setTimeout(() => {
+          goToScreen('second', setGameStateRef);
+        }, 6000);
       }
     } else {
       setLeverState("up");
@@ -39,9 +42,9 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   }, []);
 
   return (
-    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      <div className='min-h-screen min-w-full pr-[5vw] translate-y-[15vh] flex flex-col justify-center items-center'>
+      <div className='h-full min-w-full pr-[5vw] translate-y-[15vh] flex flex-col justify-center items-center'>
         
         <img src={images.chest}
           className={`absolute scale-[1.2] z-10 w-[83vh] h-auto transition-opacity duration-500 ${leverState === 'up' ? 'opacity-100' : 'opacity-0'}`}

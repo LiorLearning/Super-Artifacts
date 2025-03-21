@@ -3,7 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
-import { formatMessage } from '../../utils/helper';
+import { formatMessage, goToScreen } from '../../utils/helper';
 
 export default function Screen2Step7({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -21,6 +21,9 @@ export default function Screen2Step7({ sendAdminMessage }: BaseProps) {
       setLeverState("down");
       if(narration.Screen1Step7Message2.send){
         sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, decimal: ((n / (a*b)))}));
+        setTimeout(() => {
+          goToScreen('third', setGameStateRef);
+        }, 6000);
       }
     } else {
       setLeverState("up");
