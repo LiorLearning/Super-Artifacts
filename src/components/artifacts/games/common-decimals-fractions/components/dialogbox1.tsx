@@ -9,9 +9,11 @@ interface DialogBox1Props extends BaseProps  {
   numerator: number;
   denominator: number;
   onNext?: () => void;
+  available?: boolean;
+  onCross?: () => void;
 }
 
-export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage, onNext }: DialogBox1Props) {
+export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage, onNext, onCross }: DialogBox1Props) {
 
   const hasGameStartedRef = useRef(false);
   const {gameStateRef, setGameStateRef} = useGameState(); 
@@ -23,7 +25,7 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
     part2: false,
   });
   useEffect(() => {
-    if (!hasGameStartedRef.current) {
+    if (!hasGameStartedRef.current && !cross) {
       hasGameStartedRef.current = true;
       setTimeout(() => {
         setTransition((prev) => ({
@@ -47,15 +49,23 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
     }
   }, []);
 
-
+  useEffect(() => {
+    if (cross) {
+      setTransition(prev => ({
+        part1: true,
+        part2: true,
+      }));
+      setShowNextButton(true);
+    }
+  }, [cross]);
 
   return (
     <div className='fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]'>
       <div className={`bg-[#4d2c00] relative border-[1vh] rounded-[5vh] flex flex-col items-center w-[85%] p-[3vh] text-white justify-center`}>
 
-        {(numerator + denominator !== 3) && <div className='absolute top-[1vw] right-[2vw] text-[2vw] z-50 hover:scale-[1.2] transition-all duration-300 cursor-pointer'
+        {cross && <div className='absolute top-[1vw] right-[2vw] text-[2vw] z-50 hover:scale-[1.2] transition-all duration-300 cursor-pointer'
           onClick={() => {
-            onNext?.();
+            onCross?.();
           }}>X</div>}
 
 
@@ -101,7 +111,7 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
           </div>
         </div>
 
-        <button className={`bg-[#ffd700] border-[0.2vh] border-black px-[3.5vh] leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300 ${showNextButton ? 'opacity-100' : 'opacity-50'}`}
+        <button className={`bg-[#ffd700] border-[0.2vh] border-black px-[3.5vh] leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300 ${showNextButton  ? 'opacity-100' : 'opacity-50'}`}
           onClick={() => {
             if(showNextButton) {
               onNext?.();

@@ -6,17 +6,20 @@ import { goToStep } from '../utils/helper';
 
 interface DialogBox2Props extends BaseProps {
   cross: boolean;
+  onCross?: () => void;
   numerator: number;
   denominator: number;
   startfuntion: () => void;
   onBack: () => void;
+  available?: boolean;
 }
 
-export default function DialogBox2({ cross, numerator, denominator, startfuntion, onBack, sendAdminMessage }: DialogBox2Props) {
+export default function DialogBox2({ cross, numerator, denominator, startfuntion, onBack, sendAdminMessage, onCross }: DialogBox2Props) {
 
   const hasGameStartedRef = useRef(false);
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
+
   const [transition, setTransition] = useState({
     chest1: false,
     chest2: false,
@@ -30,7 +33,7 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
   const [showStartButton, setShowStartButton] = useState(false);
 
   useEffect(() => {
-    if (!hasGameStartedRef.current) {
+    if (!hasGameStartedRef.current && !cross) {
       hasGameStartedRef.current = true;
       setTransition(prev => ({ ...prev, chest1: true }));
       if (narration.Screen1Step2Message1.send) {
@@ -54,7 +57,21 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
     }
   }, []);
 
-
+  useEffect(() => {
+    if (cross) {
+      setTransition(prev => ({ 
+        chest1: true,
+        chest2: true,
+        chest3: true
+      }));
+      setTransition2(prev => ({ 
+        chest1: false,
+        chest2: false,
+        chest3: false
+      }));
+      setShowStartButton(true);
+    }
+  }, [cross]);
 
 
   return (
@@ -62,9 +79,9 @@ export default function DialogBox2({ cross, numerator, denominator, startfuntion
       <div className={`bg-[#4d2c00] border-[1vh] relative rounded-[5vh] flex flex-col items-center w-[85%] p-[3vh] text-white justify-center`}>
 
 
-        {(numerator + denominator !== 3) && <div className='absolute top-[1vw] right-[2vw] text-[2vw] z-50 hover:scale-[1.2] transition-all duration-300 cursor-pointer'
+        {cross && <div className='absolute top-[1vw] right-[2vw] text-[2vw] z-50 hover:scale-[1.2] transition-all duration-300 cursor-pointer'
           onClick={() => {
-            startfuntion?.();
+            onCross?.();
           }}>X</div>}
 
         <div className={`flex items-center text-[#8A1900] justify-center h-[10vh] text-[2.4vh] w-[55vh] pb-[1vh] pl-[2vh]`}

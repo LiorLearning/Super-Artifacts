@@ -6,6 +6,8 @@ import ThirdScreen from './screen/ThirdScreen/third';
 import FourthScreen from './screen/FourthScreen/fourth';
 import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
+import { Search } from 'lucide-react';
+import { images } from './utils/image';
 
 
 interface GameProps {
@@ -31,7 +33,14 @@ export default function Game({sendAdminMessage}: GameProps) {
   return (
     <div className="mx-auto h-full game font-patrick">
       <div ref={bottomRef} style={{ height: 0 }} />
+
       <DevHelper />
+
+
+
+
+
+
       {/* Game screens */}
       {screen === 'first' && <FirstScreen sendAdminMessage={sendAdminMessage} />}
       {screen === 'second' && <SecondScreen sendAdminMessage={sendAdminMessage} />}

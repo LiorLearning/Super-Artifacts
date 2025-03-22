@@ -1,25 +1,22 @@
 import { BaseProps } from '../../utils/types';
-import { images } from '../../utils/image';
-import { useRef, useEffect } from 'react';
 import DialogBox1 from '../../components/dialogbox1';
-import { useGameState, useNarrations } from '../../state-utils';
+import { useGameState } from '../../state-utils';
 import { goToStep } from '../../utils/helper';
-
+import { images } from '../../utils/image';
 export default function Screen2Step1({ sendAdminMessage }: BaseProps) {
 
-  const {gameStateRef, setGameStateRef} = useGameState();
-  const narration = useNarrations();
+  const { gameStateRef, setGameStateRef } = useGameState();
   const numerator = gameStateRef.current.state2.key.numerator;
-  const denominator = gameStateRef.current.state2.key.denominator_1 * gameStateRef.current.state2.key.denominator_2;  
-  
-  const decimalClassName =   'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
+  const denominator = gameStateRef.current.state2.key.denominator_1 * gameStateRef.current.state2.key.denominator_2;
+
+  const decimalClassName = 'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
 
 
   return (
     <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      {true &&<div className='inset-0 absolute z-10'>
-        <DialogBox1 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onNext={() => {goToStep('second', setGameStateRef, 2)}} />
+      {true && <div className='inset-0 absolute z-10'>
+        <DialogBox1 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onNext={() => { goToStep('second', setGameStateRef, 2) }} onCross={() => { goToStep('second', setGameStateRef, 2) }}/>
       </div>}
 
       <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>

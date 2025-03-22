@@ -4,6 +4,7 @@ import { BaseProps } from '../../utils/types';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import { formatMessage, goToScreen } from '../../utils/helper';
 import { images } from '../../utils/image';
+import { sounds } from '../../utils/sound';
 
 export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -19,6 +20,7 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
   const handleLeverClick = () => {
     if (leverState === "up") {
       setLeverState("down");
+      sounds.chestopen();
       if(narration.Screen1Step7Message2.send){
         sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, decimal: ((n / (a*b)))}));
         setTimeout(() => {
@@ -94,7 +96,7 @@ export default function Screen1Step7({ sendAdminMessage }: BaseProps) {
           <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh]  text-center rounded-[0.6vw] border border-black leading-none'>10</div>
         </div>
 
-        <img className={`absolute  translate-x-[27.2vw] w-[5vw] h-[6vh] transition-all duration-500 ${leverState === 'down' ? 'opacity-100 translate-y-[15vh]' : 'opacity-0 translate-y-[10vh]'}`} src={images.coin} alt="coin" />
+        <img className={`absolute  translate-x-[27.2vw] w-[5vw] h-[6vh] transition-all duration-500 ${leverState === 'down' ? 'opacity-100 translate-y-[14vh]' : 'opacity-0 translate-y-[10vh]'}`} src={images.coin} alt="coin" />
 
         <div className="absolute z-20 cursor-pointer w-[15vh] h-[20vh] -translate-y-[8vh]  translate-x-[45vh]"
           onClick={handleLeverClick}>

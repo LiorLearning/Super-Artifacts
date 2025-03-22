@@ -42,8 +42,8 @@ export const narrations: { [key: string]: Message } = {
     send: true
   },
   Screen1Step3Message2: {
-    role: "agent",
-    content: "Not quite! Take another look and try again!",
+    role: "admin",
+    content: "User selected the wrong key. The user have to select the correct key by seeing how much yellow shaded part is covered  in the Key.",
     send: true
   },
   Screen1Step3Message3: {
