@@ -4,6 +4,9 @@ import { BaseProps } from '../../utils/types';
 import NewKey from '../../components/newKey';
 import { goToStep } from '../../utils/helper';
 import { images } from '../../utils/image';
+import { sounds } from '../../utils/sound';
+import DialogBox2 from '../../components/dialogbox2';
+import DialogBox1 from '../../components/dialogbox1';
 
 export default function Screen4Step3({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -11,6 +14,9 @@ export default function Screen4Step3({ sendAdminMessage }: BaseProps) {
   const n = gameStateRef.current.state4.key.numerator;
   const a = gameStateRef.current.state4.key.denominator_1;
   const b = gameStateRef.current.state4.key.denominator_2;
+  const denominator = a * b;
+  const [showDialog, setShowDialog] = useState({ part1: false, part2: false });
+  const numerator = n;
 
   const [hoveredKey, setHoveredKey] = useState<number | null>(null);
   const [clickedKeys, setClickedKeys] = useState<Set<number>>(new Set());
@@ -21,7 +27,7 @@ export default function Screen4Step3({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      if(narration.Screen1Step3Message1.send) {
+      if (narration.Screen1Step3Message1.send) {
         sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content, () => {
         });
       }
@@ -32,19 +38,20 @@ export default function Screen4Step3({ sendAdminMessage }: BaseProps) {
     if (isCorrectKeyClicked || clickedKeys.has(2)) return;
     setClickedKeys(prev => new Set([...prev, 2]));
     setIsCorrectKeyClicked(true);
+    sounds.correct();
 
-    if(narration.Screen1Step3Message3.send) {
+    if (narration.Screen1Step3Message3.send) {
       sendAdminMessage(narration.Screen1Step3Message3.role, narration.Screen1Step3Message3.content, () => {
         goToStep('fourth', setGameStateRef, 4);
       });
-    } 
-  } 
+    }
+  }
 
   function handleIncorrectKey(keyIndex: number) {
     if (isCorrectKeyClicked || clickedKeys.has(keyIndex)) return;
     setClickedKeys(prev => new Set([...prev, keyIndex]));
-
-    if(narration.Screen1Step3Message2.send) {
+    sounds.incorrect();
+    if (narration.Screen1Step3Message2.send) {
       sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content);
     }
   }
@@ -53,20 +60,48 @@ export default function Screen4Step3({ sendAdminMessage }: BaseProps) {
     const baseClasses = 'px-[2vh] transition-all duration-200 relative';
     const isClicked = clickedKeys.has(keyIndex);
     const isCorrect = keyIndex === 2;
-    
+
     if (isCorrectKeyClicked) {
       return `${baseClasses} ${isCorrect ? 'opacity-100' : 'opacity-30 pointer-events-none'}`;
     }
-    
+
     if (isClicked) {
       return `${baseClasses} ${isCorrect ? 'opacity-100' : 'opacity-20 pointer-events-none'}`;
     }
-    
+
     return `${baseClasses} ${hoveredKey === null || hoveredKey === keyIndex ? 'opacity-100 hover:scale-[1.1]' : 'opacity-30'}`;
   };
 
   return (
     <div className="h-full overflow-hidden flex flex-col justify-start items-center" style={{ backgroundImage: `url(${images.bgSmall})`, backgroundSize: '100% 100%' }}>
+      <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%' }} className='hover:cursor-pointer hover:scale-[1.1] z-20 transition-all duration-300 absolute right-[3vh] select-none top-[3vh] text-[4vh] w-[7vh] h-[6.5vh] pb-[0.7vh] flex justify-center items-center text-[#8A1900]'
+        onClick={() => setShowDialog({ ...showDialog, part1: true })}>
+        ?
+      </div>
+
+      {showDialog.part1 && <div className='inset-0 absolute z-40'>
+        <DialogBox1
+          cross={true}
+          numerator={numerator}
+          denominator={denominator}
+          sendAdminMessage={sendAdminMessage}
+          available={showDialog.part1}
+          onCross={() => { setShowDialog({ part1: false, part2: false }) }}
+          onNext={() => { setShowDialog({ part1: false, part2: true }) }} />
+      </div>}
+
+      {showDialog.part2 && <div className='inset-0 absolute z-40'>
+        <DialogBox2
+          cross={true}
+          numerator={numerator}
+          denominator={denominator}
+          sendAdminMessage={sendAdminMessage}
+          onBack={() => { setShowDialog({ part1: true, part2: false }) }}
+          available={showDialog.part2}
+          onCross={() => { setShowDialog({ part1: false, part2: false }) }}
+          startfuntion={() => { setShowDialog({ part1: false, part2: false }) }} />
+      </div>}
+
 
       <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
         className='w-[17vw] h-[13vh] flex justify-center items-center gap-[1vh] pb-[2vh] mt-[2vw]'>
