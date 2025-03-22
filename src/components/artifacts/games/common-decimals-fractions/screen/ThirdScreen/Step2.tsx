@@ -20,7 +20,7 @@ export default function Screen3Step2({ sendAdminMessage }: BaseProps) {
     <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
       {true &&<div className='inset-0 absolute z-10'>
-        <DialogBox2 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onBack={() => {goToStep('third', setGameStateRef, 1)}} startfuntion={() => {goToStep('third', setGameStateRef, 3)}}/>
+        <DialogBox2 cross={true} onCross={() => {goToStep('third', setGameStateRef, 3)}} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onBack={() => {goToStep('third', setGameStateRef, 1)}} startfuntion={() => {goToStep('third', setGameStateRef, 3)}}/>
       </div>}
 
       <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
