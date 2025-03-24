@@ -58,7 +58,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step5Message1: {
     role: "agent",
-    content: "It fits! And look it left a glowing pattern behind!",
+    content: "The key fits, and it left a glowing pattern behind.",
     send: true
   },
   Screen1Step6Message1: {
@@ -96,6 +96,16 @@ export const narrations: { [key: string]: Message } = {
     content: "You did it! The decimal value for the fraction ${n}/${d} is ${decimal}.",
     send: true
   },
+  Screen2Step0Message1: {
+    role: "agent",
+    content: "A new chest awaits, click on the map to get started.",
+    send: true
+  },
+  Screen3Step0Message1: {
+    role: "agent",
+    content: "A new chest awaits, click on the map to get started.",
+    send: true
+  },
   Screen3Step5Message1: {
     role: "agent",
     content: "Hmm... This key doesn't seem to fit!",
@@ -125,5 +135,15 @@ export const narrations: { [key: string]: Message } = {
     role: "admin",
     content: "User has entered an incorrect decimal value for the fraction ${n} / ${d}. The correct decimal is ${decimal}. Guide them by asking: 'Think of division—numerator divided by denominator. What do you get?'",
     send: true
-  }
+  },
+  Screen4Step0Message1: {
+    role: "agent",
+    content: "A new chest awaits, click on the map to get started.",
+    send: true
+  },
+  Screen4Step3Message1: {
+    role: "agent",
+    content: "Should we split the lock to 100 pieces or place it over 10?",
+    send: true
+  },
 };

@@ -23,8 +23,8 @@ export default function Screen4Step0({ sendAdminMessage }: BaseProps) {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
       setAnimate(true);
-      if (narration.Screen1Step0Message1.send) {
-        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
+      if (narration.Screen4Step0Message1.send) {
+        sendAdminMessage(narration.Screen4Step0Message1.role, narration.Screen4Step0Message1.content, () => {
         });
       }
     }

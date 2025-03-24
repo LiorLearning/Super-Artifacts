@@ -22,8 +22,8 @@ export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
       setAnimate(true);
-      if (narration.Screen1Step0Message1.send) {
-        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content);
+      if (narration.Screen2Step0Message1.send) {
+        sendAdminMessage(narration.Screen2Step0Message1.role, narration.Screen2Step0Message1.content);
       }
     }
   }, []);
