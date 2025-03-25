@@ -3,6 +3,9 @@ import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { useEffect, useRef, useState } from 'react';
 import { goToStep } from '../../utils/helper';
+import { sounds } from '../../utils/sound';
+import DialogBox1 from '../../components/dialogbox1';
+import DialogBox2 from '../../components/dialogbox2';
 
 export default function Screen3Step5({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -28,6 +31,10 @@ export default function Screen3Step5({ sendAdminMessage }: BaseProps) {
   const [onHammer, setOnHammer] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
 
+  const [showDialog, setShowDialog] = useState({ part1: false, part2: false });
+  const numerator = n;
+  const denominator = a * b;
+
   // Update cursor position
   useEffect(() => {
     const updateCursor = (e: any) => {
@@ -41,14 +48,43 @@ export default function Screen3Step5({ sendAdminMessage }: BaseProps) {
 
   useEffect(() => {
     if (onHammer) {
+      sounds.break();
       setTimeout(() => {
         goToStep('third', setGameStateRef, 7);
-      }, 2000);
+      }, 3000);
     }
   }, [onHammer]);
 
   return (
     <div className="mx-auto h-full overflow-hidden " style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
+
+      <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%' }} className='hover:cursor-pointer hover:scale-[1.1] z-20 transition-all duration-300 absolute right-[3vh] select-none top-[3vh] text-[4vh] w-[7vh] h-[6.5vh] pb-[0.7vh] flex justify-center items-center text-[#8A1900]'
+        onClick={() => setShowDialog({ ...showDialog, part1: true })}>
+        ?
+      </div>
+
+      {showDialog.part1 && <div className='inset-0 absolute z-40'>
+        <DialogBox1
+          cross={true}
+          numerator={numerator}
+          denominator={denominator}
+          sendAdminMessage={sendAdminMessage}
+          available={showDialog.part1}
+          onCross={() => { setShowDialog({ part1: false, part2: false }) }}
+          onNext={() => { setShowDialog({ part1: false, part2: true }) }} />
+      </div>}
+                            
+      {showDialog.part2 && <div className='inset-0 absolute z-40'>
+        <DialogBox2
+          cross={true}
+          numerator={numerator}
+          denominator={denominator}
+          sendAdminMessage={sendAdminMessage}
+          onBack={() => { setShowDialog({ part1: true, part2: false }) }}
+          available={showDialog.part2}
+          onCross={() => { setShowDialog({ part1: false, part2: false }) }}
+          startfuntion={() => { setShowDialog({ part1: false, part2: false }) }} />
+      </div>}
 
       <img
         src={images.hammer}

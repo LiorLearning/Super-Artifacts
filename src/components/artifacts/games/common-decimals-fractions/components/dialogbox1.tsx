@@ -9,20 +9,23 @@ interface DialogBox1Props extends BaseProps  {
   numerator: number;
   denominator: number;
   onNext?: () => void;
+  available?: boolean;
+  onCross?: () => void;
 }
 
-export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage, onNext }: DialogBox1Props) {
+export default function DialogBox1({ cross, numerator, denominator, sendAdminMessage, onNext, onCross }: DialogBox1Props) {
 
   const hasGameStartedRef = useRef(false);
   const {gameStateRef, setGameStateRef} = useGameState(); 
   const narration = useNarrations();
   
+  const [showNextButton, setShowNextButton] = useState(false);
   const [transition, setTransition] = useState({
     part1: false,
     part2: false,
   });
   useEffect(() => {
-    if (!hasGameStartedRef.current) {
+    if (!hasGameStartedRef.current && !cross) {
       hasGameStartedRef.current = true;
       setTimeout(() => {
         setTransition((prev) => ({
@@ -37,18 +40,35 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
             part2: true,
           }));
           if(narration.Screen1Step1Message2.send){
-            sendAdminMessage(narration.Screen1Step1Message2.role, narration.Screen1Step1Message2.content);
+            sendAdminMessage(narration.Screen1Step1Message2.role, narration.Screen1Step1Message2.content, () => {
+              setShowNextButton(true);
+            });
           }
         });
       }
     }
   }, []);
 
-
+  useEffect(() => {
+    if (cross) {
+      setTransition(prev => ({
+        part1: true,
+        part2: true,
+      }));
+      setShowNextButton(true);
+    }
+  }, [cross]);
 
   return (
     <div className='fixed inset-0 bg-black/50 z-50 flex items-center justify-center right-0 ml-[25.5%] w-[75%]'>
-      <div className={`bg-[#4d2c00] border-[1vh] rounded-[5vh] flex flex-col items-center w-[85%] p-[3vh] text-white justify-center`}>
+      <div className={`bg-[#4d2c00] relative border-[1vh] rounded-[5vh] flex flex-col items-center w-[85%] p-[3vh] text-white justify-center`}>
+
+        {cross && <div className='absolute top-[1vw] right-[2vw] text-[2vw] z-50 hover:scale-[1.2] transition-all duration-300 cursor-pointer'
+          onClick={() => {
+            onCross?.();
+          }}>X</div>}
+
+
         <div className={`flex items-center text-[#8A1900] justify-center h-[10vh] text-[2.4vh] w-[50vh] pb-[1vh] pl-[2vh]`}
           style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%' }}>
           FIND EQUIVALENT FRACTION
@@ -91,9 +111,11 @@ export default function DialogBox1({ cross, numerator, denominator, sendAdminMes
           </div>
         </div>
 
-        <button className={`bg-[#ffd700] border-[0.2vh] border-black px-[3.5vh] leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300`}
+        <button className={`bg-[#ffd700] border-[0.2vh] border-black px-[3.5vh] leading-none py-[1vh] rounded-[3vh] text-black text-[2.4vh] shadow-[-0.4vh_0.4vh_0vh_0vh_#b07600] hover:shadow-[-0.6vh_0.6vh_0vh_0vh_#b07600] hover:translate-x-[-0.2vh] transition-all hover:bg-[#ffe555] duration-300 ${showNextButton  ? 'opacity-100' : 'opacity-50'}`}
           onClick={() => {
-            onNext?.();
+            if(showNextButton) {
+              onNext?.();
+            }
           }}>
           {'NEXT >>'}
         </button>

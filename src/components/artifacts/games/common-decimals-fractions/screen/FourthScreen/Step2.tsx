@@ -8,19 +8,19 @@ import { images } from '../../utils/image';
 export default function Screen4Step2({ sendAdminMessage }: BaseProps) {
 
   const hasGameStartedRef = useRef(false);
-  const { gameStateRef, setGameStateRef } = useGameState();
+  const {gameStateRef, setGameStateRef} = useGameState();
   const numerator = gameStateRef.current.state4.key.numerator;
-  const denominator = gameStateRef.current.state4.key.denominator_1 * gameStateRef.current.state4.key.denominator_2;
-
-
+  const denominator = gameStateRef.current.state4.key.denominator_1 * gameStateRef.current.state4.key.denominator_2;  
+  
+  
   const decimalClassName = 'w-[4vh] h-[4vh] py-[0.4vh]  text-[3vh] leading-none text-center bg-white outline-none border-[0.2vh] border-[#9c9b9b] rounded-md'
 
 
   return (
     <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      {true && <div className='inset-0 absolute z-10'>
-        <DialogBox2 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onBack={() => { goToStep('fourth', setGameStateRef, 1) }} startfuntion={() => { goToStep('fourth', setGameStateRef, 3) }} />
+      {true &&<div className='inset-0 absolute z-10'>
+        <DialogBox2 cross={true} onCross={() => {goToStep('fourth', setGameStateRef, 3)}} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onBack={() => {goToStep('fourth', setGameStateRef, 1)}} startfuntion={() => {goToStep('fourth', setGameStateRef, 3)}}/>
       </div>}
 
       <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>

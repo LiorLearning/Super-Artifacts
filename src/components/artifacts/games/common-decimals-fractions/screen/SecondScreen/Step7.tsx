@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import { images } from '../../utils/image';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
-import { formatMessage } from '../../utils/helper';
+import { formatMessage, goToScreen } from '../../utils/helper';
+import { images } from '../../utils/image';
+import { sounds } from '../../utils/sound';
 
 export default function Screen2Step7({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -19,8 +20,12 @@ export default function Screen2Step7({ sendAdminMessage }: BaseProps) {
   const handleLeverClick = () => {
     if (leverState === "up") {
       setLeverState("down");
+      sounds.chestopen();
       if(narration.Screen1Step7Message2.send){
         sendAdminMessage(narration.Screen1Step7Message2.role, formatMessage(narration.Screen1Step7Message2.content, {n, d: a*b, decimal: ((n / (a*b)))}));
+        setTimeout(() => {
+          goToScreen('third', setGameStateRef);
+        }, 6000);
       }
     } else {
       setLeverState("up");
@@ -39,9 +44,9 @@ export default function Screen2Step7({ sendAdminMessage }: BaseProps) {
   }, []);
 
   return (
-    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      <div className='min-h-screen min-w-full pr-[5vw] translate-y-[15vh] flex flex-col justify-center items-center'>
+      <div className='h-full min-w-full pr-[5vw] translate-y-[15vh] flex flex-col justify-center items-center'>
         
         <img src={images.chest}
           className={`absolute scale-[1.2] z-10 w-[83vh] h-auto transition-opacity duration-500 ${leverState === 'up' ? 'opacity-100' : 'opacity-0'}`}
@@ -91,7 +96,7 @@ export default function Screen2Step7({ sendAdminMessage }: BaseProps) {
           <div className='bg-[#ffdc3e] shadow-[#c98600] shadow-[-0.15vw_0.15vw_0px_0px_rgba(0,0,0)] p-[1vh] w-[5.5vh]  text-center rounded-[0.6vw] border border-black leading-none'>10</div>
         </div>
 
-        <img className={`absolute  translate-x-[27.2vw] w-[5vw] h-[6vh] transition-all duration-500 ${leverState === 'down' ? 'opacity-100 translate-y-[15vh]' : 'opacity-0 translate-y-[10vh]'}`} src={images.coin} alt="coin" />
+        <img className={`absolute  translate-x-[27.2vw] w-[5vw] h-[6vh] transition-all duration-500 ${leverState === 'down' ? 'opacity-100 translate-y-[14vh]' : 'opacity-0 translate-y-[10vh]'}`} src={images.coin} alt="coin" />
 
         <div className="absolute z-20 cursor-pointer w-[15vh] h-[20vh] -translate-y-[8vh]  translate-x-[45vh]"
           onClick={handleLeverClick}>

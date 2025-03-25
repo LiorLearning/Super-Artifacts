@@ -1,14 +1,11 @@
 import { BaseProps } from '../../utils/types';
-import { useRef, useEffect } from 'react';
 import { useGameState } from '../../state-utils';
 import DialogBox2 from '../../components/dialogbox2';
 import { goToStep } from '../../utils/helper';
 import { images } from '../../utils/image';
 
-
 export default function Screen2Step2({ sendAdminMessage }: BaseProps) {
 
-  const hasGameStartedRef = useRef(false);
   const {gameStateRef, setGameStateRef} = useGameState();
   const numerator = gameStateRef.current.state2.key.numerator;
   const denominator = gameStateRef.current.state2.key.denominator_1 * gameStateRef.current.state2.key.denominator_2;  
@@ -21,7 +18,7 @@ export default function Screen2Step2({ sendAdminMessage }: BaseProps) {
     <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
       {true &&<div className='inset-0 absolute z-10'>
-        <DialogBox2 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onBack={() => {goToStep('second', setGameStateRef, 1)}} startfuntion={() => {goToStep('second', setGameStateRef, 3)}}/>
+        <DialogBox2 cross={true} numerator={numerator} denominator={denominator} sendAdminMessage={sendAdminMessage} onCross={() => {goToStep('second', setGameStateRef, 3)}} onBack={() => {goToStep('second', setGameStateRef, 1)}} startfuntion={() => {goToStep('second', setGameStateRef, 3)}}/>
       </div>}
 
       <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>

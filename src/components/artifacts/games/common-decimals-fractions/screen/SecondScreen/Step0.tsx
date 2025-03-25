@@ -10,6 +10,7 @@ export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
+  const [animate, setAnimate] = useState(false);
 
   const n = gameStateRef.current.state2.key.numerator;
   const a = gameStateRef.current.state2.key.denominator_1;
@@ -20,19 +21,23 @@ export default function Screen2Step0({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      if(narration.Screen1Step0Message1.send){
-        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-          goToStep('second', setGameStateRef, 1)
-        });
+      setAnimate(true);
+      if (narration.Screen2Step0Message1.send) {
+        sendAdminMessage(narration.Screen2Step0Message1.role, narration.Screen2Step0Message1.content);
       }
     }
   }, []);
 
 
   return (
-    <div className="mx-auto max-h-screen overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
+    <div className="mx-auto h-full overflow-hidden" style={{ backgroundImage: `url(${images.bgBig})`, backgroundSize: '100% 100%' }}>
 
-      <div className='min-h-screen min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
+      <div style={{ backgroundImage: `url(${images.downBanner})`, backgroundSize: '100% 100%' }} className={`hover:cursor-pointer hover:scale-[1.1] ${animate ? 'animate-[bounce_1s_ease-in-out_infinite]' : ''} transition-all absolute right-[3vh] select-none top-[3vh] text-[4vh] w-[7vh] h-[6.5vh] pb-[0.7vh] flex justify-center items-center text-[#8A1900]`}
+        onClick={() => goToStep('second', setGameStateRef, 1)}>
+        ?
+      </div>
+
+      <div className='h-full min-w-full pr-[5vw] translate-y-[10vh] flex flex-col justify-center items-center'>
         <img src={images.chest}
           className='absolute scale-[1.2] z-10 w-[83vh] h-auto'
           alt="chest"

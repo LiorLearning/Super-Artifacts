@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRef } from 'react';
 import FirstScreen from './screen/FirstScreen/first';
 import SecondScreen from './screen/SecondScreen/second';
@@ -6,6 +6,8 @@ import ThirdScreen from './screen/ThirdScreen/third';
 import FourthScreen from './screen/FourthScreen/fourth';
 import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
+import { LoadingAssets } from './utils/loadingassets';
+import { preloadAssets } from './utils/preloader';
 
 
 interface GameProps {
@@ -22,6 +24,17 @@ export default function Game({sendAdminMessage}: GameProps) {
   
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Start preloading assets
+    function onComplete() {
+      setIsLoading(false);
+    }
+
+    preloadAssets({ onComplete });
+  }, []);
+
   useEffect(() => {
     if (bottomRef.current) {
       bottomRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -31,19 +44,18 @@ export default function Game({sendAdminMessage}: GameProps) {
   return (
     <div className="mx-auto h-full game font-patrick">
       <div ref={bottomRef} style={{ height: 0 }} />
+
       <DevHelper />
+
       {/* Game screens */}
-      {screen === 'first' && <FirstScreen sendAdminMessage={sendAdminMessage} />}
-      {screen === 'second' && <SecondScreen sendAdminMessage={sendAdminMessage} />}
-      {screen === 'third' && <ThirdScreen sendAdminMessage={sendAdminMessage} />}
-      {screen === 'fourth' && <FourthScreen sendAdminMessage={sendAdminMessage} />}
+      {isLoading && <LoadingAssets/>}
+      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
+      {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessage} />}
       
       {/* Select font */}
       <style jsx global>{`
-          @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
-          .font-jersey {
-            font-family: 'Jersey 25', cursive;
-          }
           @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
           .font-patrick {
             font-family: "Patrick Hand", cursive;
