@@ -51,4 +51,9 @@ export const narrations: { [key: string]: Message } = {
     content: "There they go, ${a} groups of ${b} was the correct way to fairly distribute the penguins",
     send: true
   },
+  Screen1Step3Message1: {
+    role: "agent",
+    content: "Want to play again? or do you want to go to the next level?",
+    send: true
+  },
 };

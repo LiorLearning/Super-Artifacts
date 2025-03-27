@@ -172,13 +172,13 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
         <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
           <div className='flex items-center justify-center gap-[3vw] '>
             {Array.from({length: totalSmallIceBlocks === 2 ? 2 : Math.floor(totalSmallIceBlocks / 2)}).map((_, index) => (
-              <div key={`top-${index}`} style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[12vw] h-[14vh]'>
+              <div key={`top-${index}`} style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[15vw] h-[14vh]'>
               </div>
             ))}
           </div>
           {totalSmallIceBlocks > 2 && <div className='flex items-center justify-center gap-[3vw]'>
             {Array.from({length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2)}).map((_, index) => (
-              <div style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[12vw] h-[14vh]'>
+              <div style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[15vw] h-[14vh]'>
               </div>
             ))}
           </div>}
