@@ -38,7 +38,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step2Message4: {
     role: "agent",
-    content: "Let's try distributing the penguins equally on the two blocks, so that they are balanced...",
+    content: "Let's try distributing the penguins equally on the ice blocks, so that they are balanced...",
     send: true
   },
   Screen1Step2Message5: {
@@ -48,12 +48,12 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step2Message6: {
     role: "agent",
-    content: "There they go, ${a} groups of ${b} was the correct way to fairly distribute the penguins",
+    content: "There they go, ${a} groups of ${b} was the correct way to fairly distribute the penguins.",
     send: true
   },
   Screen1Step3Message1: {
     role: "agent",
-    content: "Want to play again? or do you want to go to the next level?",
+    content: "Do you want to play again, or do you want to go to the next level?",
     send: true
   },
 };

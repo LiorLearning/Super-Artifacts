@@ -178,7 +178,7 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
           </div>
           {totalSmallIceBlocks > 2 && <div className='flex items-center justify-center gap-[3vw]'>
             {Array.from({length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2)}).map((_, index) => (
-              <div style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[15vw] h-[14vh]'>
+              <div key={`bottom-${index}`} style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[15vw] h-[14vh]'>
               </div>
             ))}
           </div>}
