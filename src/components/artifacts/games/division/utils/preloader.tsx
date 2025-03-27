@@ -25,7 +25,7 @@ export const preloadAssets = ({ onComplete }: PreloaderProps) => {
     const img = new Image();
     img.onload = updateProgress;
     img.onerror = updateProgress; // Count errors as loaded to avoid hanging
-    img.src = url;
+    img.src = url as string;
   });
 
   // Preload sounds
@@ -33,6 +33,6 @@ export const preloadAssets = ({ onComplete }: PreloaderProps) => {
     const audio = new Audio();
     audio.addEventListener('canplaythrough', updateProgress, { once: true });
     audio.addEventListener('error', updateProgress, { once: true });
-    audio.src = url;
+    audio.src = url as string;
   });
 }; 
