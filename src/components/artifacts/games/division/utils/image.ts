@@ -2,7 +2,7 @@ const BASE_URL = 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/imag
 
 export const images = {
   iceberg: `${BASE_URL}/iceberg.png`,
-  smalliceberg: `${BASE_URL}/small-iceberg.png`,
+  smalliceberg: `${BASE_URL}/smalliceberg.png`,
   penguin: `${BASE_URL}/penguin.png`,
   mountain: `${BASE_URL}/mountain.png`,
 

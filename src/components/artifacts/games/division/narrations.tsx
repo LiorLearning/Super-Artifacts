@@ -11,4 +11,9 @@ export const narrations: { [key: string]: Message } = {
     content: "Welcome!",
     send: true
   },
+  Screen1Step1Message1: {
+    role: "agent",
+    content: "Seems like two ice blocks have come floating in front of the penguins, let’s place them on the floes",
+    send: true
+  },
 };
