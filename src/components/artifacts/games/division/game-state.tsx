@@ -34,6 +34,7 @@ export const descriptions: Description[] = [
 interface State1 {
   step: number;
   totalPenguins: number;
+  totalSmallIceBlocks: number;
 }
 
 interface State2 {
@@ -64,7 +65,8 @@ export const initialGameState: GameState = {
   screen: 'first',
   state1: {
     step: 0,
-    totalPenguins: 10
+    totalPenguins: 6,
+    totalSmallIceBlocks: 2
   },
   state2: {
     step: 0,

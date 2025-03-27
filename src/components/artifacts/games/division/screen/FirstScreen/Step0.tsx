@@ -14,7 +14,7 @@ export default function Screen1Step0({ sendAdminMessage, shuffledPenguinPosition
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animate, setAnimate] = useState(false);
-  const totalPenguins = 10;
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state1;
 
   const hasGameStartedRef = useRef(false);
 

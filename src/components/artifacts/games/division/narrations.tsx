@@ -13,7 +13,42 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step1Message1: {
     role: "agent",
-    content: "Seems like two ice blocks have come floating in front of the penguins, let’s place them on the floes",
+    content: "Seems like some ice blocks have come floating in front of the penguins. Let's first create groups of penguins to place on these ice blocks.",
+    send: true
+  },
+  Screen1Step1Message2: {
+    role: "agent",
+    content: "We need to create as many groups as there are ice blocks!",
+    send: true
+  },
+  Screen1Step2Message1: {
+    role: "agent",
+    content: "Now, let's drag the groups of penguins to the ice blocks.",
+    send: true
+  },
+  Screen1Step2Message2: {
+    role: "agent",
+    content: "We need to place penguins on all the ice blocks before we can continue!",
+    send: true
+  },
+  Screen1Step2Message3: {
+    role: "agent",
+    content: "Uh oh... I just realized, the blocks can only hold the penguins in equal numbers, or the heavier one will start tilting...",
+    send: true
+  },
+  Screen1Step2Message4: {
+    role: "agent",
+    content: "Let's try distributing the penguins equally on the two blocks, so that they are balanced...",
+    send: true
+  },
+  Screen1Step2Message5: {
+    role: "agent",
+    content: "Oh! You've left some penguins behind. Try to place all penguins on the ice blocks.",
+    send: true
+  },
+  Screen1Step2Message6: {
+    role: "agent",
+    content: "There they go, ${a} groups of ${b} was the correct way to fairly distribute the penguins",
     send: true
   },
 };
