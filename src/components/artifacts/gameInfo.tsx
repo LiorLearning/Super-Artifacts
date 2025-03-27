@@ -18,12 +18,17 @@ import Multiplying2DigitsBy1DigitWithPartialProducts from './games/multiplying-2
 import Multiplying2DigitsNumbers from './games/multiplying-2-digits-numbers/game'
 import MultiplyingWithAndWithoutRegrouping from './games/multiplying-with-and-without-regrouping/game'
 import Multiplying2DigitsNumbersV2 from './games/multiplying-2-digits-numbers-v2/game'
+import DivisionGame from './games/division/game';
 
+
+import { narrations as divisionNarrations } from './games/division/narrations';
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
 import { narrations as multiplyingWithAndWithoutRegroupingNarrations } from './games/multiplying-with-and-without-regrouping/narrations';
 import { narrations as multiplying2DigitsNumbersV2Narrations } from './games/multiplying-2-digits-numbers-v2/narrations';
 import { narrations as commonDecimalsFractionsNarrations } from './games/common-decimals-fractions/narrations';
 
+
+import { initialGameState as divisionInitialState } from './games/division/game-state';
 import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
 import { initialGameState as multiplying2DigitsNumbersInitialState } from './games/multiplying-2-digits-numbers/game-state';
 import { initialGameState as multiplying2DigitsBy1DigitWithPartialProductsInitialState } from './games/multiplying-2-digits-by-1-digit-with-partial-products/game-state';
@@ -46,6 +51,8 @@ import { initialGameState as commonDecimalsAndFractionsInitialState } from './ga
 import { initialGameState as multiplying2DigitsNumbersV2InitialState } from './games/multiplying-2-digits-numbers-v2/game-state';
 
 
+
+import { GameStateProvider as DivisionGameStateProvider, useGameState as DivisionGameState } from './games/division/state-utils';
 import { GameStateProvider as MultiplyingWithAndWithoutRegroupingGameStateProvider, useGameState as MultiplyingWithAndWithoutRegroupingGameState } from './games/multiplying-with-and-without-regrouping/state-utils'
 import { GameStateProvider as Multiplying2DigitsNumbersGameStateProvider, useGameState as Multiplying2DigitsNumbersGameState } from './games/multiplying-2-digits-numbers/state-utils'
 import { GameStateProvider as Multiplying2DigitsBy1DigitWithPartialProductsGameStateProvider, useGameState as Multiplying2DigitsBy1DigitWithPartialProductsGameState } from './games/multiplying-2-digits-by-1-digit-with-partial-products/state-utils'
@@ -205,5 +212,12 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: Multiplying2DigitsNumbersV2GameStateProvider,
     initialGameState: multiplying2DigitsNumbersV2InitialState,
     narrations: multiplying2DigitsNumbersV2Narrations
+  },
+  'division': {
+    game: DivisionGame,
+    useState: DivisionGameState,
+    provider: DivisionGameStateProvider,
+    initialGameState: divisionInitialState,
+    narrations: divisionNarrations
   }
 };

@@ -1,0 +1,86 @@
+export type GameScreen = 'first' | 'second' | 'third' | 'fourth';
+
+interface Description {
+  title: GameScreen;
+  oneliner: string;
+  description: string;
+}
+
+
+
+export const descriptions: Description[] = [
+  {
+    title: 'first',
+    oneliner: 'Division',
+    description: ''
+  },
+  {
+    title: 'second',
+    oneliner: 'Division',
+    description: ''
+  },
+  {
+    title: 'third',
+    oneliner: 'Division',
+    description: ''
+  },
+  {
+    title: 'fourth',
+    oneliner: 'Division',
+    description: ''
+  }
+]
+
+interface State1 {
+  step: number;
+  totalPenguins: number;
+  totalSmallIceBlocks: number;
+}
+
+interface State2 {
+  step: number;
+  totalPenguins: number;
+}
+
+interface State3 {
+  step: number;
+  totalPenguins: number;
+}
+
+interface State4 {
+  step: number;
+  totalPenguins: number;
+}
+
+
+export interface GameState {
+  screen: GameScreen;
+  state1: State1;
+  state2: State2;
+  state3: State3;
+  state4: State4;
+}
+
+export const initialGameState: GameState = {
+  screen: 'first',
+  state1: {
+    step: 0,
+    totalPenguins: 6,
+    totalSmallIceBlocks: 2
+  },
+  state2: {
+    step: 0,
+    totalPenguins: 0
+  },
+  state3: {
+    step: 0,
+    totalPenguins: 0
+  },
+  state4: {
+    step: 0,
+    totalPenguins: 0
+  }
+};
+
+
+
