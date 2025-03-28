@@ -40,7 +40,7 @@ export default function Screen2Step1({ sendAdminMessage, shuffledPenguinPosition
       setTimeout(() => {
         setAnimate(true);
       }, 1000);
-      if (narration.Screen2Step1Message1.send && totalPenguins == 18 && totalSmallIceBlocks == 3) {
+      if (narration.Screen2Step1Message1.send) {
         sendAdminMessage(narration.Screen2Step1Message1.role, narration.Screen2Step1Message1.content);
       }
     }

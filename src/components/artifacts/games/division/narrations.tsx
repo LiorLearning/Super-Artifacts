@@ -53,7 +53,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step3Message1: {
     role: "agent",
-    content: "Do you want to play again, or do you want to go to the next level?",
+    content: "Let's move to the next level!",
     send: true
   },
   Screen2Step0Message1: {
@@ -86,4 +86,40 @@ export const narrations: { [key: string]: Message } = {
     content: "You know me, all my games have a mathematical twist. Through this game we are trying to learn the concept of division",
     send: true
   },
+  Screen2Step4Message1: {
+    role: "agent",
+    content: "Let’s recap our last adventure, and try to write it as a division equation.",
+    send: true
+  },
+  Screen2Step4Message2: {
+    role: "agent",
+    content: "I'll ask you some questions and we will see where it fits in the equation",
+    send: true
+  },
+  Screen2Step4Message3: {
+    role: "agent",
+    content: "How many penguins did we have at the start?",
+    send: true
+  },
+  Screen2Step5Message1: {
+    role: "agent",
+    content: "And how  many equal groups we had to create?",
+    send: true
+  },
+  Screen2Step6Message1: {
+    role: "agent",
+    content: "Finally, how many penguins did you place in each block?",
+    send: true
+  },
+  Screen2Step6Message2: {
+    role: "agent",
+    content: "Perfect, so ${a} penguins divided into ${b} blocks, gave us ${c} penguins on each block!",
+    send: true
+  },
+  Screen2Step7Message1: {
+    role: "agent",
+    content: "Do you want to play again, or do you want to go to the next level?",
+    send: true
+  },
+
 };
