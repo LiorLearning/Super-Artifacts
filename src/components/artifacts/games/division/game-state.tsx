@@ -40,6 +40,7 @@ interface State1 {
 interface State2 {
   step: number;
   totalPenguins: number;
+  totalSmallIceBlocks: number;
 }
 
 interface State3 {
@@ -65,12 +66,13 @@ export const initialGameState: GameState = {
   screen: 'first',
   state1: {
     step: 0,
-    totalPenguins: 6,
+    totalPenguins: 10,
     totalSmallIceBlocks: 2
   },
   state2: {
     step: 0,
-    totalPenguins: 0
+    totalPenguins: 18,
+    totalSmallIceBlocks: 3
   },
   state3: {
     step: 0,

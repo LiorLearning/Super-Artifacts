@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRef } from 'react';
 import FirstScreen from './screen/FirstScreen/first';
-// import SecondScreen from './screen/SecondScreen/second';
+import SecondScreen from './screen/SecondScreen/second';
 // import ThirdScreen from './screen/ThirdScreen/third';
 // import FourthScreen from './screen/FourthScreen/fourth';
 import { useGameState } from './state-utils';
@@ -50,6 +50,7 @@ export default function Game({sendAdminMessage}: GameProps) {
       {/* Game screens */}
       {isLoading && <LoadingAssets/>}
       {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
+      {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage}/>}
 
       
       {/* Select font */}
