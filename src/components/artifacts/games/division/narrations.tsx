@@ -56,4 +56,19 @@ export const narrations: { [key: string]: Message } = {
     content: "Do you want to play again, or do you want to go to the next level?",
     send: true
   },
+  Screen2Step0Message1: {
+    role: "agent",
+    content: "Alright, this time we have even more penguins. How many in total?",
+    send: true
+  },
+  Screen2Step0Message2: {
+    role: "agent",
+    content: "Okay, I have placed the total up-top. I think the blocks will be here any minute",
+    send: true
+  },
+  Screen2Step1Message1: {
+    role: "agent",
+    content: "More ice blocks have arrived! Let's group our penguins again to place them equally on these blocks.",
+    send: true
+  },
 };
