@@ -121,5 +121,81 @@ export const narrations: { [key: string]: Message } = {
     content: "Do you want to play again, or do you want to go to the next level?",
     send: true
   },
+  Screen3Step0Message1: {
+    role: "agent",
+    content: "We've got 24 penguins waiting to cross. The ice blocks will be arriving soon.",
+    send: true
+  },
+  Screen3Step1Message1: {
+    role: "agent",
+    content: "Okay, time to predict.",
+    send: true
+  },
+  Screen3Step1Message2: {
+    role: "agent",
+    content: "I've taken your guess! Now let's try it out by grouping the penguins.",
+    send: true
+  },
+  Screen3Step2Message1: {
+    role: "agent",
+    content: "Drag the penguins to the ice blocks to see if you're right.",
+    send: true
+  },
+  Screen3Step3Message1: {
+    role: "agent",
+    content: "Oh you are a savior. The ice blocks are stable. Let’s fill the equation and send the penguins across",
+    send: true
+  },
+  Screen3Step3Message2: {
+    role: "agent",
+    content: "What's the total number of penguins we have?",
+    send: true
+  },
+  Screen3Step3Message3: {
+    role: "agent",
+    content: "And how many groups did we make?",
+    send: true
+  },
+  Screen3Step3Message4: {
+    role: "agent",
+    content: "How many penguins were in each group?",
+    send: true
+  },
+  
+  Screen3Step3Message5: {
+    role: "agent",
+    content: "That's not right. Try using the hint!",
+    send: true
+  },
+  Screen3Step3Message6: {
+    role: "admin",
+    content: "User has entered incorrect answer ${attempt} for the question 'What's the total number of penguins we have?.",
+    send: true
+  },
+  Screen3Step3Message7: {
+    role: "agent",
+    content: "Oops! that's incorrect. Try using the hint!",
+    send: true
+  },
+  Screen3Step3Message8: {
+    role: "admin",
+    content: "User has entered incorrect answer ${attempt} for the question 'What's the total number of ice blocks we have?.' which the user have to divide the total number of penguins by the total number of ice blocks.",
+    send: true
+  },
+  Screen3Step3Message9: {
+    role: "agent",
+    content: "That's not right. Try using the hint!",
+    send: true
+  },
+  Screen3Step3Message10: {
+    role: "admin",
+    content: "User has entered incorrect answer ${attempt} for the question 'How many penguins were in each group?.' which is the result of the division of the total number of penguins by the total number of ice blocks.",
+    send: true
+  },
+
+
+  
+  
+  
 
 };
