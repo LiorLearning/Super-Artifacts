@@ -71,4 +71,19 @@ export const narrations: { [key: string]: Message } = {
     content: "More ice blocks have arrived! Let's group our penguins again to place them equally on these blocks.",
     send: true
   },
+  Screen2Step2Message1: {
+    role: "agent",
+    content: "Now, let's drag the groups of penguins to the ice blocks.",
+    send: true
+  },
+  Screen2Step2Message2: {
+    role: "agent",
+    content: "Perfectly balanced, there they go!",
+    send: true
+  },
+  Screen2Step3Message1: {
+    role: "agent",
+    content: "You know me, all my games have a mathematical twist. Through this game we are trying to learn the concept of division",
+    send: true
+  },
 };

@@ -155,14 +155,14 @@ export default function Screen2Step1({ sendAdminMessage, shuffledPenguinPosition
                   left: currentPositions[index].left,
                   backgroundImage: `url(${images.penguin})`,
                   backgroundSize: '100% 100%',
-                  zIndex: isFirstInGroup ? 10 : 1
+                  zIndex: groupedPenguins.some(group => group.includes(index)) ? (isFirstInGroup ? 10 : 1) : 20
                 }}>
                 {isFirstInGroup && (
                   <div className="absolute top-[-4.5vh] bg-[#2f729c]  text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
                     style={{
                       left: numberLeftPosition,
                       transform: 'translateX(50%)',
-                      zIndex: 20
+                      zIndex: 30
                     }}>
                     {groupedPenguins[groupIndex].length}
                   </div>

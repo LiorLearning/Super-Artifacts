@@ -178,7 +178,7 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
   );
 };
 
-export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen1Step1Props) {
+export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen1Step1Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animateDone, setAnimateDone] = useState(false);
@@ -188,7 +188,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
   const [showDoneButton, setShowDoneButton] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
 
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state1;
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state2;
 
   const hasGameStartedRef = useRef(false);
 
@@ -251,11 +251,11 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
     } else {
       // All conditions met, proceed to next step
       setAnimateDone(true);
-      if (narration.Screen1Step2Message5.send) {
-        sendAdminMessage(narration.Screen1Step2Message5.role, formatMessage(narration.Screen1Step2Message5.content, { a: totalSmallIceBlocks, b: totalPenguins / totalSmallIceBlocks }));
+      if (narration.Screen2Step2Message2.send) {
+        sendAdminMessage(narration.Screen2Step2Message2.role, narration.Screen2Step2Message2.content);
         setTimeout(() => {
-          goToStep('first', setGameStateRef, 3);
-        }, 4000);
+          goToStep('second', setGameStateRef, 3);
+        }, 3000);
       }
     }
   }
@@ -282,7 +282,12 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+      <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+
+      {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
+        <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
+        <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
+      </div>}
 
         {showPopUp && <div className="fixed inset-0 bg-[#2089CA]/60 z-50 flex flex-col items-center justify-center right-0 ml-[25.5%] w-[75%] gap-[5vh]">
           <div className='flex flex-col items-center justify-center gap-[2vh] bg-[#2089ca] border-[0.5vw] border-white rounded-[1vw] p-[2vw] px-[5vw]'>
@@ -347,7 +352,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
         <div className={`mt-[30vh] h-[69%] relative`}>
           <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] transition-all duration-1000 ${animateDone ? 'translate-x-[50%] opacity-0' : 'translate-x-0 opacity-100'}`}>
             <div className='flex items-center justify-center gap-[3vw]'>
-              {Array.from({ length: totalSmallIceBlocks === 2 ? 2 : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
+              {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
                 const isSinking = sinkingGroups.includes(index);
                 return (
                   <div key={`ice-block-container-top-${index}`} className={isSinking ? 'animate-sink' : ''}>
@@ -361,7 +366,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
                 );
               })}
             </div>
-            {totalSmallIceBlocks > 2 && <div className='flex items-center justify-center gap-[3vw]'>
+            {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
               {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
                 const blockIndex = index + Math.floor(totalSmallIceBlocks / 2);
                 const isSinking = sinkingGroups.includes(blockIndex);
