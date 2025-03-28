@@ -65,7 +65,7 @@ export const initialGameState: GameState = {
   screen: 'first',
   state1: {
     step: 0,
-    totalPenguins: 6,
+    totalPenguins: 10,
     totalSmallIceBlocks: 2
   },
   state2: {

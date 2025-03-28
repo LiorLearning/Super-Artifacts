@@ -186,6 +186,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
   const [sinkingGroups, setSinkingGroups] = useState<number[]>([]);
   const [highlightTryAgain, setHighlightTryAgain] = useState(false);
   const [showDoneButton, setShowDoneButton] = useState(true);
+  const [showPopUp, setShowPopUp] = useState(false);
 
   const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state1;
 
@@ -209,7 +210,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
     const allPlacedGroups = Object.values(placedGroups);
 
     console.log(allPlacedGroups);
-    
+
     // Check if all groups have the same number of penguins
     const firstGroupSize = allPlacedGroups[0].length;
     const allGroupsEqual = allPlacedGroups.every(group => group.length === firstGroupSize);
@@ -219,7 +220,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
     const hasUngroupedPenguins = Array.from({ length: totalPenguins })
       .map((_, i) => i)
       .some(index => !allPlacedPenguins.includes(index));
-    
+
     if (!allIceBlocksFilled) {
       // Case 0: Not all ice blocks have penguins
       setHighlightTryAgain(true);
@@ -232,26 +233,26 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
       const unequalGroupIndices = Object.entries(placedGroups)
         .filter(([_, group]) => group.length > minGroupSize)
         .map(([index]) => parseInt(index));
-      
+
       setSinkingGroups(unequalGroupIndices);
-      setHighlightTryAgain(true);
       setShowDoneButton(false);
-      sendAdminMessage('agent', narration.Screen1Step2Message3.content, () => {
-        sendAdminMessage('agent', narration.Screen1Step2Message4.content);
-      });
-      
+      setTimeout(() => {
+        setShowPopUp(true);
+        sendAdminMessage('agent', narration.Screen1Step2Message3.content);
+      }, 3500)
+
     } else if (hasUngroupedPenguins) {
       // Case 2: Equal groups but some penguins left behind
       setHighlightTryAgain(true);
       setShowDoneButton(false);
       setAnimateDone(true);
-      sendAdminMessage('agent', narration.Screen1Step2Message5.content);
+      sendAdminMessage('agent', narration.Screen1Step2Message4.content);
 
     } else {
       // All conditions met, proceed to next step
       setAnimateDone(true);
-      if (narration.Screen1Step2Message6.send) {
-        sendAdminMessage(narration.Screen1Step2Message6.role, formatMessage(narration.Screen1Step2Message6.content, {a: totalSmallIceBlocks, b: totalPenguins / totalSmallIceBlocks}));
+      if (narration.Screen1Step2Message5.send) {
+        sendAdminMessage(narration.Screen1Step2Message5.role, formatMessage(narration.Screen1Step2Message5.content, { a: totalSmallIceBlocks, b: totalPenguins / totalSmallIceBlocks }));
         setTimeout(() => {
           goToStep('first', setGameStateRef, 3);
         }, 4000);
@@ -282,6 +283,23 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+
+        {showPopUp && <div className="fixed inset-0 bg-[#2089CA]/60 z-50 flex flex-col items-center justify-center right-0 ml-[25.5%] w-[75%] gap-[5vh]">
+          <div className='flex flex-col items-center justify-center gap-[2vh] bg-[#2089ca] border-[0.5vw] border-white rounded-[1vw] p-[2vw] px-[5vw]'>
+            <div className='text-[6vh] text-white'>UH.. OH!</div>
+            <div className='text-[2.5vh] text-white w-[30vw] text-center'>Keep the number of penguins on floes equal, to save them from drowning</div>
+
+            <div className='flex justify-center items-center gap-[1vw] py-[3vh]'>
+              <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
+              <div className='text-[8vh] text-white '>=</div>
+              <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
+              <div className='text-[8vh] text-white '>=</div>
+              <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
+            </div>
+            <button onClick={() => {setShowPopUp(false); goToStep('first', setGameStateRef, 1)}} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
+          </div>
+
+        </div>}
 
         <div className='relative top-0'>
           <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
@@ -362,14 +380,14 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
           </div>
 
           <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
-            <button 
-              onClick={handleDoneClick} 
+            <button
+              onClick={handleDoneClick}
               className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${!showDoneButton ? 'opacity-50 cursor-not-allowed hover:scale-100' : ''}`}
               disabled={!showDoneButton}
             >
               DONE
             </button>
-            <button onClick={() => goToStep('first', setGameStateRef, 1)} 
+            <button onClick={() => goToStep('first', setGameStateRef, 1)}
               className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${highlightTryAgain ? 'animate-bounce' : ''}`}
             >
               TRY AGAIN

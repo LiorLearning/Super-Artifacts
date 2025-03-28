@@ -31,22 +31,22 @@ export const narrations: { [key: string]: Message } = {
     content: "We need to place penguins on all the ice blocks before we can continue!",
     send: true
   },
-  Screen1Step2Message3: {
+  Screen1Step2Message9: {
     role: "agent",
     content: "Uh oh... I just realized, the blocks can only hold the penguins in equal numbers, or the heavier one will start tilting...",
     send: true
   },
-  Screen1Step2Message4: {
+  Screen1Step2Message3: {
     role: "agent",
     content: "Let's try distributing the penguins equally on the ice blocks, so that they are balanced...",
     send: true
   },
-  Screen1Step2Message5: {
+  Screen1Step2Message4: {
     role: "agent",
     content: "Oh! You've left some penguins behind. Try to place all penguins on the ice blocks.",
     send: true
   },
-  Screen1Step2Message6: {
+  Screen1Step2Message5: {
     role: "agent",
     content: "There they go, ${a} groups of ${b} was the correct way to fairly distribute the penguins.",
     send: true
