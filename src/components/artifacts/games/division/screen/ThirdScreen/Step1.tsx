@@ -39,6 +39,7 @@ export default function Screen3Step1({ sendAdminMessage, shuffledPenguinPosition
       setCurrentPositions(shuffledPenguinPositions);
       setSelectedPenguins([]);
       setGroupedPenguins([]);
+      setPrediction(0);
 
       setAnimate(true);
 
@@ -164,11 +165,10 @@ export default function Screen3Step1({ sendAdminMessage, shuffledPenguinPosition
                   zIndex: groupedPenguins.some(group => group.includes(index)) ? (isFirstInGroup ? 10 : 1) : 20
                 }}>
                 {isFirstInGroup && (
-                  <div className="absolute top-[-4.5vh] bg-[#2f729c]  text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                  <div className="absolute top-[-4.5vh] bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
                     style={{
                       left: numberLeftPosition,
                       transform: 'translateX(50%)',
-                      zIndex: 30
                     }}>
                     {groupedPenguins[groupIndex].length}
                   </div>

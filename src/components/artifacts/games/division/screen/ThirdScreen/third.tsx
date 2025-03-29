@@ -5,6 +5,8 @@ import Screen3Step0 from './Step0';
 import Screen3Step1 from './Step1';
 import Screen3Step2 from './Step2';
 import Screen3Step3 from './Step3';
+import Screen3Step4 from './Step4';
+import Screen3Step5 from './Step5';
 
 
 
@@ -55,6 +57,7 @@ export default function ThirdScreen({ sendAdminMessage }: BaseProps) {
         setCurrentPositions={setCurrentPositions}
         groupedPenguins={groupedPenguins}
         setGroupedPenguins={setGroupedPenguins}
+        prediction={prediction}
       />
     )
   }
@@ -65,29 +68,16 @@ export default function ThirdScreen({ sendAdminMessage }: BaseProps) {
     )
   }
 
-  // if (gameStateRef.current.state2.step == 4) {
-  //   return (
-  //     <Screen2Step4 sendAdminMessage={sendAdminMessage} shuffledPenguinPositions={shuffledPenguinPositions} />
-  //   )
-  // }
+  if (gameStateRef.current.state3.step == 4) {
+    return (
+      <Screen3Step4 sendAdminMessage={sendAdminMessage} />
+    )
+  }
 
-  // if (gameStateRef.current.state2.step == 5) {
-  //   return (
-  //     <Screen2Step5 sendAdminMessage={sendAdminMessage} shuffledPenguinPositions={shuffledPenguinPositions} />
-  //   )
-  // }
+  if (gameStateRef.current.state3.step == 5) {
+    return (
+      <Screen3Step5 sendAdminMessage={sendAdminMessage} />
+    )
+  }
 
-  // if (gameStateRef.current.state2.step == 6) {
-  //   return (
-  //     <Screen2Step6 sendAdminMessage={sendAdminMessage} shuffledPenguinPositions={shuffledPenguinPositions} />
-  //   )
-  // }
-
-  // if (gameStateRef.current.state2.step == 7) {
-  //   return (
-  //     <Screen2Step7 sendAdminMessage={sendAdminMessage} />
-  //   )
-  // }
-  
-  
 }

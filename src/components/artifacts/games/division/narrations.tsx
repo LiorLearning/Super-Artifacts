@@ -141,6 +141,16 @@ export const narrations: { [key: string]: Message } = {
     content: "Drag the penguins to the ice blocks to see if you're right.",
     send: true
   },
+  Screen3Step2Message2: {
+    role: "agent",
+    content: "Perfectly balanced, there they go!",
+    send: true
+  },
+  Screen3Step2Message3: {
+    role: "agent",
+    content: "Your guess was correct! Perfectly balanced, there they go!",
+    send: true
+  },
   Screen3Step3Message1: {
     role: "agent",
     content: "Oh you are a savior. The ice blocks are stable. Let’s fill the equation and send the penguins across",
@@ -192,10 +202,11 @@ export const narrations: { [key: string]: Message } = {
     content: "User has entered incorrect answer ${attempt} for the question 'How many penguins were in each group?.' which is the result of the division of the total number of penguins by the total number of ice blocks.",
     send: true
   },
+  Screen3Step4Message1: {
+    role: "agent",
+    content: "Can you tell me how to read this equation?",
+    send: true
+  },
 
-
-  
-  
-  
 
 };

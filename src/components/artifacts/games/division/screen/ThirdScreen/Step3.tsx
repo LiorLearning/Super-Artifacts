@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
-import { formatMessage, goToStep } from '../../utils/helper';
+import { formatMessage, goToScreen, goToStep } from '../../utils/helper';
 import { NewInput } from '@/components/ui/newinput';
 
 
@@ -103,6 +103,9 @@ export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
       }
     } else if (type === 'value3') {
       setCorrect(prev => ({ ...prev, value3: true }));
+      setTimeout(() => {
+        goToStep('third', setGameStateRef, 4);
+      }, 2000);
     }
   }
 

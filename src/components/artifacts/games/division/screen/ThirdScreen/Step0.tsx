@@ -31,9 +31,9 @@ export default function Screen3Step0({ sendAdminMessage, shuffledPenguinPosition
       if (narration.Screen3Step0Message1.send) {
         sendAdminMessage(narration.Screen3Step0Message1.role, narration.Screen3Step0Message1.content);
       }
-      // setTimeout(() => {
-      //   goToStep('third', setGameStateRef, 1);
-      // }, 5000);
+      setTimeout(() => {
+        goToStep('third', setGameStateRef, 1);
+      }, 5000);
     }
   }, []);
 

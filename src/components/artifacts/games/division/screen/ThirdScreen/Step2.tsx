@@ -18,6 +18,7 @@ interface Screen3Step2Props extends BaseProps {
   groupedPenguins: number[][];
   setCurrentPositions: (positions: Array<{ top: string, left: string }>) => void;
   setGroupedPenguins: React.Dispatch<React.SetStateAction<number[][]>>;
+  prediction: number;
 }
 
 interface DraggablePenguinGroupProps {
@@ -178,7 +179,7 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
   );
 };
 
-export default function Screen3Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen3Step2Props) {
+export default function Screen3Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins, prediction }: Screen3Step2Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animateDone, setAnimateDone] = useState(false);
@@ -250,12 +251,24 @@ export default function Screen3Step2({ sendAdminMessage, shuffledPenguinPosition
 
     } else {
       // All conditions met, proceed to next step
-      setAnimateDone(true);
-      if (narration.Screen2Step2Message2.send) {
-        sendAdminMessage(narration.Screen2Step2Message2.role, narration.Screen2Step2Message2.content);
+      if(prediction == totalPenguins / totalSmallIceBlocks) {
         setTimeout(() => {
-          goToStep('second', setGameStateRef, 3);
-        }, 3000);
+          setAnimateDone(true);
+        }, 2000);
+        if (narration.Screen3Step2Message3.send) {
+          sendAdminMessage(narration.Screen3Step2Message3.role, narration.Screen3Step2Message3.content, () => {
+            goToStep('third', setGameStateRef, 3);
+          });
+        }
+      } else {
+        setTimeout(() => {
+          setAnimateDone(true);
+          }, 2000);
+        if (narration.Screen3Step2Message2.send) {
+          sendAdminMessage(narration.Screen3Step2Message2.role, narration.Screen3Step2Message2.content, () => {
+            goToStep('third', setGameStateRef, 3);
+          });
+        }
       }
     }
   }
