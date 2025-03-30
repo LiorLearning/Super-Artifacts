@@ -145,10 +145,10 @@ export default function Screen3Step1({ sendAdminMessage, shuffledPenguinPosition
               const group = groupedPenguins[groupIndex];
               const firstPenguinLeft = parseFloat(currentPositions[group[0]].left);
               const lastPenguinLeft = parseFloat(currentPositions[group[group.length - 1]].left);
-              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2) - firstPenguinLeft}vw`;
+              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}vw`;
             }
 
-            return (
+            return (<>
               <div
                 key={index}
                 onClick={() => handlePenguinClick(index)}
@@ -162,18 +162,21 @@ export default function Screen3Step1({ sendAdminMessage, shuffledPenguinPosition
                   left: currentPositions[index].left,
                   backgroundImage: `url(${images.penguin})`,
                   backgroundSize: '100% 100%',
-                  zIndex: groupedPenguins.some(group => group.includes(index)) ? (isFirstInGroup ? 10 : 1) : 20
+                  zIndex: isFirstInGroup ? 1 : 10
                 }}>
+              </div>
                 {isFirstInGroup && (
-                  <div className="absolute top-[-4.5vh] bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                  <div className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
                     style={{
                       left: numberLeftPosition,
+                      top: parseFloat(currentPositions[index].top) - 5 + 'vh',
                       transform: 'translateX(50%)',
+                      zIndex: 20
                     }}>
-                    {groupedPenguins[groupIndex].length}
-                  </div>
-                )}
-              </div>
+                  {groupedPenguins[groupIndex].length}
+                </div>
+              )}
+            </>
             );
           }
           return null;

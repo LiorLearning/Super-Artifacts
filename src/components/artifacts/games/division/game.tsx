@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import FirstScreen from './screen/FirstScreen/first';
 import SecondScreen from './screen/SecondScreen/second';
 import ThirdScreen from './screen/ThirdScreen/third';
-// import FourthScreen from './screen/FourthScreen/fourth';
+import FourthScreen from './screen/FourthScreen/fourth';
 import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
 import { LoadingAssets } from './utils/loadingassets';
@@ -52,7 +52,8 @@ export default function Game({sendAdminMessage}: GameProps) {
       {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage}/>}
-      
+      {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessage}/>}
+
       {/* Select font */}
       <style jsx global>{`
           @import url('https://fonts.googleapis.com/css2?family=Jaro:opsz@6..72&display=swap');

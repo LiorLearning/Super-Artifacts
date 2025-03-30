@@ -207,6 +207,16 @@ export const narrations: { [key: string]: Message } = {
     content: "Can you tell me how to read this equation?",
     send: true
   },
+  Screen4Step0Message1: {
+    role: "agent",
+    content: "Group and Drag animation",
+    send: true
+  },
+  Screen4Step1Message1: {
+    role: "agent",
+    content: "Can you help group the penguins on the blocks?",
+    send: true
+  },
 
 
 };
