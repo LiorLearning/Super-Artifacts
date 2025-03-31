@@ -181,7 +181,6 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
 export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen1Step1Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
-  const [animateDone, setAnimateDone] = useState(false);
   const [placedGroups, setPlacedGroups] = useState<{ [key: number]: number[] }>({});
   const [sinkingGroups, setSinkingGroups] = useState<number[]>([]);
   const [highlightTryAgain, setHighlightTryAgain] = useState(false);
@@ -209,17 +208,13 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
     // Get all groups placed on ice blocks
     const allPlacedGroups = Object.values(placedGroups);
 
-    console.log(allPlacedGroups);
 
     // Check if all groups have the same number of penguins
     const firstGroupSize = allPlacedGroups[0].length;
     const allGroupsEqual = allPlacedGroups.every(group => group.length === firstGroupSize);
 
-    // Check if there are any ungrouped penguins
+    // Total penguins placed on ice blocks
     const allPlacedPenguins = allPlacedGroups.flat();
-    const hasUngroupedPenguins = Array.from({ length: totalPenguins })
-      .map((_, i) => i)
-      .some(index => !allPlacedPenguins.includes(index));
 
     if (!allIceBlocksFilled) {
       // Case 0: Not all ice blocks have penguins
@@ -242,14 +237,11 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
 
     } else {
       // All conditions met, proceed to next step
-      setTimeout(() => {
-        setAnimateDone(true);
-      }, 2000)
 
       if (narration.Screen4Step2Message2.send) {
         sendAdminMessage(narration.Screen4Step2Message2.role, formatMessage(narration.Screen4Step2Message2.content, { a: totalPenguins - allPlacedPenguins.length }));
         setTimeout(() => {
-          // goToStep('fourth', setGameStateRef, 3);
+          goToStep('fourth', setGameStateRef, 3);
         }, 5000);
       }
     }
@@ -345,7 +337,7 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
         </div>
 
         <div className={`mt-[30vh] h-[69%] relative`}>
-          <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] transition-all duration-1000 ${animateDone ? 'translate-x-[50%] opacity-0' : 'translate-x-0 opacity-100'}`}>
+          <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh]`}>
             <div className='flex items-center justify-center gap-[3vw]'>
               {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
                 const isSinking = sinkingGroups.includes(index);

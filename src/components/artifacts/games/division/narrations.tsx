@@ -227,6 +227,18 @@ export const narrations: { [key: string]: Message } = {
     content: "Wait… something’s off. There is still ${a} penguin with nowhere to go! Hmm.",
     send: true
   },
+  Screen4Step3Message1: {
+    role: "agent",
+    content: "This penguin is a REMAINDER",
+    send: true
+  },
+  Screen4Step3Message2: {
+    role: "agent",
+    content: "But this doesn’t mean you did not divide correctly, you did all you could. Let’s write this in equation form",
+    send: true
+  },
+  
+  
   
   
   

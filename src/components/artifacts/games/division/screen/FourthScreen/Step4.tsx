@@ -6,17 +6,17 @@ import { NewInput } from '@/components/ui/newinput';
 import { goToStep } from '../../utils/helper';
 
 
-interface Screen1Step0Props extends BaseProps {
+interface Screen4Step4Props extends BaseProps {
   shuffledPenguinPositions: Array<{ top: string, left: string }>;
 }
 
-export default function Screen2Step4({ sendAdminMessage, shuffledPenguinPositions }: Screen1Step0Props) {
+export default function Screen4Step4({ sendAdminMessage, shuffledPenguinPositions }: Screen4Step4Props) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animate, setAnimate] = useState(false);
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state2;
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
   const [value, setValue] = useState('');
   const [showQuestion, setShowQuestion] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);

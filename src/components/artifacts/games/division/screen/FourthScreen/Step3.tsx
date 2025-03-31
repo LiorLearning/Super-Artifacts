@@ -5,19 +5,19 @@ import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
 
 
+interface Screen4Step3Props extends BaseProps {
+  groupedPenguins: number[][];
+  currentPositions: { top: string; left: string }[];
+}
 
-export default function Screen2Step3({ sendAdminMessage }: BaseProps) {
+export default function Screen4Step3({ sendAdminMessage, groupedPenguins, currentPositions }: Screen4Step3Props) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animate, setAnimate] = useState(false);
-  const [selectedPenguins, setSelectedPenguins] = useState<number[]>([]);
 
-
-
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state2;
-
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
 
   const hasGameStartedRef = useRef(false);
 
@@ -25,17 +25,24 @@ export default function Screen2Step3({ sendAdminMessage }: BaseProps) {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
-      setTimeout(() => {
-        setAnimate(true);
-      }, 1000);
-      if (narration.Screen2Step3Message1.send) {
-        sendAdminMessage(narration.Screen2Step3Message1.role, narration.Screen2Step3Message1.content);
+
+      if (narration.Screen4Step3Message1.send) {
+        sendAdminMessage(narration.Screen4Step3Message1.role, narration.Screen4Step3Message1.content, () => {
+          sendAdminMessage(narration.Screen4Step3Message2.role, narration.Screen4Step3Message2.content, () => {
+            setAnimate(true);
+            setTimeout(() => {
+              goToStep('fourth', setGameStateRef, 4);
+            }, 1500);
+          });
+        });
       }
-      setTimeout(() => {
-        goToStep('second', setGameStateRef, 4);
-      }, 9000);
+
     }
   }, []);
+
+  const ungroupedPenguins = Array.from({ length: totalPenguins })
+    .map((_, i) => i)
+    .filter(index => !groupedPenguins.some(group => group.includes(index)));
 
 
   return (
@@ -56,15 +63,33 @@ export default function Screen2Step3({ sendAdminMessage }: BaseProps) {
       </div>
 
 
+      <div className='relative top-[15vh]'>
+        {/* Render ungrouped penguins */}
+        {ungroupedPenguins.map((penguinIndex) => (
+          <div
+            key={`penguin-${penguinIndex}`}
+            className="absolute transition-all duration-500 animate-float w-[3vw] h-[8vh]"
+            style={{
+              width: '3vw',
+              height: '8vh',
+              top: currentPositions[penguinIndex].top,
+              left: currentPositions[penguinIndex].left,
+              backgroundImage: `url(${images.penguin})`,
+              backgroundSize: '100% 100%',
+              zIndex: 1
+            }}
+          />
+        ))}
+      </div>
+
+
       <div className={`mt-[30vh] h-[69%] relative`}>
-        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
+        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-[50%] opacity-0' : 'translate-x-0 opacity-100'}`}>
           <div className='flex items-center justify-center gap-[3vw] '>
             {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
               <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-7.5vh]'>
-                  <div className="bg-white text-[#2f729c] px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold z-20">
-                    {totalPenguins / totalSmallIceBlocks}
-                  </div>
+                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
+
                   <div className='flex items-center justify-center space-x-[-1.5vw]'>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
                       <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3vw] h-[8vh]'>
@@ -78,10 +103,8 @@ export default function Screen2Step3({ sendAdminMessage }: BaseProps) {
           {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
               <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-7.5vh]'>
-                  <div className="bg-white text-[#2f729c] px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold z-20">
-                    {totalPenguins / totalSmallIceBlocks}
-                  </div>
+                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
+
                   <div className='flex items-center justify-center space-x-[-1.5vw]'>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
                       <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3vw] h-[8vh]'>
