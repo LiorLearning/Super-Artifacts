@@ -217,6 +217,19 @@ export const narrations: { [key: string]: Message } = {
     content: "Can you help group the penguins on the blocks?",
     send: true
   },
+  Screen4Step2Message1: {
+    role: "agent",
+    content: "Let's drag the penguins groups to the blocks to see if you can help them.",
+    send: true
+  },
+  Screen4Step2Message2: {
+    role: "agent",
+    content: "Wait… something’s off. There is still ${a} penguin with nowhere to go! Hmm.",
+    send: true
+  },
+  
+  
+  
 
 
 };

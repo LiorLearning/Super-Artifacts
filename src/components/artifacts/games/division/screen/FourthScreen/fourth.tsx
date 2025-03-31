@@ -3,6 +3,7 @@ import { useGameState } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import Screen4Step0 from './Step0';
 import Screen4Step1 from './Step1';
+import Screen4Step2 from './Step2';
 
 export default function SecondScreen({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -40,18 +41,18 @@ export default function SecondScreen({ sendAdminMessage }: BaseProps) {
     )
   }
 
-  // if (gameStateRef.current.state2.step == 2) {
-  //   return (
-  //     <Screen2Step2
-  //       sendAdminMessage={sendAdminMessage}
-  //       shuffledPenguinPositions={shuffledPenguinPositions}
-  //       currentPositions={currentPositions}
-  //       setCurrentPositions={setCurrentPositions}
-  //       groupedPenguins={groupedPenguins}
-  //       setGroupedPenguins={setGroupedPenguins}
-  //     />
-  //   )
-  // }
+  if (gameStateRef.current.state4.step == 2) {
+    return (
+      <Screen4Step2
+        sendAdminMessage={sendAdminMessage}
+        shuffledPenguinPositions={shuffledPenguinPositions}
+        currentPositions={currentPositions}
+        setCurrentPositions={setCurrentPositions}
+        groupedPenguins={groupedPenguins}
+        setGroupedPenguins={setGroupedPenguins}
+      />
+    )
+  }
 
   // if (gameStateRef.current.state2.step == 3) {
   //   return (

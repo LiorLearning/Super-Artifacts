@@ -178,17 +178,17 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
   );
 };
 
-export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen1Step1Props) {
+export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen1Step1Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animateDone, setAnimateDone] = useState(false);
   const [placedGroups, setPlacedGroups] = useState<{ [key: number]: number[] }>({});
   const [sinkingGroups, setSinkingGroups] = useState<number[]>([]);
   const [highlightTryAgain, setHighlightTryAgain] = useState(false);
-  const [showDoneButton, setShowDoneButton] = useState(true);
+  const [doneActive, setDoneActive] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
 
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state2;
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
 
   const hasGameStartedRef = useRef(false);
 
@@ -196,8 +196,8 @@ export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPosition
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
-      if (narration.Screen1Step2Message1.send) {
-        sendAdminMessage(narration.Screen1Step2Message1.role, narration.Screen1Step2Message1.content);
+      if (narration.Screen4Step2Message1.send) {
+        sendAdminMessage(narration.Screen4Step2Message1.role, narration.Screen4Step2Message1.content);
       }
     }
   }, []);
@@ -223,8 +223,7 @@ export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPosition
 
     if (!allIceBlocksFilled) {
       // Case 0: Not all ice blocks have penguins
-      setHighlightTryAgain(true);
-      setShowDoneButton(false);
+      setDoneActive(false);
       sendAdminMessage('agent', narration.Screen1Step2Message2.content);
     } else if (!allGroupsEqual) {
       // Case 1: Unequal groups
@@ -235,27 +234,23 @@ export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPosition
         .map(([index]) => parseInt(index));
 
       setSinkingGroups(unequalGroupIndices);
-      setShowDoneButton(false);
+      setDoneActive(false);
       setTimeout(() => {
         setShowPopUp(true);
         sendAdminMessage('agent', narration.Screen1Step2Message3.content);
       }, 3500)
 
-    } else if (hasUngroupedPenguins) {
-      // Case 2: Equal groups but some penguins left behind
-      setHighlightTryAgain(true);
-      setShowDoneButton(false);
-      setAnimateDone(true);
-      sendAdminMessage('agent', narration.Screen1Step2Message4.content);
-
     } else {
       // All conditions met, proceed to next step
-      setAnimateDone(true);
-      if (narration.Screen2Step2Message2.send) {
-        sendAdminMessage(narration.Screen2Step2Message2.role, narration.Screen2Step2Message2.content);
+      setTimeout(() => {
+        setAnimateDone(true);
+      }, 2000)
+
+      if (narration.Screen4Step2Message2.send) {
+        sendAdminMessage(narration.Screen4Step2Message2.role, formatMessage(narration.Screen4Step2Message2.content, { a: totalPenguins - allPlacedPenguins.length }));
         setTimeout(() => {
-          goToStep('second', setGameStateRef, 3);
-        }, 3000);
+          // goToStep('fourth', setGameStateRef, 3);
+        }, 5000);
       }
     }
   }
@@ -301,7 +296,7 @@ export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPosition
               <div className='text-[8vh] text-white '>=</div>
               <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
             </div>
-            <button onClick={() => { setShowPopUp(false); goToStep('second', setGameStateRef, 1) }} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
+            <button onClick={() => { setShowPopUp(false); goToStep('fourth', setGameStateRef, 1) }} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
           </div>
 
         </div>}
@@ -387,12 +382,12 @@ export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPosition
           <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
             <button
               onClick={handleDoneClick}
-              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${!showDoneButton ? 'opacity-50 cursor-not-allowed hover:scale-100' : ''}`}
-              disabled={!showDoneButton}
+              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${Object.keys(placedGroups).length === totalSmallIceBlocks ? '' : 'opacity-50 cursor-not-allowed hover:scale-100'}`}
+              disabled={!doneActive}
             >
               DONE
             </button>
-            <button onClick={() => goToStep('second', setGameStateRef, 1)}
+            <button onClick={() => goToStep('fourth', setGameStateRef, 1)}
               className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${highlightTryAgain ? 'animate-bounce' : ''}`}
             >
               TRY AGAIN

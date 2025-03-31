@@ -108,7 +108,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
       sendAdminMessage('agent', narration.Screen1Step1Message2.content);
       return;
     }
-    // goToStep('fourth', setGameStateRef, 2);
+    goToStep('fourth', setGameStateRef, 2);
   }
 
   return (
@@ -160,7 +160,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
                 }}>
               </div>
                 {isFirstInGroup && (
-                  <div className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                  <div id={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
                     style={{
                       left: numberLeftPosition,
                       top: parseFloat(currentPositions[index].top) - 5 + 'vh',
