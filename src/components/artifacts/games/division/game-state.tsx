@@ -1,12 +1,10 @@
-export type GameScreen = 'first' | 'second' | 'third' | 'fourth';
+export type GameScreen = 'first' | 'second' | 'third' | 'fourth' | 'fifth';
 
 interface Description {
   title: GameScreen;
   oneliner: string;
   description: string;
 }
-
-
 
 export const descriptions: Description[] = [
   {
@@ -26,6 +24,11 @@ export const descriptions: Description[] = [
   },
   {
     title: 'fourth',
+    oneliner: 'Division',
+    description: ''
+  },
+  {
+    title: 'fifth',
     oneliner: 'Division',
     description: ''
   }
@@ -55,6 +58,12 @@ interface State4 {
   totalSmallIceBlocks: number;
 }
 
+interface State5 {
+  step: number;
+  totalPenguins: number;
+  totalSmallIceBlocks: number;
+}
+
 
 export interface GameState {
   screen: GameScreen;
@@ -62,6 +71,7 @@ export interface GameState {
   state2: State2;
   state3: State3;
   state4: State4;
+  state5: State5;
 }
 
 export const initialGameState: GameState = {
@@ -85,6 +95,11 @@ export const initialGameState: GameState = {
     step: 0,
     totalPenguins: 21,
     totalSmallIceBlocks: 5
+  },
+  state5: {
+    step: 0,
+    totalPenguins: 20,
+    totalSmallIceBlocks: 3
   }
 };
 
