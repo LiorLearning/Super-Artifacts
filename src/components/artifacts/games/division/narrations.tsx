@@ -63,7 +63,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen2Step0Message2: {
     role: "agent",
-    content: "Okay, I have placed the total up-top. I think the blocks will be here any minute",
+    content: "Okay, I have placed the total up-top. I think the blocks will be here any minute.",
     send: true
   },
   Screen2Step1Message1: {
@@ -83,7 +83,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen2Step3Message1: {
     role: "agent",
-    content: "You know me, all my games have a mathematical twist. Through this game we are trying to learn the concept of division",
+    content: "You know me, all my games have a mathematical twist. Through this game we are trying to learn the concept of division.",
     send: true
   },
   Screen2Step4Message1: {
@@ -93,7 +93,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen2Step4Message2: {
     role: "agent",
-    content: "I'll ask you some questions and we will see where it fits in the equation",
+    content: "I'll ask you some questions and we will see where it fits in the equation.",
     send: true
   },
   Screen2Step4Message3: {
@@ -153,7 +153,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen3Step3Message1: {
     role: "agent",
-    content: "Oh you are a savior. The ice blocks are stable. Let’s fill the equation and send the penguins across",
+    content: "Oh you are a savior. The ice blocks are stable. Let’s fill the equation and send the penguins across.",
     send: true
   },
   Screen3Step3Message2: {
@@ -209,7 +209,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen4Step0Message1: {
     role: "agent",
-    content: "Group and Drag animation",
+    content: "Group and Drag animation.",
     send: true
   },
   Screen4Step1Message1: {
@@ -229,27 +229,27 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen4Step3Message1: {
     role: "agent",
-    content: "This penguin is a REMAINDER",
+    content: "This penguin is a REMAINDER.",
     send: true
   },
   Screen4Step3Message2: {
     role: "agent",
-    content: "But this doesn’t mean you did not divide correctly, you did all you could. Let’s write this in equation form",
+    content: "But this doesn’t mean you did not divide correctly, you did all you could. Let’s write this in equation form.",
     send: true
   },
   Screen4Step4Message1: {
     role: "agent",
-    content: "But first, let’s try to write our situation in words",
+    content: "But first, let’s try to write our situation in words.",
     send: true
   },
   Screen4Step5Message1: {
     role: "agent",
-    content: "Even if the number isn’t evenly distributed, we can write it in the equation form by adding R which indicates the remainder",
+    content: "Even if the number isn’t evenly distributed, we can write it in the equation form by adding R which indicates the remainder.",
     send: true
   },  
   Screen4Step5Message2: {
     role: "agent",
-    content: "Start filling the boxes, click on help if you are stuck somewhere",
+    content: "Start filling the boxes, click on help if you are stuck somewhere.",
     send: true
   },
   Screen4Step5Message3: {
@@ -257,5 +257,9 @@ export const narrations: { [key: string]: Message } = {
     content: "User has entered incorrect answer ${attempt} for the question 'How many penguins are left out.' which is the result of the division of the total number of penguins by the total number of ice blocks.",
     send: true
   },
-    
+  Screen5Step0Message1: {
+    role: "agent",
+    content: "We've got ${a} penguins waiting to cross. The ice blocks will be arriving soon.",
+    send: true
+  }, 
 };
