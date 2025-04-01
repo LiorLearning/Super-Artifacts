@@ -224,8 +224,7 @@ export default function Screen3Step2({ sendAdminMessage, shuffledPenguinPosition
 
     if (!allIceBlocksFilled) {
       // Case 0: Not all ice blocks have penguins
-      setHighlightTryAgain(true);
-      setShowDoneButton(false);
+
       sendAdminMessage('agent', narration.Screen1Step2Message2.content);
     } else if (!allGroupsEqual) {
       // Case 1: Unequal groups
@@ -263,7 +262,7 @@ export default function Screen3Step2({ sendAdminMessage, shuffledPenguinPosition
       } else {
         setTimeout(() => {
           setAnimateDone(true);
-          }, 2000);
+          }, 3000);
         if (narration.Screen3Step2Message2.send) {
           sendAdminMessage(narration.Screen3Step2Message2.role, narration.Screen3Step2Message2.content, () => {
             goToStep('third', setGameStateRef, 3);
@@ -314,7 +313,7 @@ export default function Screen3Step2({ sendAdminMessage, shuffledPenguinPosition
               <div className='text-[8vh] text-white '>=</div>
               <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
             </div>
-            <button onClick={() => { setShowPopUp(false); goToStep('second', setGameStateRef, 1) }} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
+            <button onClick={() => { setShowPopUp(false); goToStep('third', setGameStateRef, 1) }} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
           </div>
 
         </div>}
@@ -400,12 +399,12 @@ export default function Screen3Step2({ sendAdminMessage, shuffledPenguinPosition
           <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
             <button
               onClick={handleDoneClick}
-              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${!showDoneButton ? 'opacity-50 cursor-not-allowed hover:scale-100' : ''}`}
+              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${Object.keys(placedGroups).length === totalSmallIceBlocks ? '' : 'opacity-50 cursor-not-allowed hover:scale-100'}`}
               disabled={!showDoneButton}
             >
               DONE
             </button>
-            <button onClick={() => goToStep('second', setGameStateRef, 1)}
+            <button onClick={() => goToStep('third', setGameStateRef, 1)}
               className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${highlightTryAgain ? 'animate-bounce' : ''}`}
             >
               TRY AGAIN

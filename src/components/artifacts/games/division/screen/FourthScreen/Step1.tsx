@@ -104,7 +104,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
 
   function handleDoneClick() {
 
-    if (groupedPenguins.length < totalSmallIceBlocks) {
+    if (groupedPenguins.length !== totalSmallIceBlocks) {
       sendAdminMessage('agent', narration.Screen1Step1Message2.content);
       return;
     }
@@ -197,7 +197,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
         <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
           <button onClick={handleGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${selectedPenguins.length < 2 ? 'opacity-50' : ''}`}>GROUP</button>
           <button onClick={handleUnGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length === 0 ? 'opacity-50' : ''}`}>UNGROUP</button>
-          <button onClick={handleDoneClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length < totalSmallIceBlocks ? 'opacity-50' : ''}`}>DONE</button>
+          <button onClick={handleDoneClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length != totalSmallIceBlocks ? 'opacity-50' : ''}`}>DONE</button>
         </div>
 
       </div>
