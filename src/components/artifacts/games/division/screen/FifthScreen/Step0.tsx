@@ -2,21 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
-import { NewInput } from '@/components/ui/newinput';
-import { goToStep } from '../../utils/helper';
+import { formatMessage, goToStep } from '../../utils/helper';
 
-
-interface Screen4Step0Props extends BaseProps {
+interface Screen5Step0Props extends BaseProps {
   shuffledPenguinPositions: Array<{ top: string, left: string }>;
 }
 
-export default function Screen4Step0({ sendAdminMessage, shuffledPenguinPositions }: Screen4Step0Props) {
+export default function Screen5Step0({ sendAdminMessage, shuffledPenguinPositions }: Screen5Step0Props) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animate, setAnimate] = useState(false);
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
+  const { totalPenguins } = gameStateRef.current.state5;
 
 
   const hasGameStartedRef = useRef(false);
@@ -28,11 +26,14 @@ export default function Screen4Step0({ sendAdminMessage, shuffledPenguinPosition
       setTimeout(() => {
         setAnimate(true);
       }, 1000);
-      if (narration.Screen4Step0Message1.send) {
-        sendAdminMessage(narration.Screen4Step0Message1.role, narration.Screen4Step0Message1.content), () => {
-          goToStep('fourth', setGameStateRef, 1);
-        };
+
+      if (narration.Screen5Step0Message1.send) {
+        sendAdminMessage(narration.Screen5Step0Message1.role, formatMessage(narration.Screen5Step0Message1.content, { a: totalPenguins }));
       }
+
+      setTimeout(() => {
+        goToStep('fifth', setGameStateRef, 1);
+      }, 6000);
     }
   }, []);
 

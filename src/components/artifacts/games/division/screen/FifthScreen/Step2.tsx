@@ -11,7 +11,7 @@ const ItemTypes = {
   PENGUIN_GROUP: 'penguinGroup'
 };
 
-interface Screen1Step1Props extends BaseProps {
+interface Screen5Step2Props extends BaseProps {
   //current original penguin positions
   shuffledPenguinPositions: Array<{ top: string, left: string }>;
   currentPositions: Array<{ top: string, left: string }>;
@@ -178,7 +178,7 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
   );
 };
 
-export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen1Step1Props) {
+export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen5Step2Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [placedGroups, setPlacedGroups] = useState<{ [key: number]: number[] }>({});
@@ -187,7 +187,7 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
   const [doneActive, setDoneActive] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
 
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state5;
 
   const hasGameStartedRef = useRef(false);
 
@@ -241,7 +241,7 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
       if (narration.Screen4Step2Message2.send) {
         sendAdminMessage(narration.Screen4Step2Message2.role, formatMessage(narration.Screen4Step2Message2.content, { a: totalPenguins - allPlacedPenguins.length }));
         setTimeout(() => {
-          goToStep('fourth', setGameStateRef, 3);
+          goToStep('fifth', setGameStateRef, 3);
         }, 5000);
       }
     }
@@ -288,7 +288,7 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
               <div className='text-[8vh] text-white '>=</div>
               <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
             </div>
-            <button onClick={() => { setShowPopUp(false); goToStep('fourth', setGameStateRef, 1) }} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
+            <button onClick={() => { setShowPopUp(false); goToStep('fifth', setGameStateRef, 1) }} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
           </div>
 
         </div>}
@@ -379,7 +379,7 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
             >
               DONE
             </button>
-            <button onClick={() => goToStep('fourth', setGameStateRef, 1)}
+            <button onClick={() => goToStep('fifth', setGameStateRef, 1)}
               className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${highlightTryAgain ? 'animate-bounce' : ''}`}
             >
               TRY AGAIN

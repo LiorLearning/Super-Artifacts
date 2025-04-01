@@ -6,12 +6,12 @@ import { goToStep } from '../../utils/helper';
 import { NewInput } from '@/components/ui/newinput';
 
 
-interface Screen4Step4Props extends BaseProps {
+interface Screen5Step4Props extends BaseProps {
   groupedPenguins: number[][];
   currentPositions: { top: string; left: string }[];
 }
 
-export default function Screen4Step4({ sendAdminMessage, groupedPenguins, currentPositions }: Screen4Step4Props) {
+export default function Screen5Step4({ sendAdminMessage, groupedPenguins, currentPositions }: Screen5Step4Props) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -19,7 +19,7 @@ export default function Screen4Step4({ sendAdminMessage, groupedPenguins, curren
   const [animate, setAnimate] = useState(false);
   const [value1, setValue1] = useState('');
   const [value2, setValue2] = useState('');
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state5;
   const [correct, setCorrect] = useState({
     value1: false,
     value2: false
@@ -31,7 +31,9 @@ export default function Screen4Step4({ sendAdminMessage, groupedPenguins, curren
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
     
-      setAnimate(true);
+      setTimeout(() => {
+        setAnimate(true);
+      }, 1000);
       if(narration.Screen4Step4Message1.send){
         sendAdminMessage(narration.Screen4Step4Message1.role, narration.Screen4Step4Message1.content);
       }
@@ -41,7 +43,7 @@ export default function Screen4Step4({ sendAdminMessage, groupedPenguins, curren
   useEffect(() => {
 
     if(correct.value1 && correct.value2){
-      goToStep('fourth', setGameStateRef, 5);
+      goToStep('fifth', setGameStateRef, 5);
     }
 
   }, [correct]);

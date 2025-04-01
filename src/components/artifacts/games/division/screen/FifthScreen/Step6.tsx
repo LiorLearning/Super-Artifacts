@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
-import { goToScreen } from '../../utils/helper';
+import { goToScreen, goToStep } from '../../utils/helper';
 
 
 
 
-export default function Screen4Step6({ sendAdminMessage }: BaseProps) {
+export default function Screen5Step6({ sendAdminMessage }: BaseProps) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -26,23 +26,52 @@ export default function Screen4Step6({ sendAdminMessage }: BaseProps) {
       }
     }
   }, []);
+  function handlePlayAgain() {
+    const totalIceBlocks = Math.floor(Math.random() * 5) + 2; // Random number between 2 and 6
 
+    // Generate a number between 6 and 25 that has a remainder when divided by totalIceBlocks
+    let totalPenguins;
+    do {
+      // Generate a random number between 6 and 25
+      totalPenguins = Math.floor(Math.random() * 20) + 6;
+      // Make sure it has a remainder when divided by totalIceBlocks
+    } while (totalPenguins % totalIceBlocks === 0 || Math.floor(totalPenguins / totalIceBlocks) > 6 || totalPenguins > 25);
+ 
+    // Update the game state with the new values
+    setGameStateRef(prev => ({
+      ...prev,
+      state5: {
+        ...prev.state5,
+        totalPenguins,  
+        totalSmallIceBlocks: totalIceBlocks
+      }
+    }));
+
+    goToStep('fifth', setGameStateRef, 1);
+  }
 
   return (
     <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
 
       <div className="fixed inset-0 bg-[#2089CA]/80 z-50 flex flex-col items-center justify-center right-0 ml-[25.5%] w-[75%] gap-[5vh]">
-        <div className='text-[6vh] text-white'>LEVEL 4 COMPLETE</div>
-          
-          <button 
-            className="bg-white text-[#1C648F] text-[3vh] py-[2vh] w-[15vw] rounded-tl-[1vw] border-[0.2vw] border-[#1C648F] shadow-[0vh_0.8vh_0_0_#3391bb] rounded-br-[1vw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb]"
-            onClick={() => {
-             
-            }}
-          >
-            NEXT LEVEL
-          </button>
+        <div className='text-[6vh] text-white'>LEVEL 3 COMPLETE</div>
+        <button
+          className="bg-white text-[#1C648F] text-[3vh] py-[2vh] w-[15vw] rounded-tl-[1vw] border-[0.2vw] border-[#1C648F] shadow-[0vh_0.8vh_0_0_#3391bb] rounded-br-[1vw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb]"
+          onClick={() => {
+            handlePlayAgain();
+          }}
+        >
+          PLAY AGAIN
+        </button>
+        <button
+          className="bg-white text-[#1C648F] text-[3vh] py-[2vh] w-[15vw] rounded-tl-[1vw] border-[0.2vw] border-[#1C648F] shadow-[0vh_0.8vh_0_0_#3391bb] rounded-br-[1vw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb]"
+          onClick={() => {
+
+          }}
+        >
+          NEXT LEVEL
+        </button>
       </div>
 
       <div className='relative top-0'>
@@ -71,7 +100,7 @@ export default function Screen4Step6({ sendAdminMessage }: BaseProps) {
           animation: float 2.5s ease-in-out infinite;
         }
       `}</style>
-      
+
 
     </div>
   );

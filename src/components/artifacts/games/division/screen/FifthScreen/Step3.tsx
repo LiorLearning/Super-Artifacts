@@ -5,19 +5,19 @@ import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
 
 
-interface Screen4Step3Props extends BaseProps {
+interface Screen5Step3Props extends BaseProps {
   groupedPenguins: number[][];
   currentPositions: { top: string; left: string }[];
 }
 
-export default function Screen4Step3({ sendAdminMessage, groupedPenguins, currentPositions }: Screen4Step3Props) {
+export default function Screen5Step3({ sendAdminMessage, groupedPenguins, currentPositions }: Screen5Step3Props) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animate, setAnimate] = useState(false);
 
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state5;
 
   const hasGameStartedRef = useRef(false);
 
@@ -25,18 +25,27 @@ export default function Screen4Step3({ sendAdminMessage, groupedPenguins, curren
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
-
       if (narration.Screen4Step3Message1.send) {
-        sendAdminMessage(narration.Screen4Step3Message1.role, narration.Screen4Step3Message1.content, () => {
-          sendAdminMessage(narration.Screen4Step3Message2.role, narration.Screen4Step3Message2.content, () => {
-            setAnimate(true);
-            setTimeout(() => {
-              goToStep('fourth', setGameStateRef, 4);
-            }, 1500);
+        if (totalPenguins % totalSmallIceBlocks == 1) {
+          sendAdminMessage(narration.Screen4Step3Message1.role, narration.Screen4Step3Message1.content, () => {
+            sendAdminMessage(narration.Screen4Step3Message2.role, narration.Screen4Step3Message2.content, () => {
+              setAnimate(true);
+              setTimeout(() => {
+                goToStep('fifth', setGameStateRef, 4);
+              }, 1500);
+            });
           });
-        });
+        } else {
+          sendAdminMessage('agent', "These penguins are REMAINDER.", () => {
+            sendAdminMessage(narration.Screen4Step3Message2.role, narration.Screen4Step3Message2.content, () => {
+              setAnimate(true);
+              setTimeout(() => {
+                goToStep('fifth', setGameStateRef, 4);
+              }, 1500);
+            });
+          });
+        }
       }
-
     }
   }, []);
 
@@ -135,8 +144,6 @@ export default function Screen4Step3({ sendAdminMessage, groupedPenguins, curren
           animation: float 2.5s ease-in-out infinite;
         }
       `}</style>
-
-
     </div>
   );
 }

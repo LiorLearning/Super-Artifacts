@@ -6,27 +6,27 @@ import { goToStep } from '../../utils/helper';
 
 
 
-interface Screen4Step1Props extends BaseProps {
+interface Screen5Step1Props extends BaseProps {
   //current original penguin positions
   shuffledPenguinPositions: Array<{ top: string, left: string }>;
   currentPositions: Array<{ top: string, left: string }>;
   groupedPenguins: number[][];
   setCurrentPositions: (positions: Array<{ top: string, left: string }>) => void;
   setGroupedPenguins: React.Dispatch<React.SetStateAction<number[][]>>;
+  setPrediction: (prediction: number) => void;
 }
 
-export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen4Step1Props) {
+export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins, setPrediction }: Screen5Step1Props) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animate, setAnimate] = useState(false);
   const [selectedPenguins, setSelectedPenguins] = useState<number[]>([]);
+  const [showPrediction, setShowPrediction] = useState(false);
+  const [selectedButton, setSelectedButton] = useState<number | null>(null);
 
-
-
-  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state4;
-
+  const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state5;
 
   const hasGameStartedRef = useRef(false);
 
@@ -36,13 +36,19 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
       setCurrentPositions(shuffledPenguinPositions);
       setSelectedPenguins([]);
       setGroupedPenguins([]);
+      setPrediction(0);
 
       setTimeout(() => {
         setAnimate(true);
       }, 1000);
-      if (narration.Screen4Step1Message1.send) {
-        sendAdminMessage(narration.Screen4Step1Message1.role, narration.Screen4Step1Message1.content);
-      }
+
+      setTimeout(() => {
+        if (narration.Screen3Step1Message1.send) {
+          sendAdminMessage(narration.Screen3Step1Message1.role, narration.Screen3Step1Message1.content);
+        }
+        setShowPrediction(true);
+      }, 2000);
+
     }
   }, []);
 
@@ -103,12 +109,11 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
   }
 
   function handleDoneClick() {
-
-    if (groupedPenguins.length < totalSmallIceBlocks) {
+    if (groupedPenguins.length !== totalSmallIceBlocks) {
       sendAdminMessage('agent', narration.Screen1Step1Message2.content);
       return;
     }
-    goToStep('fourth', setGameStateRef, 2);
+    goToStep('fifth', setGameStateRef, 2);
   }
 
   return (
@@ -139,7 +144,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
               const group = groupedPenguins[groupIndex];
               const firstPenguinLeft = parseFloat(currentPositions[group[0]].left);
               const lastPenguinLeft = parseFloat(currentPositions[group[group.length - 1]].left);
-              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2) }vw`;
+              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}vw`;
             }
 
             return (<>
@@ -160,7 +165,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
                 }}>
               </div>
                 {isFirstInGroup && (
-                  <div key={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                  <div className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
                     style={{
                       left: numberLeftPosition,
                       top: parseFloat(currentPositions[index].top) - 5 + 'vh',
@@ -197,9 +202,67 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
         <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
           <button onClick={handleGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${selectedPenguins.length < 2 ? 'opacity-50' : ''}`}>GROUP</button>
           <button onClick={handleUnGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length === 0 ? 'opacity-50' : ''}`}>UNGROUP</button>
-          <button onClick={handleDoneClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length < totalSmallIceBlocks ? 'opacity-50' : ''}`}>DONE</button>
+          <button onClick={handleDoneClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length !== totalSmallIceBlocks ? 'opacity-50' : ''}`}>DONE</button>
         </div>
+      </div>
 
+      <div className={`absolute bottom-[3vh] left-1/2 translate-x-[-50%] flex flex-col items-center justify-center gap-[2.5vh] z-20 transition-all duration-1000 ${showPrediction ? 'opacity-100' : 'opacity-0 translate-y-[30vh]'}`}>
+
+        <div className='flex flex-col items-center justify-start gap-[2vh] bg-[#1c6491] w-[40vw] px-[1vw] text-center py-[2vh] rounded-[0.6vw] border-white border-[0.1vw]'>
+          <div className='text-[1.5vw] text-white'>If we divide {totalPenguins} penguins "equally" across {totalSmallIceBlocks} blocks, each block would hold ___ penguins</div>
+
+          <div className='flex items-center justify-center gap-[2.5vw]'>
+            <button 
+              onClick={() => { 
+                setSelectedButton(1);
+                setPrediction(Math.floor(totalPenguins / totalSmallIceBlocks + 1)); 
+                setTimeout(() => {
+                  setShowPrediction(false);
+                  setSelectedButton(null);
+                }, 2000);
+                if(narration.Screen3Step1Message2.send){
+                  sendAdminMessage(narration.Screen3Step1Message2.role, narration.Screen3Step1Message2.content);
+                }
+              }} 
+              className={`bg-[#e8f1fe] w-[6vw] text-[1.5vw] text-black border-[#009eff] border-[0.3vw] text-center px-[1vw] rounded-[0.6vw] shadow-[0.5vh_0.5vh_0_0_#0e3248] hover:cursor-pointer hover:scale-110 transition-all duration-500 ${selectedButton ? selectedButton === 1 ? 'opacity-100' : 'opacity-30' : 'opacity-100'}`}
+            >
+              {Math.floor(totalPenguins / totalSmallIceBlocks + 1)}
+            </button>
+            <button 
+              onClick={() => { 
+                setSelectedButton(2);
+                setPrediction(Math.floor(totalPenguins / totalSmallIceBlocks - 1)); 
+                setTimeout(() => {
+                  setShowPrediction(false);
+                  setSelectedButton(null);
+                }, 2000);
+                if(narration.Screen3Step1Message2.send){
+                  sendAdminMessage(narration.Screen3Step1Message2.role, narration.Screen3Step1Message2.content);
+                }
+              }} 
+              className={`bg-[#e8f1fe] w-[6vw] text-[1.5vw] text-black border-[#009eff] border-[0.3vw] text-center px-[1vw] rounded-[0.6vw] shadow-[0.5vh_0.5vh_0_0_#0e3248] hover:cursor-pointer hover:scale-110 transition-all duration-500 ${selectedButton ? selectedButton === 2 ? 'opacity-100' : 'opacity-30' : 'opacity-100'}`}
+            >
+              {Math.floor(totalPenguins / totalSmallIceBlocks - 1)}
+            </button>
+            <button 
+              onClick={() => { 
+                setSelectedButton(3);
+                setPrediction(Math.floor(totalPenguins / totalSmallIceBlocks)); 
+                setTimeout(() => {
+                  setShowPrediction(false);
+                  setSelectedButton(null);
+                }, 2000);
+                if(narration.Screen3Step1Message2.send){
+                  sendAdminMessage(narration.Screen3Step1Message2.role, narration.Screen3Step1Message2.content);
+                }
+              }} 
+              className={`bg-[#e8f1fe] w-[6vw] text-[1.5vw] text-black border-[#009eff] border-[0.3vw] text-center px-[1vw] rounded-[0.6vw] shadow-[0.5vh_0.5vh_0_0_#0e3248] hover:cursor-pointer hover:scale-110 transition-all duration-500 ${selectedButton ? selectedButton === 3 ? 'opacity-100' : 'opacity-30' : 'opacity-100'}`}
+            >
+              {Math.floor(totalPenguins / totalSmallIceBlocks)}
+            </button>
+          </div>
+          
+        </div>
       </div>
 
       <style jsx>{`
