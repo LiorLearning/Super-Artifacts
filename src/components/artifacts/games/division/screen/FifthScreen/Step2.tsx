@@ -218,7 +218,6 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
 
     if (!allIceBlocksFilled) {
       // Case 0: Not all ice blocks have penguins
-      setDoneActive(false);
       sendAdminMessage('agent', narration.Screen1Step2Message2.content);
     } else if (!allGroupsEqual) {
       // Case 1: Unequal groups

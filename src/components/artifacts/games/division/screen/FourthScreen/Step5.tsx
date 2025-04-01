@@ -120,7 +120,7 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
   return (
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
-      {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
+      {true && <div className={`absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw] ${showHelp.value1 ? 'animate-highlight' : ''}`}>
         <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
         <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
       </div>}

@@ -159,7 +159,7 @@ export default function Screen2Step1({ sendAdminMessage, shuffledPenguinPosition
                 }}>
               </div>
                 {isFirstInGroup && (
-                  <div className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                  <div key={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
                     style={{
                       left: numberLeftPosition,
                       top: parseFloat(currentPositions[index].top) - 5 + 'vh',

@@ -223,8 +223,6 @@ export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPosition
 
     if (!allIceBlocksFilled) {
       // Case 0: Not all ice blocks have penguins
-      setHighlightTryAgain(true);
-      setShowDoneButton(false);
       sendAdminMessage('agent', narration.Screen1Step2Message2.content);
     } else if (!allGroupsEqual) {
       // Case 1: Unequal groups
@@ -387,7 +385,7 @@ export default function Screen2Step2({ sendAdminMessage, shuffledPenguinPosition
           <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
             <button
               onClick={handleDoneClick}
-              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${!showDoneButton ? 'opacity-50 cursor-not-allowed hover:scale-100' : ''}`}
+              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${Object.keys(placedGroups).length === totalSmallIceBlocks ? '' : 'opacity-50 cursor-not-allowed hover:scale-100'}`}
               disabled={!showDoneButton}
             >
               DONE
