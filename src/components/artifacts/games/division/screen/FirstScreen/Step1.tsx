@@ -132,16 +132,16 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
               const group = groupedPenguins[groupIndex];
               const firstPenguinLeft = parseFloat(currentPositions[group[0]].left);
               const lastPenguinLeft = parseFloat(currentPositions[group[group.length - 1]].left);
-              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2) - firstPenguinLeft}vw`;
+              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}vw`;
             }
-            
-            return (
+
+            return (<>
               <div
                 key={index}
                 onClick={() => handlePenguinClick(index)}
                 className={`absolute transition-all duration-500 animate-float w-[3vw] h-[8vh] 
                   ${selectedPenguins.includes(index) ? 'ring-[0.2vw] rounded-[0.4vw] ring-green-400' : ''}`}
-                style={{ 
+                style={{
                   position: 'absolute',
                   width: '3vw',
                   height: '8vh',
@@ -149,19 +149,21 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
                   left: currentPositions[index].left,
                   backgroundImage: `url(${images.penguin})`,
                   backgroundSize: '100% 100%',
-                  zIndex: isFirstInGroup ? 10 : 1
+                  zIndex: isFirstInGroup ? 1 : 10
                 }}>
-                {isFirstInGroup && (
-                  <div className="absolute top-[-4.5vh] bg-[#2f729c]  text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
-                       style={{
-                        left: numberLeftPosition,
-                        transform: 'translateX(50%)',
-                        zIndex: 20
-                       }}>
-                    {groupedPenguins[groupIndex].length}
-                  </div>
-                )}
               </div>
+                {isFirstInGroup && (
+                  <div className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                    style={{
+                      left: numberLeftPosition,
+                      top: parseFloat(currentPositions[index].top) - 5 + 'vh',
+                      transform: 'translateX(50%)',
+                      zIndex: 20
+                    }}>
+                  {groupedPenguins[groupIndex].length}
+                </div>
+              )}
+            </>
             );
           }
           return null;

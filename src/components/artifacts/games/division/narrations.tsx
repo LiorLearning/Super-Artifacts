@@ -207,6 +207,55 @@ export const narrations: { [key: string]: Message } = {
     content: "Can you tell me how to read this equation?",
     send: true
   },
-
-
+  Screen4Step0Message1: {
+    role: "agent",
+    content: "Group and Drag animation",
+    send: true
+  },
+  Screen4Step1Message1: {
+    role: "agent",
+    content: "Can you help group the penguins on the blocks?",
+    send: true
+  },
+  Screen4Step2Message1: {
+    role: "agent",
+    content: "Let's drag the penguins groups to the blocks to see if you can help them.",
+    send: true
+  },
+  Screen4Step2Message2: {
+    role: "agent",
+    content: "Wait… something’s off. There is still ${a} penguin with nowhere to go! Hmm.",
+    send: true
+  },
+  Screen4Step3Message1: {
+    role: "agent",
+    content: "This penguin is a REMAINDER",
+    send: true
+  },
+  Screen4Step3Message2: {
+    role: "agent",
+    content: "But this doesn’t mean you did not divide correctly, you did all you could. Let’s write this in equation form",
+    send: true
+  },
+  Screen4Step4Message1: {
+    role: "agent",
+    content: "But first, let’s try to write our situation in words",
+    send: true
+  },
+  Screen4Step5Message1: {
+    role: "agent",
+    content: "Even if the number isn’t evenly distributed, we can write it in the equation form by adding R which indicates the remainder",
+    send: true
+  },  
+  Screen4Step5Message2: {
+    role: "agent",
+    content: "Start filling the boxes, click on help if you are stuck somewhere",
+    send: true
+  },
+  Screen4Step5Message3: {
+    role: "admin",
+    content: "User has entered incorrect answer ${attempt} for the question 'How many penguins are left out.' which is the result of the division of the total number of penguins by the total number of ice blocks.",
+    send: true
+  },
+    
 };
