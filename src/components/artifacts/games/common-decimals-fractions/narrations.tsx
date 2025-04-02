@@ -78,7 +78,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step6Message4: {
     role: "admin",
-    content: "User has entered an incorrect decimal value for ${n} / ${d}. The correct decimal is ${a}.${b}. Prompt them: 'Try dividing the numerator by the denominator. What do you get?'",
+    content: "User has entered an incorrect decimal value for ${n} / ${d}. The correct decimal is ${a}.${b}. Diagnose soratically with respect to user current game state",
     send: true
   },
   Screen1Step6Message5: {
@@ -128,12 +128,12 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen3Step9Message1: {
     role: "admin",
-    content: "User has entered an incorrect equivalent fraction for ${n} / ${d}. The correct answer is ${a} / ${b}. Guide them Socratically: 'How many yellow sections are there? How many total sections? Break it down like a puzzle!'",
+    content: "User has entered an incorrect equivalent fraction for ${n} / ${d}. The correct answer is ${a} / ${b}. Guide them Socratically: 'How many yellow sections are there? How many total sections? Break it down like a puzzle!",
     send: true
   },
   Screen3Step9Message2: {
     role: "admin",
-    content: "User has entered an incorrect decimal value for the fraction ${n} / ${d}. The correct decimal is ${decimal}. Guide them by asking: 'Think of division—numerator divided by denominator. What do you get?'",
+    content: "User has entered an incorrect decimal value for ${n} / ${d}. The correct decimal is ${decimal}. Diagnose soratically with respect to user current game state",
     send: true
   },
   Screen4Step0Message1: {
