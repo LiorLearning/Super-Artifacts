@@ -9,6 +9,7 @@ import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
 import { LoadingAssets } from './utils/loadingassets';
 import { preloadAssets } from './utils/preloader';
+import SixthScreen from './screen/SixthScreen/sixth';
 
 
 interface GameProps {
@@ -22,6 +23,8 @@ export default function Game({sendAdminMessage}: GameProps) {
   const { step: step2 } = gameStateRef.current.state2;
   const { step: step3 } = gameStateRef.current.state3;
   const { step: step4 } = gameStateRef.current.state4;
+  const { step: step5 } = gameStateRef.current.state5;
+  const { step: step6 } = gameStateRef.current.state6;
   
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -40,7 +43,7 @@ export default function Game({sendAdminMessage}: GameProps) {
     if (bottomRef.current) {
       bottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [step1, step2, step3, step4]);
+  }, [step1, step2, step3, step4, step5, step6, screen]);
 
   return (
     <div className="mx-auto h-full game font-jaro">
@@ -55,6 +58,7 @@ export default function Game({sendAdminMessage}: GameProps) {
       {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'fifth' && !isLoading && <FifthScreen sendAdminMessage={sendAdminMessage}/>}
+      {screen === 'sixth' && !isLoading && <SixthScreen sendAdminMessage={sendAdminMessage}/>}
 
       {/* Select font */}
       <style jsx global>{`
