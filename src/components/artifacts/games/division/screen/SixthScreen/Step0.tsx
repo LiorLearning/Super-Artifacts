@@ -8,20 +8,24 @@ import { goToStep } from '../../utils/helper';
 
 interface Screen6Step0Props extends BaseProps {
   //current original penguin positions
-  shuffledPenguinPositions: Array<{ top: string, left: string }>;
+  penguinPositions: Array<{ top: string, left: string }>;
   currentPositions: Array<{ top: string, left: string }>;
   groupedPenguins: number[][];
   setCurrentPositions: (positions: Array<{ top: string, left: string }>) => void;
   setGroupedPenguins: React.Dispatch<React.SetStateAction<number[][]>>;
 }
 
-export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen6Step0Props) {
+export default function Screen6Step0({ sendAdminMessage, penguinPositions, currentPositions, groupedPenguins, setCurrentPositions, setGroupedPenguins }: Screen6Step0Props) {
 
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const [animate, setAnimate] = useState(false);
   const [selectedPenguins, setSelectedPenguins] = useState<number[]>([]);
+  const [num, setNum] = useState(0);
+  const [groupSize, setGroupSize] = useState(0);
+  const [start, setStart] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
 
 
 
@@ -33,7 +37,7 @@ export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPosition
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      setCurrentPositions(shuffledPenguinPositions);
+      setCurrentPositions(penguinPositions);
       setSelectedPenguins([]);
       setGroupedPenguins([]);
 
@@ -48,6 +52,8 @@ export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPosition
 
 
   function handleGroupClick() {
+
+    console.log(selectedPenguins + "under grop");
     if (selectedPenguins.length < 2) return;
 
     const newPositions = [...currentPositions];
@@ -83,7 +89,7 @@ export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPosition
   }
 
   function handleUnGroupClick() {
-    setCurrentPositions(shuffledPenguinPositions);
+    setCurrentPositions(penguinPositions);
     setSelectedPenguins([]);
     setGroupedPenguins([]);
   }
@@ -110,6 +116,40 @@ export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPosition
     }
     goToStep('fourth', setGameStateRef, 2);
   }
+
+  function buttonClick(size: number) {
+    handleUnGroupClick(); // Clear existing groups
+    setGroupSize(size); // Set the group size
+    setNum(0); // Start from first group
+    setStart(true);
+  }
+
+  useEffect(() => {
+    if (!start) return;
+    handleGroupClick();
+    if (selectedPenguins.length > 0) {
+    }
+  }, [selectedPenguins, start]);
+
+  useEffect(() => {
+    if (!start) return;
+    const totalGroups = Math.floor(totalPenguins/groupSize);
+    let groupMembers = [];
+    if (num < totalGroups) {
+      groupMembers = Array.from({length: groupSize}, (_, i) => num*groupSize + i);
+      console.log(groupMembers);
+      setSelectedPenguins(groupMembers);
+      setNum(prev => prev + 1);
+    }
+  }, [num, groupSize, start]);
+
+  function handleDoubleClick(index: number) {
+    setSelectedGroup(index);
+  }
+
+
+
+
 
   return (
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
@@ -139,7 +179,7 @@ export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPosition
               const group = groupedPenguins[groupIndex];
               const firstPenguinLeft = parseFloat(currentPositions[group[0]].left);
               const lastPenguinLeft = parseFloat(currentPositions[group[group.length - 1]].left);
-              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2) }vw`;
+              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}vw`;
             }
 
             return (<>
@@ -159,14 +199,14 @@ export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPosition
                   zIndex: isFirstInGroup ? 1 : 10
                 }}>
               </div>
-                {isFirstInGroup && (
-                  <div key={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
-                    style={{
-                      left: numberLeftPosition,
-                      top: parseFloat(currentPositions[index].top) - 5 + 'vh',
-                      transform: 'translateX(50%)',
-                      zIndex: 20
-                    }}>
+              {isFirstInGroup && (
+                <div key={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                  style={{
+                    left: numberLeftPosition,
+                    top: parseFloat(currentPositions[index].top) - 5 + 'vh',
+                    transform: 'translateX(50%)',
+                    zIndex: 20
+                  }}>
                   {groupedPenguins[groupIndex].length}
                 </div>
               )}
@@ -194,10 +234,27 @@ export default function Screen6Step0({ sendAdminMessage, shuffledPenguinPosition
         </div>
 
 
-        <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
-          <button onClick={handleGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${selectedPenguins.length < 2 ? 'opacity-50' : ''}`}>GROUP</button>
-          <button onClick={handleUnGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length === 0 ? 'opacity-50' : ''}`}>UNGROUP</button>
-          <button onClick={handleDoneClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length != totalSmallIceBlocks ? 'opacity-50' : ''}`}>DONE</button>
+        <div className={'absolute w-full bottom-0 translate-y-[1vh] bg-[#1c6491] border-[0.15vw] border-white border-b-0 rounded-t-[1vw] p-[3vh] gap-[2vh] flex flex-col items-center justify-start'}>
+          <div className="flex items-center justify-center gap-[1vw] text-[1.6vw] text-white">CLICK OPTION TO GROUP</div>
+          <div className='flex items-center justify-center gap-[2vw]'>
+            <button 
+              onDoubleClick={() => handleDoubleClick(2)}
+              onClick={() => buttonClick(2)} 
+              className={`text-[2vw] ${selectedGroup === 2 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>2</button>
+            <button 
+
+              onClick={() => buttonClick(3)} 
+              className={`text-[2vw] ${selectedGroup === 3 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>3</button>
+            <button 
+              onClick={() => buttonClick(4)} 
+              className={`text-[2vw] ${selectedGroup === 4 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>4</button>  
+            <button 
+              onClick={() => buttonClick(5)} 
+              className={`text-[2vw] ${selectedGroup === 5 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>5</button>
+            <button 
+              onClick={() => buttonClick(6)} 
+              className={`text-[2vw] ${selectedGroup === 6 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>6</button>
+          </div>
         </div>
 
       </div>
