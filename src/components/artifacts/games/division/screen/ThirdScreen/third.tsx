@@ -26,6 +26,7 @@ export default function ThirdScreen({ sendAdminMessage }: BaseProps) {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
     setShuffledPenguinPositions(shuffled);
+    setCurrentPositions(shuffled);
   }, []);
 
   if (gameStateRef.current.state3.step == 0) {

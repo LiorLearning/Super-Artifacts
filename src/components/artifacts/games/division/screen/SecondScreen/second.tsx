@@ -24,6 +24,7 @@ export default function SecondScreen({ sendAdminMessage }: BaseProps) {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
     setShuffledPenguinPositions(shuffled);
+    setCurrentPositions(shuffled);
   }, []);
 
   if (gameStateRef.current.state2.step == 0) {
