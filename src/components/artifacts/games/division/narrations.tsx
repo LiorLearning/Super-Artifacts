@@ -224,6 +224,11 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen4Step2Message2: {
     role: "agent",
+    content: "Too many penguins are left behind! Try increasing the penguins in each group to make better use of the ice blocks.",
+    send: true
+  },
+  Screen4Step2Message3: {
+    role: "agent",
     content: "Wait… something’s off. There is still ${a} penguin with nowhere to go! Hmm.",
     send: true
   },
