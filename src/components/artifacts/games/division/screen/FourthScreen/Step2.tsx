@@ -234,11 +234,16 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
         sendAdminMessage('agent', narration.Screen1Step2Message3.content);
       }, 3500)
 
+    } else if (totalPenguins - allPlacedPenguins.length > totalPenguins % totalSmallIceBlocks) {
+      setDoneActive(false);
+      setHighlightTryAgain(true);
+      if (narration.Screen4Step2Message2.send) {
+        sendAdminMessage(narration.Screen4Step2Message2.role, narration.Screen4Step2Message2.content);
+      }
     } else {
       // All conditions met, proceed to next step
-
-      if (narration.Screen4Step2Message2.send) {
-        sendAdminMessage(narration.Screen4Step2Message2.role, formatMessage(narration.Screen4Step2Message2.content, { a: totalPenguins - allPlacedPenguins.length }));
+      if (narration.Screen4Step2Message3.send) {
+        sendAdminMessage(narration.Screen4Step2Message3.role, formatMessage(narration.Screen4Step2Message3.content, { a: totalPenguins - allPlacedPenguins.length }));
         setTimeout(() => {
           goToStep('fourth', setGameStateRef, 3);
         }, 5000);
@@ -373,7 +378,7 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
           <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
             <button
               onClick={handleDoneClick}
-              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${Object.keys(placedGroups).length === totalSmallIceBlocks ? '' : 'opacity-50 cursor-not-allowed hover:scale-100'}`}
+              className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${(Object.keys(placedGroups).length === totalSmallIceBlocks && !doneActive) ? 'opacity-50 cursor-not-allowed hover:scale-100' : ''}`}
               disabled={!doneActive}
             >
               DONE

@@ -224,6 +224,11 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen4Step2Message2: {
     role: "agent",
+    content: "Too many penguins are left behind! Try increasing the penguins in each group to make better use of the ice blocks.",
+    send: true
+  },
+  Screen4Step2Message3: {
+    role: "agent",
     content: "Wait… something’s off. There is still ${a} penguin with nowhere to go! Hmm.",
     send: true
   },
@@ -262,4 +267,54 @@ export const narrations: { [key: string]: Message } = {
     content: "We've got ${a} penguins waiting to cross. The ice blocks will be arriving soon.",
     send: true
   }, 
+  Screen6Step0Message1: {
+    role: "agent",
+    content: "welcome",
+    send: true
+  },
+  Screen6Step1Message1: {
+    role: "agent",
+    content: "Click once to preview how the penguins will be grouped. Double click to confirm the group size you want to use.",
+    send: true
+  },
+  Screen6Step2Message1: {
+    role: "agent",
+    content: "There are still ${a} penguins that can't be grouped equally..",
+    send: true
+  },
+  Screen6Step2Message2: {
+    role: "agent",
+    content: "There is still 1 penguin that can't be grouped equally.",
+    send: true
+  },
+  Screen6Step3Message1: {
+    role: "agent",
+    content: "Let's try to write our situation in words.",
+    send: true
+  },
+  Screen6Step4Message1: {
+    role: "agent",
+    content: "Now we will complete the division equation by filling in the boxes one by one.",
+    send: true
+  },
+  Screen6Step4Message2: {
+    role: "agent",
+    content: "You got it right, there will be ${a} remainder. Let’s see how many more penguins do we need, so that no one is left behind.",
+    send: true
+  },
+  Screen6Step5Message1: {
+    role: "agent",
+    content: "Okay let’s go back a bit. With this button, you’ll be able to call more penguins.",
+    send: true
+  },
+  Screen6Step5Message2: {
+    role: "agent",
+    content: "I am noting down the equation, and we will update it with every increasing total.",
+    send: true
+  },
+  Screen6Step5Message3: {
+    role: "agent",
+    content: "Once we have as many remaining penguins as the blocks, we can increase the count of penguins in a group by 1",
+    send: true
+  },
 };

@@ -9,12 +9,12 @@ import Screen4Step4 from './Step4';
 import Screen4Step5 from './Step5';
 import Screen4Step6 from './Step6';
 
-export default function SecondScreen({ sendAdminMessage }: BaseProps) {
+export default function FourthScreen({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [shuffledPenguinPositions, setShuffledPenguinPositions] = useState<Array<{ top: string, left: string }>>([]);
   const penguinPositions = [{ top: '0vh', left: '1vw' }, { top: '1vh', left: '4vw' }, { top: '1vh', left: '7vw' }, { top: '2vh', left: '10vw' }, { top: '2vh', left: '13vw' }, { top: '0.5vh', left: '16vw' }, { top: '1vh', left: '19vw' }, { top: '2vh', left: '22vw' }, { top: '1vh', left: '25vw' }, { top: '2vh', left: '28vw' }, { top: '6vh', left: '31vw' }, { top: '8vh', left: '34vw' }, { top: '6vh', left: '37vw' }, { top: '6vh', left: '40vw' }, { top: '6.5vh', left: '43vw' }, { top: '10vh', left: '1vw' }, { top: '9vh', left: '4vw' }, { top: '9vh', left: '7vw' }, { top: '10.5vh', left: '10vw' }, { top: '9.5vh', left: '13vw' }, { top: '10.5vh', left: '16vw' }, { top: '9vh', left: '19vw' }, { top: '10.5vh', left: '22vw' }, { top: '9vh', left: '25vw' }, { top: '10vh', left: '28vw' }]
-  const [currentPositions, setCurrentPositions] = useState(penguinPositions);
-  const [groupedPenguins, setGroupedPenguins] = useState<number[][]>([[1,2,3,4], [5,6,7,8], [9,10,11,12], [13,14,15,16], [17,18,19,20]]);
+  const [currentPositions, setCurrentPositions] = useState(shuffledPenguinPositions);
+  const [groupedPenguins, setGroupedPenguins] = useState<number[][]>([]);
 
 
   useEffect(() => {
@@ -24,6 +24,7 @@ export default function SecondScreen({ sendAdminMessage }: BaseProps) {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
     setShuffledPenguinPositions(shuffled);
+    setCurrentPositions(shuffled);
   }, []);
 
   if (gameStateRef.current.state4.step == 0) {

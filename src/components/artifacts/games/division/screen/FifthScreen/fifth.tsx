@@ -26,6 +26,7 @@ export default function FifthScreen({ sendAdminMessage }: BaseProps) {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
     setShuffledPenguinPositions(shuffled);
+    setCurrentPositions(shuffled);
   }, []);
 
   if (gameStateRef.current.state5.step == 0) {
