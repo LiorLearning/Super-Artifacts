@@ -186,9 +186,8 @@ export default function Screen6Step1({ sendAdminMessage, penguinPositions, curre
               numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}vw`;
             }
 
-            return (<>
+            return (<div key={index}>
               <div
-                key={index}
                 onClick={() => handlePenguinClick(index)}
                 className={`absolute transition-all duration-500 animate-float w-[3vw] h-[8vh]`}
                 style={{
@@ -213,7 +212,7 @@ export default function Screen6Step1({ sendAdminMessage, penguinPositions, curre
                   {groupedPenguins[groupIndex].length}
                 </div>
               )}
-            </>
+            </div>
             );
           }
           return null;

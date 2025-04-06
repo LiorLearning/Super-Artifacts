@@ -6,6 +6,7 @@ import Screen6Step1 from './Step1';
 import Screen6Step2 from './Step2';
 import Screen6Step3 from './Step3';
 import Screen6Step4 from './Step4';
+import Screen6Step5 from './Step5';
 
 
 export default function SixthScreen({ sendAdminMessage }: BaseProps) {
@@ -71,4 +72,14 @@ export default function SixthScreen({ sendAdminMessage }: BaseProps) {
       />
     )
   }
+
+  if(gameStateRef.current.state6.step == 5) {
+    return (
+      <Screen6Step5 
+        sendAdminMessage={sendAdminMessage}
+        groupedPenguins={groupedPenguins}
+        currentPositions={currentPositions}
+      />
+    )
+  } 
 }

@@ -302,4 +302,19 @@ export const narrations: { [key: string]: Message } = {
     content: "You got it right, there will be ${a} remainder. Let’s see how many more penguins do we need, so that no one is left behind.",
     send: true
   },
+  Screen6Step5Message1: {
+    role: "agent",
+    content: "Okay let’s go back a bit. With this button, you’ll be able to call more penguins.",
+    send: true
+  },
+  Screen6Step5Message2: {
+    role: "agent",
+    content: "I am noting down the equation, and we will update it with every increasing total.",
+    send: true
+  },
+  Screen6Step5Message3: {
+    role: "agent",
+    content: "Once we have as many remaining penguins as the blocks, we can increase the count of penguins in a group by 1",
+    send: true
+  },
 };
