@@ -267,4 +267,24 @@ export const narrations: { [key: string]: Message } = {
     content: "We've got ${a} penguins waiting to cross. The ice blocks will be arriving soon.",
     send: true
   }, 
+  Screen6Step0Message1: {
+    role: "agent",
+    content: "welcome",
+    send: true
+  },
+  Screen6Step1Message1: {
+    role: "agent",
+    content: "Click once to preview how the penguins will be grouped. Double click to confirm the group size you want to use.",
+    send: true
+  },
+  Screen6Step2Message1: {
+    role: "agent",
+    content: "There are still ${a} penguins that can't be grouped equally. These penguins are called remainders.",
+    send: true
+  },
+  Screen6Step2Message2: {
+    role: "agent",
+    content: "There is still 1 penguin that can't be grouped equally. This penguin is called a remainder.",
+    send: true
+  },
 };
