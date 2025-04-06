@@ -287,4 +287,9 @@ export const narrations: { [key: string]: Message } = {
     content: "There is still 1 penguin that can't be grouped equally. This penguin is called a remainder.",
     send: true
   },
+  Screen6Step3Message1: {
+    role: "agent",
+    content: "Let's try to write our situation in words.",
+    send: true
+  },
 };

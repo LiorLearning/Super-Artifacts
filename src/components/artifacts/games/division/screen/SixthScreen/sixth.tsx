@@ -4,6 +4,7 @@ import { BaseProps } from '../../utils/types';
 import Screen6Step0 from './Step0';
 import Screen6Step1 from './Step1';
 import Screen6Step2 from './Step2';
+import Screen6Step3 from './Step3';
 
 
 export default function SixthScreen({ sendAdminMessage }: BaseProps) {
@@ -46,6 +47,16 @@ export default function SixthScreen({ sendAdminMessage }: BaseProps) {
         groupedPenguins={groupedPenguins}
         penguinPositions={penguinPositions}
         setTryAgain={setTryAgain}
+      />
+    )
+  }
+
+  if(gameStateRef.current.state6.step == 3) {
+    return (
+      <Screen6Step3 
+        sendAdminMessage={sendAdminMessage}
+        groupedPenguins={groupedPenguins}
+        currentPositions={currentPositions}
       />
     )
   }
