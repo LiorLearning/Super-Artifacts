@@ -279,17 +279,27 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen6Step2Message1: {
     role: "agent",
-    content: "There are still ${a} penguins that can't be grouped equally. These penguins are called remainders.",
+    content: "There are still ${a} penguins that can't be grouped equally..",
     send: true
   },
   Screen6Step2Message2: {
     role: "agent",
-    content: "There is still 1 penguin that can't be grouped equally. This penguin is called a remainder.",
+    content: "There is still 1 penguin that can't be grouped equally.",
     send: true
   },
   Screen6Step3Message1: {
     role: "agent",
     content: "Let's try to write our situation in words.",
+    send: true
+  },
+  Screen6Step4Message1: {
+    role: "agent",
+    content: "Now we will complete the division equation by filling in the boxes one by one.",
+    send: true
+  },
+  Screen6Step4Message2: {
+    role: "agent",
+    content: "You got it right, there will be ${a} remainder. Let’s see how many more penguins do we need, so that no one is left behind.",
     send: true
   },
 };
