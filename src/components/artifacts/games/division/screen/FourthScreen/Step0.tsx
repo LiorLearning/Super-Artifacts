@@ -4,7 +4,7 @@ import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { NewInput } from '@/components/ui/newinput';
 import { goToStep } from '../../utils/helper';
-
+import Guide from '../../components/guide';
 
 interface Screen4Step0Props extends BaseProps {
   shuffledPenguinPositions: Array<{ top: string, left: string }>;
@@ -40,6 +40,8 @@ export default function Screen4Step0({ sendAdminMessage, shuffledPenguinPosition
 
   return (
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+
+      <Guide nextStep={() => { goToStep('fourth', setGameStateRef, 1) }} />
 
       {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
         <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
