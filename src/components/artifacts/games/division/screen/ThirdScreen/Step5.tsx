@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
-import { goToStep } from '../../utils/helper';
+import { goToScreen, goToStep } from '../../utils/helper';
 
 
 
@@ -68,7 +68,8 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
           <button 
             className="bg-white text-[#1C648F] text-[3vh] py-[2vh] w-[15vw] rounded-tl-[1vw] border-[0.2vw] border-[#1C648F] shadow-[0vh_0.8vh_0_0_#3391bb] rounded-br-[1vw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb]"
             onClick={() => {
-              // goToStep('third', setGameStateRef, 1);
+              goToScreen('fourth', setGameStateRef);
+
             }}
           >
             NEXT LEVEL
