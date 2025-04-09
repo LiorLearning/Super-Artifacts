@@ -1,8 +1,8 @@
 const soundFiles = {
-  button: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  correct: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  wrong: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/chocolate-break.mp3',
-  complete: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
+  button: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  correct: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/chocolate-break.mp3',
+  complete: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {

@@ -1,10 +1,10 @@
 export const soundFiles = {
-  join: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  correct: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/CorrectAnswer2.mp3',
-  Drag: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/DragAndDrop.mp3',
-  Knife: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/KnifeCut.mp3',
-  LevelComplete: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/LevelComplete.mp3',
-  PartComplete: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/PartComplete.mp3'
+  join: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  correct: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/CorrectAnswer2.mp3',
+  Drag: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/DragAndDrop.mp3',
+  Knife: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/KnifeCut.mp3',
+  LevelComplete: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/LevelComplete.mp3',
+  PartComplete: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/PartComplete.mp3'
 };
 
 const soundVolumes: { [key: string]: number } = {

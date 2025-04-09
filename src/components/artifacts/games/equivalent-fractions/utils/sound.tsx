@@ -1,5 +1,5 @@
 const soundFiles = {
-  join: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
+  join: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {

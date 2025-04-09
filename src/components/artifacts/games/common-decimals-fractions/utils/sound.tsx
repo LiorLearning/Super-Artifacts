@@ -1,9 +1,9 @@
 export const soundFiles = {
-  bgm: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/common-decimals/bgm.mp3',
-  correct: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/common-decimals/correct.mp3',
-  incorrect: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/common-decimals/incorrect.mp3',
-  chestopen: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/common-decimals/chestopen.mp3',
-  break: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/common-decimals/break.mp3',
+  bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/bgm.mp3',
+  correct: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/correct.mp3',
+  incorrect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/incorrect.mp3',
+  chestopen: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/chestopen.mp3',
+  break: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/break.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {

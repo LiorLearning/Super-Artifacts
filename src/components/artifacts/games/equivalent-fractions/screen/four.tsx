@@ -185,7 +185,7 @@ const STEP2 = ({numerator1, denominator1, denominator2, onComplete, sendAdminMes
           
         </div>
         <div className="flex justify-center items-center">
-          <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8" />
+          <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8" />
         </div>  
       </div>
       )}
@@ -214,7 +214,7 @@ const STEP2 = ({numerator1, denominator1, denominator2, onComplete, sendAdminMes
         {hint !== 0 && (
         <div className="flex flex-col w-full">
           <div className="flex justify-center items-center">
-          <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
+          <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
         </div>  
         <div className="flex justify-center items-center">
           x
@@ -285,7 +285,7 @@ const STEP3 = ({numerator1, numerator2, denominator2, onComplete, sendAdminMessa
             />
           </div>
           <div className="flex justify-center items-center">
-            <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8" />
+            <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8" />
           </div>  
         </div>
       )}
@@ -314,7 +314,7 @@ const STEP3 = ({numerator1, numerator2, denominator2, onComplete, sendAdminMessa
       {(hint !== 0 && hint !== 4) && (
         <div className="flex flex-col w-full">
           <div className="flex justify-center items-center">
-          <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
+          <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
         </div>  
         <div className="flex justify-center items-center">
           x

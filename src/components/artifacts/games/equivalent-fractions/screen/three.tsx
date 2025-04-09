@@ -103,7 +103,7 @@ function Level3_1({ sendAdminMessage }: BaseProps) {
             <div className="w-full flex flex-col justify-center items-center">
             x{denominator2/denominator1}
             <div>
-              <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8" />
+              <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8" />
             </div>
           </div>
           )}
@@ -139,7 +139,7 @@ function Level3_1({ sendAdminMessage }: BaseProps) {
           {step >=2 && (
             <div className="flex flex-col w-full">
               <div className="flex justify-center items-center">
-                <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
+                <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
               </div>  
               <div className="flex justify-center items-center">
               {/* <Input 

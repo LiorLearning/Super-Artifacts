@@ -303,7 +303,7 @@ const Step3: React.FC<Step3Props> = ({ mixedFraction, onComplete, sendAdminMessa
               <div className={`relative px-24 py-8 bg-black rounded-2xl ${!selectedOption && 'animate-pulse'}`}>
                 <div className={`absolute inset-0 flex items-center justify-center bg-white border-2 ${!selectedOption ? 'border-[#FF497C] shadow-[0_0_10px_#FF497C]' : 'border-[#FF497C]'} rounded-2xl -translate-x-1 -translate-y-1`}>
                   <Image 
-                    src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/red-Slicer.png"
+                    src="https://dxbcnhbg1fyy3.cloudfront.net/image/red-Slicer.png"
                     alt="slicer" 
                     width={44} 
                     height={44} 
