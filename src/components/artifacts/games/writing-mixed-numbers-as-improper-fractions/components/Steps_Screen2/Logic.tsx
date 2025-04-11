@@ -168,7 +168,7 @@ const QuickHack2: React.FC<QuickHack2Props> = ({ mixedFraction, sendAdminMessage
       <span className="text-3xl">{leftNumber}</span>
       <div className="relative ml-2">
         <Image 
-          src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/Addition.png"
+          src="https://dxbcnhbg1fyy3.cloudfront.net/image/Addition.png"
           alt="add"
           width={48}
           height={48}
@@ -221,7 +221,7 @@ const QuickHack2: React.FC<QuickHack2Props> = ({ mixedFraction, sendAdminMessage
           {/* First pink box */}
           <div className="bg-[#FF497C] rounded-[20px] p-3 pb-12 flex items-center mb-4">
             <div className="bg-[#B40033] rounded-xl w-[70px] h-[70px] flex items-center justify-center">
-              <Image src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/Lock.png" alt="Lock" width={35} height={35} />
+              <Image src="https://dxbcnhbg1fyy3.cloudfront.net/image/Lock.png" alt="Lock" width={35} height={35} />
             </div>
 
             <div className="text-white text-[20px] mx-4 flex-1">
@@ -238,7 +238,7 @@ const QuickHack2: React.FC<QuickHack2Props> = ({ mixedFraction, sendAdminMessage
                   <div className="flex items-center gap-2">
                     <span className="text-2xl">{whole}</span>
                     <Image 
-                      src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/Multiply.png" 
+                      src="https://dxbcnhbg1fyy3.cloudfront.net/image/Multiply.png" 
                       alt="multiply" 
                       width={40} 
                       height={40} 
@@ -283,7 +283,7 @@ const QuickHack2: React.FC<QuickHack2Props> = ({ mixedFraction, sendAdminMessage
             {/* Second pink box */}
             <div className="bg-[#FF497C] rounded-[20px] p-3 pb-12 flex items-center mb-4">
               <div className="bg-[#B40033] rounded-xl w-[70px] h-[70px] flex items-center justify-center">
-                <Image src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/Lock.png" alt="Lock" width={35} height={35} />
+                <Image src="https://dxbcnhbg1fyy3.cloudfront.net/image/Lock.png" alt="Lock" width={35} height={35} />
               </div>
 
               <div className="text-white text-[20px] mx-4 flex-1">

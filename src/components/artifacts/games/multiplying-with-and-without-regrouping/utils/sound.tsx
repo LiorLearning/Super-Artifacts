@@ -1,8 +1,8 @@
 export const soundFiles = {
-  complete: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/multiplying-2-digits-by-1-digit-with-partial-products/complete.mp3',
-  right: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/multiplying-2-digits-by-1-digit-with-partial-products/right.mp3',
-  wrong: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/multiplying-2-digits-by-1-digit-with-partial-products/wrong.mp3',
-  wronginput: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/multiplying-2-digits-by-1-digit-with-partial-products/wronginput.mp3',
+  complete: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/multiplying-2-digits-by-1-digit-with-partial-products/complete.mp3',
+  right: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/multiplying-2-digits-by-1-digit-with-partial-products/right.mp3',
+  wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/multiplying-2-digits-by-1-digit-with-partial-products/wrong.mp3',
+  wronginput: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/multiplying-2-digits-by-1-digit-with-partial-products/wronginput.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {

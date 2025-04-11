@@ -40,8 +40,8 @@ export const createText = (
   const fontLoader = new FontLoader();
   
 
-  const jersey = 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/fonts/Jersey+25+Regular.json';
-  // const k2d = 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/fonts/K2D+SemiBold+Regular.json'
+  const jersey = 'https://dxbcnhbg1fyy3.cloudfront.net/fonts/Jersey+25+Regular.json';
+  // const k2d = 'https://dxbcnhbg1fyy3.cloudfront.net/fonts/K2D+SemiBold+Regular.json'
   // const droid = 'https://threejs.org/examples/fonts/droid/droid_sans_regular.typeface.json'
   fontLoader.load(jersey, (font) => {
     const settings = qualitySettings[quality];

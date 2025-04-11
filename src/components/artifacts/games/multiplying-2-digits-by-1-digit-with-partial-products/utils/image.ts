@@ -1,4 +1,4 @@
-const BASE_URL = 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/multiplying-2-digits-by-1-digit-with-partial-products';
+const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/multiplying-2-digits-by-1-digit-with-partial-products';
 
 
 export const images = {

@@ -13,7 +13,7 @@ function Game({ sendAdminMessage }: GameProps) {
     <div className="h-full w-full bg-white">
       <div className="flex flex-col h-full w-full justify-start items-center font-gaegu relative overflow-y-auto" style={{ backgroundColor: COLORS.lightBlue }}>
         <img 
-          src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/clouds.png" 
+          src="https://dxbcnhbg1fyy3.cloudfront.net/image/clouds.png" 
           alt="Game background" 
           className="absolute inset-0 w-full object-cover opacity-100 z-1 right-[120px]"
         />

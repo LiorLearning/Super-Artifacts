@@ -1,4 +1,4 @@
-const BASE_URL = 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/common-decimals';
+const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/common-decimals';
 
 export const images = {
   bgBig: `${BASE_URL}/bg-big.png`,

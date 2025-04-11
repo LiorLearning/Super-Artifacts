@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
+import Guide from '../../components/guide';
+import { goToStep } from '../../utils/helper';
 
 
 interface Screen1Step0Props extends BaseProps {
@@ -34,6 +36,9 @@ export default function Screen1Step0({ sendAdminMessage, shuffledPenguinPosition
 
   return (
     <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+
+
+      <Guide nextStep={() => goToStep('first', setGameStateRef, 1)} />
 
       <div className='relative top-0'>
         <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />

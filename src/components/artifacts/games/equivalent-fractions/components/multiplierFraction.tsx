@@ -84,7 +84,7 @@ export default function MultiplierFraction({
           
         </div>
         <div className="flex justify-center items-center">
-          <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8" />
+          <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8" />
         </div>  
       </div>
       <div className="flex justify-center items-center gap-4">
@@ -109,7 +109,7 @@ export default function MultiplierFraction({
       </div>
       <div className="flex flex-col w-full">
         <div className="flex justify-center items-center">
-          <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
+          <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
         </div>  
         <div className="flex justify-center items-center">
           x
@@ -178,7 +178,7 @@ export const OnlyMultiplier = ({numerator1, denominator1, multiplier, onComplete
         
       </div>
       <div className="flex justify-center items-center">
-        <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8" />
+        <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8" />
       </div>  
     </div>
     <div className="flex justify-center items-center gap-4">
@@ -190,7 +190,7 @@ export const OnlyMultiplier = ({numerator1, denominator1, multiplier, onComplete
     </div>
     <div className="flex flex-col w-full">
       <div className="flex justify-center items-center">
-        <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
+        <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-8 -scale-x-100 rotate-180" />
       </div>  
       <div className="flex justify-center items-center">
         x
@@ -251,7 +251,7 @@ export const OnlyDivisor = ({numerator1, denominator1, divisor, onComplete}: {nu
         ÷
       </div>
       <div className="flex justify-center items-center">
-        <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-6 -scale-x-100" />
+        <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-6 -scale-x-100" />
       </div>  
     </div>
     <div className="flex justify-center items-center gap-4">
@@ -263,7 +263,7 @@ export const OnlyDivisor = ({numerator1, denominator1, divisor, onComplete}: {nu
     </div>
     <div className="flex flex-col w-full">
       <div className="flex justify-center items-center">
-        <img src='https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/curvearrow.svg' className="h-6 rotate-180" />
+        <img src='https://dxbcnhbg1fyy3.cloudfront.net/image/curvearrow.svg' className="h-6 rotate-180" />
       </div>  
       <div className="flex justify-center items-center">
         <input 

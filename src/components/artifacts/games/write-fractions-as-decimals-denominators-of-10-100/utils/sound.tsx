@@ -1,7 +1,7 @@
 const soundFiles = {
-  join: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  break: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/chocolate-break.mp3',
-  levelUp: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/level.mp3',
+  join: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  break: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/chocolate-break.mp3',
+  levelUp: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/level.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {

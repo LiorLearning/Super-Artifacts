@@ -1,10 +1,10 @@
 const soundFiles = {
-  shoot: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  collect: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  rotate: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  score: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  complete: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
-  pop: 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/sound/join.mp3',
+  shoot: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  collect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  rotate: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  score: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  complete: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
+  pop: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/join.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {

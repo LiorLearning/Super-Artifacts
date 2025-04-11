@@ -129,7 +129,7 @@ const FractionBox: React.FC<FractionBoxProps> = ({
         <span className="text-3xl">{mixedFraction.whole}</span>
 
         <Image 
-          src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/direction.png" 
+          src="https://dxbcnhbg1fyy3.cloudfront.net/image/direction.png" 
           alt="Direction arrows"
           width={35}
           height={35}
@@ -220,7 +220,7 @@ const FractionBox: React.FC<FractionBoxProps> = ({
                 <span className="text-3xl">{mixedFraction.whole}</span>
 
                 <Image 
-                  src="https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/direction.png" 
+                  src="https://dxbcnhbg1fyy3.cloudfront.net/image/direction.png" 
                   alt="Direction arrows"
                   width={35}
                   height={35}

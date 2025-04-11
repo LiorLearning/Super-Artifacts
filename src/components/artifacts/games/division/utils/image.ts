@@ -1,4 +1,4 @@
-const BASE_URL = 'https://mathtutor-images.s3.us-east-1.amazonaws.com/games/image/division';
+const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/division';
 
 export const images = {
   iceberg: `${BASE_URL}/iceberg.png`,
