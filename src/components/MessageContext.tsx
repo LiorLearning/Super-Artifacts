@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
-import { AudioProvider } from './utils/eleven_labs_v2';
+import { AudioProvider } from './utils/cartesia';
 
 export interface BaseMessage {
   messageId: string;
