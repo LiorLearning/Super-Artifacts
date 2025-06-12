@@ -1,7 +1,6 @@
 // pages/api/textToSpeech.ts
 
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { ElevenLabsClient } from 'elevenlabs';
 import MathMLConverter from '@/lib/speech/mathml';
 import { removeEmojis } from '@/lib/speech/remove_emoji';
 import { removeImages } from '@/lib/speech/remove_image';
@@ -14,7 +13,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const { text, voiceId } = req.body;
+  const { text, voiceId, speed = 'normal' } = req.body;
 
   let refinedText = removeImages(text);
   refinedText = removeEmojis(refinedText);
@@ -25,34 +24,81 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    // Initialize ElevenLabs client with your secure API key.
-    const client = new ElevenLabsClient({ apiKey: process.env.ELEVENLABS_API_KEY! });
+    let attempts = 0;
+    const maxAttempts = 3;
+    let lastError: any;
 
-    // Get the audio stream from ElevenLabs.
-    const audioStream = await client.textToSpeech.convertAsStream(voiceId, {
-      text: refinedText,
-      model_id: 'eleven_turbo_v2_5',
-      language_code: 'en',
-      voice_settings: {
-        speed: 0.95,
-        similarity_boost: 0.75,
-        stability: 0.6,
-        style: 0.3,
-        use_speaker_boost: true,
+    while (attempts < maxAttempts) {
+      try {
+        // Call Cartesia TTS API
+        const requestPayload = {
+          transcript: refinedText,
+          model_id: 'sonic-2',
+          voice: {
+            mode: 'id',
+            id: voiceId
+          },
+          output_format: {
+            container: 'raw',
+            encoding: 'pcm_f32le',
+            sample_rate: 44100
+          }
+        };
+
+        const response = await fetch('https://api.cartesia.ai/tts/bytes', {
+          method: 'POST',
+          headers: {
+            'Cartesia-Version': '2024-11-13',
+            'X-API-Key': process.env.CARTESIA_API_KEY!,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestPayload),
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.log('Error response:', errorText);
+          throw new Error(`Cartesia API error: ${response.status} ${response.statusText} - ${errorText}`);
+        }
+
+        // Set up headers for a streaming response
+        res.writeHead(200, {
+          'Content-Type': 'audio/pcm',
+          'Transfer-Encoding': 'chunked',
+        });
+
+        // Stream the response body
+        const reader = response.body?.getReader();
+        if (!reader) {
+          throw new Error('No response body');
+        }
+
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            res.write(value);
+          }
+        } finally {
+          reader.releaseLock();
+        }
+
+        res.end();
+        return; // Success - exit the function
+      } catch (error) {
+        lastError = error;
+        attempts++;
+        if (attempts < maxAttempts) {
+          // Wait with exponential backoff (1s, 2s, 4s)
+          await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempts - 1) * 1000));
+          console.log(`Retry attempt ${attempts} of ${maxAttempts}`);
+        }
       }
-    });
-
-    // Set up headers for a streaming response.
-    res.writeHead(200, {
-      'Content-Type': 'audio/mpeg', // Adjust the MIME type if needed.
-      'Transfer-Encoding': 'chunked',
-    });
-
-    // Write each chunk as soon as it arrives.
-    for await (const chunk of audioStream) {
-      res.write(chunk);
     }
-    res.end();
+    
+    // If we get here, all retries failed
+    console.error('Error generating audio after retries:', lastError);
+    res.status(500).json({ error: 'Internal Server Error' });
   } catch (error) {
     console.error('Error generating audio:', error);
     res.status(500).json({ error: 'Internal Server Error' });
