@@ -120,7 +120,7 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
     state.controller = new AbortController();
     try {
       // Get the selected voice from localStorage or use default
-      const voiceId = "UgBBYS2sOqTuMpoF3BR0";
+      const voiceId = "cgSgspJ2msm6clMCkdW9"; // Jessica
       
       const response = await fetch('/api/textToSpeech', {
         method: 'POST',

@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useRef, useCallback } from 'react';
 import { MessageContext, Message, useMessageContext } from './MessageContext';
 import { WifiOff, Wifi } from 'lucide-react';
-import { AudioContext } from './utils/cartesia';
+// import { AudioContext } from './utils/cartesia';
+import { AudioContext } from './utils/eleven_labs_v2';
 import Profile from './auth/profile';
 
 export const SPEAKOUT = (process.env.NEXT_PUBLIC_PROD === 'true');
