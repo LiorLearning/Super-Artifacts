@@ -90,10 +90,11 @@ interface DroppableIceBlockProps {
   index: number;
   onDrop: (groupIdx: number, iceBlockIdx: number) => void;
   placedGroups: { [key: number]: number[] };
+  celebrateJump: boolean;
 }
 
 // Droppable ice block component
-const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockProps) => {
+const DroppableIceBlock = ({ index, onDrop, placedGroups, celebrateJump }: DroppableIceBlockProps) => {
   const [{ isOver }, dropRef] = useDrop<DragItem, unknown, { isOver: boolean }>({
     accept: ItemTypes.PENGUIN_GROUP,
     drop: (item) => onDrop(item.groupIdx, index),
@@ -109,7 +110,7 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
       ref={dropRef as unknown as React.LegacyRef<HTMLDivElement>}
       key={`ice-block-${index}`}
       style={{
-        backgroundImage: `url(${images.smalliceberg})`,
+        backgroundImage: `url(${images.NEWsmalliceberg})`,
         backgroundSize: '100% 100%',
         border: isOver ? '2px dashed white' : 'none'
       }}
@@ -120,11 +121,11 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
           <div className="bg-white text-[#2f729c] px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold z-20">
             {placedGroup.length}
           </div>
-          <div className='flex items-center justify-center space-x-[-1.5vw]'>
+          <div className={`flex items-center justify-center space-x-[-1.5vw] ${celebrateJump ? 'animate-celebrate-jump' : ''}`}>
             {placedGroup.map((penguinIndex: number, i: number) => (
               <div
-                key={`ice-penguin-${penguinIndex}`}
-                className={'transition-all duration-500 animate-float w-[3vw] h-[8vh]'}
+                key={`ice-penguin-${penguinIndex} `}
+                className={`transition-all duration-500 animate-float w-[3vw] h-[8vh]`}
                 style={{
                   width: '3vw',
                   height: '8vh',
@@ -187,6 +188,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
   const [highlightTryAgain, setHighlightTryAgain] = useState(false);
   const [showDoneButton, setShowDoneButton] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
+  const [celebrateJump, setCelebrateJump] = useState(false);
 
   const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state1;
 
@@ -249,7 +251,14 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
     } else {
       // All conditions met, proceed to next step
+      setCelebrateJump(true);
       setAnimateDone(true);
+      
+      // Stop celebration after animation
+      setTimeout(() => {
+        setCelebrateJump(false);
+      }, 1000);
+      
       if (narration.Screen1Step2Message5.send) {
         sendAdminMessage(narration.Screen1Step2Message5.role, formatMessage(narration.Screen1Step2Message5.content, { a: totalSmallIceBlocks, b: totalPenguins / totalSmallIceBlocks }));
         setTimeout(() => {
@@ -281,7 +290,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+      <div className="mx-auto h-full overflow-hidden select-none" style={{backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%'}}>
 
         {showPopUp && <div className="fixed inset-0 bg-[#2089CA]/60 z-50 flex flex-col items-center justify-center right-0 ml-[25.5%] w-[75%] gap-[5vh]">
           <div className='flex flex-col items-center justify-center gap-[2vh] bg-[#2089ca] border-[0.5vw] border-white rounded-[1vw] p-[2vw] px-[5vw]'>
@@ -289,11 +298,11 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
             <div className='text-[2.5vh] text-white w-[30vw] text-center'>Keep the number of penguins on floes equal, to save them from drowning</div>
 
             <div className='flex justify-center items-center gap-[1vw] py-[3vh]'>
-              <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
+              <img src={images.NEWsmalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
               <div className='text-[8vh] text-white '>=</div>
-              <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
+              <img src={images.NEWsmalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
               <div className='text-[8vh] text-white '>=</div>
-              <img src={images.smalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
+              <img src={images.NEWsmalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
             </div>
             <button onClick={() => {setShowPopUp(false); goToStep('first', setGameStateRef, 1)}} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
           </div>
@@ -301,11 +310,15 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
         </div>}
 
         <div className='relative top-0'>
-          <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+          <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+            <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+            <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' /> 
+            <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+          </div>
         </div>
 
-        <div className='relative top-[18vh]'>
-          <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+        <div className='relative top-[18vh] left-0'>
+          <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
         </div>
 
         <div className='relative top-[15vh]'>
@@ -335,7 +348,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
                 height: '8vh',
                 top: currentPositions[penguinIndex].top,
                 left: currentPositions[penguinIndex].left,
-                backgroundImage: `url(${images.penguin})`,
+                backgroundImage: `url(${images.NEWsad})`,
                 backgroundSize: '100% 100%',
                 zIndex: 1
               }}
@@ -355,6 +368,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
                       index={index}
                       onDrop={handleDrop}
                       placedGroups={placedGroups}
+                      celebrateJump={celebrateJump}
                     />
                   </div>
                 );
@@ -371,6 +385,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
                       index={blockIndex}
                       onDrop={handleDrop}
                       placedGroups={placedGroups}
+                      celebrateJump={celebrateJump}
                     />
                   </div>
                 );
@@ -421,7 +436,24 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
               opacity: 0;
             }
           }
-          
+
+          @keyframes celebrate-jump {
+            0% {
+              transform: translateY(0px);
+            }
+            25% {
+              transform: translateY(-15px);
+            }
+            50% {
+              transform: translateY(0px);
+            }
+            75% {
+              transform: translateY(-10px);
+            }
+            100% {
+              transform: translateY(0px);
+            }
+          }
           
           .animate-float {
             animation: float 2.5s ease-in-out infinite;
@@ -429,6 +461,10 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
           .animate-sink {
             animation: sink 2.5s ease-in-out forwards;
+          }
+
+          .animate-celebrate-jump {
+            animation: celebrate-jump 1s ease-in-out;
           }
         `}</style>
       </div>
