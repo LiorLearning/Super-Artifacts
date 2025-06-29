@@ -3,6 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
+import { sounds } from '../../utils/sound';
 
 
 

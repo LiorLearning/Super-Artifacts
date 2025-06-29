@@ -5,6 +5,7 @@ import { images } from '../../utils/image';
 import { formatMessage, goToStep } from '../../utils/helper';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { sounds } from '../../utils/sound';
 
 // Define item types for drag and drop
 const ItemTypes = {
@@ -205,7 +206,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
   }, []);
 
   function handleDoneClick() {
-
+    sounds.mouseclick();  
     const allIceBlocksFilled = Object.keys(placedGroups).length === totalSmallIceBlocks;
 
     // Get all groups placed on ice blocks
@@ -275,6 +276,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
   // Handle dropping a penguin group onto an ice block
   const handleDrop = (groupIdx: number, iceBlockIdx: number) => {
+    sounds.mouseclick();
     const updatedPlacements = { ...placedGroups };
     updatedPlacements[iceBlockIdx] = groupedPenguins[groupIdx];
     setPlacedGroups(updatedPlacements);

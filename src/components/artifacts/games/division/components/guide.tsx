@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { images } from '../utils/image';
+import { sounds } from '../utils/sound';  
 
 interface GuideProps {
   nextStep: () => void;
@@ -146,8 +147,15 @@ export default function Guide({ nextStep }: GuideProps) {
         <div className='flex items-center justify-center gap-[1vw] mb-[4vh]'>
           {/* <button onClick={() => { setStep(step - 1); setGroup(false); setDrag(false) }} className='my-[4vh] bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black w-[10vw] text-center text-[1.2vw] text-black'>{'<< BACK STEP'}</button> */}
           <button onClick={() => {
-
-            if (step === 3) {
+            sounds.mouseclick();
+            if (step === 1) {
+              sounds.bgm()
+              setStep(step + 1);
+              setGroup(false);
+              setDrag(false);
+              setAnimate(false);
+            }
+            else if (step === 3) {
               nextStep();
             } else {
               setStep(step + 1);

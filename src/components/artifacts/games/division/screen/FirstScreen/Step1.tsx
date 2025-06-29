@@ -3,7 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
-
+import { sounds } from '../../utils/sound';
 
 interface Screen1Step1Props extends BaseProps {
   //current original penguin positions
@@ -48,7 +48,7 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
 
   function handleGroupClick() {
     if (selectedPenguins.length < 2) return;
-
+    sounds.ongroup();
     const newPositions = [...currentPositions];
     
     // Calculate average top position from all selected penguins
@@ -82,12 +82,14 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
   }
 
   function handleUnGroupClick() {
+    sounds.ongroup();
     setCurrentPositions(shuffledPenguinPositions);
     setSelectedPenguins([]);
     setGroupedPenguins([]);
   }
 
   function handlePenguinClick(index: number) {
+    sounds.onselect();
     // Check if penguin is already in any group
     const isInAnyGroup = groupedPenguins.some(group => group.includes(index));
     if (isInAnyGroup) return;
@@ -114,6 +116,7 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
   }
 
   function handleDoneClick() {
+    sounds.mouseclick();
     if (groupedPenguins.length < totalSmallIceBlocks) {
       sendAdminMessage('agent', narration.Screen1Step1Message2.content);
       return;
