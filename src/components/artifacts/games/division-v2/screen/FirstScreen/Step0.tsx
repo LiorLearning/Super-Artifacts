@@ -25,8 +25,6 @@ export default function Screen1Step0({ sendAdminMessage, shuffledPenguinPosition
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
-      
-
       setTimeout(() => {
         setAnimate(true);
       }, 1000);
