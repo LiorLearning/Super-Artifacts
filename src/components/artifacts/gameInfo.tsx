@@ -19,6 +19,7 @@ import Multiplying2DigitsNumbers from './games/multiplying-2-digits-numbers/game
 import MultiplyingWithAndWithoutRegrouping from './games/multiplying-with-and-without-regrouping/game'
 import Multiplying2DigitsNumbersV2 from './games/multiplying-2-digits-numbers-v2/game'
 import DivisionGame from './games/division/game';
+import DivisionGameV2 from './games/division-v2/game';
 
 
 import { narrations as divisionNarrations } from './games/division/narrations';
@@ -26,9 +27,11 @@ import { narrations as multiplying2DigitsNumbersNarrations } from './games/multi
 import { narrations as multiplyingWithAndWithoutRegroupingNarrations } from './games/multiplying-with-and-without-regrouping/narrations';
 import { narrations as multiplying2DigitsNumbersV2Narrations } from './games/multiplying-2-digits-numbers-v2/narrations';
 import { narrations as commonDecimalsFractionsNarrations } from './games/common-decimals-fractions/narrations';
+import { narrations as divisionNarrationsV2 } from './games/division-v2/narrations';
 
 
 import { initialGameState as divisionInitialState } from './games/division/game-state';
+import { initialGameState as divisionInitialStateV2 } from './games/division-v2/game-state';
 import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
 import { initialGameState as multiplying2DigitsNumbersInitialState } from './games/multiplying-2-digits-numbers/game-state';
 import { initialGameState as multiplying2DigitsBy1DigitWithPartialProductsInitialState } from './games/multiplying-2-digits-by-1-digit-with-partial-products/game-state';
@@ -73,6 +76,7 @@ import { GameStateProvider as MixedNumberToImproperFractionGameStateProvider, us
 import { GameStateProvider as MultiplyingWholesAndFractionsGameStateProvider, useGameState as MultiplyingWholesAndFractionsGameState } from './games/multiplying-wholes-and-Fractions/state-utils'
 import { GameStateProvider as CommonDecimalsAndFractionsProvider, useGameState as CommonDecimalsAndFractionsState } from './games/Common-Decimals-And-Fractions/state-utils';
 import { GameStateProvider as Multiplying2DigitsNumbersV2GameStateProvider, useGameState as Multiplying2DigitsNumbersV2GameState } from './games/multiplying-2-digits-numbers-v2/state-utils';
+import { GameStateProvider as DivisionGameV2StateProvider, useGameState as DivisionGameV2State } from './games/division-v2/state-utils';
 
 interface GameInfo {
   game: React.ComponentType<{ sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string> }>;
@@ -219,5 +223,12 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: DivisionGameStateProvider,
     initialGameState: divisionInitialState,
     narrations: divisionNarrations
+  },
+  'division-v2': {
+    game: DivisionGameV2,
+    useState: DivisionGameV2State,
+    provider: DivisionGameV2StateProvider,
+    initialGameState: divisionInitialStateV2,
+    narrations: divisionNarrationsV2
   }
 };
