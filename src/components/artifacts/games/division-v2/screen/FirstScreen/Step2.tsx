@@ -91,11 +91,10 @@ interface DroppableIceBlockProps {
   index: number;
   onDrop: (groupIdx: number, iceBlockIdx: number) => void;
   placedGroups: { [key: number]: number[] };
-  celebrateJump: boolean;
 }
 
 // Droppable ice block component
-const DroppableIceBlock = ({ index, onDrop, placedGroups, celebrateJump }: DroppableIceBlockProps) => {
+const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockProps) => {
   const [{ isOver }, dropRef] = useDrop<DragItem, unknown, { isOver: boolean }>({
     accept: ItemTypes.PENGUIN_GROUP,
     drop: (item) => onDrop(item.groupIdx, index),
@@ -122,7 +121,7 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups, celebrateJump }: Dropp
           <div className="bg-white text-[#2f729c] px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold z-20">
             {placedGroup.length}
           </div>
-          <div className={`flex items-center justify-center space-x-[-1.5vw] ${celebrateJump ? 'animate-celebrate-jump' : ''}`}>
+          <div className={`flex items-center justify-center space-x-[-1.5vw]`}>
             {placedGroup.map((penguinIndex: number, i: number) => (
               <div
                 key={`ice-penguin-${penguinIndex} `}
@@ -189,7 +188,8 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
   const [highlightTryAgain, setHighlightTryAgain] = useState(false);
   const [showDoneButton, setShowDoneButton] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
-  const [celebrateJump, setCelebrateJump] = useState(false);
+
+  const [showSadPenguins, setShowSadPenguins] = useState(false);
 
   const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state1;
 
@@ -224,6 +224,9 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
       .map((_, i) => i)
       .some(index => !allPlacedPenguins.includes(index));
 
+    // Show sad penguins when done is clicked
+    setShowSadPenguins(true);
+
     if (!allIceBlocksFilled) {
       // Case 0: Not all ice blocks have penguins
 
@@ -245,6 +248,9 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
     } else if (hasUngroupedPenguins) {
       // Case 2: Equal groups but some penguins left behind
+      setTimeout(() => {
+        sounds.onremainder();
+      }, 500);
       setHighlightTryAgain(true);
       setShowDoneButton(false);
       setAnimateDone(true);
@@ -252,13 +258,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
     } else {
       // All conditions met, proceed to next step
-      setCelebrateJump(true);
       setAnimateDone(true);
-      
-      // Stop celebration after animation
-      setTimeout(() => {
-        setCelebrateJump(false);
-      }, 1000);
       
       if (narration.Screen1Step2Message5.send) {
         sendAdminMessage(narration.Screen1Step2Message5.role, formatMessage(narration.Screen1Step2Message5.content, { a: totalSmallIceBlocks, b: totalPenguins / totalSmallIceBlocks }));
@@ -306,7 +306,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
               <div className='text-[8vh] text-white '>=</div>
               <img src={images.NEWsmalliceberg} alt="iceberg" className='w-[10vw] h-[10vh]' />
             </div>
-            <button onClick={() => {setShowPopUp(false); goToStep('first', setGameStateRef, 1)}} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
+            <button onClick={() => {setShowPopUp(false); setShowSadPenguins(false); goToStep('first', setGameStateRef, 1)}} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
           </div>
 
         </div>}
@@ -350,7 +350,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
                 height: '8vh',
                 top: currentPositions[penguinIndex].top,
                 left: currentPositions[penguinIndex].left,
-                backgroundImage: `url(${images.NEWsad})`,
+                backgroundImage: `url(${showSadPenguins ? images.NEWsad : images.penguin})`,
                 backgroundSize: '100% 100%',
                 zIndex: 1
               }}
@@ -359,7 +359,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
         </div>
 
         <div className={`mt-[30vh] h-[69%] relative`}>
-          <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] transition-all duration-1000 ${animateDone ? 'translate-x-[50%] opacity-0' : 'translate-x-0 opacity-100'}`}>
+          <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] ${animateDone ? 'animate-slide-out' : ''}`}>
             <div className='flex items-center justify-center gap-[3vw]'>
               {Array.from({ length: totalSmallIceBlocks === 2 ? 2 : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
                 const isSinking = sinkingGroups.includes(index);
@@ -370,7 +370,6 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
                       index={index}
                       onDrop={handleDrop}
                       placedGroups={placedGroups}
-                      celebrateJump={celebrateJump}
                     />
                   </div>
                 );
@@ -387,7 +386,6 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
                       index={blockIndex}
                       onDrop={handleDrop}
                       placedGroups={placedGroups}
-                      celebrateJump={celebrateJump}
                     />
                   </div>
                 );
@@ -403,7 +401,10 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
             >
               DONE
             </button>
-            <button onClick={() => goToStep('first', setGameStateRef, 1)}
+            <button onClick={() => {
+              setShowSadPenguins(false);
+              goToStep('first', setGameStateRef, 1);
+            }}
               className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${highlightTryAgain ? 'animate-bounce' : ''}`}
             >
               TRY AGAIN
@@ -439,23 +440,17 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
             }
           }
 
-          @keyframes celebrate-jump {
+          @keyframes slide-out {
             0% {
-              transform: translateY(0px);
-            }
-            25% {
-              transform: translateY(-15px);
-            }
-            50% {
-              transform: translateY(0px);
-            }
-            75% {
-              transform: translateY(-10px);
+              transform: translateX(0);
+              opacity: 1;
             }
             100% {
-              transform: translateY(0px);
+              transform: translateX(100%);
+              opacity: 1;
             }
           }
+
           
           .animate-float {
             animation: float 2.5s ease-in-out infinite;
@@ -465,9 +460,11 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
             animation: sink 2.5s ease-in-out forwards;
           }
 
-          .animate-celebrate-jump {
-            animation: celebrate-jump 1s ease-in-out;
+          .animate-slide-out {
+            animation: slide-out 2s ease-in-out forwards;
           }
+
+
         `}</style>
       </div>
     </DndProvider>

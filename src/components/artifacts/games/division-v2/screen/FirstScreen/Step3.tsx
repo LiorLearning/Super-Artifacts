@@ -177,11 +177,26 @@ export default function Screen1Step3({ sendAdminMessage }: BaseProps) {
         }
         
         .animate-penguins-move {
-          animation: penguins-move 4s ease-out;
+          animation: penguins-move 8s ease-out;
         }
 
         .animate-ice-block-group {
           animation-fill-mode: both;
+        }
+
+        @keyframes high-bounce {
+          0%, 100% {
+            transform: translateY(0);
+            animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+          }
+          50% {
+            transform: translateY(-25px);
+            animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+          }
+        }
+        
+        .animate-bounce {
+          animation: high-bounce 1s infinite;
         }
       `}</style>
 

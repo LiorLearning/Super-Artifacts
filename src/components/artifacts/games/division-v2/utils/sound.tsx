@@ -3,13 +3,15 @@ export const soundFiles = {
   mouseclick: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/mouseclick.mp3',
   onselect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/on select.mp3',
   ongroup: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/ongroup.mp3',
+  onremainder: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/onremainder.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {
-  bgm: 0.5,
+  bgm: 0.2,
   mouseclick: 1,
   onselect: 1,
   ongroup: 1,
+  onremainder: 1,
 };
 
 let bgmAudio: HTMLAudioElement | undefined;
@@ -53,6 +55,13 @@ export const sounds = {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.ongroup);
       audio.volume = soundVolumes.ongroup;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  onremainder: () => {
+    if (typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.onremainder);
+      audio.volume = soundVolumes.onremainder;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   }
