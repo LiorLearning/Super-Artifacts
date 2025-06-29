@@ -1,5 +1,5 @@
 export const soundFiles = {
-  bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/bgm.mp3',
+  bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/newbgm.mp3',
   mouseclick: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/mouseclick.mp3',
   onselect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/on select.mp3',
   ongroup: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/ongroup.mp3',

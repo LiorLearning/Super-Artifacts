@@ -259,6 +259,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
     } else {
       // All conditions met, proceed to next step
       setAnimateDone(true);
+      sounds.ongroup();
       
       if (narration.Screen1Step2Message5.send) {
         sendAdminMessage(narration.Screen1Step2Message5.role, formatMessage(narration.Screen1Step2Message5.content, { a: totalSmallIceBlocks, b: totalPenguins / totalSmallIceBlocks }));
