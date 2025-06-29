@@ -264,7 +264,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
         sendAdminMessage(narration.Screen1Step2Message5.role, formatMessage(narration.Screen1Step2Message5.content, { a: totalSmallIceBlocks, b: totalPenguins / totalSmallIceBlocks }));
         setTimeout(() => {
           goToStep('first', setGameStateRef, 3);
-        }, 4000);
+        }, 5500);
       }
     }
   }
