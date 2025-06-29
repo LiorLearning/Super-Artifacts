@@ -4,6 +4,7 @@ import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { NewInput } from '@/components/ui/newinput';
 import { goToStep } from '../../utils/helper';
+import { sounds } from '../../utils/sound';
 
 
 interface Screen1Step0Props extends BaseProps {
@@ -39,7 +40,7 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
 
 
   return (
-    <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+    <div className="mx-auto relative h-full overflow-hidden select-none" style={{backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%'}}>
 
 
       {true && <div className="absolute z-10 inset-0 bg-[#2089CA]/80 flex flex-col items-center justify-center right-0  gap-[5vh]"></div>}
@@ -54,11 +55,15 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
 
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+          <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+          <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' /> 
+          <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+        </div>
       </div>
 
       <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+        <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
       </div>
 
       <div className='relative top-[15vh]'>
@@ -87,14 +92,14 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
         <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
           <div className='flex items-center justify-center gap-[3vw] '>
             {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
 
               </div>
             ))}
           </div>
           {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
 
               </div>
             ))}
@@ -111,6 +116,7 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
           correctValue={totalSmallIceBlocks.toString()}
           placeholder='?'
           onCorrect={() => {
+            sounds.mouseclick();
             setShowAnswer(true);
             setTimeout(() => {
               goToStep('second', setGameStateRef, 6);
