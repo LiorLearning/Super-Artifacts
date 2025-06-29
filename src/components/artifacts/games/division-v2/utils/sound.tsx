@@ -1,13 +1,13 @@
 export const soundFiles = {
   bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/newbgm.mp3',
   mouseclick: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/mouseclick.mp3',
-  onselect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/on select.mp3',
+  onselect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/onselect.mp3',
   ongroup: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/ongroup.mp3',
   onremainder: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/division/onremainder.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {
-  bgm: 0.2,
+  bgm: 0.03,
   mouseclick: 1,
   onselect: 1,
   ongroup: 1,
