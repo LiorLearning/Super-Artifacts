@@ -5,6 +5,7 @@ import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
 import { NewInput } from '@/components/ui/newinput';
 import { formatMessage } from '../../utils/helper';
+import { sounds } from '../../utils/sound';
 
 interface Screen4Step5Props extends BaseProps {
   groupedPenguins: number[][];
@@ -86,6 +87,7 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
   }
 
   function handleCorrect(type: 'value1' | 'value2' | 'value3' | 'value4') {
+    sounds.mouseclick();
     if (type === 'value1') {
       setCorrect(prev => ({ ...prev, value1: true }));
     } else if (type === 'value2') {
@@ -118,7 +120,7 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
     .filter(index => !groupedPenguins.some(group => group.includes(index)));
 
   return (
-    <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+    <div className="mx-auto relative h-full overflow-hidden select-none" style={{ backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%' }}>
 
       {true && <div className={`absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw] ${showHelp.value1 ? 'animate-highlight' : ''}`}>
         <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
@@ -126,27 +128,29 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
       </div>}
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+          <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+          <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' />
+          <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+        </div>
       </div>
-
 
       <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+        <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
       </div>
-
 
       <div className={`relative top-[15vh] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
         {/* Render ungrouped penguins */}
         {ungroupedPenguins.map((penguinIndex) => (
           <div
             key={`penguin-${penguinIndex}`}
-            className={`absolute transition-all duration-500 animate-float w-[3vw] h-[8vh] ${showHelp.value4 ? 'animate-highlight' : ''}`}
+            className={`absolute transition-all duration-500 animate-float ${showHelp.value4 ? 'animate-highlight' : ''}`}
             style={{
-              width: '3vw',
-              height: '8vh',
+              width: '2.8vw',
+              height: '7.7vh',
               top: currentPositions[penguinIndex].top,
               left: currentPositions[penguinIndex].left,
-              backgroundImage: `url(${images.penguin})`,
+              backgroundImage: `url(${images.NEWsad})`,
               backgroundSize: '100% 100%',
               zIndex: 1
             }}
@@ -154,12 +158,11 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
         ))}
       </div>
 
-
       <div className={`mt-[30vh] h-[69%] relative`}>
         <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000`}>
           <div className='flex items-center justify-center gap-[3vw] '>
-            {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15vw] h-[14vh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
+            {Array.from({ length: totalSmallIceBlocks === 2 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15vw] h-[14vh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
                 <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
 
                   <div className={`flex items-center justify-center space-x-[-1.5vw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
@@ -172,9 +175,9 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
+          {totalSmallIceBlocks > 2 && <div className='flex items-center justify-center gap-[3vw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15vw] h-[14vh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15vw] h-[14vh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
                 <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
 
                   <div className={`flex items-center justify-center space-x-[-1.5vw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
@@ -190,7 +193,6 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
         </div>
       </div>
 
-
       <div className={'absolute w-full bottom-0 bg-[#e8f1fe] border-[0.2vw] border-[#009eff] border-b-0 rounded-t-[1vw] p-[4vh] flex items-start justify-center'}>
         <div className="flex items-center justify-center gap-[1vw] text-[1.6vw]">
           <span>We divided</span>
@@ -205,8 +207,6 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
           <span>left</span>
         </div>
       </div>
-
-
 
       {<div className={`absolute z-10 top-[3vh] right-[2vw] ${showEquation ? 'opacity-100' : 'opacity-0'} transition-all duration-1000`}>
         <div className='flex flex-col items-center justify-center'>
@@ -281,7 +281,6 @@ export default function Screen4Step5({ sendAdminMessage, groupedPenguins, curren
           </button>
         </div>
       </div>}
-
 
       <style jsx>{`
         @keyframes float {
