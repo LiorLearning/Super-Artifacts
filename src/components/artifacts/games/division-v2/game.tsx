@@ -10,6 +10,8 @@ import { DevHelper } from './utils/helper';
 import { LoadingAssets } from './utils/loadingassets';
 import { preloadAssets } from './utils/preloader';
 import SixthScreen from './screen/SixthScreen/sixth';
+import { sounds } from './utils/sound';
+import { Volume2, VolumeX } from 'lucide-react';
 
 
 interface GameProps {
@@ -29,10 +31,11 @@ export default function Game({sendAdminMessage}: GameProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
     // Start preloading assets
-    function onComplete() {
+    function onComplete() {  
       setIsLoading(false);
     }
 
@@ -45,11 +48,36 @@ export default function Game({sendAdminMessage}: GameProps) {
     }
   }, [step1, step2, step3, step4, step5, step6, screen]);
 
+  const toggleMute = () => {
+    if (isMuted) {
+      sounds.bgm();
+      setIsMuted(false);
+    } else {
+      sounds.stopBgm();
+      setIsMuted(true);
+    }
+  };
+
   return (
-    <div className="mx-auto h-full game font-jaro">
-      <div ref={bottomRef} style={{ height: 0 }} />
+    <div className="mx-auto h-full game font-jaro relative">
 
       <DevHelper />
+
+      {/* Mute/Unmute Button */}
+      <button
+        onClick={toggleMute}
+        className="absolute top-4 right-4 z-50 bg-white/80 hover:bg-white/90 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105"
+        aria-label={isMuted ? "Unmute" : "Mute"}
+      >
+        {isMuted ? (
+          <VolumeX size={24} className="text-gray-700" />
+        ) : (
+          <Volume2 size={24} className="text-gray-700" />
+        )}
+      </button>
+
+      <div ref={bottomRef} style={{ height: 0 }} />
+
 
       {/* Game screens */}
       {isLoading && <LoadingAssets/>}
