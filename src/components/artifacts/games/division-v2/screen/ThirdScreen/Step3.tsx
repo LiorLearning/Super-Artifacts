@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
+import { sounds } from '../../utils/sound';
 import { formatMessage, goToScreen, goToStep } from '../../utils/helper';
 import { NewInput } from '@/components/ui/newinput';
 
@@ -65,7 +66,7 @@ export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
   }, []);
 
   function handleHelp() {
-
+    sounds.mouseclick();
     if (!correct.value1 && !correct.value2 && !correct.value3) {
       setShowHelp({
         value1: true,
@@ -134,7 +135,7 @@ export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
 
 
   return (
-    <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+    <div className="mx-auto h-full overflow-hidden select-none relative" style={{backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%'}}>
 
       {true && <div className={`absolute z-40 top-[3vh] left-[2vw]  flex items-center justify-center space-x-[-1vw] ${showHelp.value1 ? 'animate-highlight' : ''}`}>
         <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
@@ -142,20 +143,24 @@ export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
       </div>}
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+          <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+          <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' /> 
+          <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+        </div>
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18vh] left-0'>
+        <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
       </div>
 
 
       <div className={`mt-[30vh] h-[69%] relative`}>
         <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
           <div className={`flex items-center justify-center gap-[3vw] ${showHelp.value2 ? 'animate-highlight' : ''}`}>
-            {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
+            {Array.from({ length: totalSmallIceBlocks === 2 ? 2 : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
                 <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
 
                   <div className={`flex items-center justify-center space-x-[-1.5vw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
@@ -168,9 +173,9 @@ export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className={`flex items-center justify-center gap-[3vw] ${showHelp.value2 ? 'animate-highlight' : ''}`}>
+          {totalSmallIceBlocks > 2 && <div className={`flex items-center justify-center gap-[3vw] ${showHelp.value2 ? 'animate-highlight' : ''}`}>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
                 <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
 
                   <div className={`flex items-center justify-center space-x-[-1.5vw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>

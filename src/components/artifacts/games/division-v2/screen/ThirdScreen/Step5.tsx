@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
+import { sounds } from '../../utils/sound';
 import { goToScreen, goToStep } from '../../utils/helper';
 
 
@@ -26,6 +27,7 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
   }, []);
 
   function handlePlayAgain() {
+    sounds.mouseclick();
     const totalIceBlocks = Math.floor(Math.random() * 5) + 2; // Random number between 2 and 6
 
     // Generate a number between 6 and 20 that is divisible by totalIceBlocks
@@ -51,7 +53,7 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
   }
 
   return (
-    <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+    <div className="mx-auto h-full overflow-hidden select-none" style={{backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%'}}>
 
 
       <div className="fixed inset-0 bg-[#2089CA]/80 z-50 flex flex-col items-center justify-center right-0 ml-[25.5%] w-[75%] gap-[5vh]">
@@ -68,6 +70,7 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
           <button 
             className="bg-white text-[#1C648F] text-[3vh] py-[2vh] w-[15vw] rounded-tl-[1vw] border-[0.2vw] border-[#1C648F] shadow-[0vh_0.8vh_0_0_#3391bb] rounded-br-[1vw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb]"
             onClick={() => {
+              sounds.mouseclick();
               goToScreen('fourth', setGameStateRef);
 
             }}
@@ -77,12 +80,16 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
       </div>
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+          <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+          <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' /> 
+          <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+        </div>
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18vh] left-0'>
+        <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
       </div>
 
       <style jsx>{`
