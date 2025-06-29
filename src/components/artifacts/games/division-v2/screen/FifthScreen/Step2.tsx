@@ -5,6 +5,7 @@ import { images } from '../../utils/image';
 import { formatMessage, goToStep } from '../../utils/helper';
 import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
+import { sounds } from '../../utils/sound';
 
 // Define item types for drag and drop
 const ItemTypes = {
@@ -70,7 +71,7 @@ const DraggablePenguinGroup = ({ group, groupIdx, position, currentPositions }: 
             <div
               ref={dragRef as unknown as React.LegacyRef<HTMLDivElement>}
               key={`penguin-${penguinIndex}`}
-              className={'transition-all duration-500 animate-float w-[3vw] h-[8vh]'}
+              className={'transition-all duration-500 animate-float'}
               style={{
                 width: '3vw',
                 height: '8vh',
@@ -109,7 +110,7 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
       ref={dropRef as unknown as React.LegacyRef<HTMLDivElement>}
       key={`ice-block-${index}`}
       style={{
-        backgroundImage: `url(${images.smalliceberg})`,
+        backgroundImage: `url(${images.NEWsmalliceberg})`,
         backgroundSize: '100% 100%',
         border: isOver ? '2px dashed white' : 'none'
       }}
@@ -124,7 +125,7 @@ const DroppableIceBlock = ({ index, onDrop, placedGroups }: DroppableIceBlockPro
             {placedGroup.map((penguinIndex: number, i: number) => (
               <div
                 key={`ice-penguin-${penguinIndex}`}
-                className={'transition-all duration-500 animate-float w-[3vw] h-[8vh]'}
+                className={'transition-all duration-500 animate-float'}
                 style={{
                   width: '3vw',
                   height: '8vh',
@@ -202,6 +203,7 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
   }, []);
 
   function handleDoneClick() {
+    sounds.mouseclick();
 
     const allIceBlocksFilled = Object.keys(placedGroups).length === totalSmallIceBlocks;
 
@@ -258,6 +260,7 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
 
   // Handle dropping a penguin group onto an ice block
   const handleDrop = (groupIdx: number, iceBlockIdx: number) => {
+    sounds.mouseclick();
     const updatedPlacements = { ...placedGroups };
     updatedPlacements[iceBlockIdx] = groupedPenguins[groupIdx];
     setPlacedGroups(updatedPlacements);
@@ -273,7 +276,7 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+      <div className="mx-auto relative h-full overflow-hidden select-none" style={{ backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%' }}>
 
         {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
           <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
@@ -298,11 +301,15 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
         </div>}
 
         <div className='relative top-0'>
-          <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+          <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+            <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+            <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' />
+            <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+          </div>
         </div>
 
         <div className='relative top-[18vh]'>
-          <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+          <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
         </div>
 
         <div className='relative top-[15vh]'>
@@ -326,13 +333,13 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
           {ungroupedPenguins.map((penguinIndex) => (
             <div
               key={`penguin-${penguinIndex}`}
-              className="absolute transition-all duration-500 animate-float w-[3vw] h-[8vh]"
+              className="absolute transition-all duration-500 animate-float"
               style={{
-                width: '3vw',
-                height: '8vh',
+                width: '2.8vw',
+                height: '7.7vh',
                 top: currentPositions[penguinIndex].top,
                 left: currentPositions[penguinIndex].left,
-                backgroundImage: `url(${images.penguin})`,
+                backgroundImage: `url(${images.NEWsad})`,
                 backgroundSize: '100% 100%',
                 zIndex: 1
               }}
@@ -343,7 +350,7 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
         <div className={`mt-[30vh] h-[69%] relative`}>
           <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh]`}>
             <div className='flex items-center justify-center gap-[3vw]'>
-              {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
+              {Array.from({ length: totalSmallIceBlocks === 2 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
                 const isSinking = sinkingGroups.includes(index);
                 return (
                   <div key={`ice-block-container-top-${index}`} className={isSinking ? 'animate-sink' : ''}>
@@ -357,7 +364,7 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
                 );
               })}
             </div>
-            {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
+            {totalSmallIceBlocks > 2 && <div className='flex items-center justify-center gap-[3vw]'>
               {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
                 const blockIndex = index + Math.floor(totalSmallIceBlocks / 2);
                 const isSinking = sinkingGroups.includes(blockIndex);

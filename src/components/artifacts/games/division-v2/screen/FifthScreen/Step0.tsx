@@ -3,6 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { formatMessage, goToStep } from '../../utils/helper';
+import { sounds } from '../../utils/sound';
 
 interface Screen5Step0Props extends BaseProps {
   shuffledPenguinPositions: Array<{ top: string, left: string }>;
@@ -40,19 +41,22 @@ export default function Screen5Step0({ sendAdminMessage, shuffledPenguinPosition
 
 
   return (
-    <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+    <div className="mx-auto relative h-full overflow-hidden select-none" style={{ backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%' }}>
 
       {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
         <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
         <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
       </div>}
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+          <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+          <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' />
+          <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+        </div>
       </div>
 
-
       <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+        <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
       </div>
 
       <div className='relative top-[15vh]'>
@@ -60,7 +64,7 @@ export default function Screen5Step0({ sendAdminMessage, shuffledPenguinPosition
           return (
             <div
               key={index}
-              className={`absolute animate-float w-[3vw] h-[8vh] transition-all duration-1000`}
+              className={`absolute animate-float transition-all duration-1000`}
               style={{
                 position: 'absolute',
                 width: '3vw',

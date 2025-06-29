@@ -298,7 +298,6 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
             </div>
             <button onClick={() => { setShowPopUp(false); goToStep('fourth', setGameStateRef, 1) }} className='bg-white border-[0.1vw] shadow-[0vw_0.2vw_0_0_#000000] hover:shadow-[0.2vw_0.2vw_0_0_#000000] rounded-[0.5vw] hover:scale-110 transition-all duration-500 border-black px-[1vw] py-[0.5vh] text-[1.2vw] text-black'>{'TRY AGAIN >'}</button>
           </div>
-
         </div>}
 
         <div className='relative top-0'>
@@ -349,12 +348,12 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
         </div>
 
         <div className={`mt-[30vh] h-[69%] relative`}>
-          <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] transition-all duration-1000 ${animateDone ? 'translate-x-[50%] opacity-0' : 'translate-x-0 opacity-100'}`}>
+          <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] ${animateDone ? 'animate-move' : ''}`}>
             <div className='flex items-center justify-center gap-[3vw]'>
               {Array.from({ length: totalSmallIceBlocks === 2 ? 2 : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => {
                 const isSinking = sinkingGroups.includes(index);
                 return (
-                  <div key={`ice-block-container-top-${index}`} className={isSinking ? 'animate-sink' : ''}>
+                  <div key={`ice-block-container-top-${index}`} className={isSinking ? 'animate-sink' : animateDone ? 'animate-bounce' : ''}>
                     <DroppableIceBlock
                       key={`ice-block-${index}`}
                       index={index}
@@ -370,7 +369,7 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
                 const blockIndex = index + Math.floor(totalSmallIceBlocks / 2);
                 const isSinking = sinkingGroups.includes(blockIndex);
                 return (
-                  <div key={`ice-block-container-${blockIndex}`} className={isSinking ? 'animate-sink' : ''}>
+                  <div key={`ice-block-container-${blockIndex}`} className={isSinking ? 'animate-sink' : animateDone ? 'animate-bounce' : ''}>
                     <DroppableIceBlock
                       key={`ice-block-bottom-${blockIndex}`}
                       index={blockIndex}
@@ -425,6 +424,19 @@ export default function Screen4Step2({ sendAdminMessage, shuffledPenguinPosition
               transform: translateY(20px) rotate(10deg);
               opacity: 0;
             }
+          }
+
+          @keyframes move {
+            0% {
+              transform: translateX(0);
+            }
+            100% {
+              transform: translateX(100%);
+            }
+          }
+
+          .animate-move {
+            animation: move 4s ease-in-out forwards;
           }
           
           

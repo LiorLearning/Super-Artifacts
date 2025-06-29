@@ -3,6 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { goToStep } from '../../utils/helper';
+import { sounds } from '../../utils/sound';
 
 
 
@@ -25,6 +26,7 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
   const [selectedPenguins, setSelectedPenguins] = useState<number[]>([]);
   const [showPrediction, setShowPrediction] = useState(false);
   const [selectedButton, setSelectedButton] = useState<number | null>(null);
+  const [jumpingPenguins, setJumpingPenguins] = useState<Set<number>>(new Set());
 
   const { totalPenguins, totalSmallIceBlocks } = gameStateRef.current.state5;
 
@@ -54,6 +56,7 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
 
 
   function handleGroupClick() {
+    sounds.ongroup();
     if (selectedPenguins.length < 2) return;
 
     const newPositions = [...currentPositions];
@@ -89,6 +92,7 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
   }
 
   function handleUnGroupClick() {
+    sounds.ongroup();
     setCurrentPositions(shuffledPenguinPositions);
     setSelectedPenguins([]);
     setGroupedPenguins([]);
@@ -99,13 +103,27 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
     const isInAnyGroup = groupedPenguins.some(group => group.includes(index));
     if (isInAnyGroup) return;
 
-    setSelectedPenguins(prev => {
-      if (prev.includes(index)) {
-        return prev.filter(i => i !== index);
-      } else {
-        return [...prev, index];
-      }
-    });
+    sounds.onselect();
+    
+    // Add jump animation
+    setJumpingPenguins(prev => new Set(prev).add(index));
+    
+    setTimeout(() => {
+      setSelectedPenguins(prev => {
+        if (prev.includes(index)) {
+          return prev.filter(i => i !== index);
+        } else {
+          return [...prev, index];
+        }
+      });
+      
+      // Remove jump animation
+      setJumpingPenguins(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(index);
+        return newSet;
+      });
+    }, 400);
   }
 
   function handleDoneClick() {
@@ -113,11 +131,12 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
       sendAdminMessage('agent', narration.Screen1Step1Message2.content);
       return;
     }
+    sounds.mouseclick();
     goToStep('fifth', setGameStateRef, 2);
   }
 
   return (
-    <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+    <div className="mx-auto relative h-full overflow-hidden select-none" style={{ backgroundImage: `url(${images.NEWwater})`, backgroundSize: '100% 100%' }}>
 
       {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
         <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
@@ -125,12 +144,15 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
       </div>}
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <div className='absolute top-0 bg-[#71d3ff] h-[32vh] w-full'>
+          <img src={images.NEWm1} alt="mountain1" className='absolute bottom-0 h-[30vh]' />
+          <img src={images.NEWm2} alt="mountain2" className='absolute right-0 bottom-0 h-[12vh]' />
+          <img src={images.NEWsun} alt="sun" className='absolute right-[5vw] top-[2vh] h-[22vh]' />
+        </div>
       </div>
 
-
       <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+        <img src={images.NEWiceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
       </div>
 
       <div className='relative top-[15vh]'>
@@ -138,6 +160,7 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
           if (index < currentPositions.length) {
             const groupIndex = groupedPenguins.findIndex(group => group.includes(index));
             const isFirstInGroup = groupIndex !== -1 && groupedPenguins[groupIndex][0] === index;
+            const isJumping = jumpingPenguins.has(index);
 
             let numberLeftPosition = '';
             if (isFirstInGroup) {
@@ -151,15 +174,16 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
               <div
                 key={index}
                 onClick={() => handlePenguinClick(index)}
-                className={`absolute transition-all duration-500 animate-float w-[3vw] h-[8vh] 
+                className={`absolute transition-all duration-500 animate-float 
                   ${selectedPenguins.includes(index) ? 'ring-[0.2vw] rounded-[0.4vw] ring-green-400' : ''}`}
                 style={{
                   position: 'absolute',
-                  width: '3vw',
-                  height: '8vh',
+                  width: isJumping ? '3.5vw' : '3vw',
+                  height: isJumping ? '9vh' : '8vh',
                   top: currentPositions[index].top,
                   left: currentPositions[index].left,
-                  backgroundImage: `url(${images.penguin})`,
+                  transform: isJumping ? 'translateY(-2vh)' : 'translateY(0)',
+                  backgroundImage: `url(${isJumping ? images.NEWjump : images.penguin})`,
                   backgroundSize: '100% 100%',
                   zIndex: isFirstInGroup ? 1 : 10
                 }}>
@@ -185,14 +209,14 @@ export default function Screen5Step1({ sendAdminMessage, shuffledPenguinPosition
       <div className={`mt-[30vh] h-[69%] relative`}>
         <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
           <div className='flex items-center justify-center gap-[3vw] '>
-            {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh]'>
+            {Array.from({ length: totalSmallIceBlocks === 2 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh]'>
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
+          {totalSmallIceBlocks > 2 && <div className='flex items-center justify-center gap-[3vw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh]'>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.NEWsmalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh]'>
               </div>
             ))}
           </div>}
