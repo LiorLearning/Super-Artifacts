@@ -7,7 +7,7 @@ export const soundFiles = {
 };
 
 const soundVolumes: { [key: string]: number } = {
-  bgm: 0.03,
+  bgm: 0.08,
   mouseclick: 1,
   onselect: 1,
   ongroup: 1,
