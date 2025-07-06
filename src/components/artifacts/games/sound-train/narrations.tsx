@@ -82,14 +82,64 @@ export const narrations: { [key: string]: Message } = {
     send: true
   },
 
-  Screen2Step1Message1: {
+  Screen2Step0Message1: {
     role: "agent",
-    content: "Hello1",
+    content: "Astronaut",
     send: true
   },
-  Screen2Step1Message2: {
+  Screen2Step0Message2: {
     role: "agent",
-    content: "Hello2",
+    content: "Repeat after me, Astronaut.",
+    send: true
+  },
+  Screen2Step0Message3: {
+    role: "agent",
+    content: "Aligator",
+    send: true
+  },
+  Screen2Step0Message4: {
+    role: "agent",
+    content: "Repeat after me, Aligator.",
+    send: true
+  },
+  Screen2Step0Message5: {
+    role: "agent",
+    content: "Book",
+    send: true
+  },
+  Screen2Step0Message6: {
+    role: "agent",
+    content: "Repeat after me, Book.",
+    send: true
+  },
+  Screen2Step0Message7: {
+    role: "agent",
+    content: "Actor",
+    send: true
+  },
+  Screen2Step0Message8: {
+    role: "agent",
+    content: "Repeat after me, Actor.",
+    send: true
+  },
+  Screen2Step0Message9: {
+    role: "agent",
+    content: "Sun",
+    send: true
+  },
+  Screen2Step0Message10: {
+    role: "agent",
+    content: "Repeat after me, Sun.",
+    send: true
+  },
+  Screen2Step0Message11: {
+    role: "agent",
+    content: "Actor",
+    send: true
+  },
+  Screen2Step0Message12: {
+    role: "agent",
+    content: "Repeat after me, Actor.",
     send: true
   },
 };

@@ -53,3 +53,50 @@ export default function Coach({
     </div>
   );
 } 
+
+// New Coach component for Step0 with complex interaction logic
+interface Coach2Props {
+  word: string;
+  iconSrc: string;
+  iconAlt: string;
+  moveIcon: boolean;
+  onWordClick: () => void;
+  onCrossClick: () => void;
+  highlightIcon: boolean;
+  highlightCross: boolean;
+  showCross: boolean;
+}
+
+export function Coach2({ 
+  word, 
+  iconSrc, 
+  iconAlt, 
+  moveIcon, 
+  onWordClick,
+  onCrossClick,
+  highlightIcon,
+  highlightCross,
+  showCross
+}: Coach2Props) {
+  return (
+    <div className="relative h-[40vh] w-[19vw] -mb-[1vh]">
+      <img src={images.coach} alt="coach" className="h-full w-auto" />
+
+      <img
+        src={iconSrc}
+        alt={iconAlt}
+        style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
+        className={`absolute top-[18%] left-[18%] z-40 h-[50%] w-[65%] ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
+        onClick={onWordClick}
+      />
+
+      <img 
+        src={images.cross} 
+        alt="cross" 
+        style={{ animation: highlightCross ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
+        className={`absolute z-50 top-[-25%] left-0 h-[20%] w-[60%] mx-[20%] transition-opacity duration-1000 hover:cursor-pointer ${showCross ? 'opacity-100' : 'opacity-0'}`} 
+        onClick={onCrossClick}
+      />
+    </div>
+  );
+} 

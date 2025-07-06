@@ -28,6 +28,7 @@ interface State1 {
 interface State2 {
   step: number;
   words: string[];
+  letter: string;
 }
 
 
@@ -46,7 +47,8 @@ export const initialGameState: GameState = {
   },
   state2: {
     step: 0,
-    words: ['Astronaut', 'Aligator', 'Actor']
+    words: ['Astronaut', 'Aligator', 'Book', 'Actor', 'Sun'],
+    letter: 'A'
   }
 };
 
