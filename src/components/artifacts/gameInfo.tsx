@@ -20,7 +20,7 @@ import MultiplyingWithAndWithoutRegrouping from './games/multiplying-with-and-wi
 import Multiplying2DigitsNumbersV2 from './games/multiplying-2-digits-numbers-v2/game'
 import DivisionGame from './games/division/game';
 import TemplateCodeGame from './games/template-game/game';  
-
+import SoundTrainGame from './games/sound-train/game';
 
 import { narrations as divisionNarrations } from './games/division/narrations';
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
@@ -28,6 +28,7 @@ import { narrations as multiplyingWithAndWithoutRegroupingNarrations } from './g
 import { narrations as multiplying2DigitsNumbersV2Narrations } from './games/multiplying-2-digits-numbers-v2/narrations';
 import { narrations as commonDecimalsFractionsNarrations } from './games/common-decimals-fractions/narrations';
 import { narrations as templateCodeGameNarrations } from './games/template-game/narrations';
+import { narrations as soundTrainGameNarrations } from './games/sound-train/narrations';
 
 import { initialGameState as divisionInitialState } from './games/division/game-state';
 import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
@@ -51,7 +52,7 @@ import { initialGameState as mixedFractionWithoutRegoupingInitialState } from '.
 import { initialGameState as commonDecimalsAndFractionsInitialState } from './games/Common-Decimals-And-Fractions/game-state';
 import { initialGameState as multiplying2DigitsNumbersV2InitialState } from './games/multiplying-2-digits-numbers-v2/game-state';
 import { initialGameState as templateCodeGameInitialState } from './games/template-game/game-state';
-
+import { initialGameState as soundTrainGameInitialState } from './games/sound-train/game-state';
 
 
 import { GameStateProvider as DivisionGameStateProvider, useGameState as DivisionGameState } from './games/division/state-utils';
@@ -76,6 +77,7 @@ import { GameStateProvider as MultiplyingWholesAndFractionsGameStateProvider, us
 import { GameStateProvider as CommonDecimalsAndFractionsProvider, useGameState as CommonDecimalsAndFractionsState } from './games/Common-Decimals-And-Fractions/state-utils';
 import { GameStateProvider as Multiplying2DigitsNumbersV2GameStateProvider, useGameState as Multiplying2DigitsNumbersV2GameState } from './games/multiplying-2-digits-numbers-v2/state-utils';
 import { GameStateProvider as TemplateCodeGameStateProvider, useGameState as TemplateCodeGameState } from './games/template-game/state-utils';
+import { GameStateProvider as SoundTrainGameStateProvider, useGameState as SoundTrainGameState } from './games/sound-train/state-utils';
 
 interface GameInfo {
   game: React.ComponentType<{ sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string> }>;
@@ -229,5 +231,12 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: TemplateCodeGameStateProvider,
     initialGameState: templateCodeGameInitialState,
     narrations: templateCodeGameNarrations
+  },
+  'sound-train': {
+    game: SoundTrainGame,
+    useState: SoundTrainGameState,
+    provider: SoundTrainGameStateProvider,
+    initialGameState: soundTrainGameInitialState,
+    narrations: soundTrainGameNarrations
   }
 };
