@@ -77,7 +77,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         // All words completed, move to end
         setEnd(true);
         setTimeout(() => {
-          goToStep('first', setGameStateRef, 2);
+          goToStep('first', setGameStateRef, 3);
         }, 3000);
       }
     }, 1000);
@@ -124,6 +124,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           showCallout={showCallout.word3}
           moveIcon={moveIcon.word3}
           onWordClick={() => handleWordClick(2)}
+          highlightIcon={true}
         />
 
 
@@ -137,6 +138,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           showCallout={showCallout.word2}
           moveIcon={moveIcon.word2}
           onWordClick={() => handleWordClick(1)}
+          highlightIcon={true}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
@@ -150,6 +152,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           showCallout={showCallout.word1}
           moveIcon={moveIcon.word1}
           onWordClick={() => handleWordClick(0)}
+          highlightIcon={true}
         />
 
 
@@ -161,10 +164,10 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       <style jsx>{`
         .highlight {
           filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);
-          animation: appleBlink 1.5s ease-in-out infinite;
+          animation: highlight 1.5s ease-in-out infinite;
         }
 
-        @keyframes appleBlink {
+        @keyframes highlight {
           0% {
             filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
           }
@@ -182,30 +185,6 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
             transform: translate(0, 0) scale(1);
             rotate: 0deg;
             opacity: 1;
-          }
-          20% {
-            position: absolute;
-            transform: translate(1vw, -10vh) scale(0.8);
-            rotate: 10deg;
-            opacity: 0.9;
-          }
-          40% {
-            position: absolute;
-            transform: translate(2vw, -20vh) scale(0.6);
-            rotate: 20deg;
-            opacity: 0.8;
-          }
-          60% {
-            position: absolute;
-            transform: translate(3vw, -30vh) scale(0.4);
-            rotate: 30deg;
-            opacity: 0.7;
-          }
-          80% { 
-            position: absolute;
-            transform: translate(4vw, -40vh) scale(0.2);
-            rotate: 40deg;
-            opacity: 0.6;
           }
           100% {
             position: absolute;

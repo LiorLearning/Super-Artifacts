@@ -22,6 +22,7 @@ export const descriptions: Description[] = [
 interface State1 {
   step: number;
   words: string[];
+  letter: string;
 }
 
 interface State2 {
@@ -40,7 +41,8 @@ export const initialGameState: GameState = {
   screen: 'first',
   state1: {
     step: 0,
-    words: ['Apple', 'Astronaut', 'Aligator', 'Actor', 'Book', 'Sun']
+    words: ['Apple', 'Astronaut', 'Aligator', 'Actor', 'Book', 'Sun'],
+    letter: 'A'
   },
   state2: {
     step: 0,

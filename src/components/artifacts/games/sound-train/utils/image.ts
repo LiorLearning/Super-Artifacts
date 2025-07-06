@@ -25,6 +25,7 @@ export const images = {
   
   // UI elements
   callout: `${BASE_URL}/callout.png`,
+  cross: `${BASE_URL}/cross.png`,
   complete: `${BASE_URL}/complete.jpg`,
   
   // Target words (short 'a' sound)
