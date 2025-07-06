@@ -39,7 +39,7 @@ export default function Game({sendAdminMessage}: GameProps) {
   }, [step1, step2, screen]);
 
   return (
-    <div className="mx-auto h-full game font-jaro">
+    <div className="mx-auto h-full game">
       <div ref={bottomRef} style={{ height: 0 }} />
 
       <DevHelper />
@@ -51,7 +51,7 @@ export default function Game({sendAdminMessage}: GameProps) {
 
 
       {/* Select font */}
-      <style jsx global>{`
+      {/* <style jsx global>{`
           @import url('https://fonts.googleapis.com/css2?family=Jaro:opsz@6..72&display=swap');
           .font-jaro {
             font-family: "Jaro", sans-serif;
@@ -59,7 +59,7 @@ export default function Game({sendAdminMessage}: GameProps) {
             font-weight: 400;
             font-style: normal;
           }
-        `}</style>
+        `}</style> */}
 
     </div>
   )
