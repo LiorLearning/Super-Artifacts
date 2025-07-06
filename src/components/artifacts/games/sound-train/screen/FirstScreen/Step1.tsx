@@ -73,7 +73,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
         className="absolute bottom-0 z-30 flex flex-row justify-center items-center -space-x-[0.5vw]"
         style={getTrainStyles()}>
 
-        <div className="relative h-[40vh] w-auto -mb-[1vh]">
+        <div className="relative h-[40vh] w-[19vw] -mb-[1vh]">
           <img src={images.coach} alt="coach" className="h-full w-auto" />
 
           <img

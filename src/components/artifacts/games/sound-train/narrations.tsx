@@ -21,14 +21,44 @@ export const narrations: { [key: string]: Message } = {
     content: "Repeat after me, Apple.",
     send: true
   },
-  Screen2Step0Message1: { 
+  Screen1Step2Message1: { 
     role: "agent",
-    content: "Message from Screen 2 Step 0",
+    content: "Astronaut, it starts with /ā/",
+    send: true
+  },
+  Screen1Step2Message2: {
+    role: "agent",
+    content: "Repeat after me, Astronaut.",
+    send: true
+  },
+  Screen1Step2Message3: {
+    role: "agent",
+    content: "Aligator, it starts with /ā/",
+    send: true
+  },
+  Screen1Step2Message4: {
+    role: "agent",  
+    content: "Repeat after me, Aligator.",
+    send: true
+  },
+  Screen1Step2Message5: {
+    role: "agent",
+    content: "Actor, it starts with /ā/",
+    send: true
+  },
+  Screen1Step2Message6: {
+    role: "agent",
+    content: "Repeat after me, Actor.",
+    send: true
+  },
+  Screen2Step0Message1: {
+    role: "agent",
+    content: "Book, it starts with /ā/",
     send: true
   },
   Screen2Step1Message1: {
     role: "agent",
-    content: "Message from Screen 2 Step 1",
+    content: "Sun, it starts with /ā/",
     send: true
   }
 };

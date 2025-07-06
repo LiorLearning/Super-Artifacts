@@ -40,11 +40,11 @@ export const initialGameState: GameState = {
   screen: 'first',
   state1: {
     step: 0,
-    words: ['Apple']
+    words: ['Apple', 'Astronaut', 'Aligator', 'Actor', 'Book', 'Sun']
   },
   state2: {
     step: 0,
-    words: ['Apple', 'Ant', 'Apple', 'Ant']
+    words: ['Astronaut', 'Aligator', 'Actor']
   }
 };
 
