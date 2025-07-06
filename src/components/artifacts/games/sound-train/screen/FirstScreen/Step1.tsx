@@ -165,6 +165,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
           animation: moveicon 1s ease-out 1;
         }
       `}</style>
+      
 
     </div>
   );
