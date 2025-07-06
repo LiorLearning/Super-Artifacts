@@ -9,7 +9,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
-  const word = gameStateRef.current.state2.word;
+  const word = gameStateRef.current.state2.words[0];
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
