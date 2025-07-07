@@ -1,7 +1,10 @@
 import { images } from '../utils/image';
 
+interface BackgroundProps {
+  highlightStation?: boolean;
+}
 
-export default function Background() {
+export default function Background({ highlightStation }: BackgroundProps) {
   return (
     <div className="absolute top-0 left-0 h-full w-full">
       
@@ -26,8 +29,25 @@ export default function Background() {
 
       {/* <img src={green_mountain1.src} alt="green_mountain_1" className="absolute top-[20vh] left-[1vw] h-[25vh] w-auto" /> */}
       
-      <img src={images.station} alt="station" className="absolute top-[5vh] right-[1vw] h-[45vh] w-auto" />
+      <img src={images.station} alt="station" className={`absolute top-[5vh] right-[1vw] h-[45vh] w-auto ${highlightStation ? 'animate-highlightStation' : ''}`} />
 
+      <style jsx>{`
+        @keyframes highlightStation {
+          0% {
+            filter: drop-shadow(0 0 3px rgb(255, 179, 38)) drop-shadow(0 0 5px rgb(255, 179, 38));
+          }
+          50% {
+            filter: drop-shadow(0 0 3px rgb(255, 179, 38)) drop-shadow(0 0 6px rgb(255, 179, 38)) drop-shadow(0 0 9px rgb(255, 179, 38));
+          }
+          100% {
+            filter: drop-shadow(0 0 3px rgb(255, 179, 38)) drop-shadow(0 0 5px rgb(255, 179, 38));
+          }
+        }
+
+        .animate-highlightStation {
+          animation: highlightStation 1.5s ease-in-out 1;
+        }
+      `}</style>
     </div>
   );
 }

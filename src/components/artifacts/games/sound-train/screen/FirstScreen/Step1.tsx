@@ -20,6 +20,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const [end, setEnd] = useState(false);
   const [showCallout, setShowCallout] = useState(false);
   const [moveIcon, setMoveIcon] = useState(false);
+  const [highlightStation, setHighlightStation] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -58,9 +59,9 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   };
 
   return (
-    <div className="mx-auto overflow-hidden  relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
+    <div className="mx-auto overflow-hidden w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
 
-      <Background />
+      <Background highlightStation={highlightStation} />
 
       {/* Light */}
       <img src={moveIcon ? images.green_light : images.light} alt="green_light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
@@ -79,12 +80,14 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
           <img
             src={images.apple}
             alt="apple"
-            style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : showCallout ? 'appleBlink 1.5s ease-in-out infinite' : 'none' }}
+            style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : showCallout ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
             className={`absolute top-[18%] left-[18%] z-40 h-[50%] w-[65%] ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
             onClick={() => {
               setMoveIcon(!moveIcon);
               setShowCallout(false);
               setTimeout(() => {
+                setHighlightStation(true);
+
                 setEnd(true);
                 setTimeout(() => {
                   goToStep('first', setGameStateRef, 2);
@@ -105,12 +108,9 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
 
       <style jsx>{`
-        .highlight {
-          filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);
-          animation: appleBlink 1.5s ease-in-out infinite;
-        }
 
-        @keyframes appleBlink {
+
+        @keyframes highlight {
           0% {
             filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
           }
@@ -122,36 +122,15 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
           }
         }
 
+        
+
+
         @keyframes moveicon {
           0% {
             position: absolute;
             transform: translate(0, 0) scale(1);
             rotate: 0deg;
             opacity: 1;
-          }
-          20% {
-            position: absolute;
-            transform: translate(1vw, -10vh) scale(0.8);
-            rotate: 10deg;
-            opacity: 0.9;
-          }
-          40% {
-            position: absolute;
-            transform: translate(2vw, -20vh) scale(0.6);
-            rotate: 20deg;
-            opacity: 0.8;
-          }
-          60% {
-            position: absolute;
-            transform: translate(3vw, -30vh) scale(0.4);
-            rotate: 30deg;
-            opacity: 0.7;
-          }
-          80% { 
-            position: absolute;
-            transform: translate(4vw, -40vh) scale(0.2);
-            rotate: 40deg;
-            opacity: 0.6;
           }
           100% {
             position: absolute;
@@ -161,9 +140,6 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
           }
         }
 
-        .moveicon {
-          animation: moveicon 1s ease-out 1;
-        }
       `}</style>
       
 

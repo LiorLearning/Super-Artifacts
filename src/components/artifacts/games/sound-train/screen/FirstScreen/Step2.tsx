@@ -30,6 +30,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     word3: false
   });
   const [light, setLight] = useState(false);
+  const [highlightStation, setHighlightStation] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -53,6 +54,13 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
     // Set move animation for current word
     setMoveIcon(prev => ({ ...prev, [wordKey]: true }));
+    setTimeout(() => {
+      setHighlightStation(true);
+      setTimeout(() => {
+        setHighlightStation(false);
+      }, 1000);
+    }, 1000);
+
     setLight(true);
     setShowCallout(prev => ({ ...prev, [wordKey]: false }));
 
@@ -104,7 +112,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      <Background />
+      <Background highlightStation={highlightStation} />
 
       {/* Light */}
       <img src={light ? images.green_light : images.light} alt="green_light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
