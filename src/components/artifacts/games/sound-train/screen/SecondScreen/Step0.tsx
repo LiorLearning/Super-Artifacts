@@ -41,6 +41,14 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     word4: false,
     word5: false
   });
+  const [wrongIconClick, setWrongIconClick] = useState({
+    word1: false,
+    word2: false,
+    word3: false,
+    word4: false,
+    word5: false
+  });
+  const [highlightStation, setHighlightStation] = useState(false);
   const [light, setLight] = useState(false);
   const [lightColor, setLightColor] = useState('green');
 
@@ -76,6 +84,14 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setLight(true);
       setLightColor('green');
       
+      // Highlight station
+      setTimeout(() => {
+        setHighlightStation(true);
+        setTimeout(() => {
+          setHighlightStation(false);
+        }, 1000);
+      }, 1200)
+      
       // Clear any highlights and hide cross
       setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
       setHighlightCross(prev => ({ ...prev, [wordKey]: false }));
@@ -87,6 +103,10 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     } else {
       // Wrong action: word doesn't start with target letter, highlight cross
       setHighlightCross(prev => ({ ...prev, [wordKey]: true }));
+      setWrongIconClick(prev => ({ ...prev, [wordKey]: true }));
+      setTimeout(() => {
+        setWrongIconClick(prev => ({ ...prev, [wordKey]: false }));
+      }, 1500);
       setLight(true);
       setLightColor('red');
       
@@ -134,11 +154,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   };
 
   const proceedToNextWord = (wordIndex: number) => {
-    
+    setCurrentWord(wordIndex + 1);
     if (wordIndex < 4) {
-      // Move to next word
-      setCurrentWord(wordIndex + 1);
-            
       // Send narration for next word using correct Screen2Step0 messages
       const messageIndex = (wordIndex + 1) * 2 + 1; // 3, 5, 7, 9 for words 1, 2, 3, 4
       sendAdminMessage(narration[`Screen2Step0Message${messageIndex}`].role, narration[`Screen2Step0Message${messageIndex}`].content, () => {
@@ -187,7 +204,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      <Background />
+      <Background highlightStation={highlightStation} />
 
       {/* Light */}
       <img src={getLightImage()} alt="light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
@@ -210,6 +227,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           highlightIcon={highlightIcon.word5}
           highlightCross={highlightCross.word5}
           showCross={currentWord === 4}
+          wrongIconClick={wrongIconClick.word5}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
@@ -225,6 +243,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           highlightIcon={highlightIcon.word4}
           highlightCross={highlightCross.word4}
           showCross={currentWord === 3}
+          wrongIconClick={wrongIconClick.word4}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
@@ -240,6 +259,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           highlightIcon={highlightIcon.word3}
           highlightCross={highlightCross.word3}
           showCross={currentWord === 2}
+          wrongIconClick={wrongIconClick.word3}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
@@ -255,6 +275,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           highlightIcon={highlightIcon.word2}
           highlightCross={highlightCross.word2}
           showCross={currentWord === 1}
+          wrongIconClick={wrongIconClick.word2}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
@@ -270,6 +291,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           highlightIcon={highlightIcon.word1}
           highlightCross={highlightCross.word1}
           showCross={currentWord === 0}
+          wrongIconClick={wrongIconClick.word1}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />

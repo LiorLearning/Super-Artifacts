@@ -65,6 +65,7 @@ interface Coach2Props {
   highlightIcon: boolean;
   highlightCross: boolean;
   showCross: boolean;
+  wrongIconClick: boolean;
 }
 
 export function Coach2({ 
@@ -76,7 +77,8 @@ export function Coach2({
   onCrossClick,
   highlightIcon,
   highlightCross,
-  showCross
+  showCross,
+  wrongIconClick
 }: Coach2Props) {
   return (
     <div className="relative h-[40vh] w-[19vw] -mb-[1vh]">
@@ -85,7 +87,10 @@ export function Coach2({
       <img
         src={iconSrc}
         alt={iconAlt}
-        style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
+        style={{ 
+          animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none',
+          filter: wrongIconClick ? 'grayscale(100%)' : 'none'
+        }}
         className={`absolute top-[18%] left-[18%] z-40 h-[50%] w-[65%] ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
         onClick={onWordClick}
       />
