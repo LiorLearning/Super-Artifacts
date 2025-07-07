@@ -5,7 +5,7 @@ import { useWebSocketLogger } from '../websocket';
 import { AdminRequestMessage, AssistanceResponseMessage } from '../MessageContext';
 import GameLoader from '../utils/gameLoader';
 import { Button } from '../custom_ui/button';
-import { Edit2Icon, RefreshCw, TimerResetIcon } from 'lucide-react';
+import { Edit2Icon, RefreshCw, TimerResetIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import Chat from '../Chat'
 import { handleScreenshot } from './utils/utils';
 import { gameInfo } from './gameInfo';
@@ -71,6 +71,7 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
   const router = useRouter();
   
   const [loading, setLoading] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const { sendLog, addToChat, isConnected } = useWebSocketLogger()
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isNarrationEditorOpen, setIsNarrationEditorOpen] = useState(false);
@@ -148,110 +149,129 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
     }
   };
 
-
+  const toggleSidebar = () => {
+    setIsSidebarCollapsed(!isSidebarCollapsed);
+  };
 
   if (!isClient) return null;
 
   return (
     <div className="flex h-screen">
-      <div className="w-[25%] min-w-[250px] pl-2 pt-2 pb-2 flex flex-col items-center justify-center gap-2">
-        <div className="flex flex-col items-center justify-center w-full text-sm">
-          <Select value={currentGame ?? ''} onValueChange={(value) => handleGameChange(value as GameKey)}>
-            <SelectTrigger className="p-2 border-border rounded-md flex-1 text-sm">
-              <SelectValue placeholder="Select a game" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.keys(gameInfo).map((gameKey) => (
-                <SelectItem key={gameKey} value={gameKey} className="text-sm">
-                  {gameKey}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className='flex items-center justify-center gap-2 w-full'>
-          <Button
-            variant="outline"
-            onClick={() => setIsEditorOpen(true)}
-            className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-            title="Edit GameState"
-          >
-            <Edit2Icon className="h-4 w-4" />
-            <span>Edit GameState</span>
-          </Button>
-          <GameStateEditor
-            gameKey={currentGame}
-            isOpen={isEditorOpen}
-            onClose={() => setIsEditorOpen(false)}
-            initialState={gameInfo[currentGame].initialGameState}
-          />
-          <Button
-            variant="outline"
-            onClick={() => {
-              localStorage.removeItem(currentGame);
-              window.location.reload();
-            }}
-            className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-            title="Reset GameState"
-            disabled={localStorage.getItem(currentGame) === null}
-          >
-            <TimerResetIcon className="h-4 w-4" />
-            <span>Reset GameState</span>
-          </Button>
-        </div>
+      {/* Sidebar */}
+      {!isSidebarCollapsed && (
+        <div className="w-[25%] min-w-[250px] pl-2 pt-2 pb-2 flex flex-col items-center justify-center gap-2">
+          <div className="flex flex-col items-center justify-center w-full text-sm">
+            <Select value={currentGame ?? ''} onValueChange={(value) => handleGameChange(value as GameKey)}>
+              <SelectTrigger className="p-2 border-border rounded-md flex-1 text-sm">
+                <SelectValue placeholder="Select a game" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.keys(gameInfo).map((gameKey) => (
+                  <SelectItem key={gameKey} value={gameKey} className="text-sm">
+                    {gameKey}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className='flex items-center justify-center gap-2 w-full'>
+            <Button
+              variant="outline"
+              onClick={() => setIsEditorOpen(true)}
+              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
+              title="Edit GameState"
+            >
+              <Edit2Icon className="h-4 w-4" />
+              <span>Edit GameState</span>
+            </Button>
+            <GameStateEditor
+              gameKey={currentGame}
+              isOpen={isEditorOpen}
+              onClose={() => setIsEditorOpen(false)}
+              initialState={gameInfo[currentGame].initialGameState}
+            />
+            <Button
+              variant="outline"
+              onClick={() => {
+                localStorage.removeItem(currentGame);
+                window.location.reload();
+              }}
+              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
+              title="Reset GameState"
+              disabled={localStorage.getItem(currentGame) === null}
+            >
+              <TimerResetIcon className="h-4 w-4" />
+              <span>Reset GameState</span>
+            </Button>
+          </div>
 
-        <div className='flex items-center justify-center gap-2 w-full'>
-          <Button
-            variant="outline"
-            onClick={() => setIsNarrationEditorOpen(true)}
-            className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-            title="Edit Narrations"
-          >
-            <Edit2Icon className="h-4 w-4" />
-            <span>Edit Narrations</span>
-          </Button>
-          <NarrationEditor
-            isOpen={isNarrationEditorOpen}
-            onClose={() => setIsNarrationEditorOpen(false)}
-            gameKey={currentGame}
-            initialNarrations={gameInfo[currentGame].narrations || {}}
-          />
-          <Button
-            variant="outline"
-            onClick={() => {
-              localStorage.removeItem(`${currentGame}-narrations`);
-              window.location.reload();
-            }}
-            className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-            title="Reset Narrations"
-            disabled={localStorage.getItem(`${currentGame}-narrations`) === null}
-          >
-            <TimerResetIcon className="h-4 w-4" />
-            <span>Reset Narrations</span>
-          </Button>
-        </div>
+          <div className='flex items-center justify-center gap-2 w-full'>
+            <Button
+              variant="outline"
+              onClick={() => setIsNarrationEditorOpen(true)}
+              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
+              title="Edit Narrations"
+            >
+              <Edit2Icon className="h-4 w-4" />
+              <span>Edit Narrations</span>
+            </Button>
+            <NarrationEditor
+              isOpen={isNarrationEditorOpen}
+              onClose={() => setIsNarrationEditorOpen(false)}
+              gameKey={currentGame}
+              initialNarrations={gameInfo[currentGame].narrations || {}}
+            />
+            <Button
+              variant="outline"
+              onClick={() => {
+                localStorage.removeItem(`${currentGame}-narrations`);
+                window.location.reload();
+              }}
+              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
+              title="Reset Narrations"
+              disabled={localStorage.getItem(`${currentGame}-narrations`) === null}
+            >
+              <TimerResetIcon className="h-4 w-4" />
+              <span>Reset Narrations</span>
+            </Button>
+          </div>
 
-        <div className='flex items-center justify-center gap-2 w-full'  >
-          <Button
-            variant="outline"
-            onClick={handleReloadGame}
-            className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center w-[100%]"
-            title="Reload Game"
-          >
-            <RefreshCw className="h-4 w-4" />
-            <span>Retry</span>
-          </Button>
-        </div>
+          <div className='flex items-center justify-center gap-2 w-full'  >
+            <Button
+              variant="outline"
+              onClick={handleReloadGame}
+              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center w-[100%]"
+              title="Reload Game"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>Retry</span>
+            </Button>
+          </div>
 
-        <div className="flex-1 h-full w-full overflow-y-auto border-2 border-gray-300 rounded-lg" ref={componentRef}>
-          <Chat
-            desc={getDescription?.()}
-            componentRef={componentRef}
-            gameState={gameStateRef}
-          />
+          <div className="flex-1 h-full w-full overflow-y-auto border-2 border-gray-300 rounded-lg" ref={componentRef}>
+            <Chat
+              desc={getDescription?.()}
+              componentRef={componentRef}
+              gameState={gameStateRef}
+            />
+          </div>
         </div>
+      )}
+
+      {/* Toggle Button */}
+      <div className={`flex flex-col justify-start items-center z-40 py-2 ${isSidebarCollapsed ? 'absolute top-1/2 left-[-0.5vw]' : 'absolute top-1/2 left-[24.2%]'}`}>
+        <Button
+          variant="outline"
+          onClick={toggleSidebar}
+          className="hover:bg-gray-100 text-sm text-foreground px-2 py-2 flex items-center gap-1"
+          title={isSidebarCollapsed ? "Show Sidebar" : "Hide Sidebar"}
+        >
+          {isSidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+        </Button>
       </div>
-      <div className="w-[75%] border-r-border flex flex-col h-full overflow-auto p-2">
+
+      {/* Main Game Area */}
+      <div className="flex-1 border-r-border flex flex-col h-full overflow-auto p-2">
         <div className="flex-1 h-full w-full overflow-y-auto border-2 border-gray-300 rounded-lg" ref={componentRef}>
           {!isConnected || loading ? (
             <GameLoader />
