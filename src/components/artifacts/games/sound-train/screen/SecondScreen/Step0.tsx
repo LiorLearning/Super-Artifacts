@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { goToStep } from '../../utils/helper';
+import { goToScreen } from '../../utils/helper';
 import Background from '../../components/background';
 import { Coach2 } from '../../components/Coach';
 import { images } from '../../utils/image';
@@ -165,7 +166,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       // All words completed, move to end
       setEnd(true);
       setTimeout(() => {
-        goToStep('second', setGameStateRef, 1);
+        goToScreen('third', setGameStateRef);
       }, 3000);
     }
   };

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useRef } from 'react';
-import FirstScreen from './screen/FirstScreen/first';
-import SecondScreen from './screen/SecondScreen/second';
 import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
 import { LoadingAssets } from './utils/loadingassets';
 import { preloadAssets } from './utils/preloader';
+import FirstScreen from './screen/FirstScreen/first';
+import SecondScreen from './screen/SecondScreen/second';
+import ThirdScreen from './screen/ThirdScreen/third';
 
 
 interface GameProps {
@@ -17,6 +18,7 @@ export default function Game({sendAdminMessage}: GameProps) {
   const { screen } = gameStateRef.current;
   const { step: step1 } = gameStateRef.current.state1;
   const { step: step2 } = gameStateRef.current.state2;
+  const { step: step3 } = gameStateRef.current.state3;
 
   
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -36,7 +38,7 @@ export default function Game({sendAdminMessage}: GameProps) {
     if (bottomRef.current) {
       bottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [step1, step2, screen]);
+  }, [step1, step2, step3, screen]);
 
   return (
     <div className="mx-auto h-full game">
@@ -48,7 +50,7 @@ export default function Game({sendAdminMessage}: GameProps) {
       {isLoading && <LoadingAssets/>}
       {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage}/>}
-
+      {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage}/>}
 
       {/* Select font */}
       {/* <style jsx global>{`
