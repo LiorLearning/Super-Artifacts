@@ -7,6 +7,7 @@ import Background from '../../components/background';
 import { Coach2 } from '../../components/Coach';
 import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
+import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 
 interface Screen2Step0Props extends BaseProps {
 
@@ -22,6 +23,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
   const [showNext, setShowNext] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1, 2, 3, 4 for words[0] through words[4]
   const [moveIcon, setMoveIcon] = useState({
     word1: false,
@@ -167,6 +169,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     } else {
       // All words completed, move to end
       setEnd(true);
+      setShowSuccess(true);
       setTimeout(() => {
         setShowNext(true);
       }, 3000);
@@ -206,6 +209,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {showSuccess && <SuccessAnimation />}
 
       {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
 

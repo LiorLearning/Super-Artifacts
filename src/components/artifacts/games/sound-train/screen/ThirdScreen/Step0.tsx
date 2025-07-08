@@ -6,6 +6,7 @@ import Background from '../../components/background';
 import { Coach2 } from '../../components/Coach';
 import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
+import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 
 interface ThirdStep0Props extends BaseProps {
 
@@ -53,7 +54,7 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
   const [highlightStation, setHighlightStation] = useState(false);
   const [light, setLight] = useState(false);
   const [lightColor, setLightColor] = useState('green');
-
+  const [showSuccess, setShowSuccess] = useState(false);
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
@@ -167,6 +168,7 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
       // All words completed, move to end
       setEnd(true);
       setTimeout(() => {
+      setShowSuccess(true);
         setShowNext(true);
       }, 3000);
     }
@@ -205,6 +207,8 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {showSuccess && <SuccessAnimation />}
 
       {showNext && <NextButton onClick={() => goToStep('third', setGameStateRef, 1)} />}
 
