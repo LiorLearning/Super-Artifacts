@@ -5,6 +5,7 @@ import { goToStep } from '../../utils/helper';
 import Background from '../../components/background';
 import { Coach2 } from '../../components/Coach';
 import { images } from '../../utils/image';
+import NextButton from '../../components/NextButton';
 
 interface ThirdStep0Props extends BaseProps {
 
@@ -19,6 +20,7 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
   const letter = gameStateRef.current.state3.letter;
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
+  const [showNext, setShowNext] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1, 2, 3, 4 for words[0] through words[4]
   const [moveIcon, setMoveIcon] = useState({
     word1: false,
@@ -165,7 +167,7 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
       // All words completed, move to end
       setEnd(true);
       setTimeout(() => {
-        goToStep('second', setGameStateRef, 1);
+        setShowNext(true);
       }, 3000);
     }
   };
@@ -203,6 +205,8 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {showNext && <NextButton onClick={() => goToStep('third', setGameStateRef, 1)} />}
 
       <Background highlightStation={highlightStation} />
 

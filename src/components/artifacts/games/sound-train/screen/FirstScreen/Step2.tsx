@@ -5,6 +5,7 @@ import { goToStep } from '../../utils/helper';
 import Background from '../../components/background';
 import Coach from '../../components/Coach';
 import { images } from '../../utils/image';
+import NextButton from '../../components/NextButton';
 
 interface Screen1Step2Props extends BaseProps {
 
@@ -17,6 +18,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   const hasGameStartedRef = useRef(false);
   const words = gameStateRef.current.state1.words;
   const [start, setStart] = useState(false);
+  const [showNext, setShowNext] = useState(false);
   const [end, setEnd] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1, 2 for words[1], words[2], words[3]
   const [showCallout, setShowCallout] = useState({
@@ -85,7 +87,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         // All words completed, move to end
         setEnd(true);
         setTimeout(() => {
-          goToStep('first', setGameStateRef, 3);
+          setShowNext(true);
         }, 3000);
       }
     }, 1000);
@@ -96,7 +98,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     let transform = 'translateX(-100%)'; // Initial position (left)
 
     if (end) {
-      transform = 'translateX(80%)'; // Move to right end
+      transform = 'translateX(100%)'; // Move to right end
     } else if (start) {
       // Three center positions c1, c2, c3 based on current word
       const centerPositions = ['translateX(-25%)', 'translateX(-2%)', 'translateX(20%)'];
@@ -111,6 +113,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {showNext && <NextButton onClick={() => goToStep('first', setGameStateRef, 3)} />}
 
       <Background highlightStation={highlightStation} />
 

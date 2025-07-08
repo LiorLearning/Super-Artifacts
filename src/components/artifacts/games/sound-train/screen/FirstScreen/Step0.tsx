@@ -4,6 +4,7 @@ import { BaseProps } from '../../utils/types';
 import { goToStep } from '../../utils/helper';
 import { images } from '../../utils/image';
 import Background from '../../components/background';
+import NextButton from '../../components/NextButton';
 
 interface Screen1Step0Props extends BaseProps {
   
@@ -16,15 +17,16 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
   const word = gameStateRef.current.state1.words[0];
+  const [showNext, setShowNext] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-
+      setShowNext(false);
 
       if (narration.Screen1Step0Message1.send) {
         sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-          goToStep('first', setGameStateRef, 1);
+          setShowNext(true);
         });
       }
     }
@@ -32,6 +34,8 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
 
   return (
     <div className="mx-auto overflow-hidden  relative h-full select-none">
+
+      {showNext && <NextButton onClick={() => goToStep('first', setGameStateRef, 1)} />}
 
       <Background />
 

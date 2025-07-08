@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import { goToStep } from '../../utils/helper';
+import { goToScreen, goToStep } from '../../utils/helper';
 import Background from '../../components/background';
 import Coach from '../../components/Coach';
 import { images } from '../../utils/image';
+import NextButton from '../../components/NextButton';
 
 interface Screen1Step3Props extends BaseProps {
 
@@ -18,6 +19,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   const words = gameStateRef.current.state1.words;
   const letter = gameStateRef.current.state1.letter;
   const [start, setStart] = useState(false);
+  const [showNext, setShowNext] = useState(false);
   const [end, setEnd] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1 for words[3], words[4]
   const [showCallout, setShowCallout] = useState({
@@ -98,7 +100,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         // All words completed, move to end
         setEnd(true);
         setTimeout(() => {
-          goToStep('first', setGameStateRef, 2);
+          setShowNext(true);
         }, 3000);
       }
     }, 2000);
@@ -109,7 +111,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     let transform = 'translateX(-100%)'; // Initial position (left)
 
     if (end) {
-      transform = 'translateX(100%)'; // Move to right end
+      transform = 'translateX(120%)'; // Move to right end
     } else if (start) {
       // Two center positions for book and sun
       const centerPositions = ['translateX(-2%)', 'translateX(28%)'];
@@ -131,6 +133,8 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {showNext && <NextButton onClick={() => goToScreen('second', setGameStateRef)} />}
 
       <Background />
 

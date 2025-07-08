@@ -6,6 +6,7 @@ import { goToScreen } from '../../utils/helper';
 import Background from '../../components/background';
 import { Coach2 } from '../../components/Coach';
 import { images } from '../../utils/image';
+import NextButton from '../../components/NextButton';
 
 interface Screen2Step0Props extends BaseProps {
 
@@ -20,6 +21,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const letter = gameStateRef.current.state2.letter;
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
+  const [showNext, setShowNext] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1, 2, 3, 4 for words[0] through words[4]
   const [moveIcon, setMoveIcon] = useState({
     word1: false,
@@ -166,7 +168,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       // All words completed, move to end
       setEnd(true);
       setTimeout(() => {
-        goToScreen('third', setGameStateRef);
+        setShowNext(true);
       }, 3000);
     }
   };
@@ -204,6 +206,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
 
       <Background highlightStation={highlightStation} />
 

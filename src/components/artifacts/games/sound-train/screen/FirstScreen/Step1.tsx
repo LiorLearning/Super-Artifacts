@@ -4,6 +4,7 @@ import { BaseProps } from '../../utils/types';
 import { goToStep } from '../../utils/helper';
 import Background from '../../components/background';
 import { images } from '../../utils/image';
+import NextButton from '../../components/NextButton';
 
 interface Screen1Step1Props extends BaseProps {
 
@@ -21,6 +22,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const [showCallout, setShowCallout] = useState(false);
   const [moveIcon, setMoveIcon] = useState(false);
   const [highlightStation, setHighlightStation] = useState(false);
+  const [showNext, setShowNext] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -47,7 +49,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     let transform = 'translateX(-100%)'; // Initial position (left)
 
     if (end) {
-      transform = 'translateX(150%)'; // Move to right end
+      transform = 'translateX(170%)'; // Move to right end
     } else if (start) {
       transform = 'translateX(36%)'; // Move to center
     }
@@ -60,6 +62,9 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
   return (
     <div className="mx-auto overflow-hidden w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
+
+      {showNext && <NextButton onClick={() => goToStep('first', setGameStateRef, 2)} />}
+
 
       <Background highlightStation={highlightStation} />
 
@@ -90,7 +95,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
                 setEnd(true);
                 setTimeout(() => {
-                  goToStep('first', setGameStateRef, 2);
+                  setShowNext(true);
                 }, 3000);
               }, 1000);
             }}
@@ -141,7 +146,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
         }
 
       `}</style>
-      
+
 
     </div>
   );
