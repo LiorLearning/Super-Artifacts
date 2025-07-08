@@ -8,12 +8,12 @@ interface Message {
 export const narrations: { [key: string]: Message } = {
   Screen1Step0Message1: {
     role: "agent",
-    content: "All aboard the Sound Train! Let's collect words that start with the same sound!",
+    content: "All aboard the Sound Train! <break time=\"3.0s\" /> Let's collect words that start with the same sound!",
     send: true
   },
   Screen1Step1Message1: {
     role: "agent",
-    content: "Apple, it starts with /ā/",
+    content: "Apple, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>.",
     send: true
   },
   Screen1Step1Message2: {
@@ -23,7 +23,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step2Message1: { 
     role: "agent",
-    content: "Astronaut, it starts with /ā/",
+    content: "Astronaut, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>.",
     send: true
   },
   Screen1Step2Message2: {
@@ -33,7 +33,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step2Message3: {
     role: "agent",
-    content: "Aligator, it starts with /ā/",
+    content: "Aligator, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY \">A</phoneme>.",
     send: true
   },
   Screen1Step2Message4: {
@@ -43,7 +43,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step2Message5: {
     role: "agent",
-    content: "Actor, it starts with /ā/",
+    content: "Actor, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>.",
     send: true
   },
   Screen1Step2Message6: {
@@ -53,7 +53,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step3Message1: {
     role: "agent",
-    content: "Book, it starts with /b/",
+    content: "Book, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"B\">B</phoneme>.",
     send: true
   },
   Screen1Step3Message2: {
@@ -63,12 +63,12 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step3Message3: {
     role: "agent",
-    content: "Book doesn't start with /ā/, we will skip these.",
+    content: "Book doesn't start with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>, we will skip these.",
     send: true
   },
   Screen1Step3Message4: {
     role: "agent",
-    content: "Sun, it starts with /s/",
+    content: "Sun, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"S\">S</phoneme>.",
     send: true
   },
   Screen1Step3Message5: {
@@ -78,7 +78,7 @@ export const narrations: { [key: string]: Message } = {
   },
   Screen1Step3Message6: {
     role: "agent",
-    content: "Sun doesn't start with /ā/, we will skip these.",
+    content: "Sun doesn't start with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>, we will skip these.",
     send: true
   },
 

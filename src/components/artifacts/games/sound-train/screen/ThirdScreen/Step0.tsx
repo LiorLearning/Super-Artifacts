@@ -200,9 +200,9 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
 
   const getLightImage = () => {
     if (light) {
-      return lightColor === 'green' ? images.green_light : images.red_light;
+      return lightColor === 'green' ? images.greenlight : images.redlight;
     }
-    return images.light;
+    return images.greenlight;
   };
 
   return (
@@ -216,8 +216,8 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
 
       {/* Light */}
       <img src={getLightImage()} alt="light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[41vh] left-[4.5vw] h-[6vh] w-[4vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[40.5vh] left-[7vw] h-[10vh] w-[6vw]" />
+      {/* <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[41vh] left-[4.5vw] h-[6vh] w-[4vw]" />
+      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[40.5vh] left-[7vw] h-[10vh] w-[6vw]" /> */}
 
       {/* Train */}
       <div
@@ -275,7 +275,7 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
         {/* Second Coach - words[1] = Aligator */}
         <Coach2
           word={words[1]}
-          iconSrc={images.alligator}
+          iconSrc={images.aligator}
           iconAlt="alligator"
           moveIcon={moveIcon.word2}
           onWordClick={() => handleWordClick(1)}

@@ -31,16 +31,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Get the audio stream from ElevenLabs.
     const audioStream = await client.textToSpeech.convertAsStream(voiceId, {
       text: refinedText,
-      model_id: 'eleven_turbo_v2_5',
-      language_code: 'en',
-      voice_settings: {
-        speed: 0.95,
-        similarity_boost: 0.75,
-        stability: 0.6,
-        style: 0.3,
-        use_speaker_boost: true,
-      }
-    });
+      model_id: 'eleven_turbo_v2'
+    });
 
     // Set up headers for a streaming response.
     res.writeHead(200, {

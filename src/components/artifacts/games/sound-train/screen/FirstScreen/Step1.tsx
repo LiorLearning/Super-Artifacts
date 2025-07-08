@@ -51,7 +51,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     if (end) {
       transform = 'translateX(170%)'; // Move to right end
     } else if (start) {
-      transform = 'translateX(36%)'; // Move to center
+      transform = 'translateX(62%)'; // Move to center
     }
 
     return {
@@ -61,32 +61,30 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   };
 
   return (
-    <div className="mx-auto overflow-hidden w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
+    <div className="mx-auto overflow-hidden  w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
 
       {showNext && <NextButton onClick={() => goToStep('first', setGameStateRef, 2)} />}
 
 
       <Background highlightStation={highlightStation} />
 
-      {/* Light */}
-      <img src={moveIcon ? images.green_light : images.light} alt="green_light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[41vh] left-[4.5vw] h-[6vh] w-[4vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[40.5vh] left-[7vw] h-[10vh] w-[6vw]" />
+      {/* <img src={images.track2} alt="track2" className="absolute bottom-[7vh] left-0  z-40 h-[6vh] w-full" /> */}
 
 
-      {/* Train */}
+
+      
       <div
-        className="absolute bottom-0 z-30 flex flex-row justify-center items-center -space-x-[0.5vw]"
+        className="absolute bottom-0 z-[1] flex flex-row justify-center items-center -space-x-[2vw]"
         style={getTrainStyles()}>
 
-        <div className="relative h-[40vh] w-[19vw] -mb-[1vh]">
-          <img src={images.coach} alt="coach" className="h-full w-auto" />
+        <div className="relative h-[35vh] w-[20vw]">
+          <img src={images.coach} alt="coach" className="h-full w-full" />
 
           <img
             src={images.apple}
             alt="apple"
             style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : showCallout ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
-            className={`absolute top-[18%] left-[18%] z-40 h-[50%] w-[65%] ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
+            className={`absolute top-[20%] left-[28%] z-40 h-[45%] w-[45%] ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
             onClick={() => {
               setMoveIcon(!moveIcon);
               setShowCallout(false);
@@ -101,14 +99,11 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
             }}
           />
 
-          <div style={{ backgroundImage: `url(${images.callout})`, backgroundSize: '100% 100%' }} className={`absolute z-50 top-[-30%] left-0 h-[12vh] min-w-[60%]  px-[12%] flex justify-center items-center text-[2.5vh] font-bold pb-[1vh] transition-opacity duration-1000 ${showCallout ? 'opacity-100' : 'opacity-0'}`}>
-            <span className="text-[#6f2a14] w-auto">{word} it starts with /ā/</span>
-          </div>
         </div>
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20vh] z-[1] rotate-[-2deg]" />
 
-        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[1vh]" />
+        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
 

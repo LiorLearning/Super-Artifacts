@@ -118,10 +118,6 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
       <Background highlightStation={highlightStation} />
 
-      {/* Light */}
-      <img src={light ? images.green_light : images.light} alt="green_light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[41vh] left-[4.5vw] h-[6vh] w-[4vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[40.5vh] left-[7vw] h-[10vh] w-[6vw]" />
 
       {/* Train */}
       <div
@@ -145,7 +141,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         {/* Second Coach - Aligator */}
         <Coach
           word={words[2]}
-          iconSrc={images.alligator}
+          iconSrc={images.aligator}
           iconAlt="alligator"
           showCallout={showCallout.word2}
           moveIcon={moveIcon.word2}
