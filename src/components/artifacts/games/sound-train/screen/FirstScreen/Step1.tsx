@@ -4,6 +4,7 @@ import { BaseProps } from '../../utils/types';
 import { goToStep } from '../../utils/helper';
 import Background from '../../components/background';
 import { images } from '../../utils/image';
+import { sounds } from '../../utils/sound';
 import NextButton from '../../components/NextButton';
 
 interface Screen1Step1Props extends BaseProps {
@@ -19,10 +20,12 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const word = gameStateRef.current.state1.words[0];
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
-  const [moveIcon, setMoveIcon] = useState(false);
-  const [highlightStation, setHighlightStation] = useState(false);
   const [showNext, setShowNext] = useState(false);
+  const [highlightStation, setHighlightStation] = useState(false);
   const [highlightIcon, setHighlightIcon] = useState(false);
+  const [iconDone, setIconDone] = useState(false);
+  const [iconAnimation, setIconAnimation] = useState(false);
+
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -30,14 +33,18 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
       setTimeout(() => {
         setStart(true);
+        sounds.trainwhistle();
+
         setTimeout(() => {
-          setHighlightIcon(true);
+        
+          sounds.apple();
+          setTimeout(() => {
+            sendAdminMessage(narration.Screen1Step1Message1.role, narration.Screen1Step1Message1.content, () => {
+              setHighlightIcon(true);
+            });
+          }, 5000);
         }, 3000);
-        setTimeout(() => {
-          sendAdminMessage(narration.Screen1Step1Message1.role, narration.Screen1Step1Message1.content, () => {
-            sendAdminMessage(narration.Screen1Step1Message2.role, narration.Screen1Step1Message2.content);
-          });
-        }, 3000);
+
       }, 1000);
 
 
@@ -65,18 +72,20 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   return (
     <div className="mx-auto overflow-hidden  w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
 
-      {/* Full screen overlay
-      {false && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
+      {iconAnimation && (
+        <div className="fixed inset-0 w-full h-full bg-black bg-opacity-50 z-20 pointer-events-none">
           <img
             src={images.apple}
             alt="apple"
-            className="absolute bottom-[20vh] left-[50vw] h-[15.75vh] w-[9vw] z-40"
+            style={{ animation: 'moveicon 3s ease-in-out 1' }}
+            className="absolute bottom-[23.5vh] left-[42vw] h-[15.75vh] w-[9vw] z-40"
           />
         </div>
-      )} */}
+      )}
 
-      {showNext && <NextButton onClick={() => goToStep('first', setGameStateRef, 2)} />}
+      {showNext && <NextButton onClick={() => {
+        goToStep('first', setGameStateRef, 2);
+      }} />}
 
 
       <Background highlightStation={highlightStation} />
@@ -85,17 +94,23 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
         className="absolute bottom-0 flex flex-row justify-center items-center -space-x-[2vw] "
         style={getTrainStyles()}>
 
-        <div className="relative h-[35vh] w-[20vw] moveicon " style={{ transform: 'translateZ(0)' }}>
+        <div className="relative h-[35vh] w-[20vw]" style={{ transform: 'translateZ(0)' }}>
           <img src={images.coach} alt="coach" className="h-full w-full" />
 
           <img
             src={images.apple}
             alt="apple"
-            style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none'}}
-            className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
+            style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none'}}
+            className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 ${iconDone ? 'opacity-0' : 'hover:cursor-pointer'} `}
             onClick={() => {
-              setMoveIcon(!moveIcon);
+              setIconAnimation(true);
+              setTimeout(() => {
+                setIconAnimation(false);
+                sounds.icondrop();
+              }, 3000);
+              
               setHighlightIcon(false);
+              setIconDone(true);
 
               setTimeout(() => {
                 setHighlightStation(true);
@@ -103,7 +118,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 setTimeout(() => {
                   setShowNext(true);
                 }, 3000);
-              }, 1000);
+              }, 3000);
             }}
           />
 
@@ -139,8 +154,30 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
             rotate: 0deg;
             opacity: 1;
           }
+
+          30% {
+            transform: translate(0, -25vh) scale(0.9);
+            rotate: 0deg;
+            opacity: 1;
+          }
+          40% {
+            transform: translate(0, -25vh) scale(1.1);
+            rotate: -5deg;
+            opacity: 1;
+          }
+          50% {
+            transform: translate(0, -25vh) scale(1);
+            rotate: 0deg;
+            opacity: 1;
+          }
+          60% {
+            transform: translate(0, -25vh) scale(1.1);
+            rotate: 5deg;
+            opacity: 1;
+          }
+          
           100% {
-            transform: translate(5vw, -50vh) scale(0);
+            transform: translate(-3vw, -22vh) scale(0);
             rotate: 50deg;
             opacity: 0.5;
           }

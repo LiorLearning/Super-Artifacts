@@ -3,11 +3,11 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { goToScreen, goToStep } from '../../utils/helper';
 import Background from '../../components/background';
-import Coach from '../../components/Coach';
 import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import { Coach2 } from '../../components/Coach';
+import { sounds } from '../../utils/sound';
 
 interface Screen1Step3Props extends BaseProps {
 
@@ -31,18 +31,23 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
+      setStart(true);
+
       setTimeout(() => {
-        setStart(true);
+
+        sounds.book();
+
         setTimeout(() => {
-          setHighlighSkip(true);
-        }, 3000);
-        setTimeout(() => {
-          // Start with first word (book)
           sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content, () => {
-            sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content);
+            setTimeout(() => {
+              sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content, () => {
+                setHighlighSkip(true);
+              });
+            }, 2000);
           });
-        }, 3000);
-      }, 1000);
+        }, 5000);
+
+      }, 3000)
     }
   }, []);
 
@@ -54,33 +59,35 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
     setHighlighSkip(false);
     
-    // Send the third narration message (skip message)
-    const skipMessageIndex = (wordIndex + 1) * 3; // 3, 6 for first and second word
-    sendAdminMessage(narration[`Screen1Step3Message${skipMessageIndex}`].role, narration[`Screen1Step3Message${skipMessageIndex}`].content);
-    
     setTimeout(() => {
+      
       setCurrentWord(wordIndex + 1);
+      
       if (wordIndex < 1) {
-        // Move to next word
-        setTimeout(() => {
-          setHighlighSkip(true);
-        }, 3000);
+        
+        sounds.sun();
 
-        // Send narration for next word
-        const nextMessageIndex = (wordIndex + 1) * 3 + 1; // 4 for second word
-        sendAdminMessage(narration[`Screen1Step3Message${nextMessageIndex}`].role, narration[`Screen1Step3Message${nextMessageIndex}`].content, () => {
-          sendAdminMessage(narration[`Screen1Step3Message${nextMessageIndex + 1}`].role, narration[`Screen1Step3Message${nextMessageIndex + 1}`].content);
-        });
+        setTimeout(() => {
+          sendAdminMessage(narration.Screen1Step3Message3.role, narration.Screen1Step3Message3.content, () => {
+            setTimeout(() => {
+              sendAdminMessage(narration.Screen1Step3Message4.role, narration.Screen1Step3Message4.content, () => {
+                setHighlighSkip(true);
+              }); 
+            }, 2000);
+          });
+        }, 5000);
+
       } else {
         // All words completed, move to end
         setEnd(true);
         
+        sounds.nextstep();
         setShowSuccess(true);
         setTimeout(() => {
           setShowNext(true);
         }, 3000);
       }
-    }, 2000);
+    }, 3000);
   };
 
   // Custom animation styles with two center positions
@@ -107,14 +114,17 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
       {showSuccess && <SuccessAnimation />}
 
-      {showNext && <NextButton onClick={() => goToScreen('second', setGameStateRef)} />}
+      {showNext && <NextButton onClick={() => {
+        sounds.nextstep();
+        goToScreen('second', setGameStateRef);
+      }} />}
 
-      <img src={images.skip} alt="skip" 
-        className="absolute z-30 bottom-0 translate-x-[40vw] h-[10vh] w-[10vw] hover:cursor-pointer" 
+      {!end && <img src={images.skip} alt="skip" 
+        className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[40.5vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
         onClick={() => handleSkipClick(currentWord)}
         style={{
           animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
-        }}/>
+        }}/>}
 
       <Background />
 

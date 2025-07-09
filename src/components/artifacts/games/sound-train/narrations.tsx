@@ -8,80 +8,54 @@ interface Message {
 export const narrations: { [key: string]: Message } = {
   Screen1Step0Message1: {
     role: "agent",
-    content: "All aboard the Sound Train! <break time=\"3.0s\" /> Let's collect words that start with the same sound!",
+    content: "All aboard the Sound Train! <break time=\"1.0s\" /> Let's collect words that start with the same sound!",
     send: true
   },
   Screen1Step1Message1: {
     role: "agent",
-    content: "Apple, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>.",
+    content: "Repeat after me, <break time=\"1.0s\" /> Apple.",
     send: true
   },
   Screen1Step1Message2: {
     role: "agent",
-    content: "Repeat after me, Apple.",
+    content: "",
     send: true
   },
   Screen1Step2Message1: { 
     role: "agent",
-    content: "Astronaut, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>.",
+    content: "Repeat after me, <break time=\"1.0s\" /> Astronaut.",
     send: true
   },
   Screen1Step2Message2: {
     role: "agent",
-    content: "Repeat after me, Astronaut.",
+    content: "Repeat after me, <break time=\"1.0s\" /> Alligator.",
     send: true
   },
   Screen1Step2Message3: {
     role: "agent",
-    content: "Aligator, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY \">A</phoneme>.",
-    send: true
-  },
-  Screen1Step2Message4: {
-    role: "agent",  
-    content: "Repeat after me, Aligator.",
-    send: true
-  },
-  Screen1Step2Message5: {
-    role: "agent",
-    content: "Actor, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>.",
-    send: true
-  },
-  Screen1Step2Message6: {
-    role: "agent",
-    content: "Repeat after me, Actor.",
+    content: "Repeat after me, <break time=\"1.0s\" /> Actor.",
     send: true
   },
   Screen1Step3Message1: {
     role: "agent",
-    content: "Book, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"B\">B</phoneme>.",
+    content: "Repeat after me, <break time=\"1.0s\" /> Book.",
     send: true
   },
   Screen1Step3Message2: {
     role: "agent",
-    content: "Repeat after me, Book.",
+    content: "Book doesn't start with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>, we will skip this.",
     send: true
   },
   Screen1Step3Message3: {
     role: "agent",
-    content: "Book doesn't start with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>, we will skip these.",
+    content: "Repeat after me, <break time=\"1.0s\" /> Sun.",
     send: true
   },
   Screen1Step3Message4: {
     role: "agent",
-    content: "Sun, it starts with <phoneme alphabet=\"cmu-arpabet\" ph=\"S\">S</phoneme>.",
+    content: "Sun doesn't start with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>, we will skip this.",
     send: true
   },
-  Screen1Step3Message5: {
-    role: "agent",
-    content: "Repeat after me, Sun.",
-    send: true
-  },
-  Screen1Step3Message6: {
-    role: "agent",
-    content: "Sun doesn't start with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>, we will skip these.",
-    send: true
-  },
-
   Screen2Step0Message1: {
     role: "agent",
     content: "Astronaut",

@@ -33,7 +33,7 @@ export const images = {
   // Target words (short 'a' sound)
   apple: `${BASE_URL}/apple.png`,
   astronaut: `${BASE_URL}/astronaut.png`,
-  aligator: `${BASE_URL}/aligator.png`,
+  alligator: `${BASE_URL}/alligator.png`,
   actor: `${BASE_URL}/actor.png`,
 
   // Distractor words (don't start with short 'a')

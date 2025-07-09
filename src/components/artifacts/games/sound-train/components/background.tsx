@@ -25,7 +25,7 @@ export default function Background({ highlightStation, light = true }: Backgroun
           className="h-[20%] w-full flex flex-row justify-center items-center">
 
           <div style={{ backgroundImage: `url(${images.fence})`, backgroundSize: '100% 100%' }}
-            className="h-[12vh] w-[25vw] translate-y-[-10vh]">
+            className="h-[14vh] w-[25vw] translate-y-[-13vh]">
           </div>
 
           <div style={{ backgroundImage: `url(${images.platform})`, backgroundSize: '100% 100%' }}
@@ -41,7 +41,7 @@ export default function Background({ highlightStation, light = true }: Backgroun
           </div>
 
           <div style={{ backgroundImage: `url(${images.fence})`, backgroundSize: '100% 100%' }}
-            className="h-[12vh] w-[25vw] translate-y-[-10vh]">
+            className="h-[14vh] w-[25vw] translate-y-[-13vh]">
           </div>
 
         </div>

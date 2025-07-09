@@ -3,6 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { goToStep } from '../../utils/helper';
 import { images } from '../../utils/image';
+import { sounds } from '../../utils/sound';
 import NextButton from '../../components/NextButton';
 
 interface Screen1Step0Props extends BaseProps {
@@ -25,7 +26,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
 
       if (narration.Screen1Step0Message1.send) {
         sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-          // setShowNext(true);
+          setShowNext(true);
         });
       }
     }
@@ -34,7 +35,10 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   return (
     <div className="mx-auto overflow-hidden  relative h-full select-none">
 
-      {showNext && <NextButton onClick={() => goToStep('first', setGameStateRef, 1)} />}
+      {showNext && <NextButton onClick={() => {
+        sounds.bgm();
+        goToStep('first', setGameStateRef, 1)
+      }} />}
 
       <img src={images.soundtrain_logo} alt="soundtrain_logo" className="absolute translate-x-[-50%] top-[8vh] left-1/2 z-10 h-[25vh]" />
 
