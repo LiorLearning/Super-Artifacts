@@ -12,6 +12,7 @@ import { preloadAssets } from './utils/preloader';
 import SixthScreen from './screen/SixthScreen/sixth';
 
 
+
 interface GameProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
 }
