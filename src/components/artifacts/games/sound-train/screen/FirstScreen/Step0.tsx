@@ -24,9 +24,11 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
       hasGameStartedRef.current = true;
       setShowNext(false);
 
+
       if (narration.Screen1Step0Message1.send) {
         sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-          setShowNext(true);
+          goToStep('first', setGameStateRef, 1)
+          sounds.bgm();
         });
       }
     }
@@ -35,10 +37,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   return (
     <div className="mx-auto overflow-hidden  relative h-full select-none">
 
-      {showNext && <NextButton onClick={() => {
-        sounds.bgm();
-        goToStep('first', setGameStateRef, 1)
-      }} />}
+
 
       <img src={images.soundtrain_logo} alt="soundtrain_logo" className="absolute translate-x-[-50%] top-[8vh] left-1/2 z-10 h-[25vh]" />
 
@@ -64,11 +63,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
             <div style={{ backgroundImage: `url(${images.platform})`, backgroundSize: '100% 100%' }} 
               className="h-[18vh] w-[50vw] flex items-end justify-center translate-y-[-5vh]">
 
-              <div className="w-[30%] flex items-center justify-center translate-y-[-8vh]">
-                <img src={images.greenlight} alt="light" className="h-[25vh] w-auto" />
-              </div>
-
-              <div className="w-[60%] flex items-center justify-center translate-y-[-10vh]">
+              <div className="flex items-center justify-center translate-y-[-10vh]">
                 <img src={images.station} alt="light" className={`h-[55vh] w-[25vw] `} />
               </div>
             </div>

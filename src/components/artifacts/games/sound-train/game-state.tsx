@@ -1,4 +1,4 @@
-export type GameScreen = 'first' | 'second' | 'third';
+export type GameScreen = 'first' | 'second' | 'third' | 'fourth';
 
 interface Description {
   title: GameScreen;
@@ -19,6 +19,11 @@ export const descriptions: Description[] = [
   },
   {
     title: 'third',
+    oneliner: 'Template Game',
+    description: ''
+  },
+  {
+    title: 'fourth',
     oneliner: 'Template Game',
     description: ''
   }
@@ -42,12 +47,18 @@ interface State3 {
   letter: string;
 }
 
+interface State4 {
+  step: number;
+  words: string[];
+  letter: string;
+}
 
 export interface GameState {
   screen: GameScreen;
   state1: State1;
   state2: State2;
   state3: State3;
+  state4: State4;
 }
 
 export const initialGameState: GameState = {
@@ -65,6 +76,11 @@ export const initialGameState: GameState = {
   state3: {
     step: 0,
     words: ['Astronaut', 'Aligator', 'Book', 'Actor', 'Sun'],
+    letter: 'A'
+  },
+  state4: {
+    step: 0,
+    words: ['Astronaut', 'Aligator', 'Apple', 'Actor'],
     letter: 'A'
   }
 };

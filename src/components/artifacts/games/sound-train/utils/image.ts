@@ -6,6 +6,7 @@ export const images = {
   coach: `${BASE_URL}/coach.png`,
   joint: `${BASE_URL}/joint.png`,
   platform: `${BASE_URL}/platform.png`,
+  platform2: `${BASE_URL}/platform2.png`,
   station: `${BASE_URL}/station.png`,
 
   // Tracks and rails
@@ -21,6 +22,7 @@ export const images = {
   green_background: `${BASE_URL}/green_background.png`,
   blue_background: `${BASE_URL}/blue_background.png`,
   floor_background: `${BASE_URL}/floor_background.png`,
+  wood_background: `${BASE_URL}/wood_background.png`,
   cloud: `${BASE_URL}/cloud.png`,
 
   // UI elements
@@ -29,6 +31,7 @@ export const images = {
   skip: `${BASE_URL}/skip.png`,
   complete: `${BASE_URL}/complete.jpg`,
   soundtrain_logo: `${BASE_URL}/soundtrain_logo.png`,
+  block: `${BASE_URL}/block.png`,
 
   // Target words (short 'a' sound)
   apple: `${BASE_URL}/apple.png`,
