@@ -8,7 +8,7 @@ interface Message {
 export const narrations: { [key: string]: Message } = {
   Screen1Step0Message1: {
     role: "agent",
-    content: "All aboard the Sound Train! <break time=\"1.0s\" /> Let's collect words that start with the same sound! Lets find the words æ",
+    content: "All aboard the Sound Train! <break time=\"1.0s\" /> Let's collect words that start with the same sound!",
     send: true
   },
   Screen1Step1Message1: {
