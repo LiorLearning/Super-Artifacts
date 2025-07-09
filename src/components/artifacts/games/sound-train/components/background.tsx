@@ -36,7 +36,7 @@ export default function Background({ highlightStation, light = true }: Backgroun
             </div>
 
             <div className="w-[60%] flex items-center justify-center translate-y-[-10vh]">
-              <img src={images.station} alt="light" className={`h-[55vh] w-[25vw] ${highlightStation ? 'animate-highlightStation' : ''}`} />
+              <img src={images.station} alt="light" className={`h-[55vh] w-[25vw] ${highlightStation ? 'animate-highlightStation z-40' : ''}`} />
             </div>
           </div>
 

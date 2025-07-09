@@ -19,10 +19,10 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const word = gameStateRef.current.state1.words[0];
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
-  const [showCallout, setShowCallout] = useState(false);
   const [moveIcon, setMoveIcon] = useState(false);
   const [highlightStation, setHighlightStation] = useState(false);
   const [showNext, setShowNext] = useState(false);
+  const [highlightIcon, setHighlightIcon] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -31,7 +31,9 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
       setTimeout(() => {
         setStart(true);
         setTimeout(() => {
-          setShowCallout(true);
+          setHighlightIcon(true);
+        }, 3000);
+        setTimeout(() => {
           sendAdminMessage(narration.Screen1Step1Message1.role, narration.Screen1Step1Message1.content, () => {
             sendAdminMessage(narration.Screen1Step1Message2.role, narration.Screen1Step1Message2.content);
           });
@@ -63,34 +65,40 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   return (
     <div className="mx-auto overflow-hidden  w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
 
+      {/* Full screen overlay
+      {false && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
+          <img
+            src={images.apple}
+            alt="apple"
+            className="absolute bottom-[20vh] left-[50vw] h-[15.75vh] w-[9vw] z-40"
+          />
+        </div>
+      )} */}
+
       {showNext && <NextButton onClick={() => goToStep('first', setGameStateRef, 2)} />}
 
 
       <Background highlightStation={highlightStation} />
 
-      {/* <img src={images.track2} alt="track2" className="absolute bottom-[7vh] left-0  z-40 h-[6vh] w-full" /> */}
-
-
-
-      
       <div
-        className="absolute bottom-0 z-[1] flex flex-row justify-center items-center -space-x-[2vw]"
+        className="absolute bottom-0 flex flex-row justify-center items-center -space-x-[2vw] "
         style={getTrainStyles()}>
 
-        <div className="relative h-[35vh] w-[20vw]">
+        <div className="relative h-[35vh] w-[20vw] moveicon " style={{ transform: 'translateZ(0)' }}>
           <img src={images.coach} alt="coach" className="h-full w-full" />
 
           <img
             src={images.apple}
             alt="apple"
-            style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : showCallout ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
-            className={`absolute top-[20%] left-[28%] z-40 h-[45%] w-[45%] ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
+            style={{ animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none'}}
+            className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
             onClick={() => {
               setMoveIcon(!moveIcon);
-              setShowCallout(false);
+              setHighlightIcon(false);
+
               setTimeout(() => {
                 setHighlightStation(true);
-
                 setEnd(true);
                 setTimeout(() => {
                   setShowNext(true);
@@ -127,13 +135,11 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
         @keyframes moveicon {
           0% {
-            position: absolute;
             transform: translate(0, 0) scale(1);
             rotate: 0deg;
             opacity: 1;
           }
           100% {
-            position: absolute;
             transform: translate(5vw, -50vh) scale(0);
             rotate: 50deg;
             opacity: 0.5;

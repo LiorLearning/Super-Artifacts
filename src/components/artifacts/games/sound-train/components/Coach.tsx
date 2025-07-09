@@ -59,30 +59,28 @@ interface Coach2Props {
   word: string;
   iconSrc: string;
   iconAlt: string;
-  moveIcon: boolean;
-  onWordClick: () => void;
-  onCrossClick: () => void;
-  highlightIcon: boolean;
-  highlightCross: boolean;
-  showCross: boolean;
-  wrongIconClick: boolean;
+  moveIcon?: boolean;
+  onWordClick?: () => void;
+  onCrossClick?: () => void;
+  highlightIcon?: boolean;
+  currentWord?: boolean;
+  wrongIconClick?: boolean;
 }
 
 export function Coach2({ 
   word, 
   iconSrc, 
   iconAlt, 
-  moveIcon, 
-  onWordClick,
-  onCrossClick,
-  highlightIcon,
-  highlightCross,
-  showCross,
-  wrongIconClick
+  moveIcon=false, 
+  onWordClick=()=>{},
+  onCrossClick=()=>{},
+  highlightIcon=false,
+  currentWord=true,
+  wrongIconClick=false,   
 }: Coach2Props) {
   return (
-    <div className="relative h-[40vh] w-[19vw] -mb-[1vh]">
-      <img src={images.coach} alt="coach" className="h-full w-auto" />
+    <div className="relative h-[35vh] w-[20vw] moveicon" style={{ transform: 'translateZ(0)' }}>
+      <img src={images.coach} alt="coach" className="h-full w-full" />
 
       <img
         src={iconSrc}
@@ -91,19 +89,11 @@ export function Coach2({
           animation: moveIcon ? 'moveicon 1.5s ease-in-out 1' : highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none',
           filter: `
             ${wrongIconClick ? 'grayscale(100%)' : ''}
-            ${!showCross ? ' opacity(50%) brightness(50%)' : ''}
+            ${!currentWord ? 'opacity(50%) brightness(50%)' : ''}
           `.trim().replace(/\s+/g, ' ')
         }}
-        className={`absolute top-[18%] left-[18%] z-40 h-[50%] w-[65%] ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
+        className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] transition-all duration-500 z-40 ${moveIcon ? 'opacity-0' : 'hover:cursor-pointer'} `}
         onClick={onWordClick}
-      />
-
-      <img 
-        src={images.cross} 
-        alt="cross" 
-        style={{ animation: highlightCross ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
-        className={`absolute z-50 top-[-25%] left-0 h-[20%] w-[60%] mx-[20%] transition-opacity duration-1000 hover:cursor-pointer ${showCross ? 'opacity-100' : 'opacity-0'}`} 
-        onClick={onCrossClick}
       />
     </div>
   );

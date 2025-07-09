@@ -3,9 +3,9 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { goToStep } from '../../utils/helper';
 import Background from '../../components/background';
-import Coach from '../../components/Coach';
 import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
+import { Coach2 } from '../../components/Coach';
 
 interface Screen1Step2Props extends BaseProps {
 
@@ -21,7 +21,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   const [showNext, setShowNext] = useState(false);
   const [end, setEnd] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1, 2 for words[1], words[2], words[3]
-  const [showCallout, setShowCallout] = useState({
+  const [highlightIcon, setHighlightIcon] = useState({
     word1: false,
     word2: false,
     word3: false
@@ -42,7 +42,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         setStart(true);
         setTimeout(() => {
           // Start with first word
-          setShowCallout(prev => ({ ...prev, word1: true }));
+          setHighlightIcon(prev => ({ ...prev, word1: true }));
           sendAdminMessage(narration.Screen1Step2Message1.role, narration.Screen1Step2Message1.content, () => {
             sendAdminMessage(narration.Screen1Step2Message2.role, narration.Screen1Step2Message2.content);
           });
@@ -64,7 +64,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     }, 1000);
 
     setLight(true);
-    setShowCallout(prev => ({ ...prev, [wordKey]: false }));
+    setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
 
     // Reset moveIcon to false after 1 second (to turn light back to normal)
     setTimeout(() => {
@@ -75,8 +75,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       if (wordIndex < 2) {
         // Move to next word
         setCurrentWord(wordIndex + 1);
-        const nextWordKey = `word${wordIndex + 2}` as keyof typeof showCallout;
-        setShowCallout(prev => ({ ...prev, [nextWordKey]: true }));
+        const nextWordKey = `word${wordIndex + 2}` as keyof typeof highlightIcon;
+        setHighlightIcon(prev => ({ ...prev, [nextWordKey]: true }));
 
         // Send narration for next word
         const nextMessageIndex = (wordIndex + 1) * 2 + 1; // 3, 5 for second and third word
@@ -101,7 +101,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       transform = 'translateX(100%)'; // Move to right end
     } else if (start) {
       // Three center positions c1, c2, c3 based on current word
-      const centerPositions = ['translateX(-25%)', 'translateX(-2%)', 'translateX(20%)'];
+      const centerPositions = ['translateX(-9%)', 'translateX(13%)', 'translateX(35%)'];
       transform = centerPositions[currentWord];
     }
 
@@ -121,52 +121,53 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
       {/* Train */}
       <div
-        className="absolute w-max bottom-0 z-30 flex flex-row justify-center items-center -space-x-[0.5vw]"
+        className="absolute w-max bottom-0 flex flex-row justify-center items-center -space-x-[2vw]"
         style={getTrainStyles()}>
 
         {/* Third Coach - Actor */}
-        <Coach
+        <Coach2
           word={words[3]}
           iconSrc={images.actor}
           iconAlt="actor"
-          showCallout={showCallout.word3}
           moveIcon={moveIcon.word3}
           onWordClick={() => handleWordClick(2)}
-          highlightIcon={true}
+          highlightIcon={highlightIcon.word3}
+          currentWord={currentWord === 2}
         />
 
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
 
         {/* Second Coach - Aligator */}
-        <Coach
+        <Coach2
           word={words[2]}
           iconSrc={images.aligator}
           iconAlt="alligator"
-          showCallout={showCallout.word2}
           moveIcon={moveIcon.word2}
           onWordClick={() => handleWordClick(1)}
-          highlightIcon={true}
+          highlightIcon={highlightIcon.word2}
+          currentWord={currentWord === 1}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
 
 
         {/* First Coach - Astronaut */}
-        <Coach
+        <Coach2
           word={words[1]}
           iconSrc={images.astronaut}
           iconAlt="astronaut"
-          showCallout={showCallout.word1}
           moveIcon={moveIcon.word1}
           onWordClick={() => handleWordClick(0)}
-          highlightIcon={true}
+          highlightIcon={highlightIcon.word1}
+          currentWord={currentWord === 0}
         />
 
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />
 
-        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[1vh]" />
+
+        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
       <style jsx>{`

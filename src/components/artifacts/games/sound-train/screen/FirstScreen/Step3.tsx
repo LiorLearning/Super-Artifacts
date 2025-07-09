@@ -7,6 +7,7 @@ import Coach from '../../components/Coach';
 import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
+import { Coach2 } from '../../components/Coach';
 
 interface Screen1Step3Props extends BaseProps {
 
@@ -23,21 +24,8 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   const [showNext, setShowNext] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [end, setEnd] = useState(false);
-  const [currentWord, setCurrentWord] = useState(0); // 0, 1 for words[3], words[4]
-  const [showCallout, setShowCallout] = useState({
-    word1: false,
-    word2: false
-  });
-  const [showCrossButton, setShowCrossButton] = useState({
-    word1: false,
-    word2: false
-  });
-  const [moveIcon, setMoveIcon] = useState({
-    word1: false,
-    word2: false
-  });
-  const [light, setLight] = useState(false);
-  const [lightColor, setLightColor] = useState('green'); // 'green' or 'red'
+  const [currentWord, setCurrentWord] = useState(0); // 0, 1 for words[3], words[4] 
+  const [highlighSkip, setHighlighSkip] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -46,9 +34,10 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       setTimeout(() => {
         setStart(true);
         setTimeout(() => {
+          setHighlighSkip(true);
+        }, 3000);
+        setTimeout(() => {
           // Start with first word (book)
-          setShowCallout(prev => ({ ...prev, word1: true }));
-          setShowCrossButton(prev => ({ ...prev, word1: true }));
           sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content, () => {
             sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content);
           });
@@ -58,40 +47,24 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   }, []);
 
   const handleWordClick = (wordIndex: number) => {
-    const wordKey = `word${wordIndex + 1}` as keyof typeof moveIcon;
-
     // Only show red light, no animation, no word change since word doesn't start with target letter
-    setLight(true);
-    setLightColor('red');
-
-    // Reset light after 2 seconds
-    setTimeout(() => {
-      setLight(false);
-    }, 2000);
   };
 
-  const handleCrossClick = (wordIndex: number) => {
-    const wordKey = `word${wordIndex + 1}` as keyof typeof showCallout;
-    
-    // Show green light and hide callout/cross button
-    setLight(true);
-    setLightColor('green');
-    setShowCallout(prev => ({ ...prev, [wordKey]: false }));
-    setShowCrossButton(prev => ({ ...prev, [wordKey]: false }));
+  const handleSkipClick = (wordIndex: number) => {
 
+    setHighlighSkip(false);
+    
     // Send the third narration message (skip message)
     const skipMessageIndex = (wordIndex + 1) * 3; // 3, 6 for first and second word
     sendAdminMessage(narration[`Screen1Step3Message${skipMessageIndex}`].role, narration[`Screen1Step3Message${skipMessageIndex}`].content);
-
+    
     setTimeout(() => {
-      setLight(false);
-      
+      setCurrentWord(wordIndex + 1);
       if (wordIndex < 1) {
         // Move to next word
-        setCurrentWord(wordIndex + 1);
-        const nextWordKey = `word${wordIndex + 2}` as keyof typeof showCallout;
-        setShowCallout(prev => ({ ...prev, [nextWordKey]: true }));
-        setShowCrossButton(prev => ({ ...prev, [nextWordKey]: true }));
+        setTimeout(() => {
+          setHighlighSkip(true);
+        }, 3000);
 
         // Send narration for next word
         const nextMessageIndex = (wordIndex + 1) * 3 + 1; // 4 for second word
@@ -101,6 +74,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       } else {
         // All words completed, move to end
         setEnd(true);
+        
         setShowSuccess(true);
         setTimeout(() => {
           setShowNext(true);
@@ -117,7 +91,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       transform = 'translateX(120%)'; // Move to right end
     } else if (start) {
       // Two center positions for book and sun
-      const centerPositions = ['translateX(-2%)', 'translateX(28%)'];
+      const centerPositions = ['translateX(16.5%)', 'translateX(44%)'];
       transform = centerPositions[currentWord];
     }
 
@@ -127,12 +101,6 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     };
   };
 
-  const getLightImage = () => {
-    if (light) {
-      return lightColor === 'green' ? images.greenlight : images.redlight;
-    }
-    return images.greenlight;
-  };
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
@@ -141,49 +109,43 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
       {showNext && <NextButton onClick={() => goToScreen('second', setGameStateRef)} />}
 
-      <Background />
+      <img src={images.skip} alt="skip" 
+        className="absolute z-30 bottom-0 translate-x-[40vw] h-[10vh] w-[10vw] hover:cursor-pointer" 
+        onClick={() => handleSkipClick(currentWord)}
+        style={{
+          animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
+        }}/>
 
-      {/* Light */}
-      {/* <img src={getLightImage()} alt="light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[41vh] left-[4.5vw] h-[6vh] w-[4vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[40.5vh] left-[7vw] h-[10vh] w-[6vw]" /> */}
+      <Background />
 
       {/* Train */}
       <div
-        className="absolute w-max bottom-0 z-30 flex flex-row justify-center items-center -space-x-[0.5vw]"
+        className="absolute w-max bottom-0 flex flex-row justify-center items-center -space-x-[2vw]"
         style={getTrainStyles()}>
 
         {/* Second Coach - Sun */}
-        <Coach
+        <Coach2
           word={words[4]}
           iconSrc={images.sun}
           iconAlt="sun"
-          showCallout={false}
-          moveIcon={moveIcon.word2}
           onWordClick={() => handleWordClick(1)}
-          showCrossButton={showCrossButton.word2}
-          onCrossClick={() => handleCrossClick(1)}
-          highlightCross={showCallout.word2}
+          currentWord={currentWord === 1}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.7vh] z-10" />
 
         {/* First Coach - Book */}
-        <Coach
+        <Coach2
           word={words[3]}
           iconSrc={images.book}
           iconAlt="book"
-          showCallout={false}
-          moveIcon={moveIcon.word1}
           onWordClick={() => handleWordClick(0)}
-          showCrossButton={showCrossButton.word1}
-          onCrossClick={() => handleCrossClick(0)}
-          highlightCross={showCallout.word1}
+          currentWord={currentWord === 0} 
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />
 
-        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[1vh]" />
+        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
       <style jsx>{`

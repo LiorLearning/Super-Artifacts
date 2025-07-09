@@ -235,8 +235,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           onWordClick={() => handleWordClick(4)}
           onCrossClick={() => handleCrossClick(4)}
           highlightIcon={highlightIcon.word5}
-          highlightCross={highlightCross.word5}
-          showCross={currentWord === 4}
+          currentWord={currentWord === 4}
           wrongIconClick={wrongIconClick.word5}
         />
 
@@ -251,8 +250,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           onWordClick={() => handleWordClick(3)}
           onCrossClick={() => handleCrossClick(3)}
           highlightIcon={highlightIcon.word4}
-          highlightCross={highlightCross.word4}
-          showCross={currentWord === 3}
+          currentWord={currentWord === 3}
           wrongIconClick={wrongIconClick.word4}
         />
 
@@ -267,8 +265,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           onWordClick={() => handleWordClick(2)}
           onCrossClick={() => handleCrossClick(2)}
           highlightIcon={highlightIcon.word3}
-          highlightCross={highlightCross.word3}
-          showCross={currentWord === 2}
+          currentWord={currentWord === 2}
           wrongIconClick={wrongIconClick.word3}
         />
 
@@ -283,8 +280,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           onWordClick={() => handleWordClick(1)}
           onCrossClick={() => handleCrossClick(1)}
           highlightIcon={highlightIcon.word2}
-          highlightCross={highlightCross.word2}
-          showCross={currentWord === 1}
+          currentWord={currentWord === 1}
           wrongIconClick={wrongIconClick.word2}
         />
 
@@ -299,8 +295,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           onWordClick={() => handleWordClick(0)}
           onCrossClick={() => handleCrossClick(0)}
           highlightIcon={highlightIcon.word1}
-          highlightCross={highlightCross.word1}
-          showCross={currentWord === 0}
+          currentWord={currentWord === 0}
           wrongIconClick={wrongIconClick.word1}
         />
 
