@@ -229,7 +229,6 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           word={words[4]}
           iconSrc={images.sun}
           iconAlt="sun"
-          moveIcon={moveIcon.word5}
           onWordClick={() => handleWordClick(4)}
           onCrossClick={() => handleCrossClick(4)}
           highlightIcon={highlightIcon.word5}
@@ -244,7 +243,6 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           word={words[3]}
           iconSrc={images.actor}
           iconAlt="actor"
-          moveIcon={moveIcon.word4}
           onWordClick={() => handleWordClick(3)}
           onCrossClick={() => handleCrossClick(3)}
           highlightIcon={highlightIcon.word4}
@@ -259,7 +257,6 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           word={words[2]}
           iconSrc={images.book}
           iconAlt="book"
-          moveIcon={moveIcon.word3}
           onWordClick={() => handleWordClick(2)}
           onCrossClick={() => handleCrossClick(2)}
           highlightIcon={highlightIcon.word3}
@@ -272,9 +269,8 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
         {/* Second Coach - words[1] = Aligator */}
         <Coach2
           word={words[1]}
-          iconSrc={images.aligator}
+          iconSrc={images.alligator}
           iconAlt="alligator"
-          moveIcon={moveIcon.word2}
           onWordClick={() => handleWordClick(1)}
           onCrossClick={() => handleCrossClick(1)}
           highlightIcon={highlightIcon.word2}
@@ -289,7 +285,6 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           word={words[0]}
           iconSrc={images.astronaut}
           iconAlt="astronaut"
-          moveIcon={moveIcon.word1}
           onWordClick={() => handleWordClick(0)}
           onCrossClick={() => handleCrossClick(0)}
           highlightIcon={highlightIcon.word1}
