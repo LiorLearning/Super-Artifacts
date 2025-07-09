@@ -26,6 +26,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const [showNext, setShowNext] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [currentWord, setCurrentWord] = useState(0);
+  const [showSkip, setShowSkip] = useState(false);
   const [iconAnimation, setIconAnimation] = useState({
     word1: false,
     word2: false,
@@ -68,6 +69,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         sounds.trainwhistle();
 
         setTimeout(() => {
+          setShowSkip(true);
           sendAdminMessage(narration.Screen2Step0Message1.role, narration.Screen2Step0Message1.content, () => {
             setTimeout(() => {
               sendAdminMessage(narration.Screen2Step0Message2.role, narration.Screen2Step0Message2.content);
@@ -179,6 +181,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       }, 3000);
     } else {
       setEnd(true);
+      setShowSkip(false);
       sounds.nextstep();
       setShowSuccess(true);
       setTimeout(() => {
@@ -216,7 +219,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
 
-      {!end && <img src={images.skip} alt="skip"
+      {showSkip && <img src={images.skip} alt="skip"
         className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[40.5vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
         onClick={() => handleSkipClick(currentWord)}
         style={{

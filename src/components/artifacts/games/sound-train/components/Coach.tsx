@@ -7,7 +7,6 @@ interface Coach2Props {
   iconSrc: string;
   iconAlt: string;
   onWordClick?: () => void;
-  onCrossClick?: () => void;
   highlightIcon?: boolean;
   currentWord?: boolean;
   wrongIconClick?: boolean;
@@ -20,7 +19,6 @@ export function Coach2({
   iconAlt, 
   iconDone=false, 
   onWordClick=()=>{},
-  onCrossClick=()=>{},
   highlightIcon=false,
   currentWord=true,
   wrongIconClick=false,   

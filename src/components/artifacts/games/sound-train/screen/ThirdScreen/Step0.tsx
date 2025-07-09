@@ -2,17 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { goToStep } from '../../utils/helper';
+import { goToScreen } from '../../utils/helper';
 import Background from '../../components/background';
 import { Coach2 } from '../../components/Coach';
 import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
+import { sounds } from '../../utils/sound';
 
-interface ThirdStep0Props extends BaseProps {
+interface Screen3Step0Props extends BaseProps {
 
 }
 
-export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
+export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
@@ -22,8 +24,10 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
   const [showNext, setShowNext] = useState(false);
-  const [currentWord, setCurrentWord] = useState(0); // 0, 1, 2, 3, 4 for words[0] through words[4]
-  const [moveIcon, setMoveIcon] = useState({
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showSkip, setShowSkip] = useState(false);
+  const [currentWord, setCurrentWord] = useState(0);
+  const [iconAnimation, setIconAnimation] = useState({
     word1: false,
     word2: false,
     word3: false,
@@ -37,13 +41,6 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
     word4: false,
     word5: false
   });
-  const [highlightCross, setHighlightCross] = useState({
-    word1: false,
-    word2: false,
-    word3: false,
-    word4: false,
-    word5: false
-  });
   const [wrongIconClick, setWrongIconClick] = useState({
     word1: false,
     word2: false,
@@ -51,143 +48,160 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
     word4: false,
     word5: false
   });
+  const [iconDone, setIconDone] = useState({
+    word1: false,
+    word2: false,
+    word3: false,
+    word4: false,
+    word5: false
+  });
   const [highlightStation, setHighlightStation] = useState(false);
-  const [light, setLight] = useState(false);
-  const [lightColor, setLightColor] = useState('green');
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [light, setLight] = useState(true); // Default to green light
+  const [highlighSkip, setHighlighSkip] = useState(false);
+
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
       setTimeout(() => {
+
         setStart(true);
+        sounds.trainwhistle();
+
         setTimeout(() => {
-          // Start with first word (currentWord = 0 for Astronaut)
+          setShowSkip(true);
           sendAdminMessage(narration.Screen2Step0Message1.role, narration.Screen2Step0Message1.content, () => {
-            sendAdminMessage(narration.Screen2Step0Message2.role, narration.Screen2Step0Message2.content);
+            setTimeout(() => {
+              sendAdminMessage(narration.Screen2Step0Message2.role, narration.Screen2Step0Message2.content);
+            }, 1000);
           });
         }, 3000);
+
       }, 1000);
     }
   }, []);
 
-  // Check if word starts with target letter
   const wordStartsWithLetter = (wordIndex: number) => {
     const word = words[wordIndex];
     return word && word.toLowerCase().startsWith(letter.toLowerCase());
   };
 
   const handleWordClick = (wordIndex: number) => {
-    const wordKey = `word${wordIndex + 1}` as keyof typeof moveIcon;
+
+    const wordKey = `word${wordIndex + 1}` as keyof typeof iconAnimation;
     const word = words[wordIndex];
-    
+
+    setHighlighSkip(false);
+    setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
+
     if (wordStartsWithLetter(wordIndex)) {
-      // Correct action: word starts with target letter
-      setMoveIcon(prev => ({ ...prev, [wordKey]: true }));
-      setLight(true);
-      setLightColor('green');
-      
-      // Highlight station
+      setIconAnimation(prev => ({ ...prev, [wordKey]: true }));
       setTimeout(() => {
+        setIconAnimation(prev => ({ ...prev, [wordKey]: false }));
+      }, 3000)
+      setIconDone(prev => ({ ...prev, [wordKey]: true }));
+      setLight(true);
+
+      setTimeout(() => {
+        sounds.icondrop();
         setHighlightStation(true);
         setTimeout(() => {
           setHighlightStation(false);
         }, 1000);
-      }, 1200)
-      
-      // Clear any highlights and hide cross
+      }, 3000)
+
       setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
-      setHighlightCross(prev => ({ ...prev, [wordKey]: false }));
 
       setTimeout(() => {
-        setLight(false);
         proceedToNextWord(wordIndex);
-      }, 2000);
+      }, 3000)
+
     } else {
-      // Wrong action: word doesn't start with target letter, highlight cross
-      setHighlightCross(prev => ({ ...prev, [wordKey]: true }));
+
+      sounds.wrongclicked();
+
       setWrongIconClick(prev => ({ ...prev, [wordKey]: true }));
       setTimeout(() => {
         setWrongIconClick(prev => ({ ...prev, [wordKey]: false }));
       }, 1500);
-      setLight(true);
-      setLightColor('red');
-      
-      // Send wrong click narration
-      sendAdminMessage('agent', `${word} doesn't start with ${letter}, let's cross them`);
-      
+      setLight(false);
+
+      sendAdminMessage('agent', `${word} doesn't start with ${letter}, let's skip them`);
+
       setTimeout(() => {
-        setLight(false);
-        setHighlightCross(prev => ({ ...prev, [wordKey]: false }));
-      }, 2000);
+        setHighlighSkip(true);
+      }, 1000);
     }
   };
 
-  const handleCrossClick = (wordIndex: number) => {
-    const wordKey = `word${wordIndex + 1}` as keyof typeof highlightIcon;
+  const handleSkipClick = (wordIndex: number) => {
+    const wordKey = `word${wordIndex + 1}` as keyof typeof iconDone;
     const word = words[wordIndex];
-    
-    if (wordStartsWithLetter(wordIndex)) {
-      // Wrong action: word starts with target letter, highlight icon
-      setHighlightIcon(prev => ({ ...prev, [wordKey]: true }));
+
+    setHighlighSkip(false);
+
+    if (!wordStartsWithLetter(wordIndex)) {
+
       setLight(true);
-      setLightColor('red');
-      
-      // Send wrong click narration
-      sendAdminMessage('agent', `${word} starts with ${letter}, let's move them`);
-      
-      setTimeout(() => {
-        setLight(false);
-        setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
-      }, 2000);
-    } else {
-      // Correct action: word doesn't start with target letter
-      setLight(true);
-      setLightColor('green');
-      
-      // Clear any highlights and hide cross
+
       setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
-      setHighlightCross(prev => ({ ...prev, [wordKey]: false }));
+      setLight(true);
 
       setTimeout(() => {
-        setLight(false);
         proceedToNextWord(wordIndex);
-      }, 2000);
+      }, 3000)
+
+    } else {
+
+      sounds.wrongclicked();
+      setLight(false);
+
+      sendAdminMessage('agent', `${word} starts with ${letter}, let's move them`);
+
+      setTimeout(() => {
+        setHighlightIcon(prev => ({ ...prev, [wordKey]: true }));
+      }, 1000);
     }
   };
 
   const proceedToNextWord = (wordIndex: number) => {
     setCurrentWord(wordIndex + 1);
+
+
     if (wordIndex < 4) {
-      // Send narration for next word using correct Screen2Step0 messages
-      const messageIndex = (wordIndex + 1) * 2 + 1; // 3, 5, 7, 9 for words 1, 2, 3, 4
-      sendAdminMessage(narration[`Screen2Step0Message${messageIndex}`].role, narration[`Screen2Step0Message${messageIndex}`].content, () => {
-        sendAdminMessage(narration[`Screen2Step0Message${messageIndex + 1}`].role, narration[`Screen2Step0Message${messageIndex + 1}`].content);
-      });
-    } else {
-      // All words completed, move to end
-      setEnd(true);
+      const messageIndex = (wordIndex + 1) * 2 + 1;
+
       setTimeout(() => {
+        sendAdminMessage(narration[`Screen2Step0Message${messageIndex}`].role, narration[`Screen2Step0Message${messageIndex}`].content, () => {
+          setTimeout(() => {
+            sendAdminMessage(narration[`Screen2Step0Message${messageIndex + 1}`].role, narration[`Screen2Step0Message${messageIndex + 1}`].content, () => {
+            });
+          }, 1000);
+        });
+      }, 3000);
+    } else {
+      setEnd(true);
+      setShowSkip(false);
+      sounds.nextstep();
       setShowSuccess(true);
+      setTimeout(() => {
         setShowNext(true);
       }, 3000);
     }
   };
 
-  // Custom animation styles with five center positions
   const getTrainStyles = () => {
-    let transform = 'translateX(-100%)'; // Initial position (left)
+    let transform = 'translateX(-100%)';
 
     if (end) {
-      transform = 'translateX(80%)'; // Move to right end
+      transform = 'translateX(80%)';
     } else if (start) {
-      // Five center positions based on current word
       const centerPositions = [
-        'translateX(-48%)', 
-        'translateX(-32%)', 
-        'translateX(-16%)', 
-        'translateX(0%)', 
-        'translateX(16%)'
+        'translateX(-36.5%)',
+        'translateX(-21%)',
+        'translateX(-6%)',
+        'translateX(9%)',
+        'translateX(24%)'
       ];
       transform = centerPositions[currentWord];
     }
@@ -198,30 +212,37 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
     };
   };
 
-  const getLightImage = () => {
-    if (light) {
-      return lightColor === 'green' ? images.greenlight : images.redlight;
-    }
-    return images.greenlight;
-  };
-
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
       {showSuccess && <SuccessAnimation />}
 
-      {showNext && <NextButton onClick={() => goToStep('third', setGameStateRef, 1)} />}
+      {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
 
-      <Background highlightStation={highlightStation} />
+      {showSkip && <img src={images.skip} alt="skip"
+        className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[40.5vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
+        onClick={() => handleSkipClick(currentWord)}
+        style={{
+          animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
+        }} />}
 
-      {/* Light */}
-      <img src={getLightImage()} alt="light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
-      {/* <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[41vh] left-[4.5vw] h-[6vh] w-[4vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[40.5vh] left-[7vw] h-[10vh] w-[6vw]" /> */}
+      {(iconAnimation.word1 || iconAnimation.word2 || iconAnimation.word3 || iconAnimation.word4 || iconAnimation.word5) && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
+          <img
+            src={iconAnimation.word1 ? images.astronaut : iconAnimation.word2 ? images.alligator : iconAnimation.word3 ? images.book : iconAnimation.word4 ? images.actor : images.sun}
+            alt="icon"
+            style={{ animation: 'moveicon 3s ease-in-out 1' }}
+            className="absolute bottom-[23.5vh] left-[42vw] h-[15.75vh] w-[9vw] z-40"
+
+          />
+        </div>
+      )}
+
+      <Background highlightStation={highlightStation} light={light} />
 
       {/* Train */}
       <div
-        className="absolute w-max bottom-0 z-30 flex flex-row justify-center items-center -space-x-[0.5vw]"
+        className="absolute w-max bottom-0 flex flex-row justify-center items-center -space-x-[2vw]"
         style={getTrainStyles()}>
 
         {/* Fifth Coach - words[4] = Sun */}
@@ -230,13 +251,13 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           iconSrc={images.sun}
           iconAlt="sun"
           onWordClick={() => handleWordClick(4)}
-          onCrossClick={() => handleCrossClick(4)}
           highlightIcon={highlightIcon.word5}
           currentWord={currentWord === 4}
           wrongIconClick={wrongIconClick.word5}
+          iconDone={iconDone.word5}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
 
         {/* Fourth Coach - words[3] = Actor */}
         <Coach2
@@ -244,13 +265,13 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           iconSrc={images.actor}
           iconAlt="actor"
           onWordClick={() => handleWordClick(3)}
-          onCrossClick={() => handleCrossClick(3)}
           highlightIcon={highlightIcon.word4}
           currentWord={currentWord === 3}
           wrongIconClick={wrongIconClick.word4}
+          iconDone={iconDone.word4}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
 
         {/* Third Coach - words[2] = Book */}
         <Coach2
@@ -258,13 +279,13 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           iconSrc={images.book}
           iconAlt="book"
           onWordClick={() => handleWordClick(2)}
-          onCrossClick={() => handleCrossClick(2)}
           highlightIcon={highlightIcon.word3}
           currentWord={currentWord === 2}
           wrongIconClick={wrongIconClick.word3}
+          iconDone={iconDone.word3}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
 
         {/* Second Coach - words[1] = Aligator */}
         <Coach2
@@ -272,13 +293,13 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           iconSrc={images.alligator}
           iconAlt="alligator"
           onWordClick={() => handleWordClick(1)}
-          onCrossClick={() => handleCrossClick(1)}
           highlightIcon={highlightIcon.word2}
           currentWord={currentWord === 1}
           wrongIconClick={wrongIconClick.word2}
+          iconDone={iconDone.word2}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
 
         {/* First Coach - words[0] = Astronaut */}
         <Coach2
@@ -286,15 +307,15 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           iconSrc={images.astronaut}
           iconAlt="astronaut"
           onWordClick={() => handleWordClick(0)}
-          onCrossClick={() => handleCrossClick(0)}
           highlightIcon={highlightIcon.word1}
           currentWord={currentWord === 0}
           wrongIconClick={wrongIconClick.word1}
+          iconDone={iconDone.word1}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />
 
-        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[1vh]" />
+        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
       <style jsx>{`
@@ -315,23 +336,40 @@ export default function ThirdStep0({ sendAdminMessage }: ThirdStep0Props) {
           }
         }
 
+
         @keyframes moveicon {
           0% {
-            position: absolute;
             transform: translate(0, 0) scale(1);
             rotate: 0deg;
             opacity: 1;
           }
+
+          30% {
+            transform: translate(0, -25vh) scale(0.9);
+            rotate: 0deg;
+            opacity: 1;
+          }
+          40% {
+            transform: translate(0, -25vh) scale(1.1);
+            rotate: -5deg;
+            opacity: 1;
+          }
+          50% {
+            transform: translate(0, -25vh) scale(1);
+            rotate: 0deg;
+            opacity: 1;
+          }
+          60% {
+            transform: translate(0, -25vh) scale(1.1);
+            rotate: 5deg;
+            opacity: 1;
+          }
+          
           100% {
-            position: absolute;
-            transform: translate(5vw, -50vh) scale(0);
+            transform: translate(-3vw, -22vh) scale(0);
             rotate: 50deg;
             opacity: 0.5;
           }
-        }
-
-        .moveicon {
-          animation: moveicon 1s ease-out 1;
         }
       `}</style>
     </div>
