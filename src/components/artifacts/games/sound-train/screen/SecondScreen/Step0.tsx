@@ -157,6 +157,10 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const [highlightStation, setHighlightStation] = useState(false);
   const [light, setLight] = useState(true); // Default to green light
   const [highlighSkip, setHighlighSkip] = useState(false);
+  const [buttonClick, setButtonClick] = useState({
+    icon: false,
+    skip: false
+  });
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -164,13 +168,20 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       setTimeout(() => {
 
-        setStart(true);
-        sounds.trainwhistle();
-        sounds.Step3();
+        sounds.Step4();
 
         setTimeout(() => {
-          setShowSkip(true);
-        }, 3000);
+
+          setStart(true);
+          sounds.trainwhistle();
+
+          setTimeout(() => {
+            setShowSkip(true);
+          }, 3000);
+  
+        }, 6000);
+
+        
 
       }, 1000);
     }
@@ -184,6 +195,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const handleWordClick = (wordIndex: number) => {
 
     sounds.click();
+    setButtonClick(prev => ({ ...prev, icon: true }));
     const wordKey = `word${wordIndex + 1}` as keyof typeof iconAnimation;
     const word = words[wordIndex];
 
@@ -209,13 +221,13 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
 
       const correctFeedbacks = [
-        "Correct!",
+        "That's Correct!",
         "Perfect pick!",
         "That’s a match!",
         "That’s the one!"
       ];
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
-      sendAdminMessage('agent', randomFeedback);
+      sendAdminMessage('agent', ` ${word} <break time=\"1.0s\" /> ${randomFeedback} `);
 
       setTimeout(() => {
         proceedToNextWord(wordIndex);
@@ -245,6 +257,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   const handleSkipClick = (wordIndex: number) => {
     sounds.click();
+    setButtonClick(prev => ({ ...prev, skip: true }));
+   
     const wordKey = `word${wordIndex + 1}` as keyof typeof iconDone;
     const word = words[wordIndex];
 
@@ -258,13 +272,13 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setLight(true);
 
       const correctFeedbacks = [
-        "Correct!",
+        "That's Correct!",
         "Perfect pick!",
         "That’s a match!",
         "That’s the one!"
       ];
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
-      sendAdminMessage('agent', randomFeedback);
+      sendAdminMessage('agent', ` ${word} <break time=\"0.1s\" /> ${randomFeedback} `);
 
       setTimeout(() => {
         proceedToNextWord(wordIndex);
@@ -292,6 +306,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   };
 
   const proceedToNextWord = (wordIndex: number) => {
+   
+    setButtonClick(prev => ({ ...prev, icon: false, skip: false }));
     setCurrentWord(wordIndex + 1);
     sounds.trainwhistle();
     if (wordIndex >= 29) {
@@ -355,13 +371,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      {showSuccess && <SuccessAnimation />}
-
       {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
 
       {showSkip && <img src={images.skip} alt="skip"
         className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
-        onClick={() => handleSkipClick(currentWord)}
+        onClick={() => buttonClick.skip ? undefined : handleSkipClick(currentWord)}
         style={{
           animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
         }} />}
@@ -434,7 +448,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
                 currentWord={currentWord === originalIndex}
                 wrongIconClick={wrongIconClick[wordKey]}
                 iconDone={iconDone[wordKey]}
-                noClick={true}
+                clickAnimation={false}
+                iconClicked={buttonClick.icon}
               />
               {originalIndex !== 0 && <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />}
             </div>
@@ -445,6 +460,9 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
         <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
+      
+      {showSuccess && <SuccessAnimation />}
+
 
       <style jsx>{`
         .highlight {

@@ -6,6 +6,7 @@ import Background from '../../components/background';
 import { images } from '../../utils/image';
 import { sounds } from '../../utils/sound';
 import NextButton from '../../components/NextButton';
+import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 
 interface Screen1Step1Props extends BaseProps {
 
@@ -25,7 +26,8 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const [highlightIcon, setHighlightIcon] = useState(false);
   const [iconDone, setIconDone] = useState(false);
   const [iconAnimation, setIconAnimation] = useState(false);
-
+  const [iconClicked, setIconClicked] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -55,7 +57,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     if (end) {
       transform = 'translateX(170%)'; // Move to right end
     } else if (start) {
-      transform = 'translateX(62%)'; // Move to center
+      transform = 'translateX(61%)'; // Move to center
     }
 
     return {
@@ -65,7 +67,9 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   };
 
   const handleIconClick = () => {
+    setIconClicked(true);
     setIconAnimation(true);
+    sounds.click();
     setTimeout(() => {
       setIconAnimation(false);
       sounds.icondrop();
@@ -77,6 +81,8 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     setTimeout(() => {
       setHighlightStation(true);
       setEnd(true);
+      setSuccess(true);
+      sounds.nextstep();
       setTimeout(() => {
         setShowNext(true);
       }, 3000);
@@ -118,7 +124,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
             style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none'}}
             className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 ${iconDone ? 'opacity-0' : 'hover:cursor-pointer'} `}
             onClick={() => {
-              handleIconClick();
+              iconClicked ? undefined : handleIconClick();
             }}
           />
 
@@ -131,7 +137,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
         <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
-
+      {success && <SuccessAnimation />}
       <style jsx>{`
 
 

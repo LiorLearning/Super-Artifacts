@@ -31,6 +31,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
   
   const [start, setStart] = useState(false);
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
+  const [isNarrationPlaying, setIsNarrationPlaying] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -39,9 +40,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       sounds.Step6();
 
       setTimeout(() => {
-
         setStart(true);
-
       }, 7000)
     }
   }, []);
@@ -69,30 +68,29 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       }));
       
       // Play narration
+      setIsNarrationPlaying(true);
       sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content, () => {
-        // After narration, wait 2 seconds then move to next word
-        setTimeout(() => {
-          // Remove highlight
-          setHighlightImage(prev => ({
-            ...prev,
-            [wordKey]: false
-          }));
-          
-          // Move to next word
-          setCurrentWordIndex(wordIndex + 1);
-        }, 3000);
+        // After narration, remove highlight and allow next click
+        setHighlightImage(prev => ({
+          ...prev,
+          [wordKey]: false
+        }));
+        setIsNarrationPlaying(false);
       });
     }, 500); // Small delay before highlighting
   };
 
-  useEffect(() => {
-    if (start && currentWordIndex < 4) {
+  const handleScreenClick = () => {
+    if (!start || isNarrationPlaying) return;
+    
+    if (currentWordIndex < 4) {
       showNextWord(currentWordIndex);
+      setCurrentWordIndex(currentWordIndex + 1);
     }
-  }, [start, currentWordIndex]);
+  };
 
   return (
-    <div className="mx-auto overflow-hidden relative h-full select-none">
+    <div className="mx-auto overflow-hidden relative h-full select-none cursor-pointer" onClick={handleScreenClick}>
 
       {/* <img src={images.wood_background} alt="wood_background" className="absolute top-0 left-0 w-full h-full" /> */}
 

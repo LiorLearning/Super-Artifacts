@@ -7,6 +7,7 @@ import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
 import { Coach2 } from '../../components/Coach';
 import { sounds } from '../../utils/sound';
+import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 
 interface Screen1Step2Props extends BaseProps {
 
@@ -22,6 +23,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   const [showNext, setShowNext] = useState(false);
   const [end, setEnd] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1, 2 for words[1], words[2], words[3]
+  const [success, setSuccess] = useState(false);
   const [highlightIcon, setHighlightIcon] = useState({
     word1: false,
     word2: false,
@@ -38,6 +40,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     word3: false,
   });
   const [highlightStation, setHighlightStation] = useState(false);
+  const [iconClicked, setIconClicked] = useState(true);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -48,11 +51,12 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         sounds.trainwhistle();
         sounds.Step2();
         setTimeout(() => {
-          
+
           // Start with first word
           sounds.astronaut();
           setTimeout(() => {
             setHighlightIcon(prev => ({ ...prev, word1: true }));
+            setIconClicked(false);
           }, 7000);
         }, 5000);
       }, 1000);
@@ -60,7 +64,10 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   }, []);
 
   const handleWordClick = (wordIndex: number) => {
+    setIconClicked(true);
     const wordKey = `word${wordIndex + 1}` as keyof typeof iconAnimation;
+
+    sounds.click();
 
     // Set move animation for current word
     setIconAnimation(prev => ({ ...prev, [wordKey]: true }));
@@ -77,28 +84,32 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       }, 1000);
     }, 3000);
 
+    // Turn off the clicked word's highlight after a brief delay instead of immediately
     setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
-    
-    
+
+
     setTimeout(() => {
 
       setCurrentWord(wordIndex + 1);
-      
+      sounds.trainwhistle();
+
+
       if (wordIndex < 2) {
         // Move to next word
         const nextWordKey = `word${wordIndex + 2}` as keyof typeof highlightIcon;
-        
+
         // Send narration for next word
         setTimeout(() => {
 
           const nextMessageIndex = wordIndex + 2; // 2 for second word, 3 for third word
-          if(nextMessageIndex === 2){
+          if (nextMessageIndex === 2) {
             sounds.alligator();
-          }else if(nextMessageIndex === 3){
+          } else if (nextMessageIndex === 3) {
             sounds.actor();
           }
           setTimeout(() => {
-            setHighlightIcon(prev => ({ ...prev, [nextWordKey]: true }));             
+            setHighlightIcon(prev => ({ ...prev, [nextWordKey]: true }));
+            setIconClicked(false);
           }, 4000);
 
         }, 3000);
@@ -106,6 +117,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       } else {
         // All words completed, move to end
         setEnd(true);
+        setSuccess(true);
+        sounds.nextstep();
         setTimeout(() => {
           setShowNext(true);
         }, 3000);
@@ -121,7 +134,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       transform = 'translateX(100%)'; // Move to right end
     } else if (start) {
       // Three center positions c1, c2, c3 based on current word
-      const centerPositions = ['translateX(-9%)', 'translateX(15%)', 'translateX(36.5%)'];
+      const centerPositions = ['translateX(-6%)', 'translateX(15%)', 'translateX(36.5%)'];
       transform = centerPositions[currentWord];
     }
 
@@ -136,9 +149,10 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
       {showNext && <NextButton onClick={() => {
         goToStep('first', setGameStateRef, 3);
+        sounds.click();
       }} />}
 
-        {(iconAnimation.word1 || iconAnimation.word2 || iconAnimation.word3) && (
+      {(iconAnimation.word1 || iconAnimation.word2 || iconAnimation.word3) && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
           <img
             src={iconAnimation.word1 ? images.astronaut : iconAnimation.word2 ? images.alligator : images.actor}
@@ -167,6 +181,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           highlightIcon={highlightIcon.word3}
           currentWord={currentWord === 2}
           iconDone={iconDone.word3}
+          iconClicked={iconClicked}
+          clickAnimation={highlightIcon.word3}
         />
 
 
@@ -181,6 +197,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           highlightIcon={highlightIcon.word2}
           currentWord={currentWord === 1}
           iconDone={iconDone.word2}
+          iconClicked={iconClicked}
+          clickAnimation={highlightIcon.word2}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
@@ -195,6 +213,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           highlightIcon={highlightIcon.word1}
           currentWord={currentWord === 0}
           iconDone={iconDone.word1}
+          iconClicked={iconClicked}
+          clickAnimation={highlightIcon.word1}
         />
 
 
@@ -203,6 +223,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
         <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
+
+      {success && <SuccessAnimation />}
 
       <style jsx>{`
         .highlight {

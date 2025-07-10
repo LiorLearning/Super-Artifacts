@@ -26,6 +26,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   const [end, setEnd] = useState(false);
   const [currentWord, setCurrentWord] = useState(0); // 0, 1 for words[3], words[4] 
   const [highlighSkip, setHighlighSkip] = useState(false);
+  const [iconClicked, setIconClicked] = useState(true);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -39,6 +40,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
         setTimeout(() => {
           setHighlighSkip(true);
+          setIconClicked(false);
         }, 7000);
 
       }, 3000)
@@ -50,19 +52,22 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   };
 
   const handleSkipClick = (wordIndex: number) => {
-
+    setIconClicked(true);
+    sounds.click();
     setHighlighSkip(false);
     
     setTimeout(() => {
       
       setCurrentWord(wordIndex + 1);
-      
+      sounds.trainwhistle();
+
       if (wordIndex < 1) {
         
         sounds.sun();
 
         setTimeout(() => {
           setHighlighSkip(true);
+          setIconClicked(false);
         }, 7000);
 
       } else {
@@ -100,7 +105,6 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      {showSuccess && <SuccessAnimation />}
 
       {showNext && <NextButton onClick={() => {
         goToScreen('second', setGameStateRef);
@@ -108,7 +112,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
       {!end && <img src={images.skip} alt="skip" 
         className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
-        onClick={() => handleSkipClick(currentWord)}
+        onClick={() => iconClicked ? undefined : handleSkipClick(currentWord)}
         style={{
           animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
         }}/>}
@@ -145,6 +149,9 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
+      {showSuccess && <SuccessAnimation />}
+
+      
       <style jsx>{`
         .highlight {
           filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);
