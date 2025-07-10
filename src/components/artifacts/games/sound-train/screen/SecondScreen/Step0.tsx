@@ -395,7 +395,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         </div>
       </div>
 
-      {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
+      {showNext && <NextButton onClick={() => {
+        goToScreen('third', setGameStateRef)
+        sounds.click();
+      }
+      } />}
 
       {showSkip && <img src={images.skip} alt="skip"
         className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
