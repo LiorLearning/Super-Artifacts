@@ -1,4 +1,4 @@
-export type GameScreen = 'first' | 'second';
+export type GameScreen = 'first' | 'second' | 'third' | 'fourth';
 
 interface Description {
   title: GameScreen;
@@ -16,6 +16,16 @@ export const descriptions: Description[] = [
     title: 'second',
     oneliner: 'Template Game',
     description: ''
+  },
+  {
+    title: 'third',
+    oneliner: 'Template Game',
+    description: ''
+  },
+  {
+    title: 'fourth',
+    oneliner: 'Template Game',
+    description: ''
   }
 ]
 
@@ -31,11 +41,24 @@ interface State2 {
   letter: string;
 }
 
+interface State3 {
+  step: number;
+  words: string[];
+  letter: string;
+}
+
+interface State4 {
+  step: number;
+  words: string[];
+  letter: string;
+}
 
 export interface GameState {
   screen: GameScreen;
   state1: State1;
   state2: State2;
+  state3: State3;
+  state4: State4;
 }
 
 export const initialGameState: GameState = {
@@ -47,7 +70,23 @@ export const initialGameState: GameState = {
   },
   state2: {
     step: 0,
-    words: ['Astronaut', 'Aligator', 'Book', 'Actor', 'Sun'],
+    words: [
+      'book', 'apple', 'actor', 'sun', 'alligator', 'astronaut',
+      'alligator', 'book', 'apple', 'astronaut', 'sun', 'actor',
+      'astronaut', 'alligator', 'book', 'apple', 'actor', 'sun',
+      'sun', 'actor', 'alligator', 'book', 'apple', 'astronaut',
+      'astronaut', 'sun', 'actor', 'alligator', 'book', 'apple'
+    ],
+    letter: 'A'
+  },
+  state3: {
+    step: 0,
+    words: ['Astronaut', 'Aligator', 'Apple', 'Actor'],
+    letter: 'A'
+  },
+  state4: {
+    step: 0,
+    words: ['Astronaut', 'Aligator', 'Apple', 'Actor'],
     letter: 'A'
   }
 };

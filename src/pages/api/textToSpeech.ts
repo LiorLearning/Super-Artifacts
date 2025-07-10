@@ -28,7 +28,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Initialize ElevenLabs client with your secure API key.
     const client = new ElevenLabsClient({ apiKey: process.env.ELEVENLABS_API_KEY! });
 
-    // Get the audio stream from ElevenLabs.
     const audioStream = await client.textToSpeech.convertAsStream(voiceId, {
       text: refinedText,
       model_id: 'eleven_turbo_v2_5',

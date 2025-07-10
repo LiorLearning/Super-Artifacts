@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import { goToStep } from '../../utils/helper';
+import { goToScreen, goToStep } from '../../utils/helper';
 import Background from '../../components/background';
-import Coach from '../../components/Coach';
 import { images } from '../../utils/image';
+import NextButton from '../../components/NextButton';
+import SuccessAnimation from '@/components/artifacts/utils/success-animate';
+import { Coach2 } from '../../components/Coach';
+import { sounds } from '../../utils/sound';
 
 interface Screen1Step3Props extends BaseProps {
 
@@ -18,90 +21,66 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   const words = gameStateRef.current.state1.words;
   const letter = gameStateRef.current.state1.letter;
   const [start, setStart] = useState(false);
+  const [showNext, setShowNext] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [end, setEnd] = useState(false);
-  const [currentWord, setCurrentWord] = useState(0); // 0, 1 for words[3], words[4]
-  const [showCallout, setShowCallout] = useState({
-    word1: false,
-    word2: false
-  });
-  const [showCrossButton, setShowCrossButton] = useState({
-    word1: false,
-    word2: false
-  });
-  const [moveIcon, setMoveIcon] = useState({
-    word1: false,
-    word2: false
-  });
-  const [light, setLight] = useState(false);
-  const [lightColor, setLightColor] = useState('green'); // 'green' or 'red'
+  const [currentWord, setCurrentWord] = useState(0); // 0, 1 for words[3], words[4] 
+  const [highlighSkip, setHighlighSkip] = useState(false);
+  const [iconClicked, setIconClicked] = useState(true);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
+      setStart(true);
+
       setTimeout(() => {
-        setStart(true);
+
+        sounds.book();
+
         setTimeout(() => {
-          // Start with first word (book)
-          setShowCallout(prev => ({ ...prev, word1: true }));
-          setShowCrossButton(prev => ({ ...prev, word1: true }));
-          sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content, () => {
-            sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content);
-          });
-        }, 3000);
-      }, 1000);
+          setHighlighSkip(true);
+          setIconClicked(false);
+        }, 7000);
+
+      }, 3000)
     }
   }, []);
 
   const handleWordClick = (wordIndex: number) => {
-    const wordKey = `word${wordIndex + 1}` as keyof typeof moveIcon;
-
     // Only show red light, no animation, no word change since word doesn't start with target letter
-    setLight(true);
-    setLightColor('red');
-
-    // Reset light after 2 seconds
-    setTimeout(() => {
-      setLight(false);
-    }, 2000);
   };
 
-  const handleCrossClick = (wordIndex: number) => {
-    const wordKey = `word${wordIndex + 1}` as keyof typeof showCallout;
+  const handleSkipClick = (wordIndex: number) => {
+    setIconClicked(true);
+    sounds.click();
+    setHighlighSkip(false);
     
-    // Show green light and hide callout/cross button
-    setLight(true);
-    setLightColor('green');
-    setShowCallout(prev => ({ ...prev, [wordKey]: false }));
-    setShowCrossButton(prev => ({ ...prev, [wordKey]: false }));
-
-    // Send the third narration message (skip message)
-    const skipMessageIndex = (wordIndex + 1) * 3; // 3, 6 for first and second word
-    sendAdminMessage(narration[`Screen1Step3Message${skipMessageIndex}`].role, narration[`Screen1Step3Message${skipMessageIndex}`].content);
-
     setTimeout(() => {
-      setLight(false);
       
-      if (wordIndex < 1) {
-        // Move to next word
-        setCurrentWord(wordIndex + 1);
-        const nextWordKey = `word${wordIndex + 2}` as keyof typeof showCallout;
-        setShowCallout(prev => ({ ...prev, [nextWordKey]: true }));
-        setShowCrossButton(prev => ({ ...prev, [nextWordKey]: true }));
+      setCurrentWord(wordIndex + 1);
+      sounds.trainwhistle();
 
-        // Send narration for next word
-        const nextMessageIndex = (wordIndex + 1) * 3 + 1; // 4 for second word
-        sendAdminMessage(narration[`Screen1Step3Message${nextMessageIndex}`].role, narration[`Screen1Step3Message${nextMessageIndex}`].content, () => {
-          sendAdminMessage(narration[`Screen1Step3Message${nextMessageIndex + 1}`].role, narration[`Screen1Step3Message${nextMessageIndex + 1}`].content);
-        });
+      if (wordIndex < 1) {
+        
+        sounds.sun();
+
+        setTimeout(() => {
+          setHighlighSkip(true);
+          setIconClicked(false);
+        }, 7000);
+
       } else {
         // All words completed, move to end
         setEnd(true);
+        
+        sounds.nextstep();
+        setShowSuccess(true);
         setTimeout(() => {
-          goToStep('first', setGameStateRef, 2);
+          setShowNext(true);
         }, 3000);
       }
-    }, 2000);
+    }, 3000);
   };
 
   // Custom animation styles with two center positions
@@ -109,10 +88,10 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     let transform = 'translateX(-100%)'; // Initial position (left)
 
     if (end) {
-      transform = 'translateX(100%)'; // Move to right end
+      transform = 'translateX(120%)'; // Move to right end
     } else if (start) {
       // Two center positions for book and sun
-      const centerPositions = ['translateX(-2%)', 'translateX(28%)'];
+      const centerPositions = ['translateX(19%)', 'translateX(46.5%)'];
       transform = centerPositions[currentWord];
     }
 
@@ -122,61 +101,57 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     };
   };
 
-  const getLightImage = () => {
-    if (light) {
-      return lightColor === 'green' ? images.green_light : images.red_light;
-    }
-    return images.light;
-  };
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      <Background />
 
-      {/* Light */}
-      <img src={getLightImage()} alt="light" className="absolute z-30 bottom-[35vh] left-0 h-[56vh] w-[18vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[41vh] left-[4.5vw] h-[6vh] w-[4vw]" />
-      <img src={images.green_mountain1} alt="green_mountain1" className="absolute z-30 bottom-[40.5vh] left-[7vw] h-[10vh] w-[6vw]" />
+      {showNext && <NextButton onClick={() => {
+        goToScreen('second', setGameStateRef);
+      }} />}
+
+      {!end && <img src={images.skip} alt="skip" 
+        className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
+        onClick={() => iconClicked ? undefined : handleSkipClick(currentWord)}
+        style={{
+          animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
+        }}/>}
+
+      <Background />
 
       {/* Train */}
       <div
-        className="absolute w-max bottom-0 z-30 flex flex-row justify-center items-center -space-x-[0.5vw]"
+        className="absolute w-max bottom-0 flex flex-row justify-center items-center -space-x-[2vw]"
         style={getTrainStyles()}>
 
         {/* Second Coach - Sun */}
-        <Coach
+        <Coach2
           word={words[4]}
           iconSrc={images.sun}
           iconAlt="sun"
-          showCallout={false}
-          moveIcon={moveIcon.word2}
           onWordClick={() => handleWordClick(1)}
-          showCrossButton={showCrossButton.word2}
-          onCrossClick={() => handleCrossClick(1)}
-          highlightCross={showCallout.word2}
+          currentWord={currentWord === 1}
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.7vh] z-10" />
 
         {/* First Coach - Book */}
-        <Coach
+        <Coach2
           word={words[3]}
           iconSrc={images.book}
           iconAlt="book"
-          showCallout={false}
-          moveIcon={moveIcon.word1}
           onWordClick={() => handleWordClick(0)}
-          showCrossButton={showCrossButton.word1}
-          onCrossClick={() => handleCrossClick(0)}
-          highlightCross={showCallout.word1}
+          currentWord={currentWord === 0} 
         />
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[22vh] z-40" />
+        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />
 
-        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[1vh]" />
+        <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
+      {showSuccess && <SuccessAnimation />}
+
+      
       <style jsx>{`
         .highlight {
           filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);

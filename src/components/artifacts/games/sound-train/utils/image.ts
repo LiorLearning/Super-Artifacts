@@ -1,41 +1,48 @@
-const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/sound-train';
+const BASE_URL = 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/image/sound-train';
 
 export const images = {
   // Train components
   train: `${BASE_URL}/train.png`,
   coach: `${BASE_URL}/coach.png`,
   joint: `${BASE_URL}/joint.png`,
-  railtrack: `${BASE_URL}/railtrack.png`,
+  platform: `${BASE_URL}/platform.png`,
+  platform2: `${BASE_URL}/platform2.png`,
   station: `${BASE_URL}/station.png`,
-  
+
+  // Tracks and rails
+  track1: `${BASE_URL}/track1.png`,
+  track2: `${BASE_URL}/track2.png`,
+  fence: `${BASE_URL}/fence.png`,
+
   // Lights
-  light: `${BASE_URL}/light.png`,
-  green_light: `${BASE_URL}/green_light.png`,
-  red_light: `${BASE_URL}/red_light.png`,
-  
+  greenlight: `${BASE_URL}/greenlight.png`,
+  redlight: `${BASE_URL}/redlight.png`,
+
   // Background elements
   green_background: `${BASE_URL}/green_background.png`,
   blue_background: `${BASE_URL}/blue_background.png`,
-  green_mountain1: `${BASE_URL}/green_mountain1.png`,
-  green_mountain2: `${BASE_URL}/green_mountain2.png`,
-  mountain: `${BASE_URL}/mountain.png`,
-  cloud1: `${BASE_URL}/cloud1.png`,
-  cloud2: `${BASE_URL}/cloud2.png`,
-  cloud3: `${BASE_URL}/cloud3.png`,
-  
+  floor_background: `${BASE_URL}/floor_background.png`,
+  wood_background: `${BASE_URL}/wood_background.png`,
+  cloud: `${BASE_URL}/cloud.png`,
+
   // UI elements
   callout: `${BASE_URL}/callout.png`,
   cross: `${BASE_URL}/cross.png`,
+  skip: `${BASE_URL}/skip.png`,
   complete: `${BASE_URL}/complete.jpg`,
-  
+  soundtrain_logo: `${BASE_URL}/soundtrain_logo.png`,
+  block: `${BASE_URL}/block.png`,
+  start: `${BASE_URL}/start.png`,
+  next: `${BASE_URL}/next.png`,
+  click: `${BASE_URL}/click.gif`,
+
   // Target words (short 'a' sound)
   apple: `${BASE_URL}/apple.png`,
   astronaut: `${BASE_URL}/astronaut.png`,
   alligator: `${BASE_URL}/alligator.png`,
   actor: `${BASE_URL}/actor.png`,
-  
+
   // Distractor words (don't start with short 'a')
   book: `${BASE_URL}/book.png`,
   sun: `${BASE_URL}/sun.png`,
 }
-
