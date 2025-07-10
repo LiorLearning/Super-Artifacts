@@ -157,10 +157,16 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const [highlightStation, setHighlightStation] = useState(false);
   const [light, setLight] = useState(true); // Default to green light
   const [highlighSkip, setHighlighSkip] = useState(false);
+  
   const [buttonClick, setButtonClick] = useState({
     icon: false,
     skip: false
   });
+
+  // Calculate progress based on completed words
+  const getProgress = () => {
+    return (currentWord / 30) * 100;
+  };
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -244,14 +250,17 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setLight(false);
 
       if (word == 'book') {
-        sounds.book();
+        sounds.book_wrong();
       } else if (word == 'sun') {
         sounds.sun_wrong();
       }
 
+      setButtonClick(prev => ({ ...prev, skip: true }));
+
       setTimeout(() => {
+        setButtonClick(prev => ({ ...prev, skip: false }));
         setHighlighSkip(true);
-      }, 1000);
+      }, 5000);
     }
   };
 
@@ -299,9 +308,12 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         sounds.actor_wrong();
       }
 
+      setButtonClick(prev => ({ ...prev, icon: true }));
+
       setTimeout(() => {
         setHighlightIcon(prev => ({ ...prev, [wordKey]: true }));
-      }, 1000);
+        setButtonClick(prev => ({ ...prev, icon: false }));
+      }, 5000);
     }
   };
 
@@ -370,6 +382,18 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {/* Progress Bar */}
+      <div className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-30">
+          <div className="w-[25vw] h-[2vh] bg-white bg-opacity-30 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
+          <div 
+              className="h-full bg-gradient-to-r from-[#f0b837] to-[#daa223] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
+            style={{ width: `${getProgress()}%` }}
+          >
+          </div>
+          <img src={images.train} style={{ marginLeft: `${getProgress()}%` }} alt="train" className="h-[3vh] w-auto brightness-110 translate-y-[-3vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
+        </div>
+      </div>
 
       {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
 
