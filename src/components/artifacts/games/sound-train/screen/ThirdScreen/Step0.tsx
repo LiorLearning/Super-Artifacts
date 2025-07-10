@@ -45,6 +45,14 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
     }
   }, []);
 
+  useEffect(() => {
+    // Show first word automatically when start becomes true
+    if (start && currentWordIndex === 0) {
+      showNextWord(0);
+      setCurrentWordIndex(1);
+    }
+  }, [start]);
+
   const showNextWord = (wordIndex: number) => {
     const wordKeys = ['word1', 'word2', 'word3', 'word4'];
     const narrationKeys = ['Screen3Step0Message1', 'Screen3Step0Message2', 'Screen3Step0Message3', 'Screen3Step0Message4'];
