@@ -32,28 +32,128 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     word2: false,
     word3: false,
     word4: false,
-    word5: false
+    word5: false,
+    word6: false,
+    word7: false,
+    word8: false,
+    word9: false,
+    word10: false,
+    word11: false,
+    word12: false,
+    word13: false,
+    word14: false,
+    word15: false,
+    word16: false,
+    word17: false,
+    word18: false,
+    word19: false,
+    word20: false,
+    word21: false,
+    word22: false,
+    word23: false,
+    word24: false,
+    word25: false,
+    word26: false,
+    word27: false,
+    word28: false,
+    word29: false,
+    word30: false
   });
   const [highlightIcon, setHighlightIcon] = useState({
     word1: false,
     word2: false,
     word3: false,
     word4: false,
-    word5: false
+    word5: false,
+    word6: false,
+    word7: false,
+    word8: false,
+    word9: false,
+    word10: false,
+    word11: false,
+    word12: false,
+    word13: false,
+    word14: false,
+    word15: false,
+    word16: false,
+    word17: false,
+    word18: false,
+    word19: false,
+    word20: false,
+    word21: false,
+    word22: false,
+    word23: false,
+    word24: false,
+    word25: false,
+    word26: false,
+    word27: false,
+    word28: false,
+    word29: false,
+    word30: false
   });
   const [wrongIconClick, setWrongIconClick] = useState({
     word1: false,
     word2: false,
     word3: false,
     word4: false,
-    word5: false
+    word5: false,
+    word6: false,
+    word7: false,
+    word8: false,
+    word9: false,
+    word10: false,
+    word11: false,
+    word12: false,
+    word13: false,
+    word14: false,
+    word15: false,
+    word16: false,
+    word17: false,
+    word18: false,
+    word19: false,
+    word20: false,
+    word21: false,
+    word22: false,
+    word23: false,
+    word24: false,
+    word25: false,
+    word26: false,
+    word27: false,
+    word28: false,
+    word29: false,
+    word30: false
   });
   const [iconDone, setIconDone] = useState({
     word1: false,
     word2: false,
     word3: false,
     word4: false,
-    word5: false
+    word5: false,
+    word6: false,
+    word7: false,
+    word8: false,
+    word9: false,
+    word10: false,
+    word11: false,
+    word12: false,
+    word13: false,
+    word14: false,
+    word15: false,
+    word16: false,
+    word17: false,
+    word18: false,
+    word19: false,
+    word20: false,
+    word21: false,
+    word22: false,
+    word23: false,
+    word24: false,
+    word25: false,
+    word26: false,
+    word27: false,
+    word28: false,
+    word29: false,
+    word30: false
   });
   const [highlightStation, setHighlightStation] = useState(false);
   const [light, setLight] = useState(true); // Default to green light
@@ -67,14 +167,10 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
         setStart(true);
         sounds.trainwhistle();
+        sounds.Step3();
 
         setTimeout(() => {
           setShowSkip(true);
-          sendAdminMessage(narration.Screen2Step0Message1.role, narration.Screen2Step0Message1.content, () => {
-            setTimeout(() => {
-              sendAdminMessage(narration.Screen2Step0Message2.role, narration.Screen2Step0Message2.content);
-            }, 1000);
-          });
         }, 3000);
 
       }, 1000);
@@ -88,6 +184,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   const handleWordClick = (wordIndex: number) => {
 
+    sounds.click();
     const wordKey = `word${wordIndex + 1}` as keyof typeof iconAnimation;
     const word = words[wordIndex];
 
@@ -112,6 +209,15 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
 
+      const correctFeedbacks = [
+        "Correct!",
+        "Perfect pick!",
+        "That’s a match!",
+        "That’s the one!"
+      ];
+      const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
+      sendAdminMessage('agent', randomFeedback);
+
       setTimeout(() => {
         proceedToNextWord(wordIndex);
       }, 3000)
@@ -126,7 +232,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       }, 1500);
       setLight(false);
 
-      sendAdminMessage('agent', `${word} doesn't start with ${letter}, let's skip them`);
+      if (word == 'book') {
+        sounds.book();
+      } else if (word == 'sun') {
+        sounds.sun_wrong();
+      }
 
       setTimeout(() => {
         setHighlighSkip(true);
@@ -135,6 +245,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   };
 
   const handleSkipClick = (wordIndex: number) => {
+    sounds.click();
     const wordKey = `word${wordIndex + 1}` as keyof typeof iconDone;
     const word = words[wordIndex];
 
@@ -147,6 +258,15 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
       setLight(true);
 
+      const correctFeedbacks = [
+        "Correct!",
+        "Perfect pick!",
+        "That’s a match!",
+        "That’s the one!"
+      ];
+      const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
+      sendAdminMessage('agent', randomFeedback);
+
       setTimeout(() => {
         proceedToNextWord(wordIndex);
       }, 3000)
@@ -156,7 +276,15 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       sounds.wrongclicked();
       setLight(false);
 
-      sendAdminMessage('agent', `${word} starts with ${letter}, let's move them`);
+      if (word == 'apple') {
+        sounds.apple_wrong();
+      } else if (word == 'astronaut') {
+        sounds.astronaut_wrong();
+      } else if (word == 'alligator') {
+        sounds.alligator_wrong();
+      } else if (word == 'actor') {
+        sounds.actor_wrong();
+      }
 
       setTimeout(() => {
         setHighlightIcon(prev => ({ ...prev, [wordKey]: true }));
@@ -166,20 +294,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   const proceedToNextWord = (wordIndex: number) => {
     setCurrentWord(wordIndex + 1);
-
-
-    if (wordIndex < 4) {
-      const messageIndex = (wordIndex + 1) * 2 + 1;
-
-      setTimeout(() => {
-        sendAdminMessage(narration[`Screen2Step0Message${messageIndex}`].role, narration[`Screen2Step0Message${messageIndex}`].content, () => {
-          setTimeout(() => {
-            sendAdminMessage(narration[`Screen2Step0Message${messageIndex + 1}`].role, narration[`Screen2Step0Message${messageIndex + 1}`].content, () => {
-            });
-          }, 1000);
-        });
-      }, 3000);
-    } else {
+    sounds.trainwhistle();
+    if (wordIndex >= 29) {
       setEnd(true);
       setShowSkip(false);
       sounds.nextstep();
@@ -194,14 +310,39 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     let transform = 'translateX(-100%)';
 
     if (end) {
-      transform = 'translateX(80%)';
+      transform = 'translateX(15%)';
     } else if (start) {
       const centerPositions = [
-        'translateX(-36.5%)',
-        'translateX(-21%)',
-        'translateX(-6%)',
-        'translateX(9%)',
-        'translateX(24%)'
+        'translateX(-86.1%)',
+        'translateX(-82.9%)',
+        'translateX(-79.75%)',
+        'translateX(-76.58%)',
+        'translateX(-73.43%)',
+        'translateX(-70.28%)',
+        'translateX(-67.13%)',
+        'translateX(-63.98%)',
+        'translateX(-60.83%)',
+        'translateX(-57.68%)',
+        'translateX(-54.53%)',
+        'translateX(-51.38%)',
+        'translateX(-48.23%)',
+        'translateX(-45.08%)',
+        'translateX(-41.93%)',
+        'translateX(-38.72%)',
+        'translateX(-35.57%)',
+        'translateX(-32.42%)',
+        'translateX(-29.27%)',
+        'translateX(-26.12%)',
+        'translateX(-22.97%)',
+        'translateX(-19.82%)',
+        'translateX(-16.67%)',
+        'translateX(-13.52%)',
+        'translateX(-10.37%)',
+        'translateX(-7.22%)',
+        'translateX(-4.07%)',
+        'translateX(-0.92%)',
+        'translateX(2.23%)',
+        'translateX(5.38%)',
       ];
       transform = centerPositions[currentWord];
     }
@@ -220,20 +361,41 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
 
       {showSkip && <img src={images.skip} alt="skip"
-        className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[40.5vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
+        className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
         onClick={() => handleSkipClick(currentWord)}
         style={{
           animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
         }} />}
 
-      {(iconAnimation.word1 || iconAnimation.word2 || iconAnimation.word3 || iconAnimation.word4 || iconAnimation.word5) && (
+      {Object.values(iconAnimation).some(value => value) && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
           <img
-            src={iconAnimation.word1 ? images.astronaut : iconAnimation.word2 ? images.alligator : iconAnimation.word3 ? images.book : iconAnimation.word4 ? images.actor : images.sun}
+            src={(() => {
+              // Find which word is currently animating
+              const animatingWordKey = Object.keys(iconAnimation).find(key => 
+                iconAnimation[key as keyof typeof iconAnimation]
+              );
+              if (animatingWordKey) {
+                const wordIndex = parseInt(animatingWordKey.replace('word', '')) - 1;
+                const word = words[wordIndex];
+                
+                // Map word to corresponding icon
+                const wordToIcon = {
+                  'astronaut': images.astronaut,
+                  'alligator': images.alligator,
+                  'book': images.book,
+                  'actor': images.actor,
+                  'sun': images.sun,
+                  'apple': images.apple
+                };
+                
+                return wordToIcon[word as keyof typeof wordToIcon] || images.apple;
+              }
+              return images.apple;
+            })()}
             alt="icon"
             style={{ animation: 'moveicon 3s ease-in-out 1' }}
             className="absolute bottom-[23.5vh] left-[42vw] h-[15.75vh] w-[9vw] z-40"
-
           />
         </div>
       )}
@@ -245,73 +407,40 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         className="absolute w-max bottom-0 flex flex-row justify-center items-center -space-x-[2vw]"
         style={getTrainStyles()}>
 
-        {/* Fifth Coach - words[4] = Sun */}
-        <Coach2
-          word={words[4]}
-          iconSrc={images.sun}
-          iconAlt="sun"
-          onWordClick={() => handleWordClick(4)}
-          highlightIcon={highlightIcon.word5}
-          currentWord={currentWord === 4}
-          wrongIconClick={wrongIconClick.word5}
-          iconDone={iconDone.word5}
-        />
+        {/* Coaches - iterate from last to first */}
+        {words.slice().reverse().map((word, reverseIndex) => {
+          const originalIndex = words.length - 1 - reverseIndex;
+          const wordKey = `word${originalIndex + 1}` as keyof typeof highlightIcon;
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
+          // Map word to corresponding icon
+          const wordToIcon = {
+            'astronaut': { src: images.astronaut, alt: 'astronaut' },
+            'alligator': { src: images.alligator, alt: 'alligator' },
+            'book': { src: images.book, alt: 'book' },
+            'actor': { src: images.actor, alt: 'actor' },
+            'sun': { src: images.sun, alt: 'sun' },
+            'apple': { src: images.apple, alt: 'apple' }
+          };
 
-        {/* Fourth Coach - words[3] = Actor */}
-        <Coach2
-          word={words[3]}
-          iconSrc={images.actor}
-          iconAlt="actor"
-          onWordClick={() => handleWordClick(3)}
-          highlightIcon={highlightIcon.word4}
-          currentWord={currentWord === 3}
-          wrongIconClick={wrongIconClick.word4}
-          iconDone={iconDone.word4}
-        />
+          const icon = wordToIcon[word as keyof typeof wordToIcon];
 
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
-
-        {/* Third Coach - words[2] = Book */}
-        <Coach2
-          word={words[2]}
-          iconSrc={images.book}
-          iconAlt="book"
-          onWordClick={() => handleWordClick(2)}
-          highlightIcon={highlightIcon.word3}
-          currentWord={currentWord === 2}
-          wrongIconClick={wrongIconClick.word3}
-          iconDone={iconDone.word3}
-        />
-
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
-
-        {/* Second Coach - words[1] = Aligator */}
-        <Coach2
-          word={words[1]}
-          iconSrc={images.alligator}
-          iconAlt="alligator"
-          onWordClick={() => handleWordClick(1)}
-          highlightIcon={highlightIcon.word2}
-          currentWord={currentWord === 1}
-          wrongIconClick={wrongIconClick.word2}
-          iconDone={iconDone.word2}
-        />
-
-        <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
-
-        {/* First Coach - words[0] = Astronaut */}
-        <Coach2
-          word={words[0]}
-          iconSrc={images.astronaut}
-          iconAlt="astronaut"
-          onWordClick={() => handleWordClick(0)}
-          highlightIcon={highlightIcon.word1}
-          currentWord={currentWord === 0}
-          wrongIconClick={wrongIconClick.word1}
-          iconDone={iconDone.word1}
-        />
+          return (
+            <div key={originalIndex} className='flex flex-row justify-center items-center -space-x-[2vw]'>
+              <Coach2
+                word={word}
+                iconSrc={icon.src}
+                iconAlt={icon.alt}
+                onWordClick={() => handleWordClick(originalIndex)}
+                highlightIcon={highlightIcon[wordKey]}
+                currentWord={currentWord === originalIndex}
+                wrongIconClick={wrongIconClick[wordKey]}
+                iconDone={iconDone[wordKey]}
+                noClick={true}
+              />
+              {originalIndex !== 0 && <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />}
+            </div>
+          );
+        })}
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />
 

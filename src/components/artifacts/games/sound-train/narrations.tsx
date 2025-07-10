@@ -8,7 +8,7 @@ interface Message {
 export const narrations: { [key: string]: Message } = {
   Screen1Step0Message1: {
     role: "agent",
-    content: "All aboard the Sound Train! <break time=\"1.0s\" /> Let's collect words that start with the same sound!",
+    content: "Book doesn't start with <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme>, we will skip this.",
     send: true
   },
   Screen1Step1Message1: {
@@ -116,27 +116,23 @@ export const narrations: { [key: string]: Message } = {
     content: "Repeat after me, Actor.",
     send: true
   },
-  Screen4Step0Message1: {
-    role: "agent",
-    content: "Now we will see all the words starting with the letter A.",
-    send: true
-  },
-  Screen4Step0Message2: {
+
+  Screen3Step0Message1: {
     role: "agent",
     content: "Astronaut",
     send: true
   },
-  Screen4Step0Message3: {
+  Screen3Step0Message2: {
     role: "agent",
     content: "Alligator",
     send: true
   },
-  Screen4Step0Message4: {
+  Screen3Step0Message3: {
     role: "agent",
     content: "Apple",
     send: true
   },
-  Screen4Step0Message5: {
+  Screen3Step0Message4: {
     role: "agent",
     content: "Actor",
     send: true

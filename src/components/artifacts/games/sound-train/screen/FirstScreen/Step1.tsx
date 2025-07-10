@@ -33,23 +33,18 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
       setTimeout(() => {
         setStart(true);
+        sounds.Step1();
         sounds.trainwhistle();
 
         setTimeout(() => {
         
           sounds.apple();
           setTimeout(() => {
-            sendAdminMessage(narration.Screen1Step1Message1.role, narration.Screen1Step1Message1.content, () => {
-              setHighlightIcon(true);
-            });
-          }, 5000);
+            setHighlightIcon(true);
+          }, 4000);
         }, 3000);
 
       }, 1000);
-
-
-
-
     }
   }, []);
 
@@ -69,6 +64,25 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     };
   };
 
+  const handleIconClick = () => {
+    setIconAnimation(true);
+    setTimeout(() => {
+      setIconAnimation(false);
+      sounds.icondrop();
+    }, 3000);
+    
+    setHighlightIcon(false);
+    setIconDone(true);
+
+    setTimeout(() => {
+      setHighlightStation(true);
+      setEnd(true);
+      setTimeout(() => {
+        setShowNext(true);
+      }, 3000);
+    }, 3000);
+  }
+
   return (
     <div className="mx-auto overflow-hidden  w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
 
@@ -84,6 +98,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
       )}
 
       {showNext && <NextButton onClick={() => {
+        sounds.click();
         goToStep('first', setGameStateRef, 2);
       }} />}
 
@@ -103,24 +118,11 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
             style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none'}}
             className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 ${iconDone ? 'opacity-0' : 'hover:cursor-pointer'} `}
             onClick={() => {
-              setIconAnimation(true);
-              setTimeout(() => {
-                setIconAnimation(false);
-                sounds.icondrop();
-              }, 3000);
-              
-              setHighlightIcon(false);
-              setIconDone(true);
-
-              setTimeout(() => {
-                setHighlightStation(true);
-                setEnd(true);
-                setTimeout(() => {
-                  setShowNext(true);
-                }, 3000);
-              }, 3000);
+              handleIconClick();
             }}
           />
+
+          {highlightIcon && <img src={images.click}  onClick={handleIconClick} alt="click" className="absolute top-[35%] left-[40%] h-[35%] w-[35%] z-40 hover:cursor-pointer" />}
 
         </div>
 

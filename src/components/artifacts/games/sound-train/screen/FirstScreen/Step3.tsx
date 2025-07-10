@@ -38,14 +38,8 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         sounds.book();
 
         setTimeout(() => {
-          sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content, () => {
-            setTimeout(() => {
-              sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content, () => {
-                setHighlighSkip(true);
-              });
-            }, 2000);
-          });
-        }, 5000);
+          setHighlighSkip(true);
+        }, 7000);
 
       }, 3000)
     }
@@ -68,14 +62,8 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         sounds.sun();
 
         setTimeout(() => {
-          sendAdminMessage(narration.Screen1Step3Message3.role, narration.Screen1Step3Message3.content, () => {
-            setTimeout(() => {
-              sendAdminMessage(narration.Screen1Step3Message4.role, narration.Screen1Step3Message4.content, () => {
-                setHighlighSkip(true);
-              }); 
-            }, 2000);
-          });
-        }, 5000);
+          setHighlighSkip(true);
+        }, 7000);
 
       } else {
         // All words completed, move to end
@@ -98,7 +86,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       transform = 'translateX(120%)'; // Move to right end
     } else if (start) {
       // Two center positions for book and sun
-      const centerPositions = ['translateX(16.5%)', 'translateX(44%)'];
+      const centerPositions = ['translateX(19%)', 'translateX(46.5%)'];
       transform = centerPositions[currentWord];
     }
 
@@ -115,12 +103,11 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       {showSuccess && <SuccessAnimation />}
 
       {showNext && <NextButton onClick={() => {
-        sounds.nextstep();
         goToScreen('second', setGameStateRef);
       }} />}
 
       {!end && <img src={images.skip} alt="skip" 
-        className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[40.5vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
+        className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
         onClick={() => handleSkipClick(currentWord)}
         style={{
           animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'

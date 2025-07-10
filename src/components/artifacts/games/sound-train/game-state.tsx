@@ -70,12 +70,18 @@ export const initialGameState: GameState = {
   },
   state2: {
     step: 0,
-    words: ['Astronaut', 'Aligator', 'Book', 'Actor', 'Sun'],
+    words: [
+      'book', 'apple', 'actor', 'sun', 'alligator', 'astronaut',
+      'alligator', 'book', 'apple', 'astronaut', 'sun', 'actor',
+      'astronaut', 'alligator', 'book', 'apple', 'actor', 'sun',
+      'sun', 'actor', 'alligator', 'book', 'apple', 'astronaut',
+      'astronaut', 'sun', 'actor', 'alligator', 'book', 'apple'
+    ],
     letter: 'A'
   },
   state3: {
     step: 0,
-    words: ['Astronaut', 'Aligator', 'Book', 'Actor', 'Sun'],
+    words: ['Astronaut', 'Aligator', 'Apple', 'Actor'],
     letter: 'A'
   },
   state4: {

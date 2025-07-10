@@ -18,24 +18,45 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   const hasGameStartedRef = useRef(false);
   const word = gameStateRef.current.state1.words[0];
   const [showNext, setShowNext] = useState(false);
+  const [start, setStart] = useState(true);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
-      setShowNext(false);
 
 
-      if (narration.Screen1Step0Message1.send) {
-        sendAdminMessage(narration.Screen1Step0Message1.role, narration.Screen1Step0Message1.content, () => {
-          goToStep('first', setGameStateRef, 1)
-          sounds.bgm();
-        });
-      }
+
+      
     }
   }, []);
 
+  function handleStart() {
+    sounds.bgm();
+    sounds.click();
+    
+    sounds.Step0();
+    
+    setStart(false);
+    
+    setTimeout(() => {
+      setShowNext(true);
+    },8000);
+  }
+
   return (
     <div className="mx-auto overflow-hidden  relative h-full select-none">
+
+
+      {start && <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center">
+        <img src={images.start} alt="start" className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 hover:scale-[1.05] shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:shadow-[1.1vh_1.1vh_0_0_#08746c]" 
+          onClick={handleStart}
+        />
+      </div>}
+
+      {showNext && <NextButton onClick={() => {
+        sounds.click();
+        goToStep('first', setGameStateRef, 1)
+      }} />}
 
 
 

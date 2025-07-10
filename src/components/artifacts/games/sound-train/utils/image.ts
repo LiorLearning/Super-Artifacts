@@ -32,6 +32,9 @@ export const images = {
   complete: `${BASE_URL}/complete.jpg`,
   soundtrain_logo: `${BASE_URL}/soundtrain_logo.png`,
   block: `${BASE_URL}/block.png`,
+  start: `${BASE_URL}/start.png`,
+  next: `${BASE_URL}/next.png`,
+  click: `${BASE_URL}/click.gif`,
 
   // Target words (short 'a' sound)
   apple: `${BASE_URL}/apple.png`,

@@ -11,6 +11,7 @@ interface Coach2Props {
   currentWord?: boolean;
   wrongIconClick?: boolean;
   iconDone?: boolean;
+  noClick?: boolean;
 }
 
 export function Coach2({ 
@@ -21,10 +22,11 @@ export function Coach2({
   onWordClick=()=>{},
   highlightIcon=false,
   currentWord=true,
-  wrongIconClick=false,   
+  wrongIconClick=false,
+  noClick=false,   
 }: Coach2Props) {
   return (
-    <div className="relative h-[35vh] w-[20vw] moveicon" style={{ transform: 'translateZ(0)' }}>
+    <div className="relative h-[35vh] w-[19vw] moveicon" style={{ transform: 'translateZ(0)' }}>
       <img src={images.coach} alt="coach" className="h-full w-full" />
 
       <img
@@ -40,6 +42,7 @@ export function Coach2({
         className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] transition-all duration-500 z-40 ${iconDone ? 'opacity-0' : 'hover:cursor-pointer'} `}
         onClick={onWordClick}
       />
+      {(highlightIcon && !noClick) && <img src={images.click}  onClick={onWordClick} alt="click" className="absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer" />}
     </div>
   );
 } 

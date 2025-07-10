@@ -25,17 +25,17 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   const [highlightIcon, setHighlightIcon] = useState({
     word1: false,
     word2: false,
-    word3: false
+    word3: false,
   });
   const [iconDone, setIconDone] = useState({
     word1: false,
     word2: false,
-    word3: false
+    word3: false,
   });
   const [iconAnimation, setIconAnimation] = useState({
     word1: false,
     word2: false,
-    word3: false
+    word3: false,
   });
   const [highlightStation, setHighlightStation] = useState(false);
 
@@ -46,16 +46,15 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       setTimeout(() => {
         setStart(true);
         sounds.trainwhistle();
+        sounds.Step2();
         setTimeout(() => {
           
           // Start with first word
           sounds.astronaut();
           setTimeout(() => {
-            sendAdminMessage(narration.Screen1Step2Message1.role, narration.Screen1Step2Message1.content, () => {
-              setHighlightIcon(prev => ({ ...prev, word1: true }));
-            });
-          }, 3000);
-        }, 3000);
+            setHighlightIcon(prev => ({ ...prev, word1: true }));
+          }, 7000);
+        }, 5000);
       }, 1000);
     }
   }, []);
@@ -99,9 +98,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
             sounds.actor();
           }
           setTimeout(() => {
-            sendAdminMessage(narration[`Screen1Step2Message${nextMessageIndex}`].role, narration[`Screen1Step2Message${nextMessageIndex}`].content, () => {
-              setHighlightIcon(prev => ({ ...prev, [nextWordKey]: true }));             
-            });
+            setHighlightIcon(prev => ({ ...prev, [nextWordKey]: true }));             
           }, 4000);
 
         }, 3000);
@@ -124,7 +121,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       transform = 'translateX(100%)'; // Move to right end
     } else if (start) {
       // Three center positions c1, c2, c3 based on current word
-      const centerPositions = ['translateX(-9%)', 'translateX(13%)', 'translateX(35%)'];
+      const centerPositions = ['translateX(-9%)', 'translateX(15%)', 'translateX(36.5%)'];
       transform = centerPositions[currentWord];
     }
 
