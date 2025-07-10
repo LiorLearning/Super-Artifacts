@@ -113,15 +113,29 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
 
   // Keyboard shortcut to toggle button visibility
   useEffect(() => {
+    const pressedKeys = new Set<string>();
+    
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (((event.altKey || event.metaKey) && event.shiftKey && event.key === 'M')) {
+      pressedKeys.add(event.key.toLowerCase());
+      
+      // Check if m, s, and a are all pressed
+      if (pressedKeys.has('m') && pressedKeys.has('s') && pressedKeys.has('a')) {
         event.preventDefault();
         setIsToggleButtonVisible(prev => !prev);
+        pressedKeys.clear(); // Clear to prevent repeated triggers
       }
     };
 
+    const handleKeyUp = (event: KeyboardEvent) => {
+      pressedKeys.delete(event.key.toLowerCase());
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
   }, []);
 
   useEffect(() => {

@@ -34,16 +34,29 @@ export const DevHelper = () => {
 
   // Keyboard shortcut to toggle visibility
   useEffect(() => {
+    const pressedKeys = new Set<string>();
+    
     const handleKeyDown = (event: KeyboardEvent) => {
-      // Support both Alt+Shift+M (Windows/Linux) and Cmd+Shift+M (Mac)
-      if (((event.altKey || event.metaKey) && event.shiftKey && event.key === 'M')) {
+      pressedKeys.add(event.key.toLowerCase());
+      
+      // Check if m, s, and a are all pressed
+      if (pressedKeys.has('m') && pressedKeys.has('s') && pressedKeys.has('a')) {
         event.preventDefault();
         setIsVisible(prev => !prev);
+        pressedKeys.clear(); // Clear to prevent repeated triggers
       }
     };
 
+    const handleKeyUp = (event: KeyboardEvent) => {
+      pressedKeys.delete(event.key.toLowerCase());
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
   }, []);
 
   // Don't render anything if not visible
@@ -56,6 +69,7 @@ export const DevHelper = () => {
         variant="outline"
         onClick={() => setIsExpanded(!isExpanded)}
         className="hover:bg-black/40 h-[4vh] w-[5vw] border-none bg-black/20 text-sm text-foreground flex items-center gap-1 absolute z-50 top-[-3vh] left-1/2 transform -translate-x-1/2"
+        title={isExpanded ? "Hide Dev Controls" : "Show Dev Controls (M+S+A)"}
       >
       </Button>
 
