@@ -33,6 +33,8 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       hasGameStartedRef.current = true;
 
       setStart(true);
+      sounds.trainwhistle();
+      sounds.Step3();
 
       setTimeout(() => {
 
