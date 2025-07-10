@@ -385,13 +385,13 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       {/* Progress Bar */}
       <div className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-30">
-          <div className="w-[25vw] h-[2vh] bg-white bg-opacity-30 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
+          <div className="w-[35vw] h-[2.5vh] bg-white bg-opacity-30 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
           <div 
               className="h-full bg-gradient-to-r from-[#f0b837] to-[#f0b837] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
             style={{ width: `${getProgress()}%` }}
           >
           </div>
-          <img src={images.train} style={{ marginLeft: `${getProgress()}%` }} alt="train" className="h-[3vh] w-auto brightness-110 translate-y-[-3vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
+          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="train" className="h-[3vh] w-auto brightness-110 translate-y-[-3vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
         </div>
       </div>
 
@@ -508,6 +508,19 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           100% {
             filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
           }
+        }
+
+        @keyframes smalltrain {
+          0% {
+            rotate: -2deg;
+          }
+
+
+          50% {
+            rotate: 2deg;
+          }
+
+          
         }
 
 
