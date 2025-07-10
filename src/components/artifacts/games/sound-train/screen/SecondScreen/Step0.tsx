@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
-import { goToStep } from '../../utils/helper';
 import { goToScreen } from '../../utils/helper';
 import Background from '../../components/background';
 import { Coach2 } from '../../components/Coach';
