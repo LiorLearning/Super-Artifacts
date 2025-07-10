@@ -35,7 +35,8 @@ export const DevHelper = () => {
   // Keyboard shortcut to toggle visibility
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey && event.shiftKey && event.key === 'M') {
+      // Support both Alt+Shift+M (Windows/Linux) and Cmd+Shift+M (Mac)
+      if (((event.altKey || event.metaKey) && event.shiftKey && event.key === 'M')) {
         event.preventDefault();
         setIsVisible(prev => !prev);
       }
@@ -55,7 +56,6 @@ export const DevHelper = () => {
         variant="outline"
         onClick={() => setIsExpanded(!isExpanded)}
         className="hover:bg-black/40 h-[4vh] w-[5vw] border-none bg-black/20 text-sm text-foreground flex items-center gap-1 absolute z-50 top-[-3vh] left-1/2 transform -translate-x-1/2"
-        title={isExpanded ? "Hide Dev Controls" : "Show Dev Controls"}
       >
       </Button>
 

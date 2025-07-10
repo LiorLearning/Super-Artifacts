@@ -114,7 +114,7 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
   // Keyboard shortcut to toggle button visibility
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey && event.shiftKey && event.key === 'M') {
+      if (((event.altKey || event.metaKey) && event.shiftKey && event.key === 'M')) {
         event.preventDefault();
         setIsToggleButtonVisible(prev => !prev);
       }

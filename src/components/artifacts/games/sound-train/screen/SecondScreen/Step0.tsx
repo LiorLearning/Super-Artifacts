@@ -387,7 +387,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       <div className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-30">
           <div className="w-[25vw] h-[2vh] bg-white bg-opacity-30 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
           <div 
-              className="h-full bg-gradient-to-r from-[#f0b837] to-[#daa223] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
+              className="h-full bg-gradient-to-r from-[#f0b837] to-[#f0b837] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
             style={{ width: `${getProgress()}%` }}
           >
           </div>
