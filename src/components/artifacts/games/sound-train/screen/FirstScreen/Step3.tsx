@@ -107,7 +107,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       }} />}
 
       {!end && <img src={images.skip} alt="skip" 
-        className="absolute z-30 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41vw] h-[6vh] w-[9vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
+        className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
         onClick={() => handleSkipClick(currentWord)}
         style={{
           animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
