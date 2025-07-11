@@ -45,7 +45,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           setIconClicked(false);
         }, 7000);
 
-      }, 3000)
+      }, 8000)
     }
   }, []);
 

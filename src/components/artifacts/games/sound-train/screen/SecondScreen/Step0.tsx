@@ -286,8 +286,9 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         "That’s a match!",
         "That’s the one!"
       ];
+      
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
-      sendAdminMessage('agent', ` ${word} <break time=\"0.1s\" /> ${randomFeedback} `);
+      sendAdminMessage('agent', ` ${randomFeedback} `);
 
       setTimeout(() => {
         proceedToNextWord(wordIndex);
@@ -385,13 +386,14 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       {/* Progress Bar */}
       <div className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-30">
-          <div className="w-[35vw] h-[2.5vh] bg-white bg-opacity-30 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
+          <div className="w-[35vw] h-[2.5vh] bg-gray-300 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
           <div 
-              className="h-full bg-gradient-to-r from-[#f0b837] to-[#f0b837] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
+              className="h-full bg-[#99c95f] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
             style={{ width: `${getProgress()}%` }}
           >
+            <div className="h-[0.7vh] mb-[0.8vh] w-full mx-[0.7vw] mr-[0.9vw] shadow-lg bg-[#a8d870] rounded-full"></div>
           </div>
-          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="train" className="h-[3vh] w-auto brightness-110 translate-y-[-3vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
+          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="train" className="h-[5vh] w-auto brightness-110 translate-y-[-4.2vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
         </div>
       </div>
 
