@@ -157,10 +157,16 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const [highlightStation, setHighlightStation] = useState(false);
   const [light, setLight] = useState(true); // Default to green light
   const [highlighSkip, setHighlighSkip] = useState(false);
+  
   const [buttonClick, setButtonClick] = useState({
     icon: false,
     skip: false
   });
+
+  // Calculate progress based on completed words
+  const getProgress = () => {
+    return (currentWord / 30) * 100;
+  };
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -244,14 +250,17 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setLight(false);
 
       if (word == 'book') {
-        sounds.book();
+        sounds.book_wrong();
       } else if (word == 'sun') {
         sounds.sun_wrong();
       }
 
+      setButtonClick(prev => ({ ...prev, skip: true }));
+
       setTimeout(() => {
+        setButtonClick(prev => ({ ...prev, skip: false }));
         setHighlighSkip(true);
-      }, 1000);
+      }, 5000);
     }
   };
 
@@ -277,8 +286,9 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         "That’s a match!",
         "That’s the one!"
       ];
+      
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
-      sendAdminMessage('agent', ` ${word} <break time=\"0.1s\" /> ${randomFeedback} `);
+      sendAdminMessage('agent', ` ${randomFeedback} `);
 
       setTimeout(() => {
         proceedToNextWord(wordIndex);
@@ -299,9 +309,12 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         sounds.actor_wrong();
       }
 
+      setButtonClick(prev => ({ ...prev, icon: true }));
+
       setTimeout(() => {
         setHighlightIcon(prev => ({ ...prev, [wordKey]: true }));
-      }, 1000);
+        setButtonClick(prev => ({ ...prev, icon: false }));
+      }, 5000);
     }
   };
 
@@ -371,7 +384,24 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      {showNext && <NextButton onClick={() => goToScreen('third', setGameStateRef)} />}
+      {/* Progress Bar */}
+      <div className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-30">
+          <div className="w-[35vw] h-[2.5vh] bg-gray-300 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
+          <div 
+              className="h-full bg-[#99c95f] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
+            style={{ width: `${getProgress()}%` }}
+          >
+            <div className="h-[0.7vh] mb-[0.8vh] w-full mx-[0.7vw] mr-[0.9vw] shadow-lg bg-[#a8d870] rounded-full"></div>
+          </div>
+          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="train" className="h-[5vh] w-auto brightness-110 translate-y-[-4.2vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
+        </div>
+      </div>
+
+      {showNext && <NextButton onClick={() => {
+        goToScreen('third', setGameStateRef)
+        sounds.click();
+      }
+      } />}
 
       {showSkip && <img src={images.skip} alt="skip"
         className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
@@ -480,6 +510,19 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           100% {
             filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
           }
+        }
+
+        @keyframes smalltrain {
+          0% {
+            rotate: -2deg;
+          }
+
+
+          50% {
+            rotate: 2deg;
+          }
+
+          
         }
 
 

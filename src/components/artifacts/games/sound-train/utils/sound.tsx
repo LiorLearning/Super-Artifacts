@@ -23,6 +23,7 @@ export const soundFiles = {
   sun: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/sun.mp3',
   trainwhistle: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/trainwhistle.mp3',
   wrongclicked: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/wrongclicked.mp3',
+  book_wrong: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/book_wrong.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {
@@ -50,6 +51,7 @@ const soundVolumes: { [key: string]: number } = {
   sun: 1,
   trainwhistle: 1,
   wrongclicked: 1,
+  book_wrong: 1,
 };
 
 let bgmAudio: HTMLAudioElement;
@@ -226,6 +228,13 @@ export const sounds = {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.wrongclicked);
       audio.volume = soundVolumes.wrongclicked;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  book_wrong: () => {
+    if (typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.book_wrong);
+      audio.volume = soundVolumes.book_wrong;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   }

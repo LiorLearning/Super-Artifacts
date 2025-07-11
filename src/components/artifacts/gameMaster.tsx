@@ -71,7 +71,8 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
   const router = useRouter();
   
   const [loading, setLoading] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const [isToggleButtonVisible, setIsToggleButtonVisible] = useState(false);
   const { sendLog, addToChat, isConnected } = useWebSocketLogger()
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isNarrationEditorOpen, setIsNarrationEditorOpen] = useState(false);
@@ -109,6 +110,33 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
 
     return messageId;
   };
+
+  // Keyboard shortcut to toggle button visibility
+  useEffect(() => {
+    const pressedKeys = new Set<string>();
+    
+    const handleKeyDown = (event: KeyboardEvent) => {
+      pressedKeys.add(event.key.toLowerCase());
+      
+      // Check if m, s, and a are all pressed
+      if (pressedKeys.has('m') && pressedKeys.has('s') && pressedKeys.has('a')) {
+        event.preventDefault();
+        setIsToggleButtonVisible(prev => !prev);
+        pressedKeys.clear(); // Clear to prevent repeated triggers
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      pressedKeys.delete(event.key.toLowerCase());
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
 
   useEffect(() => {
     const updatePageContent = async () => {
@@ -258,17 +286,16 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
         </div>
       )}
 
-      {/* Toggle Button */}
-      <div className={`flex flex-col justify-start items-center z-40 py-2 ${isSidebarCollapsed ? 'absolute top-1/2 left-[-0.5vw]' : 'absolute top-1/2 left-[24.2%]'}`}>
+      {/* Toggle Button - conditionally rendered */}
+      {isToggleButtonVisible && (
         <Button
           variant="outline"
           onClick={toggleSidebar}
-          className="hover:bg-gray-100 text-sm text-foreground px-2 py-2 flex items-center gap-1"
+          className={`hover:bg-black/40 h-[9vh] w-[0.5vw] rounded-l-none border-none bg-black/20 text-sm text-foreground absolute z-50 top-1/2 p-0 min-w-0 ${isSidebarCollapsed ? 'left-[0.6vw]' : 'left-[25.6%]'}`}
           title={isSidebarCollapsed ? "Show Sidebar" : "Hide Sidebar"}
         >
-          {isSidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </Button>
-      </div>
+      )}
 
       {/* Main Game Area */}
       <div className="flex-1 border-r-border flex flex-col h-full overflow-auto p-2">

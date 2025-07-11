@@ -33,6 +33,8 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       hasGameStartedRef.current = true;
 
       setStart(true);
+      sounds.trainwhistle();
+      sounds.Step3();
 
       setTimeout(() => {
 
@@ -43,7 +45,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           setIconClicked(false);
         }, 7000);
 
-      }, 3000)
+      }, 8000)
     }
   }, []);
 
@@ -55,14 +57,14 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     setIconClicked(true);
     sounds.click();
     setHighlighSkip(false);
-    
+
     setTimeout(() => {
-      
+
       setCurrentWord(wordIndex + 1);
       sounds.trainwhistle();
 
       if (wordIndex < 1) {
-        
+
         sounds.sun();
 
         setTimeout(() => {
@@ -73,7 +75,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       } else {
         // All words completed, move to end
         setEnd(true);
-        
+
         sounds.nextstep();
         setShowSuccess(true);
         setTimeout(() => {
@@ -106,16 +108,25 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
 
-      {showNext && <NextButton onClick={() => {
-        goToScreen('second', setGameStateRef);
-      }} />}
+      {showNext && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-4vh]">
 
-      {!end && <img src={images.skip} alt="skip" 
-        className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]" 
+        <img src={images.master} alt="master" className="h-[25vh] w-auto " />
+        <img src={images.startlevel2} alt="next" className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#226081] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#226081]"
+          onClick={() => {
+            sounds.click();
+            goToScreen('second', setGameStateRef)
+          }}
+        />
+
+          <div className="text-[#d9c189] text-[4vh] font-balsamiq pt-[10vh]">Level 1 Completed !</div>
+      </div>}
+
+      {!end && <img src={images.skip} alt="skip"
+        className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
         onClick={() => iconClicked ? undefined : handleSkipClick(currentWord)}
         style={{
           animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
-        }}/>}
+        }} />}
 
       <Background />
 
@@ -141,7 +152,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           iconSrc={images.book}
           iconAlt="book"
           onWordClick={() => handleWordClick(0)}
-          currentWord={currentWord === 0} 
+          currentWord={currentWord === 0}
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />
@@ -151,7 +162,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
       {showSuccess && <SuccessAnimation />}
 
-      
+
       <style jsx>{`
         .highlight {
           filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);
