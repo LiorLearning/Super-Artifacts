@@ -80,15 +80,14 @@ export default function Game({sendAdminMessage}: GameProps) {
       {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessage}/>}
       {/* Select font */}
-      {/* <style jsx global>{`
-          @import url('https://fonts.googleapis.com/css2?family=Jaro:opsz@6..72&display=swap');
-          .font-jaro {
-            font-family: "Jaro", sans-serif;
-            font-optical-sizing: auto;
-            font-weight: 400;
+      <style jsx global>{`
+          @import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+          .font-balsamiq {
+            font-family: "Balsamiq Sans", sans-serif;
+            font-weight: 600;
             font-style: normal;
           }
-        `}</style> */}
+        `}</style>
 
     </div>
   )

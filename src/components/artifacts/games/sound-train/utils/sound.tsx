@@ -1,28 +1,29 @@
 
 export const soundFiles = {
-  actor_wrong: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/actor_wrong.mp3',
-  actor: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/actor.mp3',
-  alligator_wrong: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/alligator_wrong.mp3',
-  alligator: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/alligator.mp3',
-  apple_wrong: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/apple_wrong.mp3',
-  apple: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/apple.mp3',
-  astronaut_wrong: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/astronaut_wrong.mp3',
-  astronaut: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/astronaut.mp3',
-  bgm: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/bgm.mp3',
-  book: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/book.mp3',
-  click: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/click.mp3',
-  icondrop: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/icondrop.mp3',
-  nextstep: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/nextstep.mp3',
-  Step0: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/Step0.mp3',
-  Step1: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/Step1.mp3',
-  Step2: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/Step2.mp3',
-  Step3: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/Step3.mp3',
-  Step4: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/Step4.mp3',
-  Step6: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/Step6.mp3',
-  sun_wrong: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/sun_wrong.mp3',
-  sun: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/sun.mp3',
-  trainwhistle: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/trainwhistle.mp3',
-  wrongclicked: 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/sound/sound-train/wrongclicked.mp3',
+  actor_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/actor_wrong.mp3',
+  actor: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/actor.mp3',
+  alligator_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/alligator_wrong.mp3',
+  alligator: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/alligator.mp3',
+  apple_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/apple_wrong.mp3',
+  apple: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/apple.mp3',
+  astronaut_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/astronaut_wrong.mp3',
+  astronaut: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/astronaut.mp3',
+  bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/bgm.mp3',
+  book: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/book.mp3',
+  click: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/click.mp3',
+  icondrop: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/icondrop.mp3',
+  nextstep: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/nextstep.mp3',
+  Step0: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step0.mp3',
+  Step1: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step1.mp3',
+  Step2: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step2.mp3',
+  Step3: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step3.mp3',
+  Step4: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step4.mp3',
+  Step6: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step6.mp3',
+  sun_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/sun_wrong.mp3',
+  sun: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/sun.mp3',
+  trainwhistle: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/trainwhistle.mp3',
+  wrongclicked: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/wrongclicked.mp3',
+  book_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/book_wrong.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {
@@ -50,6 +51,7 @@ const soundVolumes: { [key: string]: number } = {
   sun: 1,
   trainwhistle: 1,
   wrongclicked: 1,
+  book_wrong: 1,
 };
 
 let bgmAudio: HTMLAudioElement;
@@ -226,6 +228,13 @@ export const sounds = {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.wrongclicked);
       audio.volume = soundVolumes.wrongclicked;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  book_wrong: () => {
+    if (typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.book_wrong);
+      audio.volume = soundVolumes.book_wrong;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   }

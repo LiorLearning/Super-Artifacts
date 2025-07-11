@@ -3,6 +3,7 @@ import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { sounds } from '../../utils/sound';
+import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 
 interface Screen3Step0Props extends BaseProps {
 
@@ -14,7 +15,8 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
-  const words = gameStateRef.current.state4.words;
+  const words = gameStateRef.current.state3.words;
+  const [success, setSuccess] = useState(false);
   const [showImage, setShowImage] = useState({
     word1: false,
     word2: false,
@@ -30,8 +32,8 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
   });
   
   const [start, setStart] = useState(false);
-  const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [isNarrationPlaying, setIsNarrationPlaying] = useState(false);
+  const [showComplete, setShowComplete] = useState(false);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -46,21 +48,42 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
   }, []);
 
   useEffect(() => {
-    // Show first word automatically when start becomes true
-    if (start && currentWordIndex === 0) {
-      showNextWord(0);
-      setCurrentWordIndex(1);
+    // Auto-show words with 3-second gaps
+    if (start) {
+      const showWordsSequentially = () => {
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => {
+            showNextWord(i);
+            
+            // After showing the last word, set completion done
+            if (i === 3) {
+              setTimeout(() => {
+                setSuccess(true);
+                sounds.nextstep();
+                setTimeout(() => {
+                  setShowComplete(true);
+                  setTimeout(() => {
+                    setShowComplete(false);
+                  }, 10000)
+                }, 3000);
+              }, 2000); // Wait 3 seconds after last word before completion
+            }
+          }, i * 3000); // 3-second gap between words
+        }
+      };
+      
+      showWordsSequentially();
     }
   }, [start]);
 
   const showNextWord = (wordIndex: number) => {
     const wordKeys = ['word1', 'word2', 'word3', 'word4'];
-    const narrationKeys = ['Screen3Step0Message1', 'Screen3Step0Message2', 'Screen3Step0Message3', 'Screen3Step0Message4'];
+    const wordNames = ['astronaut', 'alligator', 'apple', 'actor'];
     
     if (wordIndex >= wordKeys.length) return;
     
     const wordKey = wordKeys[wordIndex] as keyof typeof showImage;
-    const narrationKey = narrationKeys[wordIndex];
+    const wordName = wordNames[wordIndex];
     
     // Show the word (opacity 0 to 100)
     setShowImage(prev => ({
@@ -69,38 +92,38 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
     }));
     
     setTimeout(() => {
-      // Highlight the word
+      // Highlight the word and play narration at the same time
       setHighlightImage(prev => ({
         ...prev,
         [wordKey]: true
       }));
       
-      // Play narration
+      // Play narration using sendAdminMessage
       setIsNarrationPlaying(true);
-      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content, () => {
-        // After narration, remove highlight and allow next click
+      sendAdminMessage('agent', wordName, () => {
+        setIsNarrationPlaying(false);
+      });
+      
+      // Remove highlight after exactly 1 second
+      setTimeout(() => {
         setHighlightImage(prev => ({
           ...prev,
           [wordKey]: false
         }));
-        setIsNarrationPlaying(false);
-      });
+      }, 1000);
     }, 500); // Small delay before highlighting
   };
 
-  const handleScreenClick = () => {
-    if (!start || isNarrationPlaying) return;
-    
-    if (currentWordIndex < 4) {
-      showNextWord(currentWordIndex);
-      setCurrentWordIndex(currentWordIndex + 1);
-    }
-  };
-
   return (
-    <div className="mx-auto overflow-hidden relative h-full select-none cursor-pointer" onClick={handleScreenClick}>
+    <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      {/* <img src={images.wood_background} alt="wood_background" className="absolute top-0 left-0 w-full h-full" /> */}
+
+      {showComplete && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-3vh]">
+
+        <img src={images.master} alt="master" className="h-[25vh] w-auto " />
+
+        <div className="text-[#d9c189] text-[4vh] font-balsamiq pt-[10vh]">Level 2 Completed !</div>
+      </div>}
 
 
       <img src={images.cloud} alt="cloud" className="absolute top-[10vh]  left-[5%] z-10 h-[20vh]" />
@@ -164,6 +187,8 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
             />
         </div>
       </div>
+
+      {success && <SuccessAnimation />}
 
 
       <style jsx>{`

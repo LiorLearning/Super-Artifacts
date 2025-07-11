@@ -12,8 +12,8 @@ export default function Background({ highlightStation, light = true }: Backgroun
 
       
       <img src={images.cloud} alt="cloud" className="absolute top-[5vh]  left-[5%] z-10 h-[20vh]" />
-      <img src={images.cloud} alt="cloud" className="absolute top-[2vh]  left-[25%] z-10 h-[20vh]" /> 
-      <img src={images.cloud} alt="cloud" className="absolute top-[18vh]  left-[20%] z-10 h-[10vh]" />
+      <img src={images.cloud} alt="cloud" className="absolute top-[2vh]  left-[20%] z-10 h-[20vh]" /> 
+      <img src={images.cloud} alt="cloud" className="absolute top-[18vh]  left-[18%] z-10 h-[10vh]" />
       <img src={images.cloud} alt="cloud" className="absolute top-[5vh]  right-[5%] z-10 h-[20vh]" />
       <img src={images.cloud} alt="cloud" className="absolute top-[2vh]  right-[22%] z-10 h-[15vh]" />
 

@@ -1,4 +1,4 @@
-const BASE_URL = 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/image/sound-train';
+const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/sound-train';
 
 export const images = {
   // Train components
@@ -35,6 +35,9 @@ export const images = {
   start: `${BASE_URL}/start.png`,
   next: `${BASE_URL}/next.png`,
   click: `${BASE_URL}/click.gif`,
+  master: `${BASE_URL}/master.png`,
+  startlevel1: `${BASE_URL}/startlevel1.png`,
+  startlevel2: `${BASE_URL}/startlevel2.png`,
 
   // Target words (short 'a' sound)
   apple: `${BASE_URL}/apple.png`,
