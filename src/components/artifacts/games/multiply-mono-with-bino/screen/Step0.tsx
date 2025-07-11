@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import { nextStep } from '../utils/helper';
+import { goToStep, nextStep } from '../utils/helper';
 import { sounds } from '../utils/sound';
 
 export default function Step0({ sendAdminMessage }: BaseProps) {
@@ -42,7 +42,7 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
           <button
             onClick={() => {
               sounds.click();
-              nextStep(gameStateRef, setGameStateRef);
+              goToStep('first', setGameStateRef, 1);
             }}
             className="mt-3 px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
             style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}

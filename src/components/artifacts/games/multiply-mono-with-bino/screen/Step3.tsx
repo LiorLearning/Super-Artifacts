@@ -3,7 +3,7 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import { nextStep, resetGame } from '../utils/helper';
+import { resetGame } from '../utils/helper';
 import DraggableTile from '../components/DraggableTile';
 import DropZone from '../components/DropZone';
 import { TileType } from '../game-state';
@@ -58,10 +58,10 @@ function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => 
   return (
     <div
       ref={drop as any}
-      className={`fixed bottom-8 right-8 z-50 w-16 h-16 flex items-center justify-center rounded-full shadow-lg transition-colors duration-200 ${
+      className={`w-[97%] h-16 mt-6 ml-1 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out ${
         isOver ? 'bg-red-500' : 'bg-gray-200'
       }`}
-      style={{ cursor: 'pointer' }}
+      style={{ cursor: 'pointer', boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgb(229, 231, 235, 0.4)` }}
     >
       <Trash2 className={`w-8 h-8 ${isOver ? 'text-white' : 'text-gray-700'}`} />
     </div>
@@ -440,8 +440,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
           </div>
           {/* Tile Bank */}
           <div className="absolute top-0 right-0">
-            <div className="bg-white rounded-2xl p-6 flex flex-col items-center ml-4 shadow-lg" style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
-              <h2 className="text-lg font-medium mb-4" style={{ color: '#6366F1', fontWeight: 500 }}>Tile Bank</h2>
+            <div className="bg-white rounded-2xl p-6 flex flex-col items-center  shadow-lg" style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
+              <h2 className="text-lg font-semibold mb-4" style={{ color: '#6366F1', fontWeight: 600 }}>Tile Bank</h2>
               <div className="flex flex-col gap-2">
                 <div className="flex gap-3">
                   {availableTiles.slice(0,2).map(tile => (
@@ -460,6 +460,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                 </div>
               </div>
             </div>
+            {/* Trash Can */}
+            <TrashCan onDrop={handleTrashDrop} />
           </div>
         </div>
 
@@ -473,19 +475,19 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                 {feedback === 'correct' && (
                   <>
                     <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-medium text-green-700">Correct!</div>
+                    <div className="text-lg font-semibold text-green-700">Correct!</div>
                   </>
                 )}
                 {feedback === 'incorrect' && (
                   <>
                     <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-medium text-red-700">Incorrect</div>
+                    <div className="text-lg font-semibold text-red-700">Incorrect</div>
                   </>
                 )}
                 {feedback === 'showme' && (
                   <>
                     <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-medium text-green-700">The correct tiles are now in place</div>
+                    <div className="text-lg font-semibold text-green-700">The correct tiles are now in place</div>
                   </>
                 )}
               </div>
@@ -497,8 +499,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                      sounds.click();
                      handleProceed();
                    }} 
-                   className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}
+                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
                    onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                    onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                  >
@@ -511,8 +513,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                        sounds.click();
                        setFeedback(null);
                      }} 
-                     className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                     style={{ background: '#6B7280', color: '#fff', boxShadow: '0 4px 24px 0 rgba(107,114,128,0.10)', fontWeight: 500 }}
+                     className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                     style={{ background: '#6B7280', color: '#fff', boxShadow: '0 4px 24px 0 rgba(107,114,128,0.10)', fontWeight: 600 }}
                      onMouseOver={e => (e.currentTarget.style.background = '#374151')}
                      onMouseOut={e => (e.currentTarget.style.background = '#6B7280')}
                    >
@@ -524,8 +526,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                          sounds.click();
                          handleShowMe();
                        }} 
-                       className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                       style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 500 }}
+                       className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                       style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 600 }}
                        onMouseOver={e => (e.currentTarget.style.background = '#D97706')}
                        onMouseOut={e => (e.currentTarget.style.background = '#F59E0B')}
                      >
@@ -539,8 +541,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                      sounds.click();
                      handleCheck();
                    }}
-                   className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}
+                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
                    onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                    onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                  >
@@ -557,7 +559,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
             {/* Step 4 Header */}
             <div className="mb-4 w-full flex flex-col items-center">
               <h2 className="text-xl sm:text-2xl md:text-3xl mb-3 text-center" style={{ color: '#6366F1', fontWeight: 700 }}>Step 4: Final Question</h2>
-              <div className="text-lg font-medium text-center" style={{ color: '#6B7280' }}>
+              <div className="text-lg font-semibold text-center" style={{ color: '#6B7280' }}>
                 What is the product of 3x × (2x - 1)?
               </div>
             </div>
@@ -583,8 +585,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                    style={{ boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)' }}
                  >
                   <div className="flex items-center gap-4">
-                    <div className="text-xl font-medium" style={{ color: '#6366F1', fontWeight: 500 }}>{option.label}</div>
-                    <div className="text-xl font-medium" style={{ color: '#6B7280' }}>{option.value}</div>
+                    <div className="text-xl font-semibold" style={{ color: '#6366F1', fontWeight: 600 }}>{option.label}</div>
+                    <div className="text-xl font-semibold" style={{ color: '#6B7280' }}>{option.value}</div>
                   </div>
                 </div>
               ))}
@@ -598,19 +600,19 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                 {step4Feedback === 'correct' && (
                   <>
                     <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-medium text-green-700">Correct!</div>
+                    <div className="text-lg font-semibold text-green-700">Correct!</div>
                   </>
                 )}
                 {step4Feedback === 'incorrect' && (
                   <>
                     <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-medium text-red-700">Incorrect</div>
+                    <div className="text-lg font-semibold text-red-700">Incorrect</div>
                   </>
                 )}
                 {step4Feedback === 'showme' && (
                   <>
                     <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-medium text-green-700">The product is 6x² - 3x.</div>
+                    <div className="text-lg font-semibold text-green-700">The product is 6x² - 3x.</div>
                   </>
                 )}
               </div>
@@ -624,8 +626,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                      sounds.click();
                      handleStep4Complete();
                    }} 
-                   className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}
+                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
                    onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                    onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                  >
@@ -638,8 +640,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                        sounds.click();
                        handleStep4Submit();
                      }}
-                     className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                     style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}
+                     className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                     style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
                      onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                      onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                      disabled={!step4Answer}
@@ -652,8 +654,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                          sounds.click();
                          handleStep4ShowMe();
                        }}
-                       className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                       style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 500 }}
+                       className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                       style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 600 }}
                        onMouseOver={e => (e.currentTarget.style.background = '#D97706')}
                        onMouseOut={e => (e.currentTarget.style.background = '#F59E0B')}
                      >
@@ -686,7 +688,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                      sounds.click();
                      handleFinalContinue();
                    }}
-                   className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white"
+                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white"
                    style={{ background: '#fff', color: '#059669', fontWeight: 600 }}
                    onMouseOver={e => (e.currentTarget.style.background = '#f9fafb')}
                    onMouseOut={e => (e.currentTarget.style.background = '#fff')}
@@ -697,9 +699,6 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
              </div>
            </div>
          )}
-
-        {/* Trash Can */}
-        <TrashCan onDrop={handleTrashDrop} />
       </div>
     </DndProvider>
   );

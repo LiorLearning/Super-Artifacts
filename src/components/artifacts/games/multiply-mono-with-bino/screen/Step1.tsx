@@ -3,13 +3,14 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import { nextStep } from '../utils/helper';
+import { goToStep, nextStep } from '../utils/helper';
 import DraggableTile from '../components/DraggableTile';
 import DropZone from '../components/DropZone';
 import { TileType } from '../game-state';
 import { isValidFactor1 } from '../utils/tileUtils';
 import { useDrop } from 'react-dnd';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
+import { sounds } from '../utils/sound';
 
 // TrashCan component for discarding tiles
 function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => void }) {
@@ -26,10 +27,10 @@ function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => 
   return (
     <div
       ref={drop as any}
-      className={`fixed bottom-8 right-8 z-50 w-16 h-16 flex items-center justify-center rounded-full shadow-lg transition-colors duration-200 ${
+      className={`w-[97%] h-16 mt-6 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out ${
         isOver ? 'bg-red-500' : 'bg-gray-200'
       }`}
-      style={{ cursor: 'pointer' }}
+      style={{ cursor: 'pointer', boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgb(229, 231, 235, 0.4)` }}
     >
       <Trash2 className={`w-8 h-8 ${isOver ? 'text-white' : 'text-gray-700'}`} />
     </div>
@@ -40,16 +41,6 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [factor1Tiles, setFactor1Tiles] = useState<{type: TileType, position: number}[]>([]);
   
-  // Sound playing function
-  const playSound = (soundFile: string) => {
-    try {
-      const audio = new Audio(`/sounds/${soundFile}`);
-      audio.volume = 0.5; // Set volume to 50%
-      audio.play().catch(console.error);
-    } catch (error) {
-      console.error('Error playing sound:', error);
-    }
-  };
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -90,13 +81,13 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', "Step 1: Drag the correct tiles to fill in Factor 1 (the top row). Factor 2 (left column) will be filled in the next step.");
+      // sendAdminMessage('agent', "Step 1: Drag the correct tiles to fill in Factor 1 (the top row). Factor 2 (left column) will be filled in the next step.");
     }
   }, []);
 
   const handleDrop = (tileType: TileType, tileId: string) => {
     // Play drop sound
-    playSound('drop.mp3');
+    sounds.drop();
     
     setFactor1Tiles(prevTiles => {
       if (prevTiles.length < 3) {
@@ -131,7 +122,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
       // Show sign error only if all three tiles are '-x' (i.e., -3x)
       const isThreeNegX = factor1Tiles.every(t => t.type === '-x') && factor1Tiles.length === 3;
       if (isThreeNegX) {
-        playSound('wrong.mp3');
+        sounds.wrong();
         setFeedback('sign-error');
         setIncorrectAttempts(attempts => attempts + 1);
         return;
@@ -139,19 +130,19 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
       // Accept any order of three '+x' tiles as correct
       const isThreeX = factor1Tiles.every(t => t.type === '+x') && factor1Tiles.length === 3;
       if (isThreeX) {
-        playSound('correct.mp3');
+        sounds.correct();
         setFeedback('correct');
         setIncorrectAttempts(0);
-        sendAdminMessage('agent', 'Great! Now let\'s move to Factor 2.');
+        // sendAdminMessage('agent', 'Great! Now let\'s move to Factor 2.');
         return;
       } else {
-        playSound('wrong.mp3');
+        sounds.wrong();
         setFeedback('incorrect');
         setIncorrectAttempts(attempts => attempts + 1);
         return;
       }
     } else {
-      playSound('wrong.mp3');
+      sounds.wrong();
       setFeedback('incorrect');
       setIncorrectAttempts(attempts => attempts + 1);
     }
@@ -161,7 +152,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
     setFeedback(null);
     setIncorrectAttempts(0);
     setShowMeUsed(false);
-    nextStep(gameStateRef, setGameStateRef);
+    goToStep('first', setGameStateRef, 2);
   };
 
   const handleShowMe = () => {
@@ -180,7 +171,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   // Add a handler to remove a tile from factor1Tiles when dropped on trash
   const handleTrashDrop = (tileType: TileType, tileId: string) => {
     // Play drop sound for trash drop
-    playSound('drop.mp3');
+    sounds.drop();
     
     // Extract position from tileId if it's from a placed tile
     const positionMatch = tileId.match(/placed_(.+)_pos_(\d+)/);
@@ -330,9 +321,9 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
             </div>
           </div>
           {/* Tile Bank - absolutely positioned to the right */}
-          <div className="absolute top-0 right-0">
-            <div className="bg-white rounded-2xl p-6 flex flex-col items-center ml-4 shadow-lg" style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
-              <h2 className="text-lg font-medium mb-4" style={{ color: '#6366F1', fontWeight: 500 }}>Tile Bank</h2>
+          <div className="absolute top-0 right-0 flex flex-col items-center">
+            <div className="bg-white rounded-2xl p-6 flex flex-col items-center  shadow-lg" style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
+              <h2 className="text-lg font-semibold mb-4" style={{ color: '#6366F1', fontWeight: 600 }}>Tile Bank</h2>
               <div className="flex flex-col gap-2">
                 <div className="flex gap-3">
                   {availableTiles.slice(0,2).map(tile => (
@@ -351,6 +342,8 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                 </div>
               </div>
             </div>
+
+            <TrashCan onDrop={handleTrashDrop} />
           </div>
         </div>
 
@@ -363,25 +356,25 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
               {feedback === 'correct' && (
                 <>
                   <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                  <div className="text-lg font-medium text-green-700">Correct!</div>
+                  <div className="text-lg font-semibold text-green-700">Correct!</div>
                 </>
               )}
               {feedback === 'incorrect' && (
                 <>
                   <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
-                  <div className="text-lg font-medium text-red-700">Incorrect</div>
+                  <div className="text-lg font-semibold text-red-700">Incorrect</div>
                 </>
               )}
               {feedback === 'sign-error' && (
                 <>
                   <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
-                  <div className="text-lg font-medium text-red-700">Remember, -1 times X = -X</div>
+                  <div className="text-lg font-semibold text-red-700">Remember, -1 times X = -X</div>
                 </>
               )}
               {feedback === 'showme' && (
                 <>
                   <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                  <div className="text-lg font-medium text-green-700">The correct tiles are now in place</div>
+                  <div className="text-lg font-semibold text-green-700">The correct tiles are now in place</div>
                 </>
               )}
             </div>
@@ -391,11 +384,11 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
             {feedback === 'correct' || feedback === 'showme' ? (
               <button 
                 onClick={() => {
-                  playSound('click2.mp3');
+                  sounds.click();
                   handleProceed();
                 }} 
-                className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}
+                className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
                 onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                 onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
               >
@@ -405,11 +398,11 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
               <>
                 <button 
                   onClick={() => {
-                    playSound('click2.mp3');
+                    sounds.click();
                     setFeedback(null);
                   }} 
-                  className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                  style={{ background: '#6B7280', color: '#fff', boxShadow: '0 4px 24px 0 rgba(107,114,128,0.10)', fontWeight: 500 }}
+                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                  style={{ background: '#6B7280', color: '#fff', boxShadow: '0 4px 24px 0 rgba(107,114,128,0.10)', fontWeight: 600 }}
                   onMouseOver={e => (e.currentTarget.style.background = '#374151')}
                   onMouseOut={e => (e.currentTarget.style.background = '#6B7280')}
                 >
@@ -418,11 +411,11 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                 {(incorrectAttempts >= 2 && !showMeUsed) && (
                   <button 
                     onClick={() => {
-                      playSound('click2.mp3');
+                      sounds.click();
                       handleShowMe();
                     }} 
-                    className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                    style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 500 }}
+                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                    style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 600 }}
                     onMouseOver={e => (e.currentTarget.style.background = '#D97706')}
                     onMouseOut={e => (e.currentTarget.style.background = '#F59E0B')}
                   >
@@ -433,11 +426,11 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
             ) : (
               <button 
                 onClick={() => {
-                  playSound('click2.mp3');
+                  sounds.click();
                   handleCheck();
                 }}
-                className="px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}
+                className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
                 onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                 onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                 disabled={factor1Tiles.length !== 3}
@@ -448,7 +441,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
           </div>
         </div>
         {/* Trash Can Icon (fixed position) */}
-        <TrashCan onDrop={handleTrashDrop} />
+
       </div>
     </DndProvider>
   );

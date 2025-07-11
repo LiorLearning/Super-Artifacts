@@ -3,7 +3,7 @@ import { GameScreen, GameState } from '../game-state';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useGameState } from '../state-utils';
 import { Input } from '@/components/custom_ui/input';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export const DevHelper = () => {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -11,6 +11,8 @@ export const DevHelper = () => {
   const { step: step1 } = gameStateRef.current.state1;
 
   const [directStep, setDirectStep] = useState('');
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
 
   const getCurrentStep = () => {
     switch(screen) {
@@ -22,48 +24,92 @@ export const DevHelper = () => {
   const handleDirectStepChange = () => {
     const stepNumber = parseInt(directStep);
     if (!isNaN(stepNumber)) {
-      goToStepByScreen(screen, setGameStateRef, stepNumber);
+      goToStep(screen, setGameStateRef, stepNumber);
     }
   }
 
-  if (process.env.NODE_ENV !== 'development') {
-    return null;
-  }
+  // Keyboard shortcut to toggle visibility
+  useEffect(() => {
+    const pressedKeys = new Set<string>();
+    
+    const handleKeyDown = (event: KeyboardEvent) => {
+      pressedKeys.add(event.key.toLowerCase());
+      
+      // Check if m, s, and a are all pressed
+      if (pressedKeys.has('m') && pressedKeys.has('s') && pressedKeys.has('a')) {
+        event.preventDefault();
+        setIsVisible(prev => !prev);
+        pressedKeys.clear(); // Clear to prevent repeated triggers
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      pressedKeys.delete(event.key.toLowerCase());
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+
+  // Don't render anything if not visible
+  if (!isVisible) return null;
 
   return (
-    <div className="flex items-center justify-between my-2 font-inter">
-      <Button className='m-2' onClick={() => prevStepByScreen(screen, setGameStateRef)}>Previous Step</Button>
-      <div className="text-lg">
-        <Select 
-          value={screen} 
-          onValueChange={(selectedScreen) => {
-            setGameStateRef(prev => ({ ...prev, screen: selectedScreen as GameScreen }));
-          }}
-        >
-          <SelectTrigger className="m-2">
-            <SelectValue placeholder="Select a screen" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="first">First Screen</SelectItem>
+    <div className="bg-white shadow-lg border-b border-gray-300 font-inter relative">
+      {/* Toggle Button */}
+      <Button
+        variant="outline"
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="hover:bg-black/40 h-[4vh] w-[5vw] border-none bg-black/20 text-sm text-foreground flex items-center gap-1 absolute z-50 top-[-3vh] left-1/2 transform -translate-x-1/2"
+        title={isExpanded ? "Hide Dev Controls" : "Show Dev Controls (M+S+A)"}
+      >
+      </Button>
+
+      {/* Controls - conditionally rendered */}
+      {isExpanded && (
+        <div className="flex items-center justify-between gap-4 flex-wrap p-4 border-t border-gray-100 ">
+          <Button className='px-4 py-2' onClick={() => prevStep(screen, setGameStateRef)}>Previous Step</Button>
+          
+          <div className="text-lg">
+            <Select 
+              value={screen} 
+              onValueChange={(selectedScreen) => {
+                setGameStateRef(prev => ({ ...prev, screen: selectedScreen as GameScreen }));
+              }}
+            >
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="Select a screen" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="first">First Screen</SelectItem>
           </SelectContent>
-        </Select>
-      </div>
-      <div className="flex items-center">
-        <Input 
-          type="number" 
-          onChange={(e) => setDirectStep(e.target.value)}
-          className="w-16 mr-2 border-2 border-gray-300 rounded-md text-center"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              handleDirectStepChange();
-            }
-          }}
-          placeholder="Step"
-        />
-        <Button onClick={handleDirectStepChange}>Go to Step</Button>
-      </div>
-      <div className="text-center">Current Step: {getCurrentStep()}</div>
-      <Button className='m-2' onClick={() => nextStepByScreen(screen, setGameStateRef)}>Next Step</Button>
+            </Select>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Input 
+              type="number" 
+              onChange={(e) => setDirectStep(e.target.value)}
+              className="w-16 border-2 border-gray-300 rounded-md text-center"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleDirectStepChange();
+                }
+              }}
+              placeholder="Step"
+            />
+            <Button onClick={handleDirectStepChange}>Go to Step</Button>
+          </div>
+          
+          <div className="text-center font-medium">Current Step: {getCurrentStep()}</div>
+          
+          <Button className='px-4 py-2' onClick={() => nextStep(screen, setGameStateRef)}>Next Step</Button>
+        </div>
+      )}
 
       <style jsx global>{`
           @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
@@ -77,8 +123,7 @@ export const DevHelper = () => {
   );
 };
 
-// DevHelper navigation functions
-export const nextStepByScreen = (
+export const nextStep = (
   screen: GameScreen, 
   setGameStateRef: (newState: (prevState: GameState) => GameState) => void
 ) => {
@@ -87,7 +132,7 @@ export const nextStepByScreen = (
   }
 }
 
-export const goToStepByScreen = (
+export const goToStep = (
   screen: GameScreen, 
   setGameStateRef: (newState: (prevState: GameState) => GameState) => void,
   step: number
@@ -97,7 +142,7 @@ export const goToStepByScreen = (
   }
 }
 
-export const prevStepByScreen = (
+export const prevStep = (
   screen: GameScreen, 
   setGameStateRef: (newState: (prevState: GameState) => GameState) => void
 ) => {
@@ -113,42 +158,7 @@ export const goToScreen = (
   setGameStateRef(prev => ({ ...prev, screen }));
 }
 
-// Original functions used by step components
-export function nextStep(gameStateRef: any, setGameStateRef: any) {
-  const currentStep = gameStateRef.current.state1.step;
-  
-  setGameStateRef((prevState: any) => ({
-    ...prevState,
-    state1: {
-      ...prevState.state1,
-      step: currentStep + 1
-    }
-  }));
-}
 
-export function goToStep(step: number, setGameStateRef: any) {
-  setGameStateRef((prevState: any) => ({
-    ...prevState,
-    state1: {
-      ...prevState.state1,
-      step: step
-    }
-  }));
-}
-
-export function prevStep(gameStateRef: any, setGameStateRef: any) {
-  const currentStep = gameStateRef.current.state1.step;
-  
-  if (currentStep > 0) {
-    setGameStateRef((prevState: any) => ({
-      ...prevState,
-      state1: {
-        ...prevState.state1,
-        step: currentStep - 1
-      }
-    }));
-  }
-}
 
 export function resetGame(setGameStateRef: any) {
   setGameStateRef((prevState: any) => ({

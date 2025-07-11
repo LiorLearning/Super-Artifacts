@@ -36,15 +36,15 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
 
     if (selectedAnswer === 'B') {
       sounds.correct();
-      sendAdminMessage('agent', "Correct! The product is 6x² - 3x.");
+      // sendAdminMessage('agent', "Correct! The product is 6x² - 3x.");
     } else {
       sounds.wrong();
       const newIncorrectAttempts = incorrectAttempts + 1;
       setIncorrectAttempts(newIncorrectAttempts);
       if (newIncorrectAttempts >= 2) {
-        sendAdminMessage('agent', "The product is 6x² - 3x.");
+        // sendAdminMessage('agent', "The product is 6x² - 3x.");
       } else {
-        sendAdminMessage('agent', "Incorrect. Look at your completed grid to find the right answer.");
+        // sendAdminMessage('agent', "Incorrect. Look at your completed grid to find the right answer.");
       }
     }
   };
@@ -52,7 +52,7 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
   const handlePlayAgain = () => {
     sounds.click();
     resetGame(setGameStateRef);
-    sendAdminMessage('agent', "Let's try another multiplication problem!");
+    // sendAdminMessage('agent', "Let's try another multiplication problem!");
   };
 
   const answers = [
