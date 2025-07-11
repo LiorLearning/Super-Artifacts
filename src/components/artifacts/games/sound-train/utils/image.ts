@@ -1,4 +1,4 @@
-const BASE_URL = 'https://mathkraft-artifacts.s3.us-east-1.amazonaws.com/image/sound-train';
+const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/sound-train';
 
 export const images = {
   // Train components
