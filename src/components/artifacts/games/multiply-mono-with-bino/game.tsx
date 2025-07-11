@@ -1,0 +1,45 @@
+import { useEffect, useRef } from 'react';
+import FirstScreen from './screen/first';
+import { useGameState } from './state-utils';
+import { DevHelper } from './utils/helper';
+
+interface GameProps {
+  sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
+}
+
+export default function Game({ sendAdminMessage }: GameProps) {
+  const { gameStateRef } = useGameState();
+  const { screen } = gameStateRef.current;
+  const { step: step1 } = gameStateRef.current.state1;
+  
+  const bottomRef = useRef<HTMLDivElement | null>(null);
+  
+  useEffect(() => {
+    if (bottomRef.current) {
+      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [step1, screen]);
+
+  return (
+    <div className="mx-auto game font-jersey bg-gradient-to-b from-blue-50 to-purple-50 min-h-screen">
+      <DevHelper />
+      
+      {/* Game screens */}
+      {screen === 'first' && <FirstScreen sendAdminMessage={sendAdminMessage} />}
+      
+      <div ref={bottomRef} style={{ height: 0 }} />
+
+      {/* Select font */}
+      <style jsx global>{`
+          @import url('https://fonts.googleapis.com/css2?family=Jersey+25&display=swap');
+          .font-jersey {
+            font-family: 'Jersey 25', cursive;
+          }
+          @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
+          .font-patrick {
+            font-family: 'Patrick Hand', cursive;
+          }
+      `}</style>
+    </div>
+  );
+}

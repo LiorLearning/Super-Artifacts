@@ -21,7 +21,9 @@ import Multiplying2DigitsNumbersV2 from './games/multiplying-2-digits-numbers-v2
 import DivisionGame from './games/division/game';
 import TemplateCodeGame from './games/template-game/game';  
 import SoundTrainGame from './games/sound-train/game';
+import MultiplyMonoWithBino from './games/multiply-mono-with-bino/game';  
 
+import { narrations as multiplyMonoWithBinoNarrations } from './games/multiply-mono-with-bino/narrations';
 import { narrations as divisionNarrations } from './games/division/narrations';
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
 import { narrations as multiplyingWithAndWithoutRegroupingNarrations } from './games/multiplying-with-and-without-regrouping/narrations';
@@ -53,7 +55,7 @@ import { initialGameState as commonDecimalsAndFractionsInitialState } from './ga
 import { initialGameState as multiplying2DigitsNumbersV2InitialState } from './games/multiplying-2-digits-numbers-v2/game-state';
 import { initialGameState as templateCodeGameInitialState } from './games/template-game/game-state';
 import { initialGameState as soundTrainGameInitialState } from './games/sound-train/game-state';
-
+import { initialGameState as multiplyMonoWithBinoInitialState } from './games/multiply-mono-with-bino/game-state';
 
 import { GameStateProvider as DivisionGameStateProvider, useGameState as DivisionGameState } from './games/division/state-utils';
 import { GameStateProvider as MultiplyingWithAndWithoutRegroupingGameStateProvider, useGameState as MultiplyingWithAndWithoutRegroupingGameState } from './games/multiplying-with-and-without-regrouping/state-utils'
@@ -78,6 +80,7 @@ import { GameStateProvider as CommonDecimalsAndFractionsProvider, useGameState a
 import { GameStateProvider as Multiplying2DigitsNumbersV2GameStateProvider, useGameState as Multiplying2DigitsNumbersV2GameState } from './games/multiplying-2-digits-numbers-v2/state-utils';
 import { GameStateProvider as TemplateCodeGameStateProvider, useGameState as TemplateCodeGameState } from './games/template-game/state-utils';
 import { GameStateProvider as SoundTrainGameStateProvider, useGameState as SoundTrainGameState } from './games/sound-train/state-utils';
+import { GameStateProvider as MultiplyMonoWithBinoGameStateProvider, useGameState as MultiplyMonoWithBinoGameState } from './games/multiply-mono-with-bino/state-utils';
 
 interface GameInfo {
   game: React.ComponentType<{ sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string> }>;
@@ -238,5 +241,12 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: SoundTrainGameStateProvider,
     initialGameState: soundTrainGameInitialState,
     narrations: soundTrainGameNarrations
+  },
+  'multiply-mono-with-bino': {
+    game: MultiplyMonoWithBino,
+    useState: MultiplyMonoWithBinoGameState,
+    provider: MultiplyMonoWithBinoGameStateProvider,
+    initialGameState: multiplyMonoWithBinoInitialState,
+    narrations: multiplyMonoWithBinoNarrations
   }
 };
