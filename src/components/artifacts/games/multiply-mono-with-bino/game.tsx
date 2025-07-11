@@ -68,7 +68,7 @@ export default function Game({ sendAdminMessage }: GameProps) {
 
       {/* Select font */}
       <style jsx global>{`
-          @import url('https://fonts.googleapis.com/css2?family=Jersey+25&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
           .font-jersey {
             font-family: 'Jersey 25', cursive;
           }

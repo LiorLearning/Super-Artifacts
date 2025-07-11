@@ -81,7 +81,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      // sendAdminMessage('agent', "Step 1: Drag the correct tiles to fill in Factor 1 (the top row). Factor 2 (left column) will be filled in the next step.");
+      sendAdminMessage('agent', "Step 1: Drag the correct tiles from the Tile Bank to fill in Factor 1 (the top row) so its equal to 3x.");
     }
   }, []);
 
@@ -212,7 +212,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
               <div className="flex items-start relative">
                 {/* Grid Layout - 4x4 for 3x3 factors + product */}
                 <div className="relative">
-                  {/* Factor 1 background highlight - for 3 cells */}
+                  {/* Factor 1 background highlight - for 3 cells (now active) */}
                   <div
                     style={{
                       position: 'absolute',
@@ -220,9 +220,9 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                       top: '-0.5rem',
                       width: 'calc(15rem + 3rem)',
                       height: '6rem',
-                      background: 'linear-gradient(135deg, #ede9fe 0%, #c7d2fe 100%)', // light purple
+                      background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)', // yellow highlight for active
                       borderRadius: '0.75rem',
-                      opacity: 0.2,
+                      opacity: 0.4,
                       zIndex: 0,
                     }}
                   />

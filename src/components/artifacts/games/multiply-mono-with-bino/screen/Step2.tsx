@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useGameState } from '../state-utils';
@@ -67,6 +67,15 @@ export default function Step2({ sendAdminMessage }: BaseProps) {
     { id: 'neg-1', type: '-1' as TileType }
   ];
 
+  const hasGameStartedRef = useRef(false);  
+
+  useEffect(() => {
+    if (!hasGameStartedRef.current) { 
+      hasGameStartedRef.current = true;
+      sendAdminMessage('agent', "Step 2: Drag the correct tiles to fill in Factor 2 (the left column) so it matches 2x minus 1.");
+    }
+  }, []);
+
   const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme'>(null);
   const [incorrectAttempts, setIncorrectAttempts] = useState(0);
   const [showMeUsed, setShowMeUsed] = useState(false);
@@ -99,16 +108,6 @@ export default function Step2({ sendAdminMessage }: BaseProps) {
     });
   };
 
-  const handleReset = () => {
-    setFactor2Tiles([]);
-    setGameStateRef(prevState => ({
-      ...prevState,
-      state1: {
-        ...prevState.state1,
-        factor2Tiles: []
-      }
-    }));
-  };
 
   const handleCheck = () => {
     if (factor2Tiles.length === 3) {

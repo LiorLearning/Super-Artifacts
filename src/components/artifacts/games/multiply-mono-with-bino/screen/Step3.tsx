@@ -86,6 +86,15 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
       height: 'calc(23rem)' // Height of vertical line - aligned with last factor cell
     }
   };
+
+  const hasGameStartedRef = useRef(false);  
+
+  useEffect(() => {
+    if (!hasGameStartedRef.current) { 
+      hasGameStartedRef.current = true;
+      sendAdminMessage('agent', "Step 3: Complete the Multiplication Grid by dragging the correct product tiles to each cell.");
+    }
+  }, []);
   
   // Pre-filled factors from previous steps
   const factor1Tiles = ['+x', '+x', '+x'] as TileType[];
@@ -229,6 +238,9 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
   const handleStep4Submit = () => {
     if (step4Answer === 'B') {
       sounds.correct();
+
+      sendAdminMessage('agent', "That's Correct! The product is 6x square minus 3x.");
+
       setStep4Feedback('correct');
     } else {
       sounds.wrong();
@@ -498,6 +510,8 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                    onClick={() => {
                      sounds.click();
                      handleProceed();
+
+                     sendAdminMessage('agent', "Step 4: Final Question — What is the product of 3x times (2x minus 1)? Select the correct answer below.");
                    }} 
                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
                    style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}

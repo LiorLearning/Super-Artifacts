@@ -12,6 +12,8 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
+
+      sendAdminMessage('agent', "Welcome to Multiply Master! Today we'll learn how to multiply a monomial by a binomial using the area model. We'll multiply 3x by (2x - 1). Let's start by setting up our factors!");
     }
   }, []);
 
@@ -31,7 +33,7 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
             <div className="text-base sm:text-lg mb-4 font-normal text-center" style={{ color: '#6B7280' }}>
               Today we'll learn to multiply:
             </div>
-            <div className="text-2xl sm:text-3xl md:text-4xl font-medium mb-2 text-center" style={{ color: '#6366F1', fontWeight: 500 }}>
+            <div className="text-2xl sm:text-3xl md:text-4xl font-medium mb-2 text-center" style={{ color: '#6366F1', fontWeight: 600 }}>
               3x × (2x - 1)
             </div>
             <div className="w-12 border-t border-gray-200 my-2" />
@@ -45,7 +47,7 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
               goToStep('first', setGameStateRef, 1);
             }}
             className="mt-3 px-8 py-3 rounded-2xl font-medium text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-            style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 500 }}
+            style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
             onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
             onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
           >
