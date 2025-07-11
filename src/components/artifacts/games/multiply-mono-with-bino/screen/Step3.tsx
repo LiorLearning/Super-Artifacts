@@ -92,7 +92,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', "Step 3: Complete the Multiplication Grid by dragging the correct product tiles to each cell.");
+      sendAdminMessage('agent', "Awesome, now for step 3, drag tiles to complete the multiplication grid");
     }
   }, []);
   
@@ -222,9 +222,22 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
       setFeedback('correct');
       setIncorrectAttempts(0);
     } else {
-      sounds.wrong();
-      setFeedback('incorrect');
-      setIncorrectAttempts(attempts => attempts + 1);
+      // Check for specific case: first two rows correct (x²), last row wrong sign (should be -x but got +x)
+      const firstTwoRowsCorrect = gridTiles.slice(0, 2).every(row => 
+        row.every(cell => cell === '+x²')
+      );
+      const lastRowWrongSign = gridTiles[2].every(cell => cell === '+x') && 
+        expectedGrid[2].every(cell => cell === '-x');
+      
+      if (firstTwoRowsCorrect && lastRowWrongSign) {
+        sounds.wrong();
+        setFeedback('sign-error');
+        setIncorrectAttempts(attempts => attempts + 1);
+      } else {
+        sounds.wrong();
+        setFeedback('incorrect');
+        setIncorrectAttempts(attempts => attempts + 1);
+      }
     }
   };
 
@@ -496,6 +509,12 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                     <div className="text-lg font-semibold text-red-700">Incorrect</div>
                   </>
                 )}
+                {feedback === 'sign-error' && (
+                  <>
+                    <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
+                    <div className="text-lg font-semibold text-red-700">Remember, -1 times x = -x</div>
+                  </>
+                )}
                 {feedback === 'showme' && (
                   <>
                     <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
@@ -511,7 +530,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                      sounds.click();
                      handleProceed();
 
-                     sendAdminMessage('agent', "Step 4: Final Question — What is the product of 3x times (2x minus 1)? Select the correct answer below.");
+                     sendAdminMessage('agent', "Great, now for the final step, what is the product of 3x and (2x minus 1)? Feel free to use the grid to answer!");
                    }} 
                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
                    style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
@@ -520,7 +539,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                  >
                   Continue to Final Answer
                 </button>
-              ) : feedback === 'incorrect' ? (
+              ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
                 <>
                                      <button 
                      onClick={() => {
@@ -638,6 +657,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                                  <button 
                    onClick={() => {
                      sounds.click();
+                     sendAdminMessage('agent', "Great job, you've successfully completed multiplication using the area model!");
                      handleStep4Complete();
                    }} 
                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"

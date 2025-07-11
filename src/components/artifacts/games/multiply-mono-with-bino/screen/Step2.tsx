@@ -72,7 +72,7 @@ export default function Step2({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', "Step 2: Drag the correct tiles to fill in Factor 2 (the left column) so it matches 2x minus 1.");
+      sendAdminMessage('agent', "Great, now for step 2, drag tiles to create 2x minus 1 in the left column.");
     }
   }, []);
 

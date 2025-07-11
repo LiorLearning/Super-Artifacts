@@ -81,7 +81,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', "Step 1: Drag the correct tiles from the Tile Bank to fill in Factor 1 (the top row) so its equal to 3x.");
+      sendAdminMessage('agent', "Let's start by creating Factor 1. Drag tiles to make 3x in the top row.");
     }
   }, []);
 
