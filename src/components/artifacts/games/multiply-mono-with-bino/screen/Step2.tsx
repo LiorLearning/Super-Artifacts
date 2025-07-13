@@ -10,6 +10,7 @@ import { TileType } from '../game-state';
 import { useDrop } from 'react-dnd';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
+import CaptionDisplay from '../components/CaptionDisplay';
 
 // TrashCan component for discarding tiles
 function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => void }) {
@@ -39,6 +40,8 @@ function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => 
 export default function Step2({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [factor2Tiles, setFactor2Tiles] = useState<{type: TileType, position: number}[]>([]);
+  const [captionMessage, setCaptionMessage] = useState<string | null>(null);
+  const [showCaption, setShowCaption] = useState<boolean>(false);
   // Pre-filled factor1 tiles from Step 1
   const factor1Tiles = ['+x', '+x', '+x'] as TileType[];
   
@@ -72,7 +75,13 @@ export default function Step2({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', "Great, now for step 2, drag tiles to create 2x minus 1 in the left column.");
+      const message = "Great, now for step 2, drag tiles to create 2x minus 1 in the left column.";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      const captionMessage = "Great, now for step 2, drag tiles to create 2x - 1 in the left column.";
+      setCaptionMessage(captionMessage);
     }
   }, []);
 
@@ -431,6 +440,10 @@ export default function Step2({ sendAdminMessage }: BaseProps) {
             )}
           </div>
         </div>
+
+        {/* Caption Display */}
+        {showCaption && <CaptionDisplay message={captionMessage} />}
+
       </div>
     </DndProvider>
   );

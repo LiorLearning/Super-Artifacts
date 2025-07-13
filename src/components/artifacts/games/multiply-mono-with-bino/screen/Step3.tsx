@@ -10,6 +10,7 @@ import { TileType } from '../game-state';
 import { useDrop } from 'react-dnd';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
+import CaptionDisplay from '../components/CaptionDisplay';
 
 // Helper function to multiply two tiles
 function multiplyTiles(factor1: TileType, factor2: TileType): TileType {
@@ -70,7 +71,8 @@ function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => 
 
 export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: BaseProps & { showStep4OnLoad?: boolean }) {
   const { gameStateRef, setGameStateRef } = useGameState();
-  
+  const [captionMessage, setCaptionMessage] = useState<string | null>(null);
+  const [showCaption, setShowCaption] = useState<boolean>(false);
   // Grid line positioning variables
   const gridLineConfig = {
     horizontal: {
@@ -92,7 +94,12 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', "Awesome, now for step 3, drag tiles to complete the multiplication grid");
+      const message = "Awesome, now for step 3, drag tiles to complete the multiplication grid";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(message);
     }
   }, []);
   
@@ -252,7 +259,13 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
     if (step4Answer === 'B') {
       sounds.correct();
 
-      sendAdminMessage('agent', "That's Correct! The product is 6x square minus 3x.");
+      const message = "That's Correct! The product is 6x square minus 3x.";
+      const captionMessage = "That's Correct! The product is 6x² - 3x.";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(captionMessage);
 
       setStep4Feedback('correct');
     } else {
@@ -525,20 +538,26 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
             )}
             <div className="flex gap-4">
               {feedback === 'correct' || feedback === 'showme' ? (
-                                 <button 
-                   onClick={() => {
-                     sounds.click();
-                     handleProceed();
+                                                 <button 
+                  onClick={() => {
+                    sounds.click();
+                    handleProceed();
 
-                     sendAdminMessage('agent', "Great, now for the final step, what is the product of 3x and (2x minus 1)? Feel free to use the grid to answer!");
-                   }} 
-                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
-                   onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
-                   onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                 >
-                  Continue to Final Answer
-                </button>
+                    const message = "Great, now for the final step, what is the product of 3x and (2x minus 1)? Feel free to use the grid to answer!";
+                    const captionMessage = "Great, now for the final step, what is the product of 3x and (2x - 1)? Feel free to use the grid to answer!";
+                    setShowCaption(true);
+                    sendAdminMessage('agent', message, () => {
+                      setShowCaption(false);
+                    });
+                    setCaptionMessage(captionMessage);
+                  }} 
+                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
+                  onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                  onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
+                >
+                 Continue to Final Answer
+               </button>
               ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
                 <>
                                      <button 
@@ -654,19 +673,24 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
             {/* Controls */}
             <div className="flex gap-4">
               {step4Feedback === 'correct' || step4Feedback === 'showme' ? (
-                                 <button 
-                   onClick={() => {
-                     sounds.click();
-                     sendAdminMessage('agent', "Great job, you've successfully completed multiplication using the area model!");
-                     handleStep4Complete();
-                   }} 
-                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                   style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
-                   onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
-                   onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                 >
-                  Complete Exercise
-                </button>
+                                                 <button 
+                  onClick={() => {
+                    sounds.click();
+                    const message = "Great job, you've successfully completed multiplication using the area model!";
+                    setShowCaption(true);
+                    sendAdminMessage('agent', message, () => {
+                      setShowCaption(false);
+                    });
+                    setCaptionMessage(message);
+                    handleStep4Complete();
+                  }} 
+                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
+                  onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                  onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
+                >
+                 Complete Exercise
+               </button>
               ) : (
                 <>
                                      <button 
@@ -733,6 +757,10 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
              </div>
            </div>
          )}
+
+        {/* Caption Display */}
+        {showCaption && <CaptionDisplay message={captionMessage} />}
+
       </div>
     </DndProvider>
   );

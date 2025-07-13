@@ -11,6 +11,7 @@ import { isValidFactor1 } from '../utils/tileUtils';
 import { useDrop } from 'react-dnd';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
+import CaptionDisplay from '../components/CaptionDisplay';
 
 // TrashCan component for discarding tiles
 function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => void }) {
@@ -40,6 +41,8 @@ function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => 
 export default function Step1({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [factor1Tiles, setFactor1Tiles] = useState<{type: TileType, position: number}[]>([]);
+  const [captionMessage, setCaptionMessage] = useState<string | null>(null);
+  const [showCaption, setShowCaption] = useState<boolean>(false);
   
   
   // Grid line positioning variables
@@ -81,7 +84,12 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      sendAdminMessage('agent', "Let's start by creating Factor 1. Drag tiles to make 3x in the top row.");
+      const message = "Let's start by creating Factor 1. Drag tiles to make 3x in the top row.";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(message);
     }
   }, []);
 
@@ -133,7 +141,6 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
         sounds.correct();
         setFeedback('correct');
         setIncorrectAttempts(0);
-        // sendAdminMessage('agent', 'Great! Now let\'s move to Factor 2.');
         return;
       } else {
         sounds.wrong();
@@ -441,6 +448,9 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
           </div>
         </div>
         {/* Trash Can Icon (fixed position) */}
+
+        {/* Caption Display */}
+        {showCaption && <CaptionDisplay message={captionMessage} />}
 
       </div>
     </DndProvider>
