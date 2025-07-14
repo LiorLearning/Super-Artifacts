@@ -18,7 +18,7 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
+    <div className="min-h-full w-full flex items-center justify-center px-4" style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
               <div className="w-full flex flex-col items-center justify-center">
           <div className="w-full flex flex-col items-center">
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-center whitespace-nowrap" style={{ color: '#6366F1', fontWeight: 700 }}>

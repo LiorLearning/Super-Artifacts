@@ -3,7 +3,7 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import { resetGame } from '../utils/helper';
+import { goToStep, resetGame } from '../utils/helper';
 import DraggableTile from '../components/DraggableTile';
 import DropZone from '../components/DropZone';
 import { TileType } from '../game-state';
@@ -69,7 +69,7 @@ function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => 
   );
 }
 
-export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: BaseProps & { showStep4OnLoad?: boolean }) {
+export default function Step3({ sendAdminMessage }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
@@ -126,55 +126,13 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
   const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme'>(null);
   const [incorrectAttempts, setIncorrectAttempts] = useState(0);
   const [showMeUsed, setShowMeUsed] = useState(false);
-  const [showStep4, setShowStep4] = useState(showStep4OnLoad);
-  const [step4Answer, setStep4Answer] = useState('');
-  const [step4Feedback, setStep4Feedback] = useState<null | 'correct' | 'incorrect' | 'showme'>(null);
-  const [step4Attempts, setStep4Attempts] = useState(0);
-  const [showSuccessPanel, setShowSuccessPanel] = useState(false);
-  
-  // Ref for Step 4 auto-scroll
-  const step4Ref = useRef<HTMLDivElement>(null);
 
   // Calculate expected grid values
   const expectedGrid = factor2Tiles.map((factor2, row) => 
     factor1Tiles.map((factor1, col) => multiplyTiles(factor2, factor1))
   );
 
-  useEffect(() => {
-    if (showStep4OnLoad) {
-      // Pre-fill the grid with correct answers when arriving from S4 navigation
-      const correctGrid = factor2Tiles.map((factor2, row) => 
-        factor1Tiles.map((factor1, col) => multiplyTiles(factor2, factor1))
-      );
-      setGridTiles(correctGrid);
-      setFeedback('showme');
-      setGameStateRef(prevState => ({
-        ...prevState,
-        state1: {
-          ...prevState.state1,
-          gridPlacements: correctGrid.flat().map((tile, index) => ({
-            id: `grid-${Math.floor(index / 3)}-${index % 3}`,
-            type: tile,
-            position: { row: Math.floor(index / 3), col: index % 3 }
-          }))
-        }
-      }));
-    }
-  }, [showStep4OnLoad]);
 
-  // Auto-scroll to Step 4 when it becomes visible
-  useEffect(() => {
-    if (showStep4 && step4Ref.current) {
-      // Small delay to ensure the element is rendered
-      setTimeout(() => {
-        step4Ref.current?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'start',
-          inline: 'nearest'
-        });
-      }, 100);
-    }
-  }, [showStep4]);
 
   const handleDrop = (tileType: TileType, tileId: string, row: number, col: number) => {
     // Play drop sound
@@ -249,44 +207,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
   };
 
   const handleProceed = () => {
-    setFeedback(null);
-    setIncorrectAttempts(0);
-    setShowMeUsed(false);
-    setShowStep4(true);
-  };
-
-  const handleStep4Submit = () => {
-    if (step4Answer === 'B') {
-      sounds.correct();
-
-      const message = "That's Correct! The product is 6x square minus 3x.";
-      const captionMessage = "That's Correct! The product is 6x² - 3x.";
-      setShowCaption(true);
-      sendAdminMessage('agent', message, () => {
-        setShowCaption(false);
-      });
-      setCaptionMessage(captionMessage);
-
-      setStep4Feedback('correct');
-    } else {
-      sounds.wrong();
-      setStep4Feedback('incorrect');
-      setStep4Attempts(attempts => attempts + 1);
-    }
-  };
-
-  const handleStep4ShowMe = () => {
-    setStep4Feedback('showme');
-    setStep4Answer('B');
-  };
-
-  const handleStep4Complete = () => {
-    setShowSuccessPanel(true);
-  };
-
-  const handleFinalContinue = () => {
-    // Reset the game to step 0 instead of going to next step
-    resetGame(setGameStateRef);
+    goToStep('first', setGameStateRef, 4);
   };
 
   const handleShowMe = () => {
@@ -337,7 +258,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
+      <div className="min-h-full w-full flex flex-col items-center justify-center px-4" style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
         {/* Header with consistent styling */}
         <div className="w-full flex flex-col items-center mb-6">
           <h1 className="text-xl sm:text-2xl md:text-3xl mb-4 text-center" style={{ color: '#6366F1', fontWeight: 700 }}>
@@ -504,8 +425,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
         </div>
 
         {/* Step 3 Feedback and Controls */}
-        {!showStep4 && (
-          <div className="flex flex-col items-center w-full mt-6">
+        <div className="flex flex-col items-center w-full mt-6">
             {feedback && (
               <div className={`rounded-2xl shadow px-6 py-4 flex flex-col items-center gap-2 max-w-sm w-full mb-4
                 ${feedback === 'correct' || feedback === 'showme' ? 'bg-green-50 border-2 border-green-400' : 'bg-red-50 border-2 border-red-400'}`}
@@ -556,7 +476,7 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
                   onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                   onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                 >
-                 Continue to Final Answer
+                 Continue to Step 4
                </button>
               ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
                 <>
@@ -603,160 +523,6 @@ export default function Step3({ sendAdminMessage, showStep4OnLoad = false }: Bas
               )}
             </div>
           </div>
-        )}
-
-                 {/* Step 4: Final Question */}
-         {showStep4 && (
-           <div ref={step4Ref} className="flex flex-col items-center w-full mt-12">
-            {/* Step 4 Header */}
-            <div className="mb-4 w-full flex flex-col items-center">
-              <h2 className="text-xl sm:text-2xl md:text-3xl mb-3 text-center" style={{ color: '#6366F1', fontWeight: 700 }}>Step 4: Final Question</h2>
-              <div className="text-lg font-semibold text-center" style={{ color: '#6B7280' }}>
-                What is the product of 3x × (2x - 1)?
-              </div>
-            </div>
-
-            {/* Multiple Choice Options */}
-            <div className="flex flex-col gap-3 mb-6 w-full max-w-lg">
-              {[
-                { id: 'A', label: 'A)', value: 'x² - 3x' },
-                { id: 'B', label: 'B)', value: '6x² - 3x' },
-                { id: 'C', label: 'C)', value: '-x + 3x' }
-              ].map((option) => (
-                                 <div
-                   key={option.id}
-                   onClick={() => {
-                     sounds.click();
-                     setStep4Answer(option.id);
-                   }}
-                   className={`p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 bg-white shadow-lg ${
-                     step4Answer === option.id 
-                       ? 'border-indigo-500 bg-indigo-50' 
-                       : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
-                   }`}
-                   style={{ boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)' }}
-                 >
-                  <div className="flex items-center gap-4">
-                    <div className="text-xl font-semibold" style={{ color: '#6366F1', fontWeight: 600 }}>{option.label}</div>
-                    <div className="text-xl font-semibold" style={{ color: '#6B7280' }}>{option.value}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            
-            {/* Feedback */}
-            {step4Feedback && (
-              <div className={`rounded-2xl shadow px-6 py-4 flex flex-col items-center gap-2 max-w-sm w-full mb-4
-                ${step4Feedback === 'correct' || step4Feedback === 'showme' ? 'bg-green-50 border-2 border-green-400' : 'bg-red-50 border-2 border-red-400'}`}
-              >
-                {step4Feedback === 'correct' && (
-                  <>
-                    <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-semibold text-green-700">Correct!</div>
-                  </>
-                )}
-                {step4Feedback === 'incorrect' && (
-                  <>
-                    <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-semibold text-red-700">Incorrect</div>
-                  </>
-                )}
-                {step4Feedback === 'showme' && (
-                  <>
-                    <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
-                    <div className="text-lg font-semibold text-green-700">The product is 6x² - 3x.</div>
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Controls */}
-            <div className="flex gap-4">
-              {step4Feedback === 'correct' || step4Feedback === 'showme' ? (
-                                                 <button 
-                  onClick={() => {
-                    sounds.click();
-                    const message = "Great job, you've successfully completed multiplication using the area model!";
-                    setShowCaption(true);
-                    sendAdminMessage('agent', message, () => {
-                      setShowCaption(false);
-                    });
-                    setCaptionMessage(message);
-                    handleStep4Complete();
-                  }} 
-                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                  style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
-                  onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
-                  onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                >
-                 Complete Exercise
-               </button>
-              ) : (
-                <>
-                                     <button 
-                     onClick={() => {
-                       sounds.click();
-                       handleStep4Submit();
-                     }}
-                     className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                     style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
-                     onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
-                     onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                     disabled={!step4Answer}
-                   >
-                    Submit Answer
-                  </button>
-                  {step4Attempts >= 2 && step4Feedback === 'incorrect' && (
-                                         <button 
-                       onClick={() => {
-                         sounds.click();
-                         handleStep4ShowMe();
-                       }}
-                       className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                       style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 600 }}
-                       onMouseOver={e => (e.currentTarget.style.background = '#D97706')}
-                       onMouseOut={e => (e.currentTarget.style.background = '#F59E0B')}
-                     >
-                      Show Me
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-                     </div>
-         )}
-
-         {/* Success Panel */}
-         {showSuccessPanel && (
-           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-             <div className="bg-green-600 rounded-2xl p-8 mx-4 max-w-md w-full shadow-2xl">
-               <div className="flex flex-col items-center text-center">
-                 {/* Confetti Icon */}
-                 <div className="text-6xl mb-4">🎉</div>
-                 
-                 {/* Congratulations Text */}
-                 <h2 className="text-2xl font-bold text-white mb-2">Congratulations!</h2>
-                 <p className="text-lg text-green-100 mb-6">
-                   You've successfully completed the multiplication using the area model!
-                 </p>
-                 
-                 {/* Continue Button */}
-                 <button 
-                   onClick={() => {
-                     sounds.click();
-                     handleFinalContinue();
-                   }}
-                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white"
-                   style={{ background: '#fff', color: '#059669', fontWeight: 600 }}
-                   onMouseOver={e => (e.currentTarget.style.background = '#f9fafb')}
-                   onMouseOut={e => (e.currentTarget.style.background = '#fff')}
-                 >
-                   Continue
-                 </button>
-               </div>
-             </div>
-           </div>
-         )}
 
         {/* Caption Display */}
         {showCaption && <CaptionDisplay message={captionMessage} />}

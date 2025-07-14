@@ -44,7 +44,7 @@ export default function Game({ sendAdminMessage }: GameProps) {
   };
 
   return (
-    <div className="mx-auto h-full game font-jersey bg-gradient-to-b from-blue-50 to-purple-50 min-h-screen">
+    <div className="mx-auto h-full game font-jersey bg-gradient-to-b from-blue-50 to-purple-50">
       <div ref={bottomRef} style={{ height: 0 }} />
 
       {/* Mute/Unmute Button */}

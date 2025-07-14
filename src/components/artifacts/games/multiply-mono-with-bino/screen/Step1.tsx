@@ -201,7 +201,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
+      <div className="min-h-full w-full flex flex-col items-center justify-center px-4" style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
         {/* Header with Step 0 styling */}
         <div className="w-full flex flex-col items-center mb-6">
           <h1 className="text-xl sm:text-2xl md:text-3xl mb-4 text-center" style={{ color: '#6366F1', fontWeight: 700 }}>
