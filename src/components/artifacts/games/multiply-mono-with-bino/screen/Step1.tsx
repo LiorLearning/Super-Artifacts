@@ -44,6 +44,11 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
+  // Keyboard navigation state
+  const [currentFocus, setCurrentFocus] = useState<'top-row' | 'tile-bank' | 'feedback'>('top-row');
+  const [topRowIndex, setTopRowIndex] = useState<number>(0);
+  const [tileBankIndex, setTileBankIndex] = useState<number>(0);
+  const [selectedTopRowSlot, setSelectedTopRowSlot] = useState<number>(0);
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -78,8 +83,133 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   // Correct answer for this step (customize as needed)
   const correctTiles: TileType[] = ['+x', '+x', '+x'];
 
+  const hasGameStartedRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const hasGameStartedRef = useRef(false);  
+  const handleTryAgain = () => {
+    // Clear all tiles and return focus to top row
+    setFactor1Tiles([]);
+    setGameStateRef(prevState => ({
+      ...prevState,
+      state1: {
+        ...prevState.state1,
+        factor1Tiles: []
+      }
+    }));
+    setFeedback(null);
+    setCurrentFocus('top-row');
+    setTopRowIndex(0);
+  };
+
+  // Keyboard navigation handler
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Global Shift key for Show Me (works in any focus state)
+    if (e.key === 'Shift' && (feedback === 'incorrect' || feedback === 'sign-error') && incorrectAttempts >= 2 && !showMeUsed) {
+      e.preventDefault();
+      handleShowMe();
+      return;
+    }
+
+    if (currentFocus === 'top-row') {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setTopRowIndex(prev => Math.max(0, prev - 1));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setTopRowIndex(prev => Math.min(2, prev + 1));
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        // Check if current slot has a tile
+        const currentTile = factor1Tiles.find(t => t.position === topRowIndex);
+        if (currentTile) {
+          // Remove the tile
+          handleRemoveTile(topRowIndex);
+        }
+        // Switch to tile bank
+        setSelectedTopRowSlot(topRowIndex);
+        setCurrentFocus('tile-bank');
+        setTileBankIndex(0);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (feedback === 'correct' || feedback === 'showme') {
+          handleProceed();
+        } else if (factor1Tiles.length === 3) {
+          handleCheck();
+        }
+      }
+    } else if (currentFocus === 'tile-bank') {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setTileBankIndex(prev => Math.max(0, prev - 1));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setTileBankIndex(prev => Math.min(availableTiles.length - 1, prev + 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setTileBankIndex(prev => Math.max(0, prev - 2));
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setTileBankIndex(prev => Math.min(availableTiles.length - 1, prev + 2));
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        // Select tile and place it
+        const selectedTile = availableTiles[tileBankIndex];
+        handleKeyboardTilePlacement(selectedTile.type, selectedTopRowSlot);
+        setCurrentFocus('top-row');
+        setTopRowIndex(selectedTopRowSlot);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        // Return to top row without selecting
+        setCurrentFocus('top-row');
+        setTopRowIndex(selectedTopRowSlot);
+      }
+    } else if (currentFocus === 'feedback') {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        // Handle Try Again
+        handleTryAgain();
+      }
+    }
+  };
+
+  const handleKeyboardTilePlacement = (tileType: TileType, position: number) => {
+    sounds.drop();
+    
+    setFactor1Tiles(prevTiles => {
+      // Remove any existing tile at this position
+      const filteredTiles = prevTiles.filter(t => t.position !== position);
+      // Add new tile
+      const newTiles = [...filteredTiles, { type: tileType, position }];
+      
+      setGameStateRef(prevState => ({
+        ...prevState,
+        state1: {
+          ...prevState.state1,
+          factor1Tiles: newTiles.sort((a, b) => a.position - b.position).map(t => t.type)
+        }
+      }));
+      
+      return newTiles;
+    });
+  };
+
+  const handleRemoveTile = (position: number) => {
+    sounds.drop();
+    
+    setFactor1Tiles(prevTiles => {
+      const newTiles = prevTiles.filter(t => t.position !== position);
+      
+      setGameStateRef(prevState => ({
+        ...prevState,
+        state1: {
+          ...prevState.state1,
+          factor1Tiles: newTiles.sort((a, b) => a.position - b.position).map(t => t.type)
+        }
+      }));
+      
+      return newTiles;
+    });
+  };
 
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
@@ -92,6 +222,13 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
       setCaptionMessage(message);
     }
   }, []);
+
+  // Focus management
+  useEffect(() => {
+    if (containerRef.current) {
+      containerRef.current.focus();
+    }
+  }, [currentFocus, topRowIndex, tileBankIndex]);
 
   const handleDrop = (tileType: TileType, tileId: string) => {
     // Play drop sound
@@ -133,6 +270,8 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
         sounds.wrong();
         setFeedback('sign-error');
         setIncorrectAttempts(attempts => attempts + 1);
+        // Switch to feedback focus to handle Try Again / Show Me
+        setCurrentFocus('feedback');
         return;
       }
       // Accept any order of three '+x' tiles as correct
@@ -146,12 +285,16 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
         sounds.wrong();
         setFeedback('incorrect');
         setIncorrectAttempts(attempts => attempts + 1);
+        // Switch to feedback focus to handle Try Again / Show Me
+        setCurrentFocus('feedback');
         return;
       }
     } else {
       sounds.wrong();
       setFeedback('incorrect');
       setIncorrectAttempts(attempts => attempts + 1);
+      // Switch to feedback focus to handle Try Again / Show Me
+      setCurrentFocus('feedback');
     }
   };
 
@@ -173,6 +316,9 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
         factor1Tiles: correctTiles
       }
     }));
+    // Set focus to top-row so Enter key can proceed
+    setCurrentFocus('top-row');
+    setTopRowIndex(0);
   };
 
   // Add a handler to remove a tile from factor1Tiles when dropped on trash
@@ -201,7 +347,13 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="min-h-full w-full flex flex-col items-center justify-center px-4" style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
+      <div 
+        ref={containerRef}
+        className="min-h-full w-full flex flex-col items-center justify-center px-4 py-12" 
+        style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif', outline: 'none' }}
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
+      >
         {/* Header with Step 0 styling */}
         <div className="w-full flex flex-col items-center mb-6">
           <h1 className="text-xl sm:text-2xl md:text-3xl mb-4 text-center" style={{ color: '#6366F1', fontWeight: 700 }}>
@@ -209,6 +361,9 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
           </h1>
           <div className="text-base sm:text-lg font-normal text-center" style={{ color: '#6B7280' }}>
             Drag the correct tiles to fill in Factor 1 (the top row).
+          </div>
+          <div className="text-sm text-gray-500 text-center mt-2">
+            Use arrow keys to navigate, spacebar to select/replace tiles, Enter to submit/try again, Shift for Show Me
           </div>
         </div>
 
@@ -288,18 +443,25 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                     {/* Top-left empty cell */}
                     <div />
                     {/* Top row: Factor 1 drop zones - now 3 instead of 4 */}
-                    {[0,1,2].map(index => (
-                      <DropZone
-                        key={index}
-                        onDrop={handleDrop}
-                        acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
-                        isOccupied={index < factor1Tiles.length}
-                        occupiedTile={factor1Tiles[index]?.type}
-                        position={index}
-                        className="border-2 border-yellow-400 rounded-lg shadow-sm bg-white"
-                        label={undefined}
-                      />
-                    ))}
+                    {[0,1,2].map(index => {
+                      const tileAtPosition = factor1Tiles.find(t => t.position === index);
+                      return (
+                        <DropZone
+                          key={index}
+                          onDrop={handleDrop}
+                          acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
+                          isOccupied={!!tileAtPosition}
+                          occupiedTile={tileAtPosition?.type}
+                          position={index}
+                          className={`border-2 rounded-lg shadow-sm bg-white ${
+                            currentFocus === 'top-row' && topRowIndex === index 
+                              ? 'border-gray-500 ring-2 ring-gray-300' 
+                              : 'border-yellow-400'
+                          }`}
+                          label={undefined}
+                        />
+                      );
+                    })}
                     {/* Next 3 rows: Factor 2 drop zone + 3x3 grid */}
                     {[0,1,2].map(rowIdx => (
                       <>
@@ -329,22 +491,51 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
           </div>
           {/* Tile Bank - absolutely positioned to the right */}
           <div className="absolute top-0 right-0 flex flex-col items-center">
-            <div className="bg-white rounded-2xl p-6 flex flex-col items-center  shadow-lg" style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
+            <div className={`bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg ${
+              currentFocus === 'tile-bank' ? 'ring-2 ring-gray-400' : ''
+            }`} style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
               <h2 className="text-lg font-semibold mb-4" style={{ color: '#6366F1', fontWeight: 600 }}>Tile Bank</h2>
               <div className="flex flex-col gap-2">
                 <div className="flex gap-3">
-                  {availableTiles.slice(0,2).map(tile => (
-                    <DraggableTile key={tile.id} tileType={tile.type} id={tile.id} />
+                  {availableTiles.slice(0,2).map((tile, index) => (
+                    <div
+                      key={tile.id}
+                      className={`${
+                        currentFocus === 'tile-bank' && tileBankIndex === index
+                          ? 'ring-2 ring-gray-400 rounded-lg'
+                          : ''
+                      }`}
+                    >
+                      <DraggableTile tileType={tile.type} id={tile.id} />
+                    </div>
                   ))}
                 </div>
                 <div className="flex gap-3">
-                  {availableTiles.slice(2,4).map(tile => (
-                    <DraggableTile key={tile.id} tileType={tile.type} id={tile.id} />
+                  {availableTiles.slice(2,4).map((tile, index) => (
+                    <div
+                      key={tile.id}
+                      className={`${
+                        currentFocus === 'tile-bank' && tileBankIndex === index + 2
+                          ? 'ring-2 ring-gray-400 rounded-lg'
+                          : ''
+                      }`}
+                    >
+                      <DraggableTile tileType={tile.type} id={tile.id} />
+                    </div>
                   ))}
                 </div>
                 <div className="flex gap-3">
-                  {availableTiles.slice(4,6).map(tile => (
-                    <DraggableTile key={tile.id} tileType={tile.type} id={tile.id} />
+                  {availableTiles.slice(4,6).map((tile, index) => (
+                    <div
+                      key={tile.id}
+                      className={`${
+                        currentFocus === 'tile-bank' && tileBankIndex === index + 4
+                          ? 'ring-2 ring-gray-400 rounded-lg'
+                          : ''
+                      }`}
+                    >
+                      <DraggableTile tileType={tile.type} id={tile.id} />
+                    </div>
                   ))}
                 </div>
               </div>
@@ -406,7 +597,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                 <button 
                   onClick={() => {
                     sounds.click();
-                    setFeedback(null);
+                    handleTryAgain();
                   }} 
                   className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
                   style={{ background: '#6B7280', color: '#fff', boxShadow: '0 4px 24px 0 rgba(107,114,128,0.10)', fontWeight: 600 }}
