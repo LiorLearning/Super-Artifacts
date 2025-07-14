@@ -353,23 +353,58 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
         style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif', outline: 'none' }}
         onKeyDown={handleKeyDown}
         tabIndex={0}
+        role="main"
+        aria-label="Step 1: Create Factor 1 multiplication game"
       >
         {/* Header with Step 0 styling */}
         <div className="w-full flex flex-col items-center mb-6">
-          <h1 className="text-xl sm:text-2xl md:text-3xl mb-4 text-center" style={{ color: '#6366F1', fontWeight: 700 }}>
+          <h1 
+            className="text-xl sm:text-2xl md:text-3xl mb-4 text-center" 
+            style={{ color: '#6366F1', fontWeight: 700 }}
+            role="heading"
+            aria-level={1}
+          >
             Create Factor 1: 3x
           </h1>
-          <div className="text-base sm:text-lg font-normal text-center" style={{ color: '#6B7280' }}>
+          <div 
+            className="text-base sm:text-lg font-normal text-center" 
+            style={{ color: '#6B7280' }}
+            role="note"
+            aria-describedby="game-instructions"
+          >
             Drag the correct tiles to fill in Factor 1 (the top row).
           </div>
-          <div className="text-sm text-gray-500 text-center mt-2">
+          <div 
+            id="game-instructions"
+            className="text-sm text-gray-500 text-center mt-2"
+            role="note"
+            aria-live="polite"
+          >
             Use arrow keys to navigate, spacebar to select/replace tiles, Enter to submit/try again, Shift for Show Me
           </div>
         </div>
 
         {/* Centered Grid Layout */}
         <div className="relative w-full flex justify-center">
-          <div className="bg-white rounded-2xl p-8 shadow-lg" style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
+          <div 
+            className="bg-white rounded-2xl p-8 shadow-lg" 
+            style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
+            role="region"
+            aria-labelledby="grid-title"
+            aria-describedby="grid-description"
+          >
+            <div 
+              id="grid-title" 
+              className="sr-only"
+            >
+              Multiplication Grid
+            </div>
+            <div 
+              id="grid-description" 
+              className="sr-only"
+            >
+              A 4 by 4 grid for multiplying factors. The top row is for Factor 1, the left column is for Factor 2, and the remaining cells show the product.
+            </div>
             <div className="flex flex-col items-center">
               <div className="flex items-start relative">
                 {/* Grid Layout - 4x4 for 3x3 factors + product */}
@@ -387,6 +422,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                       opacity: 0.4,
                       zIndex: 0,
                     }}
+                    aria-hidden="true"
                   />
                   {/* Factor 2 background highlight - for 3 cells */}
                   <div
@@ -401,6 +437,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                       opacity: 0.2,
                       zIndex: 0,
                     }}
+                    aria-hidden="true"
                   />
                   {/* Horizontal separator line - properly sized for 3x3 grid */}
                   <div
@@ -414,6 +451,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                       borderRadius: '0.3rem',
                       zIndex: 1,
                     }}
+                    aria-hidden="true"
                   />
                   {/* Vertical separator line - properly sized for 3x3 grid, better spaced from Factor 2 */}
                   <div
@@ -427,6 +465,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                       borderRadius: '0.3rem',
                       zIndex: 1,
                     }}
+                    aria-hidden="true"
                   />
                   <div
                     className="grid bg-transparent"
@@ -439,47 +478,74 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                       position: 'relative',
                       zIndex: 2,
                     }}
+                    role="grid"
+                    aria-label="Multiplication factor grid"
                   >
                     {/* Top-left empty cell */}
-                    <div />
+                    <div 
+                      role="gridcell" 
+                      aria-label="Empty corner cell"
+                      aria-hidden="true"
+                    />
                     {/* Top row: Factor 1 drop zones - now 3 instead of 4 */}
                     {[0,1,2].map(index => {
                       const tileAtPosition = factor1Tiles.find(t => t.position === index);
+                      const isFocused = currentFocus === 'top-row' && topRowIndex === index;
                       return (
-                        <DropZone
-                          key={index}
-                          onDrop={handleDrop}
-                          acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
-                          isOccupied={!!tileAtPosition}
-                          occupiedTile={tileAtPosition?.type}
-                          position={index}
-                          className={`border-2 rounded-lg shadow-sm bg-white ${
-                            currentFocus === 'top-row' && topRowIndex === index 
-                              ? 'border-gray-500 ring-2 ring-gray-300' 
-                              : 'border-yellow-400'
-                          }`}
-                          label={undefined}
-                        />
+                        <div
+                          role="gridcell"
+                          aria-label={`Factor 1 position ${index + 1} of 3. ${
+                            tileAtPosition 
+                              ? `Contains ${tileAtPosition.type}` 
+                              : 'Empty, press spacebar to select a tile'
+                          }${isFocused ? '. Currently focused' : ''}`}
+                          aria-describedby={isFocused ? "current-focus-help" : undefined}
+                          tabIndex={isFocused ? 0 : -1}
+                        >
+                          <DropZone
+                            key={index}
+                            onDrop={handleDrop}
+                            acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
+                            isOccupied={!!tileAtPosition}
+                            occupiedTile={tileAtPosition?.type}
+                            position={index}
+                            className={`border-2 rounded-lg shadow-sm bg-white ${
+                              isFocused
+                                ? 'border-gray-500 ring-2 ring-gray-300' 
+                                : 'border-yellow-400'
+                            }`}
+                            label={undefined}
+                          />
+                        </div>
                       );
                     })}
                     {/* Next 3 rows: Factor 2 drop zone + 3x3 grid */}
                     {[0,1,2].map(rowIdx => (
                       <>
                         {/* Factor 2 drop zones - now 3 instead of 4 */}
-                        <DropZone
-                          key={`factor2-${rowIdx}`}
-                          onDrop={() => {}}
-                          acceptedTypes={[]}
-                          isOccupied={false}
-                          occupiedTile={undefined}
-                          className="border-2 border-blue-400 opacity-50 rounded-lg shadow-sm bg-white"
-                          label={undefined}
-                        />
+                        <div
+                          role="gridcell"
+                          aria-label={`Factor 2 position ${rowIdx + 1} of 3. Not active in this step`}
+                          aria-disabled="true"
+                        >
+                          <DropZone
+                            key={`factor2-${rowIdx}`}
+                            onDrop={() => {}}
+                            acceptedTypes={[]}
+                            isOccupied={false}
+                            occupiedTile={undefined}
+                            className="border-2 border-blue-400 opacity-50 rounded-lg shadow-sm bg-white"
+                            label={undefined}
+                          />
+                        </div>
                         {/* Product grid cells - now 3x3 instead of 4x4 */}
                         {[0,1,2].map(colIdx => (
                           <div
                             key={`grid-${rowIdx}-${colIdx}`}
                             className="border-2 border-gray-300 bg-gray-50 opacity-40 rounded-lg shadow-sm min-w-[4rem] min-h-[3rem] px-4 py-2 font-bold text-lg text-center flex items-center justify-center"
+                            role="gridcell"
+                            aria-label={`Product cell row ${rowIdx + 1}, column ${colIdx + 1}. Not active in this step`}
+                            aria-disabled="true"
                           />
                         ))}
                       </>
@@ -491,93 +557,169 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
           </div>
           {/* Tile Bank - absolutely positioned to the right */}
           <div className="absolute top-0 right-0 flex flex-col items-center">
-            <div className={`bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg ${
-              currentFocus === 'tile-bank' ? 'ring-2 ring-gray-400' : ''
-            }`} style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}>
-              <h2 className="text-lg font-semibold mb-4" style={{ color: '#6366F1', fontWeight: 600 }}>Tile Bank</h2>
-              <div className="flex flex-col gap-2">
-                <div className="flex gap-3">
+            <div 
+              className={`bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg ${
+                currentFocus === 'tile-bank' ? 'ring-2 ring-gray-400' : ''
+              }`} 
+              style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
+              role="region"
+              aria-labelledby="tile-bank-title"
+              aria-describedby="tile-bank-description"
+            >
+              <h2 
+                id="tile-bank-title"
+                className="text-lg font-semibold mb-4" 
+                style={{ color: '#6366F1', fontWeight: 600 }}
+              >
+                Tile Bank
+              </h2>
+              <div 
+                id="tile-bank-description" 
+                className="sr-only"
+              >
+                Available tiles to drag or select. Use arrow keys to navigate when focused, spacebar to select.
+              </div>
+              <div 
+                className="flex flex-col gap-2"
+                role="grid"
+                aria-label="Available tiles"
+              >
+                <div className="flex gap-3" role="row">
                   {availableTiles.slice(0,2).map((tile, index) => (
-                    <div
-                      key={tile.id}
-                      className={`${
-                        currentFocus === 'tile-bank' && tileBankIndex === index
-                          ? 'ring-2 ring-gray-400 rounded-lg'
-                          : ''
-                      }`}
-                    >
-                      <DraggableTile tileType={tile.type} id={tile.id} />
-                    </div>
+                                          <div
+                        key={tile.id}
+                        className={`${
+                          currentFocus === 'tile-bank' && tileBankIndex === index
+                            ? 'ring-2 ring-gray-400 rounded-lg'
+                            : ''
+                        }`}
+                        role="gridcell"
+                        aria-label={`Tile ${tile.type}${
+                          currentFocus === 'tile-bank' && tileBankIndex === index 
+                            ? '. Currently selected, press spacebar to place' 
+                            : ''
+                        }`}
+                        tabIndex={currentFocus === 'tile-bank' && tileBankIndex === index ? 0 : -1}
+                      >
+                        <DraggableTile 
+                          tileType={tile.type} 
+                          id={tile.id}
+                        />
+                      </div>
                   ))}
                 </div>
-                <div className="flex gap-3">
+                <div className="flex gap-3" role="row">
                   {availableTiles.slice(2,4).map((tile, index) => (
-                    <div
-                      key={tile.id}
-                      className={`${
-                        currentFocus === 'tile-bank' && tileBankIndex === index + 2
-                          ? 'ring-2 ring-gray-400 rounded-lg'
-                          : ''
-                      }`}
-                    >
-                      <DraggableTile tileType={tile.type} id={tile.id} />
-                    </div>
+                                          <div
+                        key={tile.id}
+                        className={`${
+                          currentFocus === 'tile-bank' && tileBankIndex === index + 2
+                            ? 'ring-2 ring-gray-400 rounded-lg'
+                            : ''
+                        }`}
+                        role="gridcell"
+                        aria-label={`Tile ${tile.type}${
+                          currentFocus === 'tile-bank' && tileBankIndex === index + 2 
+                            ? '. Currently selected, press spacebar to place' 
+                            : ''
+                        }`}
+                        tabIndex={currentFocus === 'tile-bank' && tileBankIndex === index + 2 ? 0 : -1}
+                      >
+                        <DraggableTile 
+                          tileType={tile.type} 
+                          id={tile.id}
+                        />
+                      </div>
                   ))}
                 </div>
-                <div className="flex gap-3">
+                <div className="flex gap-3" role="row">
                   {availableTiles.slice(4,6).map((tile, index) => (
-                    <div
-                      key={tile.id}
-                      className={`${
-                        currentFocus === 'tile-bank' && tileBankIndex === index + 4
-                          ? 'ring-2 ring-gray-400 rounded-lg'
-                          : ''
-                      }`}
-                    >
-                      <DraggableTile tileType={tile.type} id={tile.id} />
-                    </div>
+                                          <div
+                        key={tile.id}
+                        className={`${
+                          currentFocus === 'tile-bank' && tileBankIndex === index + 4
+                            ? 'ring-2 ring-gray-400 rounded-lg'
+                            : ''
+                        }`}
+                        role="gridcell"
+                        aria-label={`Tile ${tile.type}${
+                          currentFocus === 'tile-bank' && tileBankIndex === index + 4 
+                            ? '. Currently selected, press spacebar to place' 
+                            : ''
+                        }`}
+                        tabIndex={currentFocus === 'tile-bank' && tileBankIndex === index + 4 ? 0 : -1}
+                      >
+                        <DraggableTile 
+                          tileType={tile.type} 
+                          id={tile.id}
+                        />
+                      </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            <TrashCan onDrop={handleTrashDrop} />
+            <div
+              className={`w-[97%] h-16 mt-6 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out bg-gray-200`}
+              style={{ cursor: 'pointer', boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgb(229, 231, 235, 0.4)` }}
+              role="button"
+              aria-label="Trash can. Drop tiles here to remove them"
+              tabIndex={-1}
+            >
+              <Trash2 className="w-8 h-8 text-gray-700" aria-hidden="true" />
+            </div>
           </div>
+        </div>
+
+        {/* Hidden helper text for screen readers */}
+        <div id="current-focus-help" className="sr-only" aria-live="polite">
+          {currentFocus === 'top-row' && `Currently focused on Factor 1 position ${topRowIndex + 1}. Use arrow keys to navigate, spacebar to select tiles.`}
+          {currentFocus === 'tile-bank' && `Currently in tile bank. Use arrow keys to navigate tiles, spacebar to select.`}
+          {currentFocus === 'feedback' && `Feedback mode. Press Enter to try again${incorrectAttempts >= 2 && !showMeUsed ? ', or Shift for Show Me' : ''}.`}
         </div>
 
         {/* Feedback and Controls */}
         <div className="flex flex-col items-center w-full mt-6">
           {feedback && (
-            <div className={`rounded-2xl shadow px-6 py-4 flex flex-col items-center gap-2 max-w-sm w-full mb-4
-              ${feedback === 'correct' || feedback === 'showme' ? 'bg-green-50 border-2 border-green-400' : 'bg-red-50 border-2 border-red-400'}`}
+            <div 
+              className={`rounded-2xl shadow px-6 py-4 flex flex-col items-center gap-2 max-w-sm w-full mb-4
+                ${feedback === 'correct' || feedback === 'showme' ? 'bg-green-50 border-2 border-green-400' : 'bg-red-50 border-2 border-red-400'}`}
+              role="alert"
+              aria-live="assertive"
+              aria-label={`Feedback: ${
+                feedback === 'correct' ? 'Correct answer' :
+                feedback === 'showme' ? 'Correct tiles are now shown' :
+                feedback === 'sign-error' ? 'Sign error: Remember, negative 1 times X equals negative X' :
+                'Incorrect answer'
+              }`}
             >
               {feedback === 'correct' && (
                 <>
-                  <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
+                  <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
                   <div className="text-lg font-semibold text-green-700">Correct!</div>
                 </>
               )}
               {feedback === 'incorrect' && (
                 <>
-                  <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
+                  <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
                   <div className="text-lg font-semibold text-red-700">Incorrect</div>
                 </>
               )}
               {feedback === 'sign-error' && (
                 <>
-                  <AlertCircle className="text-red-500 w-8 h-8 mb-1" />
+                  <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
                   <div className="text-lg font-semibold text-red-700">Remember, -1 times X = -X</div>
                 </>
               )}
               {feedback === 'showme' && (
                 <>
-                  <CheckCircle className="text-green-500 w-8 h-8 mb-1" />
+                  <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
                   <div className="text-lg font-semibold text-green-700">The correct tiles are now in place</div>
                 </>
               )}
             </div>
           )}
-          <div className="flex gap-4">
+          <div className="flex gap-4" role="group" aria-label="Action buttons">
             {/* Main action button */}
             {feedback === 'correct' || feedback === 'showme' ? (
               <button 
@@ -589,6 +731,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                 style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
                 onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                 onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
+                aria-label="Proceed to next step"
               >
                 Proceed
               </button>
@@ -603,6 +746,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                   style={{ background: '#6B7280', color: '#fff', boxShadow: '0 4px 24px 0 rgba(107,114,128,0.10)', fontWeight: 600 }}
                   onMouseOver={e => (e.currentTarget.style.background = '#374151')}
                   onMouseOut={e => (e.currentTarget.style.background = '#6B7280')}
+                  aria-label="Try again. This will clear all tiles and let you start over"
                 >
                   Try Again
                 </button>
@@ -616,6 +760,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                     style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 600 }}
                     onMouseOver={e => (e.currentTarget.style.background = '#D97706')}
                     onMouseOut={e => (e.currentTarget.style.background = '#F59E0B')}
+                    aria-label="Show me the correct answer. Press Shift key as shortcut"
                   >
                     Show Me
                   </button>
@@ -632,13 +777,19 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                 onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                 onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                 disabled={factor1Tiles.length !== 3}
+                aria-label={`Check your answer. ${factor1Tiles.length} of 3 tiles placed. ${factor1Tiles.length === 3 ? 'Ready to check' : `Need ${3 - factor1Tiles.length} more tiles`}`}
+                aria-describedby={factor1Tiles.length !== 3 ? "check-button-help" : undefined}
               >
                 Check Answer
               </button>
             )}
           </div>
+          {factor1Tiles.length !== 3 && (
+            <div id="check-button-help" className="sr-only" aria-live="polite">
+              Place all 3 tiles before checking your answer
+            </div>
+          )}
         </div>
-        {/* Trash Can Icon (fixed position) */}
 
         {/* Caption Display */}
         {showCaption && <CaptionDisplay message={captionMessage} />}
