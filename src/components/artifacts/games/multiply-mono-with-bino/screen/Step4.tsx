@@ -61,6 +61,10 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
   const [currentFocus, setCurrentFocus] = useState<'options' | 'complete' | 'continue'>('options');
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number>(0);
   
+  // Scaling state
+  const [width, setWidth] = useState(1400);
+  const [height, setHeight] = useState(750);
+  
   // Grid line positioning variables
   const gridLineConfig = {
     horizontal: {
@@ -79,6 +83,28 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
 
   const hasGameStartedRef = useRef(false);  
   const containerRef = useRef<HTMLDivElement>(null);
+  const scaleContainerRef = useRef<HTMLDivElement>(null);
+
+  // Responsive scaling logic
+  useEffect(() => {
+    const baseWidth = width;
+    const baseHeight = height;
+
+    const scaleContent = () => {
+      const container = scaleContainerRef.current;
+      if (!container) return;
+
+      const scaleX = window.innerWidth / baseWidth;
+      const scaleY = window.innerHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY);
+
+      container.style.transform = `scale(${scale})`;
+    };
+
+    scaleContent();
+    window.addEventListener("resize", scaleContent);
+    return () => window.removeEventListener("resize", scaleContent);
+  }, []);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
@@ -246,18 +272,26 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
 
   return (
       <div 
-        ref={containerRef}
-        className="min-h-full w-full flex flex-col items-center justify-center p-8" 
-        style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif', outline: 'none' }}
-        onKeyDown={handleKeyDown}
-        tabIndex={0}
+        className="w-full h-full flex items-center justify-center overflow-x-hidden" 
+        style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
         aria-label="Step 4: Final question multiple choice"
       >
+        <div
+          ref={scaleContainerRef}
+          style={{ width: width, height: height }}
+          className="flex flex-col items-center justify-start origin-top">
+          <div 
+            ref={containerRef}
+            className="w-full flex flex-col items-center justify-center p-8 py-12" 
+            style={{ outline: 'none' }}
+            onKeyDown={handleKeyDown}
+            tabIndex={0}>
+        
         {/* Header with consistent styling */}
         <div className="w-full flex flex-col items-center mb-6">
           <h1 
-            className="text-xl sm:text-2xl md:text-3xl mb-4 text-center" 
+            className="text-3xl mb-4 text-center" 
             style={{ color: '#6366F1', fontWeight: 700 }}
             role="heading"
             aria-level={1}
@@ -265,7 +299,7 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
             Multiplication Grid - Complete
           </h1>
           <div 
-            className="text-base sm:text-lg font-normal text-center" 
+            className="text-lg font-normal text-center" 
             style={{ color: '#6B7280' }}
             role="note"
             aria-describedby="game-instructions"
@@ -635,9 +669,11 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
           </div>
         )}
 
-        {/* Caption Display */}
-        {showCaption && <CaptionDisplay message={captionMessage} />}
+            {/* Caption Display */}
+            {showCaption && <CaptionDisplay message={captionMessage} />}
 
+          </div>
+        </div>
       </div>
   );
 } 

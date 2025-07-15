@@ -9,6 +9,7 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
 
   const hasGameStartedRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleContinue = () => {
     sounds.click();
@@ -20,6 +21,26 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
       handleContinue();
     }
   };
+
+  useEffect(() => {
+    const baseWidth = 1200;
+    const baseHeight = 600;
+
+    const scaleContent = () => {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const scaleX = window.innerWidth / baseWidth;
+      const scaleY = window.innerHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY);
+
+      container.style.transform = `scale(${scale})`;
+    };
+
+    scaleContent();
+    window.addEventListener("resize", scaleContent);
+    return () => window.removeEventListener("resize", scaleContent);
+  }, []);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -36,17 +57,19 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
 
   return (
     <div 
-      className="min-h-full w-full flex items-center justify-center p-4" 
+      className="w-full h-full flex items-center justify-center overflow-hidden" 
       style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="main"
       aria-label="Multiplying Monomials and Binomials lesson introduction"
     >
-      <div className="w-full flex flex-col items-center justify-center">
+      <div
+        ref={containerRef}
+        className="w-[1200px] h-[600px] flex flex-col items-center justify-center origin-center">
         <div className="w-full flex flex-col items-center">
           <h1 
-            className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-center whitespace-nowrap" 
+            className="text-3xl font-bold mb-6 text-center whitespace-nowrap" 
             style={{ color: '#6366F1', fontWeight: 700 }}
             role="heading"
             aria-level={1}
@@ -63,13 +86,13 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
           >
             <div 
               id="lesson-content"
-              className="text-base sm:text-lg mb-4 font-normal text-center" 
+              className="text-md mb-4 font-normal text-center" 
               style={{ color: '#6B7280' }}
             >
               Today we'll learn to multiply:
             </div>
             <div 
-              className="text-2xl sm:text-3xl md:text-4xl font-medium mb-2 text-center" 
+              className="text-2xl sm:text-3xl md:text-3xl font-medium mb-2 text-center" 
               style={{ color: '#6366F1', fontWeight: 600 }}
               role="math"
               aria-label="3x times open parenthesis 2x minus 1 close parenthesis"
@@ -78,7 +101,7 @@ export default function Step0({ sendAdminMessage }: BaseProps) {
             </div>
             <div className="w-12 border-t border-gray-200 my-2" aria-hidden="true" />
             <div 
-              className="text-sm sm:text-base font-normal text-center" 
+              className="text-md font-normal text-center" 
               style={{ color: '#6B7280' }}
             >
               Using the area model approach

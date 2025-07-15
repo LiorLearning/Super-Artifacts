@@ -83,6 +83,10 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
   const [tileBankIndex, setTileBankIndex] = useState<number>(0);
   const [selectedGridSlot, setSelectedGridSlot] = useState<number>(0);
   
+  // Scaling state
+  const [width, setWidth] = useState(1400);
+  const [height, setHeight] = useState(750);
+  
   // Grid line positioning variables
   const gridLineConfig = {
     horizontal: {
@@ -101,6 +105,28 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
 
   const hasGameStartedRef = useRef(false);  
   const containerRef = useRef<HTMLDivElement>(null);
+  const scaleContainerRef = useRef<HTMLDivElement>(null);
+
+  // Responsive scaling logic
+  useEffect(() => {
+    const baseWidth = width;
+    const baseHeight = height;
+
+    const scaleContent = () => {
+      const container = scaleContainerRef.current;
+      if (!container) return;
+
+      const scaleX = window.innerWidth / baseWidth;
+      const scaleY = window.innerHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY);
+
+      container.style.transform = `scale(${scale})`;
+    };
+
+    scaleContent();
+    window.addEventListener("resize", scaleContent);
+    return () => window.removeEventListener("resize", scaleContent);
+  }, []);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
@@ -432,18 +458,26 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
   return (
     <DndProvider backend={HTML5Backend}>
       <div 
-        ref={containerRef}
-        className="min-h-full w-full flex flex-col items-center justify-center px-4 py-12" 
-        style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif', outline: 'none' }}
-        onKeyDown={handleKeyDown}
-        tabIndex={0}
+        className="w-full h-full flex items-center justify-center overflow-hidden" 
+        style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
         aria-label="Step 3: Complete multiplication grid game"
       >
+        <div
+          ref={scaleContainerRef}
+          style={{ width: width, height: height }}
+          className="flex flex-col items-center justify-center origin-center">
+          <div 
+            ref={containerRef}
+            className="w-full flex flex-col items-center justify-center px-4 py-12" 
+            style={{ outline: 'none' }}
+            onKeyDown={handleKeyDown}
+            tabIndex={0}>
+        
         {/* Header with consistent styling */}
         <div className="w-full flex flex-col items-center mb-6">
           <h1 
-            className="text-xl sm:text-2xl md:text-3xl mb-4 text-center" 
+            className="text-3xl mb-4 text-center" 
             style={{ color: '#6366F1', fontWeight: 700 }}
             role="heading"
             aria-level={1}
@@ -451,7 +485,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
             Complete the Multiplication Grid
           </h1>
           <div 
-            className="text-base sm:text-lg font-normal text-center" 
+            className="text-lg font-normal text-center" 
             style={{ color: '#6B7280' }}
             role="note"
             aria-describedby="game-instructions"
@@ -471,8 +505,8 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
         {/* Centered Grid Layout */}
         <div className="relative w-full flex justify-center">
           <div 
-            className="bg-white rounded-2xl p-8 shadow-lg" 
-            style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
+              className="bg-white rounded-2xl p-8 shadow-lg mx-[350px] translate-x-[90px]" 
+                style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
             role="region"
             aria-labelledby="grid-title"
             aria-describedby="grid-description"
@@ -652,7 +686,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
             </div>
           </div>
           {/* Tile Bank */}
-          <div className="absolute top-0 right-0">
+          <div className="flex flex-col items-center">
             <div 
               className={`bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg ${
                 currentFocus === 'tile-bank' ? 'ring-2 ring-gray-400' : ''
@@ -879,9 +913,11 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
             </div>
           </div>
 
-        {/* Caption Display */}
-        {showCaption && <CaptionDisplay message={captionMessage} />}
+            {/* Caption Display */}
+            {showCaption && <CaptionDisplay message={captionMessage} />}
 
+          </div>
+        </div>
       </div>
     </DndProvider>
   );

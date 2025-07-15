@@ -3,7 +3,7 @@ import { TileType } from '../game-state';
 import DraggableTile from './DraggableTile';
 
 interface DropZoneProps {
-  onDrop: (tileType: TileType, tileId: string) => void;
+  onDrop: (tileType: TileType, tileId: string, ...args: any[]) => void;
   acceptedTypes?: TileType[];
   isOccupied?: boolean;
   occupiedTile?: TileType;
