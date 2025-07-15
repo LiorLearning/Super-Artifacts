@@ -635,6 +635,10 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
           </div>
         </div>
 
+
+
+          </div>
+        </div>
         {/* Success Panel */}
         {showSuccessPanel && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -668,10 +672,6 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
             </div>
           </div>
         )}
-
-
-          </div>
-        </div>
 
                     {/* Caption Display */}
                     {showCaption && <CaptionDisplay message={captionMessage} />}
