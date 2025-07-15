@@ -493,6 +493,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                       const isFocused = currentFocus === 'top-row' && topRowIndex === index;
                       return (
                         <div
+                          key={index}
                           role="gridcell"
                           aria-label={`Factor 1 position ${index + 1} of 3. ${
                             tileAtPosition 
@@ -503,7 +504,6 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
                           tabIndex={isFocused ? 0 : -1}
                         >
                           <DropZone
-                            key={index}
                             onDrop={handleDrop}
                             acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
                             isOccupied={!!tileAtPosition}
