@@ -80,7 +80,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   const [incorrectAttempts, setIncorrectAttempts] = useState(0);
   const [showMeUsed, setShowMeUsed] = useState(false);
   const [width, setWidth] = useState(1400);
-  const [height, setHeight] = useState(750);
+  const [height, setHeight] = useState(850);
 
   // Correct answer for this step (customize as needed)
   const correctTiles: TileType[] = ['+x', '+x', '+x'];
@@ -362,7 +362,7 @@ export default function Step1({ sendAdminMessage }: BaseProps) {
   return (
     <DndProvider backend={HTML5Backend}>
       <div 
-        className="w-full h-full flex items-center justify-center overflow-hidden" 
+        className="w-full h-full flex items-center justify-center overflow-x-hidden" 
         style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
         aria-label="Step 1: Create Factor 1 multiplication game"

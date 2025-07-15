@@ -669,11 +669,13 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
           </div>
         )}
 
-            {/* Caption Display */}
-            {showCaption && <CaptionDisplay message={captionMessage} />}
 
           </div>
         </div>
+
+                    {/* Caption Display */}
+                    {showCaption && <CaptionDisplay message={captionMessage} />}
+
       </div>
   );
 } 

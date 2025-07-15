@@ -85,7 +85,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
   
   // Scaling state
   const [width, setWidth] = useState(1400);
-  const [height, setHeight] = useState(750);
+  const [height, setHeight] = useState(850);
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -458,7 +458,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
   return (
     <DndProvider backend={HTML5Backend}>
       <div 
-        className="w-full h-full flex items-center justify-center overflow-hidden" 
+        className="w-full h-full flex items-center justify-center overflow-x-hidden" 
         style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
         aria-label="Step 3: Complete multiplication grid game"
