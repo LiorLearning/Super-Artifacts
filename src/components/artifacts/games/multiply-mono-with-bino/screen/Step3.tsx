@@ -509,7 +509,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
         {/* Centered Grid Layout */}
         <div className="relative w-full flex justify-center">
           <div 
-              className="bg-white rounded-2xl p-8 shadow-lg mx-[350px] translate-x-[90px]" 
+              className="bg-white rounded-2xl p-12 px-14 shadow-lg mx-[350px] translate-x-[90px]" 
                 style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
             role="region"
             aria-labelledby="grid-title"
@@ -531,6 +531,65 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
               <div className="flex items-start relative">
                 {/* Grid Layout - 4x4 for 3x3 factors + product */}
                 <div className="relative">
+                  {/* Factor 1 Label - above the top row */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '5.5rem',
+                      top: '-2.5rem',
+                      width: 'calc(15rem + 3rem)',
+                      textAlign: 'center',
+                      zIndex: 3,
+                      color: '#6366F1',
+                      fontWeight: 600,
+                    }}
+                    className="text-lg font-semibold"
+                    role="text"
+                    aria-label="Factor 1 label"
+                  >
+                    Factor 1
+                  </div>
+                  
+                  {/* Factor 2 Label - to the left of the left column */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '-6rem',
+                      top: '13.5rem',
+                      width: '8rem',
+                      textAlign: 'center',
+                      transform: 'rotate(-90deg)',
+                      transformOrigin: 'center',
+                      zIndex: 3,
+                      color: '#6366F1',
+                      fontWeight: 600,
+                    }}
+                    className="text-lg font-semibold"
+                    role="text"
+                    aria-label="Factor 2 label"
+                  >
+                    Factor 2
+                  </div>
+                  
+                  {/* Product Label - below the grid */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '5.5rem',
+                      top: 'calc(22rem + 1.8rem)',
+                      width: 'calc(15rem + 3rem)',
+                      textAlign: 'center',
+                      zIndex: 3,
+                      color: '#6366F1',
+                      fontWeight: 600,
+                    }}
+                    className="text-lg font-semibold"
+                    role="text"
+                    aria-label="Product label"
+                  >
+                    Product
+                  </div>
+                  
                   {/* Factor 1 background highlight - disabled */}
                   <div
                     style={{

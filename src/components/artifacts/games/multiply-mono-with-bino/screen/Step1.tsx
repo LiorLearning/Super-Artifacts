@@ -195,7 +195,8 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
             handleProceed();
           } else if (feedback === 'incorrect' || feedback === 'sign-error') {
             handleTryAgain();
-          } else if (factor1Tiles.length === 3) {
+          } else {
+            // Always allow checking, regardless of tile count
             handleCheck();
           }
         } else if (focusType === 'show-me-button') {
@@ -291,6 +292,7 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
   };
 
   const handleCheck = () => {
+    // Always allow checking, regardless of how many tiles are placed
     if (factor1Tiles.length === 3) {
       // Show sign error only if all three tiles are '-x' (i.e., -3x)
       const isThreeNegX = factor1Tiles.every(t => t.type === '-x') && factor1Tiles.length === 3;
@@ -320,6 +322,7 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
         return;
       }
     } else {
+      // Handle cases where fewer than 3 tiles are placed
       sounds.wrong();
       setFeedback('incorrect');
       setIncorrectAttempts(attempts => attempts + 1);
@@ -424,7 +427,7 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
             {/* Centered Grid Layout */}
             <div className="w-full flex justify-center items-center">
               <div 
-                className="bg-white rounded-2xl p-8 shadow-lg mx-[350px] translate-x-[90px]" 
+                className="bg-white rounded-2xl p-12 px-14  shadow-lg mx-[350px] translate-x-[90px]" 
                 style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 role="region"
                 aria-labelledby="grid-title"
@@ -446,6 +449,65 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                   <div className="flex items-start relative">
                     {/* Grid Layout - 4x4 for 3x3 factors + product */}
                     <div className="relative">
+                      {/* Factor 1 Label - above the top row */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: '5.5rem',
+                          top: '-2.5rem',
+                          width: 'calc(15rem + 3rem)',
+                          textAlign: 'center',
+                          zIndex: 3,
+                          color: '#6366F1',
+                          fontWeight: 600,
+                        }}
+                        className="text-lg font-semibold"
+                        role="text"
+                        aria-label="Factor 1 label"
+                      >
+                        Factor 1
+                      </div>
+                      
+                      {/* Factor 2 Label - to the left of the left column */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: '-6rem',
+                          top: '13.5rem',
+                          width: '8rem',
+                          textAlign: 'center',
+                          transform: 'rotate(-90deg)',
+                          transformOrigin: 'center',
+                          zIndex: 3,
+                          color: '#6366F1',
+                          fontWeight: 600,
+                        }}
+                        className="text-lg font-semibold"
+                        role="text"
+                        aria-label="Factor 2 label"
+                      >
+                        Factor 2
+                      </div>
+                      
+                      {/* Product Label - below the grid */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: '5.5rem',
+                          top: 'calc(22rem + 1rem)',
+                          width: 'calc(15rem + 3rem)',
+                          textAlign: 'center',
+                          zIndex: 3,
+                          color: '#6366F1',
+                          fontWeight: 600,
+                        }}
+                        className="text-lg font-semibold"
+                        role="text"
+                        aria-label="Product label"
+                      >
+                        Product
+                      </div>
+                      
                       {/* Factor 1 background highlight - for 3 cells (now active) */}
                       <div
                         style={{
@@ -846,20 +908,14 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                      }}
                                          onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                      onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                    disabled={factor1Tiles.length !== 3}
-                    aria-label={`Check your answer. ${factor1Tiles.length} of 3 tiles placed. ${factor1Tiles.length === 3 ? 'Ready to check' : `Need ${3 - factor1Tiles.length} more tiles`}`}
-                    aria-describedby={factor1Tiles.length !== 3 ? "check-button-help" : undefined}
+                    aria-label={`Check your answer. ${factor1Tiles.length} of 3 tiles placed. ${factor1Tiles.length === 3 ? 'Ready to check' : 'You can check even with fewer tiles'}`}
                     tabIndex={currentFocus === 3 && !isSelectingTile ? 0 : -1}
                   >
                     Check Answer
                   </button>
                 )}
               </div>
-              {factor1Tiles.length !== 3 && (
-                <div id="check-button-help" className="sr-only" aria-live="polite">
-                  Place all 3 tiles before checking your answer
-                </div>
-              )}
+
             </div>
 
             {/* Caption Display */}

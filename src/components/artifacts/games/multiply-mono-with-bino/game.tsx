@@ -72,9 +72,9 @@ export default function Game({ sendAdminMessage }: GameProps) {
         aria-label={captionsEnabled ? "Turn off captions" : "Turn on captions"}
       >
         {captionsEnabled ? (
-          <EyeOff size={24} className="text-gray-700" />
+          <EyeOff style={{ height: '3vh', width: '3vh' }} className="text-gray-700" />
         ) : (
-          <Subtitles size={24} className="text-gray-700" />
+          <Subtitles style={{ height: '3vh', width: '3vh' }} className="text-gray-700" />
         )}
       </button>
 

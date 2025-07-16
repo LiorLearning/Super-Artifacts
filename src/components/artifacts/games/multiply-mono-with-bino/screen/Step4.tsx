@@ -58,7 +58,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
   // Simplified keyboard navigation state - matching Step1
-  const [currentFocus, setCurrentFocus] = useState<number>(0); // 0-2: options, 3: submit button, 4: show me button
+  const [currentFocus, setCurrentFocus] = useState<number>(-1); // -1: no focus, 0-2: options, 3: submit button, 4: show me button
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null); // No default selection
   
   // Scaling state
@@ -180,6 +180,9 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
 
   // Get total focusable elements count
   const getTotalFocusableElements = () => {
+    // If success panel is shown, only 1 continue button
+    if (showSuccessPanel) return 1;
+    
     // 3 options + 1 submit button + 1 show me (if available) = 4 or 5 total
     const showMeAvailable = step4Feedback === 'incorrect' && step4Attempts >= 2;
     const completeAvailable = step4Feedback === 'correct' || step4Feedback === 'showme';
@@ -191,6 +194,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
 
   // Helper function to get current focus type
   const getFocusType = (focusIndex: number) => {
+    if (showSuccessPanel) return 'continue-button';
     if (focusIndex >= 0 && focusIndex <= 2) return 'options';
     if (focusIndex === 3) return 'action-button'; // submit or complete
     if (focusIndex === 4) return 'show-me-button';
@@ -203,7 +207,10 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
     
     if (e.key === 'Tab') {
       e.preventDefault();
-      if (e.shiftKey) {
+      if (currentFocus === -1) {
+        // First tab press - start with first element
+        setCurrentFocus(0);
+      } else if (e.shiftKey) {
         // Shift+Tab: move backwards
         setCurrentFocus(prev => prev === 0 ? totalElements - 1 : prev - 1);
       } else {
@@ -230,6 +237,9 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
       } else if (focusType === 'show-me-button') {
         // Enter on show me button
         handleStep4ShowMe();
+      } else if (focusType === 'continue-button') {
+        // Enter on continue button
+        handleFinalContinue();
       }
     } else if (e.key === 'Shift' && step4Feedback === 'incorrect' && step4Attempts >= 2) {
       // Show Me functionality
@@ -279,7 +289,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
     });
     setCaptionMessage(message);
     setShowSuccessPanel(true);
-    setCurrentFocus(3); // Focus on continue button in success panel
+    setCurrentFocus(0); // Focus on continue button in success panel
   };
 
   const handleFinalContinue = () => {
@@ -336,7 +346,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
         {/* Centered Grid Layout */}
         <div className="relative w-full flex justify-center">
           <div 
-            className="bg-white rounded-2xl p-8 shadow-lg" 
+            className="bg-white rounded-2xl p-12 px-14 shadow-lg" 
             style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
             role="region"
             aria-labelledby="grid-title"
@@ -358,6 +368,65 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
               <div className="flex items-start relative">
                 {/* Grid Layout - 4x4 for 3x3 factors + product */}
                 <div className="relative">
+                  {/* Factor 1 Label - above the top row */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '5.5rem',
+                      top: '-2.5rem',
+                      width: 'calc(15rem + 3rem)',
+                      textAlign: 'center',
+                      zIndex: 3,
+                      color: '#6366F1',
+                      fontWeight: 600,
+                    }}
+                    className="text-lg font-semibold"
+                    role="text"
+                    aria-label="Factor 1 label"
+                  >
+                    Factor 1
+                  </div>
+                  
+                  {/* Factor 2 Label - to the left of the left column */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '-6rem',
+                      top: '13.5rem',
+                      width: '8rem',
+                      textAlign: 'center',
+                      transform: 'rotate(-90deg)',
+                      transformOrigin: 'center',
+                      zIndex: 3,
+                      color: '#6366F1',
+                      fontWeight: 600,
+                    }}
+                    className="text-lg font-semibold"
+                    role="text"
+                    aria-label="Factor 2 label"
+                  >
+                    Factor 2
+                  </div>
+                  
+                  {/* Product Label - below the grid */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '5.5rem',
+                      top: 'calc(22rem + 1.8rem)',
+                      width: 'calc(15rem + 3rem)',
+                      textAlign: 'center',
+                      zIndex: 3,
+                      color: '#6366F1',
+                      fontWeight: 600,
+                    }}
+                    className="text-lg font-semibold"
+                    role="text"
+                    aria-label="Product label"
+                  >
+                    Product
+                  </div>
+                  
                   {/* Factor 1 background highlight */}
                   <div
                     style={{
@@ -606,6 +675,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
             {getFocusType(currentFocus) === 'action-button' && !step4Feedback && `Currently on Submit Answer button. Press Enter to submit.`}
             {getFocusType(currentFocus) === 'action-button' && step4Feedback === 'incorrect' && `Currently on Submit Answer button. Press Enter to try again.`}
             {getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
+            {getFocusType(currentFocus) === 'continue-button' && `Currently on Continue button. Press Enter to restart the game.`}
           </div>
 
           {/* Controls */}
@@ -709,12 +779,12 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
                     handleFinalContinue();
                   }}
                   className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-white ${
-                    currentFocus === 3 ? 'border-4 border-pink-400' : ''
+                    currentFocus === 0 ? 'border-4 border-pink-400' : ''
                   }`}
                   style={{ background: '#fff', color: '#059669', fontWeight: 600 }}
                   onMouseOver={e => (e.currentTarget.style.background = '#f9fafb')}
                   onMouseOut={e => (e.currentTarget.style.background = '#fff')}
-                  tabIndex={currentFocus === 3 ? 0 : -1}
+                  tabIndex={currentFocus === 0 ? 0 : -1}
                   aria-label="Continue to restart the game. Press Enter as shortcut"
                 >
                   Continue

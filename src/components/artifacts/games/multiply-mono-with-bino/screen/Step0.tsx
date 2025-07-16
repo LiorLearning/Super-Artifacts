@@ -21,13 +21,9 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Tab') {
       e.preventDefault();
-      // Tab moves to button (or stays on button if already there)
+      // Move focus to the button
       setCurrentFocus(0);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (currentFocus === 0) {
-        handleContinue();
-      }
+      buttonRef.current?.focus();
     }
   };
 
@@ -108,9 +104,10 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
               className="text-2xl sm:text-3xl md:text-3xl font-medium mb-2 text-center" 
               style={{ color: '#6366F1', fontWeight: 600 }}
               role="math"
-              aria-label="3x times open parenthesis 2x minus 1 close parenthesis"
+              aria-label="three x times open parenthesis two x minus one close parenthesis"
+              aria-describedby="lesson-content"
             >
-              3x × (2x - 1)
+              3x  (2x - 1)
             </div>
             <div className="w-12 border-t border-gray-200 my-2" aria-hidden="true" />
             <div 
@@ -131,7 +128,7 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
             onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
             aria-label="Start the multiplication lesson"
             type="button"
-            tabIndex={currentFocus === 0 ? 0 : -1}
+            tabIndex={0}
           >
             Let&apos;s Start!
           </button>
