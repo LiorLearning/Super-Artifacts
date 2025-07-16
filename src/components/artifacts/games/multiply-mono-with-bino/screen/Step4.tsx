@@ -52,14 +52,14 @@ const getTileColor = (tileType: TileType) => {
   }
 };
 
-export default function Step4({ sendAdminMessage }: BaseProps) {
+export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
-  // Keyboard navigation state
-  const [currentFocus, setCurrentFocus] = useState<'options' | 'complete' | 'continue'>('options');
-  const [selectedOptionIndex, setSelectedOptionIndex] = useState<number>(0);
+  // Simplified keyboard navigation state - matching Step1
+  const [currentFocus, setCurrentFocus] = useState<number>(0); // 0-2: options, 3: submit button, 4: show me button
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null); // No default selection
   
   // Scaling state
   const [width, setWidth] = useState(1400);
@@ -82,7 +82,7 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
   };
 
   const hasGameStartedRef = useRef(false);  
-  const containerRef = useRef<HTMLDivElement>(null);
+  const keyboardContainerRef = useRef<HTMLDivElement>(null);
   const scaleContainerRef = useRef<HTMLDivElement>(null);
 
   // Responsive scaling logic
@@ -109,13 +109,12 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      const message = "Great, now for the final step, what is the product of 3x and (2x minus 1)? Feel free to use the grid to answer!";
-      const captionMessage = "Great, now for the final step, what is the product of 3x and (2x - 1)? Feel free to use the grid to answer!";
+      const message = "Now for the final question. Use Tab to navigate and Enter to select your answer.";
       setShowCaption(true);
       sendAdminMessage('agent', message, () => {
         setShowCaption(false);
       });
-      setCaptionMessage(captionMessage);
+      setCaptionMessage(message);
     }
   }, []);
   
@@ -130,7 +129,6 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
   
   const [gridTiles, setGridTiles] = useState<(TileType | null)[][]>(correctGrid);
 
-  const [step4Answer, setStep4Answer] = useState('A'); // Default to first option
   const [step4Feedback, setStep4Feedback] = useState<null | 'correct' | 'incorrect' | 'showme'>(null);
   const [step4Attempts, setStep4Attempts] = useState(0);
   const [showSuccessPanel, setShowSuccessPanel] = useState(false);
@@ -175,56 +173,75 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
 
   // Focus management
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.focus();
+    if (keyboardContainerRef.current) {
+      keyboardContainerRef.current.focus();
     }
-  }, [currentFocus, selectedOptionIndex]);
+  }, [currentFocus]);
 
-  // Keyboard navigation handler
+  // Get total focusable elements count
+  const getTotalFocusableElements = () => {
+    // 3 options + 1 submit button + 1 show me (if available) = 4 or 5 total
+    const showMeAvailable = step4Feedback === 'incorrect' && step4Attempts >= 2;
+    const completeAvailable = step4Feedback === 'correct' || step4Feedback === 'showme';
+    
+    if (completeAvailable) return 4; // 3 options + 1 complete button
+    if (showMeAvailable) return 5; // 3 options + 1 submit + 1 show me
+    return 4; // 3 options + 1 submit
+  };
+
+  // Helper function to get current focus type
+  const getFocusType = (focusIndex: number) => {
+    if (focusIndex >= 0 && focusIndex <= 2) return 'options';
+    if (focusIndex === 3) return 'action-button'; // submit or complete
+    if (focusIndex === 4) return 'show-me-button';
+    return 'unknown';
+  };
+
+  // Keyboard navigation handler - matching Step1 pattern
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    // Global Shift key for Show Me (works when feedback is incorrect and attempts >= 2)
-    if (e.key === 'Shift' && step4Feedback === 'incorrect' && step4Attempts >= 2) {
+    const totalElements = getTotalFocusableElements();
+    
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (e.shiftKey) {
+        // Shift+Tab: move backwards
+        setCurrentFocus(prev => prev === 0 ? totalElements - 1 : prev - 1);
+      } else {
+        // Tab: move forwards
+        setCurrentFocus(prev => (prev + 1) % totalElements);
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const focusType = getFocusType(currentFocus);
+      
+      if (focusType === 'options') {
+        // Enter on option: select it
+        const selectedOption = options[currentFocus];
+        setSelectedAnswer(selectedOption.id);
+        // Move focus to submit button
+        setCurrentFocus(3);
+      } else if (focusType === 'action-button') {
+        // Enter on action button
+        if (step4Feedback === 'correct' || step4Feedback === 'showme') {
+          handleStep4Complete();
+        } else {
+          handleStep4Submit();
+        }
+      } else if (focusType === 'show-me-button') {
+        // Enter on show me button
+        handleStep4ShowMe();
+      }
+    } else if (e.key === 'Shift' && step4Feedback === 'incorrect' && step4Attempts >= 2) {
+      // Show Me functionality
       e.preventDefault();
       handleStep4ShowMe();
-      return;
-    }
-
-    if (currentFocus === 'options') {
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setSelectedOptionIndex(prev => Math.max(0, prev - 1));
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSelectedOptionIndex(prev => Math.min(options.length - 1, prev + 1));
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        // Select the current option and submit
-        const selectedOption = options[selectedOptionIndex];
-        setStep4Answer(selectedOption.id);
-        handleStep4Submit(selectedOption.id);
-      }
-    } else if (currentFocus === 'complete') {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleStep4Complete();
-      }
-    } else if (currentFocus === 'continue') {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleFinalContinue();
-      }
     }
   };
 
-  // Update step4Answer when selectedOptionIndex changes
-  useEffect(() => {
-    setStep4Answer(options[selectedOptionIndex].id);
-  }, [selectedOptionIndex]);
-
-  const handleStep4Submit = (answerId?: string) => {
-    const answerToCheck = answerId || step4Answer;
+  const handleStep4Submit = () => {
+    if (!selectedAnswer) return;
     
-    if (answerToCheck === 'B') {
+    if (selectedAnswer === 'B') {
       sounds.correct();
 
       const message = "That's Correct! The product is 6x square minus 3x.";
@@ -236,22 +253,22 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
       setCaptionMessage(captionMessage);
 
       setStep4Feedback('correct');
-      setCurrentFocus('complete');
+      // Move focus to complete button
+      setCurrentFocus(3);
     } else {
       sounds.wrong();
       setStep4Feedback('incorrect');
       setStep4Attempts(attempts => attempts + 1);
-      // Return focus to options after incorrect answer
-      setCurrentFocus('options');
-      setSelectedOptionIndex(0);
+      // Keep focus on submit button
+      setCurrentFocus(3);
     }
   };
 
   const handleStep4ShowMe = () => {
     setStep4Feedback('showme');
-    setStep4Answer('B');
-    setSelectedOptionIndex(1); // Set to option B
-    setCurrentFocus('complete');
+    setSelectedAnswer('B');
+    // Move focus to complete button
+    setCurrentFocus(3);
   };
 
   const handleStep4Complete = () => {
@@ -262,7 +279,7 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
     });
     setCaptionMessage(message);
     setShowSuccessPanel(true);
-    setCurrentFocus('continue');
+    setCurrentFocus(3); // Focus on continue button in success panel
   };
 
   const handleFinalContinue = () => {
@@ -282,7 +299,7 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
           style={{ width: width, height: height }}
           className="flex flex-col items-center justify-start origin-top">
           <div 
-            ref={containerRef}
+            ref={keyboardContainerRef}
             className="w-full flex flex-col items-center justify-center p-8 py-12" 
             style={{ outline: 'none' }}
             onKeyDown={handleKeyDown}
@@ -304,7 +321,7 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
             role="note"
             aria-describedby="game-instructions"
           >
-            The grid shows the complete multiplication. Use it to answer the final question.
+            Use Tab to navigate and Enter to select your answer
           </div>
           <div 
             id="game-instructions"
@@ -312,7 +329,7 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
             role="note"
             aria-live="polite"
           >
-            Use up/down arrow keys to select options, Enter to submit, Shift for Show Me
+            Tab/Shift+Tab to navigate, Enter to select answer, Shift for Show Me
           </div>
         </div>
 
@@ -512,33 +529,39 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
               What is the product of 3x × (2x - 1)?
             </div>
             <div id="options-help" className="sr-only">
-              Use up and down arrow keys to navigate options, Enter to select and submit
+              Use Tab to navigate options, Enter to select
             </div>
-            {options.map((option, index) => (
-              <div
-                key={option.id}
-                onClick={() => {
-                  sounds.click();
-                  setSelectedOptionIndex(index);
-                  setStep4Answer(option.id);
-                }}
-                className={`p-4 rounded-2xl border-2 cursor-pointer transition-all duration-200 bg-white shadow-lg ${
-                  selectedOptionIndex === index
-                    ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-300' 
-                    : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
-                }`}
-                style={{ boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)' }}
-                role="radio"
-                aria-checked={selectedOptionIndex === index}
-                aria-label={`Option ${option.label} ${option.value}${selectedOptionIndex === index ? '. Currently selected' : ''}`}
-                tabIndex={currentFocus === 'options' && selectedOptionIndex === index ? 0 : -1}
-              >
-                <div className="flex items-center gap-4">
-                  <div className="text-xl font-semibold" style={{ color: '#6366F1', fontWeight: 600 }}>{option.label}</div>
-                  <div className="text-xl font-semibold" style={{ color: '#6B7280' }}>{option.value}</div>
+            {options.map((option, index) => {
+              const isFocused = currentFocus === index;
+              const isSelected = selectedAnswer === option.id;
+              return (
+                <div
+                  key={option.id}
+                  onClick={() => {
+                    sounds.click();
+                    setSelectedAnswer(option.id);
+                    setCurrentFocus(3); // Move to submit button
+                  }}
+                  className={`p-4 rounded-2xl border-2 cursor-pointer  bg-white shadow-lg ${
+                    isFocused
+                      ? 'border-pink-400 border-[4px] bg-pink-50' 
+                      : isSelected
+                      ? 'border-indigo-500 bg-indigo-50' 
+                      : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
+                  }`}
+                  style={{ boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)' }}
+                  role="radio"
+                  aria-checked={isSelected}
+                  aria-label={`Option ${option.label} ${option.value}${isFocused ? '. Currently focused' : ''}${isSelected ? '. Selected' : ''}`}
+                  tabIndex={isFocused ? 0 : -1}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="text-xl font-semibold" style={{ color: '#6366F1', fontWeight: 600 }}>{option.label}</div>
+                    <div className="text-xl font-semibold" style={{ color: '#6B7280' }}>{option.value}</div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           
           {/* Feedback */}
@@ -577,9 +600,12 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
 
           {/* Hidden helper text for screen readers */}
           <div id="current-focus-help" className="sr-only" aria-live="polite">
-            {currentFocus === 'options' && `Currently selecting option ${selectedOptionIndex + 1} of ${options.length}. Use arrow keys to navigate, Enter to submit.`}
-            {currentFocus === 'complete' && `Ready to complete exercise. Press Enter to finish.`}
-            {currentFocus === 'continue' && `Exercise completed. Press Enter to continue.`}
+            {getFocusType(currentFocus) === 'options' && `Currently focused on option ${currentFocus + 1} of ${options.length}. Press Enter to select.`}
+            {getFocusType(currentFocus) === 'action-button' && step4Feedback === 'correct' && `Currently on Complete Exercise button. Press Enter to finish.`}
+            {getFocusType(currentFocus) === 'action-button' && step4Feedback === 'showme' && `Currently on Complete Exercise button. Press Enter to finish.`}
+            {getFocusType(currentFocus) === 'action-button' && !step4Feedback && `Currently on Submit Answer button. Press Enter to submit.`}
+            {getFocusType(currentFocus) === 'action-button' && step4Feedback === 'incorrect' && `Currently on Submit Answer button. Press Enter to try again.`}
+            {getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
           </div>
 
           {/* Controls */}
@@ -590,11 +616,18 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
                   sounds.click();
                   handleStep4Complete();
                 }} 
-                className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
+                className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-indigo-300 ${
+                  currentFocus === 3 ? 'border-4 border-pink-400' : ''
+                }`}
+                style={{ 
+                  background: '#4F46E5', 
+                  color: '#fff', 
+                  boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                  fontWeight: 600 
+                }}
                 onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                 onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                tabIndex={currentFocus === 'complete' ? 0 : -1}
+                tabIndex={currentFocus === 3 ? 0 : -1}
                 aria-label="Complete exercise. Press Enter as shortcut"
               >
                 Complete Exercise
@@ -606,11 +639,19 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
                     sounds.click();
                     handleStep4Submit();
                   }}
-                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                  style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
+                  className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-indigo-300 ${
+                    currentFocus === 3 ? 'border-4 border-pink-400' : ''
+                  }`}
+                  style={{ 
+                    background: '#4F46E5', 
+                    color: '#fff', 
+                    boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                    fontWeight: 600 
+                  }}
                   onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                   onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                  disabled={!step4Answer}
+                  disabled={!selectedAnswer}
+                  tabIndex={currentFocus === 3 ? 0 : -1}
                   aria-label="Submit selected answer. Press Enter as shortcut"
                 >
                   Submit Answer
@@ -621,10 +662,18 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
                       sounds.click();
                       handleStep4ShowMe();
                     }}
-                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                    style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 600 }}
-                    onMouseOver={e => (e.currentTarget.style.background = '#D97706')}
-                    onMouseOut={e => (e.currentTarget.style.background = '#F59E0B')}
+                    className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-yellow-300 ${
+                      currentFocus === 4 ? 'border-4 border-pink-400' : ''
+                    }`}
+                    style={{ 
+                      background: '#4F46E5', 
+                      color: '#fff', 
+                      boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                      fontWeight: 600 
+                    }}
+                    onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                    onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
+                    tabIndex={currentFocus === 4 ? 0 : -1}
                     aria-label="Show me the correct answer. Press Shift key as shortcut"
                   >
                     Show Me
@@ -659,11 +708,13 @@ export default function Step4({ sendAdminMessage }: BaseProps) {
                     sounds.click();
                     handleFinalContinue();
                   }}
-                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white"
+                  className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-white ${
+                    currentFocus === 3 ? 'border-4 border-pink-400' : ''
+                  }`}
                   style={{ background: '#fff', color: '#059669', fontWeight: 600 }}
                   onMouseOver={e => (e.currentTarget.style.background = '#f9fafb')}
                   onMouseOut={e => (e.currentTarget.style.background = '#fff')}
-                  tabIndex={currentFocus === 'continue' ? 0 : -1}
+                  tabIndex={currentFocus === 3 ? 0 : -1}
                   aria-label="Continue to restart the game. Press Enter as shortcut"
                 >
                   Continue

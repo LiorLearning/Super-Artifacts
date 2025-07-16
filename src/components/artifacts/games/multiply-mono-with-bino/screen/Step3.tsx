@@ -59,29 +59,26 @@ function TrashCan({ onDrop }: { onDrop: (tileType: TileType, tileId: string) => 
   return (
     <div
       ref={drop as any}
-      className={`w-[97%] h-16 mt-6 ml-1 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out ${
+      className={`w-[97%] h-16 mt-6 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out ${
         isOver ? 'bg-red-500' : 'bg-gray-200'
       }`}
       style={{ cursor: 'pointer', boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgb(229, 231, 235, 0.4)` }}
-      role="button"
-      aria-label="Trash can. Drop tiles here to remove them"
-      tabIndex={-1}
     >
-      <Trash2 className={`w-8 h-8 ${isOver ? 'text-white' : 'text-gray-700'}`} aria-hidden="true" />
+      <Trash2 className={`w-8 h-8 ${isOver ? 'text-white' : 'text-gray-700'}`} />
     </div>
   );
 }
 
-export default function Step3({ sendAdminMessage }: BaseProps) {
+export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
-  // Keyboard navigation state
-  const [currentFocus, setCurrentFocus] = useState<'product-grid' | 'tile-bank' | 'feedback'>('product-grid');
-  const [productGridIndex, setProductGridIndex] = useState<number>(0);
-  const [tileBankIndex, setTileBankIndex] = useState<number>(0);
+  // Simplified keyboard navigation state - matching Step1
+  const [currentFocus, setCurrentFocus] = useState<number>(0); // 0-8: product grid, 9: proceed button
+  const [isSelectingTile, setIsSelectingTile] = useState<boolean>(false);
   const [selectedGridSlot, setSelectedGridSlot] = useState<number>(0);
+  const [tileBankFocus, setTileBankFocus] = useState<number>(0); // 0-5: tile bank tiles when in selection mode
   
   // Scaling state
   const [width, setWidth] = useState(1400);
@@ -104,7 +101,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
   };
 
   const hasGameStartedRef = useRef(false);  
-  const containerRef = useRef<HTMLDivElement>(null);
+  const keyboardContainerRef = useRef<HTMLDivElement>(null);
   const scaleContainerRef = useRef<HTMLDivElement>(null);
 
   // Responsive scaling logic
@@ -131,7 +128,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      const message = "Awesome, now for step 3, drag tiles to complete the multiplication grid";
+      const message = "Now let's complete the multiplication grid. Use Tab to navigate and Enter to select tiles.";
       setShowCaption(true);
       sendAdminMessage('agent', message, () => {
         setShowCaption(false);
@@ -170,7 +167,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
   );
 
   const handleTryAgain = () => {
-    // Clear all tiles and return focus to product grid
+    // Clear all tiles and return focus to first grid cell
     setGridTiles([
       [null, null, null],
       [null, null, null],
@@ -184,87 +181,93 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
       }
     }));
     setFeedback(null);
-    setCurrentFocus('product-grid');
-    setProductGridIndex(0);
+    setCurrentFocus(0);
+    setIsSelectingTile(false);
   };
 
-  // Keyboard navigation handler
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    // Global Shift key for Show Me (works in any focus state)
-    if (e.key === 'Shift' && (feedback === 'incorrect' || feedback === 'sign-error') && incorrectAttempts >= 2 && !showMeUsed) {
-      e.preventDefault();
-      handleShowMe();
-      return;
-    }
+  // Get total focusable elements count (9 grid cells + proceed button + show me if available)
+  const getTotalFocusableElements = () => {
+    // 9 grid cells + 1 proceed button + 1 show me (if available) = 10 or 11 total
+    const showMeAvailable = (feedback === 'incorrect' || feedback === 'sign-error') && incorrectAttempts >= 2 && !showMeUsed;
+    return showMeAvailable ? 11 : 10;
+  };
 
-    if (currentFocus === 'product-grid') {
-      if (e.key === 'ArrowLeft') {
+  // Helper function to get current focus type
+  const getFocusType = (focusIndex: number) => {
+    if (focusIndex >= 0 && focusIndex <= 8) return 'product-grid';
+    if (focusIndex === 9) return 'proceed-button';
+    if (focusIndex === 10) return 'show-me-button';
+    return 'unknown';
+  };
+
+  // Keyboard navigation handler - matching Step1 pattern
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (isSelectingTile) {
+      // When in tile selection mode, only handle tile bank navigation
+      if (e.key === 'Tab') {
         e.preventDefault();
-        setProductGridIndex(prev => Math.max(0, prev - 1));
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        setProductGridIndex(prev => Math.min(8, prev + 1));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setProductGridIndex(prev => Math.max(0, prev - 3));
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setProductGridIndex(prev => Math.min(8, prev + 3));
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        const row = Math.floor(productGridIndex / 3);
-        const col = productGridIndex % 3;
-        // Check if current slot has a tile
-        const currentTile = gridTiles[row][col];
-        if (currentTile) {
-          // Remove the tile
-          handleRemoveTile(row, col);
+        if (e.shiftKey) {
+          // Shift+Tab: move backwards in tile bank
+          setTileBankFocus(prev => prev === 0 ? availableTiles.length - 1 : prev - 1);
+        } else {
+          // Tab: move forwards in tile bank
+          setTileBankFocus(prev => (prev + 1) % availableTiles.length);
         }
-        // Switch to tile bank
-        setSelectedGridSlot(productGridIndex);
-        setCurrentFocus('tile-bank');
-        setTileBankIndex(0);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (feedback === 'correct' || feedback === 'showme') {
-          handleProceed();
-        } else {
-          handleCheck();
-        }
-      }
-    } else if (currentFocus === 'tile-bank') {
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        setTileBankIndex(prev => Math.max(0, prev - 1));
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        setTileBankIndex(prev => Math.min(availableTiles.length - 1, prev + 1));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setTileBankIndex(prev => Math.max(0, prev - 2));
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setTileBankIndex(prev => Math.min(availableTiles.length - 1, prev + 2));
-      } else if (e.key === ' ') {
-        e.preventDefault();
-        // Select tile and place it
-        const selectedTile = availableTiles[tileBankIndex];
+        // Enter on tile bank while selecting: place the tile
+        const selectedTile = availableTiles[tileBankFocus];
         const row = Math.floor(selectedGridSlot / 3);
         const col = selectedGridSlot % 3;
         handleKeyboardTilePlacement(selectedTile.type, row, col);
-        setCurrentFocus('product-grid');
-        setProductGridIndex(selectedGridSlot);
+        setIsSelectingTile(false);
+        // Return focus to the grid slot that was just filled
+        setCurrentFocus(selectedGridSlot);
       } else if (e.key === 'Escape') {
+        // Escape: cancel tile selection
         e.preventDefault();
-        // Return to product grid without selecting
-        setCurrentFocus('product-grid');
-        setProductGridIndex(selectedGridSlot);
+        setIsSelectingTile(false);
+        setCurrentFocus(selectedGridSlot);
       }
-    } else if (currentFocus === 'feedback') {
-      if (e.key === 'Enter') {
+    } else {
+      // Normal navigation mode (grid cells + proceed button only)
+      const totalElements = getTotalFocusableElements();
+      
+      if (e.key === 'Tab') {
         e.preventDefault();
-        // Handle Try Again
-        handleTryAgain();
+        if (e.shiftKey) {
+          // Shift+Tab: move backwards
+          setCurrentFocus(prev => prev === 0 ? totalElements - 1 : prev - 1);
+        } else {
+          // Tab: move forwards
+          setCurrentFocus(prev => (prev + 1) % totalElements);
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const focusType = getFocusType(currentFocus);
+        
+        if (focusType === 'product-grid') {
+          // Enter on product grid: start tile selection
+          setSelectedGridSlot(currentFocus);
+          setIsSelectingTile(true);
+          setTileBankFocus(0); // Start at first tile in bank
+        } else if (focusType === 'proceed-button') {
+          // Enter on proceed button
+          if (feedback === 'correct' || feedback === 'showme') {
+            handleProceed();
+          } else if (feedback === 'incorrect' || feedback === 'sign-error') {
+            handleTryAgain();
+          } else {
+            handleCheck();
+          }
+        } else if (focusType === 'show-me-button') {
+          // Enter on show me button
+          handleShowMe();
+        }
+      } else if (e.key === 'Shift' && (feedback === 'incorrect' || feedback === 'sign-error') && incorrectAttempts >= 2 && !showMeUsed) {
+        // Show Me functionality
+        e.preventDefault();
+        handleShowMe();
       }
     }
   };
@@ -316,10 +319,10 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
 
   // Focus management
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.focus();
+    if (keyboardContainerRef.current) {
+      keyboardContainerRef.current.focus();
     }
-  }, [currentFocus, productGridIndex, tileBankIndex]);
+  }, [currentFocus]);
 
   const handleDrop = (tileType: TileType, tileId: string, row: number, col: number) => {
     // Play drop sound
@@ -354,8 +357,8 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
       sounds.wrong();
       setFeedback('incorrect');
       setIncorrectAttempts(attempts => attempts + 1);
-      // Switch to feedback focus to handle Try Again / Show Me
-      setCurrentFocus('feedback');
+      // Switch focus to proceed button for Try Again
+      setCurrentFocus(9);
       return;
     }
     
@@ -375,6 +378,8 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
       sounds.correct();
       setFeedback('correct');
       setIncorrectAttempts(0);
+      // Switch focus to proceed button
+      setCurrentFocus(9);
     } else {
       // Check for specific case: first two rows correct (x²), last row wrong sign (should be -x but got +x)
       const firstTwoRowsCorrect = gridTiles.slice(0, 2).every(row => 
@@ -387,14 +392,14 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
         sounds.wrong();
         setFeedback('sign-error');
         setIncorrectAttempts(attempts => attempts + 1);
-        // Switch to feedback focus to handle Try Again / Show Me
-        setCurrentFocus('feedback');
+        // Switch focus to proceed button for Try Again
+        setCurrentFocus(9);
       } else {
         sounds.wrong();
         setFeedback('incorrect');
         setIncorrectAttempts(attempts => attempts + 1);
-        // Switch to feedback focus to handle Try Again / Show Me
-        setCurrentFocus('feedback');
+        // Switch focus to proceed button for Try Again
+        setCurrentFocus(9);
       }
     }
   };
@@ -422,9 +427,8 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
         }))
       }
     }));
-    // Set focus to product-grid so Enter key can proceed
-    setCurrentFocus('product-grid');
-    setProductGridIndex(0);
+    // Set focus to proceed button
+    setCurrentFocus(9);
   };
 
   // Add a handler to remove a tile from gridTiles when dropped on trash
@@ -468,7 +472,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
           style={{ width: width, height: height }}
           className="flex flex-col items-center justify-center origin-center">
           <div 
-            ref={containerRef}
+            ref={keyboardContainerRef}
             className="w-full flex flex-col items-center justify-center px-4 py-12" 
             style={{ outline: 'none' }}
             onKeyDown={handleKeyDown}
@@ -490,7 +494,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
             role="note"
             aria-describedby="game-instructions"
           >
-            Drag the correct product tiles to each cell in the grid.
+            {isSelectingTile ? 'Select a tile to place' : 'Use Tab to navigate and Enter to select tiles'}
           </div>
           <div 
             id="game-instructions"
@@ -498,7 +502,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
             role="note"
             aria-live="polite"
           >
-            Use arrow keys to navigate, spacebar to select/replace tiles, Enter to submit/try again, Shift for Show Me
+            Tab/Shift+Tab to navigate, Enter to select/place tiles, Escape to cancel selection
           </div>
         </div>
 
@@ -648,7 +652,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                         {/* Product grid cells - now active */}
                         {[0,1,2].map(colIdx => {
                           const gridIndex = rowIdx * 3 + colIdx;
-                          const isFocused = currentFocus === 'product-grid' && productGridIndex === gridIndex;
+                          const isFocused = currentFocus === gridIndex && !isSelectingTile;
                           const currentTile = gridTiles[rowIdx][colIdx];
                           return (
                             <div
@@ -657,7 +661,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                               aria-label={`Product cell row ${rowIdx + 1}, column ${colIdx + 1} of 3. ${
                                 currentTile 
                                   ? `Contains ${currentTile}` 
-                                  : 'Empty, press spacebar to select a tile'
+                                  : 'Empty, press Enter to select a tile'
                               }${isFocused ? '. Currently focused' : ''}`}
                               aria-describedby={isFocused ? "current-focus-help" : undefined}
                               tabIndex={isFocused ? 0 : -1}
@@ -668,10 +672,10 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                                 isOccupied={gridTiles[rowIdx][colIdx] !== null}
                                 occupiedTile={gridTiles[rowIdx][colIdx] || undefined}
                                 position={rowIdx * 3 + colIdx}
-                                className={`border-2 rounded-lg shadow-sm bg-white ${
+                                className={`shadow-sm ${
                                   isFocused
-                                    ? 'border-gray-500 ring-2 ring-gray-300' 
-                                    : 'border-yellow-400'
+                                    ? 'border-pink-400 border-[4px] rounded-xl bg-pink-50' 
+                                    : ''
                                 }`}
                                 label={undefined}
                               />
@@ -689,7 +693,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
           <div className="flex flex-col items-center">
             <div 
               className={`bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg ${
-                currentFocus === 'tile-bank' ? 'ring-2 ring-gray-400' : ''
+                isSelectingTile ? 'ring-2 ring-pink-400' : ''
               }`} 
               style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
               role="region"
@@ -707,7 +711,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                 id="tile-bank-description" 
                 className="sr-only"
               >
-                Available tiles to drag or select. Use arrow keys to navigate when focused, spacebar to select.
+                Available tiles to select. Use Tab to navigate when in selection mode, Enter to place tile.
               </div>
               <div 
                 className="flex flex-col gap-2"
@@ -715,76 +719,85 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                 aria-label="Available tiles"
               >
                 <div className="flex gap-3" role="row">
-                  {availableTiles.slice(0,2).map((tile, index) => (
-                    <div
-                      key={tile.id}
-                      className={`${
-                        currentFocus === 'tile-bank' && tileBankIndex === index
-                          ? 'ring-2 ring-gray-400 rounded-lg'
-                          : ''
-                      }`}
-                      role="gridcell"
-                      aria-label={`Tile ${tile.type}${
-                        currentFocus === 'tile-bank' && tileBankIndex === index 
-                          ? '. Currently selected, press spacebar to place' 
-                          : ''
-                      }`}
-                      tabIndex={currentFocus === 'tile-bank' && tileBankIndex === index ? 0 : -1}
-                    >
-                      <DraggableTile 
-                        tileType={tile.type} 
-                        id={tile.id}
-                      />
-                    </div>
-                  ))}
+                  {availableTiles.slice(0,2).map((tile, index) => {
+                    const isFocused = isSelectingTile && tileBankFocus === index;
+                    return (
+                      <div
+                        key={tile.id}
+                        className={`${
+                          isFocused
+                            ? 'ring-2 ring-pink-400 rounded-lg'
+                            : ''
+                        }`}
+                        role="gridcell"
+                        aria-label={`Tile ${tile.type}${
+                          isFocused
+                            ? '. Currently selected, press Enter to place' 
+                            : ''
+                        }`}
+                        tabIndex={isFocused ? 0 : -1}
+                      >
+                        <DraggableTile 
+                          tileType={tile.type} 
+                          id={tile.id}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
                 <div className="flex gap-3" role="row">
-                  {availableTiles.slice(2,4).map((tile, index) => (
-                    <div
-                      key={tile.id}
-                      className={`${
-                        currentFocus === 'tile-bank' && tileBankIndex === index + 2
-                          ? 'ring-2 ring-gray-400 rounded-lg'
-                          : ''
-                      }`}
-                      role="gridcell"
-                      aria-label={`Tile ${tile.type}${
-                        currentFocus === 'tile-bank' && tileBankIndex === index + 2 
-                          ? '. Currently selected, press spacebar to place' 
-                          : ''
-                      }`}
-                      tabIndex={currentFocus === 'tile-bank' && tileBankIndex === index + 2 ? 0 : -1}
-                    >
-                      <DraggableTile 
-                        tileType={tile.type} 
-                        id={tile.id}
-                      />
-                    </div>
-                  ))}
+                  {availableTiles.slice(2,4).map((tile, index) => {
+                    const isFocused = isSelectingTile && tileBankFocus === index + 2;
+                    return (
+                      <div
+                        key={tile.id}
+                        className={`${
+                          isFocused
+                            ? 'ring-2 ring-pink-400 rounded-lg'
+                            : ''
+                        }`}
+                        role="gridcell"
+                        aria-label={`Tile ${tile.type}${
+                          isFocused
+                            ? '. Currently selected, press Enter to place' 
+                            : ''
+                        }`}
+                        tabIndex={isFocused ? 0 : -1}
+                      >
+                        <DraggableTile 
+                          tileType={tile.type} 
+                          id={tile.id}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
                 <div className="flex gap-3" role="row">
-                  {availableTiles.slice(4,6).map((tile, index) => (
-                    <div
-                      key={tile.id}
-                      className={`${
-                        currentFocus === 'tile-bank' && tileBankIndex === index + 4
-                          ? 'ring-2 ring-gray-400 rounded-lg'
-                          : ''
-                      }`}
-                      role="gridcell"
-                      aria-label={`Tile ${tile.type}${
-                        currentFocus === 'tile-bank' && tileBankIndex === index + 4 
-                          ? '. Currently selected, press spacebar to place' 
-                          : ''
-                      }`}
-                      tabIndex={currentFocus === 'tile-bank' && tileBankIndex === index + 4 ? 0 : -1}
-                    >
-                      <DraggableTile 
-                        tileType={tile.type} 
-                        id={tile.id}
-                      />
-                    </div>
-                  ))}
+                  {availableTiles.slice(4,6).map((tile, index) => {
+                    const isFocused = isSelectingTile && tileBankFocus === index + 4;
+                    return (
+                      <div
+                        key={tile.id}
+                        className={`${
+                          isFocused
+                            ? 'ring-2 ring-pink-400 rounded-lg'
+                            : ''
+                        }`}
+                        role="gridcell"
+                        aria-label={`Tile ${tile.type}${
+                          isFocused
+                            ? '. Currently selected, press Enter to place' 
+                            : ''
+                        }`}
+                        tabIndex={isFocused ? 0 : -1}
+                      >
+                        <DraggableTile 
+                          tileType={tile.type} 
+                          id={tile.id}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -795,9 +808,10 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
 
         {/* Hidden helper text for screen readers */}
         <div id="current-focus-help" className="sr-only" aria-live="polite">
-          {currentFocus === 'product-grid' && `Currently focused on product grid cell ${productGridIndex + 1} of 9. Use arrow keys to navigate, spacebar to select tiles.`}
-          {currentFocus === 'tile-bank' && `Currently in tile bank. Use arrow keys to navigate tiles, spacebar to select.`}
-          {currentFocus === 'feedback' && `Feedback mode. Press Enter to try again${incorrectAttempts >= 2 && !showMeUsed ? ', or Shift for Show Me' : ''}.`}
+          {!isSelectingTile && getFocusType(currentFocus) === 'product-grid' && `Currently focused on product grid cell ${currentFocus + 1} of 9. Press Enter to select a tile.`}
+          {!isSelectingTile && getFocusType(currentFocus) === 'proceed-button' && `Currently on proceed button. Press Enter to continue.`}
+          {!isSelectingTile && getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
+          {isSelectingTile && `Currently selecting tile ${availableTiles[tileBankFocus]?.type}. Press Enter to place it.`}
         </div>
 
         {/* Step 3 Feedback and Controls */}
@@ -856,13 +870,21 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                     });
                     setCaptionMessage(captionMessage);
                   }} 
-                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                  style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
+                  className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300 ${
+                    currentFocus === 9 && !isSelectingTile ? 'border-4 border-pink-400' : ''
+                  }`}
+                  style={{ 
+                    background: '#4F46E5', 
+                    color: '#fff', 
+                    boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                    fontWeight: 600 
+                  }}
                   onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                   onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                   aria-label="Continue to Step 4"
+                  tabIndex={currentFocus === 9 && !isSelectingTile ? 0 : -1}
                 >
-                 Continue to Step 4
+                 Proceed
                </button>
               ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
                 <>
@@ -871,11 +893,19 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                       sounds.click();
                       handleTryAgain();
                     }} 
-                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                    style={{ background: '#6B7280', color: '#fff', boxShadow: '0 4px 24px 0 rgba(107,114,128,0.10)', fontWeight: 600 }}
-                    onMouseOver={e => (e.currentTarget.style.background = '#374151')}
-                    onMouseOut={e => (e.currentTarget.style.background = '#6B7280')}
+                    className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300 ${
+                      currentFocus === 9 && !isSelectingTile ? 'border-4 border-pink-400' : ''
+                    }`}
+                    style={{ 
+                      background: '#4F46E5', 
+                      color: '#fff', 
+                      boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                      fontWeight: 600 
+                    }}
+                    onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                    onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                     aria-label="Try again. This will clear all tiles and let you start over"
+                    tabIndex={currentFocus === 9 && !isSelectingTile ? 0 : -1}
                   >
                     Try Again
                   </button>
@@ -885,11 +915,19 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                         sounds.click();
                         handleShowMe();
                       }} 
-                      className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                      style={{ background: '#F59E0B', color: '#fff', boxShadow: '0 4px 24px 0 rgba(245,158,11,0.10)', fontWeight: 600 }}
-                      onMouseOver={e => (e.currentTarget.style.background = '#D97706')}
-                      onMouseOut={e => (e.currentTarget.style.background = '#F59E0B')}
+                      className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300 ${
+                        currentFocus === 10 && !isSelectingTile ? 'border-4 border-pink-400' : ''
+                      }`}
+                      style={{ 
+                        background: '#4F46E5', 
+                        color: '#fff', 
+                        boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                        fontWeight: 600 
+                      }}
+                      onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                      onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                       aria-label="Show me the correct answer. Press Shift key as shortcut"
+                      tabIndex={currentFocus === 10 && !isSelectingTile ? 0 : -1}
                     >
                       Show Me
                     </button>
@@ -901,11 +939,19 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
                     sounds.click();
                     handleCheck();
                   }}
-                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                  style={{ background: '#4F46E5', color: '#fff', boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', fontWeight: 600 }}
+                  className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300 ${
+                    currentFocus === 9 && !isSelectingTile ? 'border-4 border-pink-400' : ''
+                  }`}
+                  style={{ 
+                    background: '#4F46E5', 
+                    color: '#fff', 
+                    boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                    fontWeight: 600 
+                  }}
                   onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                   onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
                   aria-label="Check your answer. Press Enter as shortcut"
+                  tabIndex={currentFocus === 9 && !isSelectingTile ? 0 : -1}
                 >
                   Check Answer
                 </button>
@@ -914,7 +960,7 @@ export default function Step3({ sendAdminMessage }: BaseProps) {
           </div>
 
             {/* Caption Display */}
-            {showCaption && <CaptionDisplay message={captionMessage} />}
+            {(showCaption && captionsEnabled)  && <CaptionDisplay message={captionMessage} />}
 
           </div>
         </div>

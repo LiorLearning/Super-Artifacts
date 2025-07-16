@@ -6,21 +6,21 @@ import Step2 from './Step2';
 import Step3 from './Step3';
 import Step4 from './Step4';
 
-export default function FirstScreen({ sendAdminMessage }: BaseProps) {
+export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseProps) {
   const { gameStateRef } = useGameState();
   const { step } = gameStateRef.current.state1;
   
   if (step === 0) {
-    return <Step0 sendAdminMessage={sendAdminMessage} />;
+    return <Step0 sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />;
   } else if (step === 1) {
-    return <Step1 sendAdminMessage={sendAdminMessage} />;
+    return <Step1 sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />;
   } else if (step === 2) {
-    return <Step2 sendAdminMessage={sendAdminMessage} />;
+    return <Step2 sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />;
   } else if (step === 3) {
-    return <Step3 sendAdminMessage={sendAdminMessage} />;
+    return <Step3 sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />;
   } else if (step === 4) {
-    return <Step4 sendAdminMessage={sendAdminMessage} />;
+    return <Step4 sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />;
   }
   
-  return <Step0 sendAdminMessage={sendAdminMessage} />;
+  return <Step0 sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />;
 } 

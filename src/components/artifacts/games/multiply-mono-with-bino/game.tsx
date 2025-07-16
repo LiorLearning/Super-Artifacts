@@ -5,7 +5,7 @@ import { DevHelper } from './utils/helper';
 import { LoadingAssets } from './utils/loadingassets';
 import { preloadAssets } from './utils/preloader';
 import { sounds } from './utils/sound';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX, Subtitles, EyeOff } from 'lucide-react';
 
 interface GameProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
@@ -19,6 +19,7 @@ export default function Game({ sendAdminMessage }: GameProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(false);
 
   useEffect(() => {
     // Start preloading assets
@@ -43,6 +44,10 @@ export default function Game({ sendAdminMessage }: GameProps) {
     }
   };
 
+  const toggleCaptions = () => {
+    setCaptionsEnabled(!captionsEnabled);
+  };
+
   return (
     <div className="mx-auto h-full game font-jersey bg-gradient-to-b from-blue-50 to-purple-50">
       <div ref={bottomRef} style={{ height: 0 }} />
@@ -60,11 +65,24 @@ export default function Game({ sendAdminMessage }: GameProps) {
         )}
       </button> */}
 
+      {/* Captions Toggle Button */}
+      <button
+        onClick={toggleCaptions}
+        className="absolute top-[2vh] right-[2vw] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-200 hover:scale-105"
+        aria-label={captionsEnabled ? "Turn off captions" : "Turn on captions"}
+      >
+        {captionsEnabled ? (
+          <EyeOff size={24} className="text-gray-700" />
+        ) : (
+          <Subtitles size={24} className="text-gray-700" />
+        )}
+      </button>
+
       <DevHelper />
       
       {/* Game screens */}
       {isLoading && <LoadingAssets />}
-      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
 
       {/* Select font */}
       <style jsx global>{`
