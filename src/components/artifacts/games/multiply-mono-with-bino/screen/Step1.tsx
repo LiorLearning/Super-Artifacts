@@ -597,15 +597,27 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                         {[0,1,2].map(index => {
                           const tileAtPosition = factor1Tiles.find(t => t.position === index);
                           const isFocused = currentFocus === index && !isSelectingTile;
+                          
+                          // Create a more descriptive aria-label
+                          let ariaLabel = `Factor 1 position ${index + 1} of 3`;
+                          if (tileAtPosition) {
+                            ariaLabel += `. Contains tile: ${tileAtPosition.type}`;
+                            if (tileAtPosition.type === '+x') ariaLabel += ' (positive x)';
+                            else if (tileAtPosition.type === '-x') ariaLabel += ' (negative x)';
+                            else if (tileAtPosition.type === '+x²') ariaLabel += ' (positive x squared)';
+                            else if (tileAtPosition.type === '-x²') ariaLabel += ' (negative x squared)';
+                            else if (tileAtPosition.type === '+1') ariaLabel += ' (positive one)';
+                            else if (tileAtPosition.type === '-1') ariaLabel += ' (negative one)';
+                          } else {
+                            ariaLabel += '. Empty slot, press Enter to select a tile';
+                          }
+                          if (isFocused) ariaLabel += '. Currently focused';
+                          
                           return (
                             <div
                               key={index}
                               role="gridcell"
-                              aria-label={`Factor 1 position ${index + 1} of 3. ${
-                                tileAtPosition 
-                                  ? `Contains ${tileAtPosition.type}` 
-                                  : 'Empty, press Enter to select a tile'
-                              }${isFocused ? '. Currently focused' : ''}`}
+                              aria-label={ariaLabel}
                               aria-describedby={isFocused ? "current-focus-help" : undefined}
                               tabIndex={isFocused ? 0 : -1}
                             >
@@ -781,7 +793,13 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
             {/* Hidden helper text for screen readers */}
             <div id="current-focus-help" className="sr-only" aria-live="polite">
               {!isSelectingTile && getFocusType(currentFocus) === 'no-selection' && `No selection. Press Tab to start navigating.`}
-              {!isSelectingTile && getFocusType(currentFocus) === 'top-row' && `Currently focused on Factor 1 position ${currentFocus + 1}. Press Enter to select a tile.`}
+              {!isSelectingTile && getFocusType(currentFocus) === 'top-row' && (() => {
+                const tileAtPosition = factor1Tiles.find(t => t.position === currentFocus);
+                const tileInfo = tileAtPosition 
+                  ? `Currently contains ${tileAtPosition.type}`
+                  : 'Currently empty';
+                return `Currently focused on Factor 1 position ${currentFocus + 1}. ${tileInfo}. Press Enter to select a tile.`;
+              })()}
               {!isSelectingTile && getFocusType(currentFocus) === 'proceed-button' && `Currently on proceed button. Press Enter to continue.`}
               {!isSelectingTile && getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
               {isSelectingTile && `Currently selecting tile ${availableTiles[tileBankFocus]?.type}. Press Enter to place it.`}
@@ -926,11 +944,11 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
             </div>
 
-            {/* Caption Display */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
 
           </div>
         </div>
+            {/* Caption Display */}
+            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
       </div>
     </DndProvider>
   );

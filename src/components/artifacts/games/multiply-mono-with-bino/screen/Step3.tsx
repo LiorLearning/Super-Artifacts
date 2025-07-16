@@ -720,15 +720,27 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           const gridIndex = rowIdx * 3 + colIdx;
                           const isFocused = currentFocus === gridIndex && !isSelectingTile;
                           const currentTile = gridTiles[rowIdx][colIdx];
+                          
+                          // Create a more descriptive aria-label
+                          let ariaLabel = `Product cell row ${rowIdx + 1}, column ${colIdx + 1} of 3`;
+                          if (currentTile) {
+                            ariaLabel += `. Contains tile: ${currentTile}`;
+                            if (currentTile === '+x') ariaLabel += ' (positive x)';
+                            else if (currentTile === '-x') ariaLabel += ' (negative x)';
+                            else if (currentTile === '+x²') ariaLabel += ' (positive x squared)';
+                            else if (currentTile === '-x²') ariaLabel += ' (negative x squared)';
+                            else if (currentTile === '+1') ariaLabel += ' (positive one)';
+                            else if (currentTile === '-1') ariaLabel += ' (negative one)';
+                          } else {
+                            ariaLabel += '. Empty slot, press Enter to select a tile';
+                          }
+                          if (isFocused) ariaLabel += '. Currently focused';
+                          
                           return (
                             <div
                               key={`grid-${rowIdx}-${colIdx}`}
                               role="gridcell"
-                              aria-label={`Product cell row ${rowIdx + 1}, column ${colIdx + 1} of 3. ${
-                                currentTile 
-                                  ? `Contains ${currentTile}` 
-                                  : 'Empty, press Enter to select a tile'
-                              }${isFocused ? '. Currently focused' : ''}`}
+                              aria-label={ariaLabel}
                               aria-describedby={isFocused ? "current-focus-help" : undefined}
                               tabIndex={isFocused ? 0 : -1}
                             >
@@ -875,7 +887,15 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
         {/* Hidden helper text for screen readers */}
         <div id="current-focus-help" className="sr-only" aria-live="polite">
           {!isSelectingTile && getFocusType(currentFocus) === 'no-selection' && `No selection. Press Tab to start navigating.`}
-          {!isSelectingTile && getFocusType(currentFocus) === 'product-grid' && `Currently focused on product grid cell ${currentFocus + 1} of 9. Press Enter to select a tile.`}
+          {!isSelectingTile && getFocusType(currentFocus) === 'product-grid' && (() => {
+            const row = Math.floor(currentFocus / 3);
+            const col = currentFocus % 3;
+            const currentTile = gridTiles[row][col];
+            const tileInfo = currentTile 
+              ? `Currently contains ${currentTile}`
+              : 'Currently empty';
+            return `Currently focused on product grid cell ${currentFocus + 1} of 9 (row ${row + 1}, column ${col + 1}). ${tileInfo}. Press Enter to select a tile.`;
+          })()}
           {!isSelectingTile && getFocusType(currentFocus) === 'proceed-button' && `Currently on proceed button. Press Enter to continue.`}
           {!isSelectingTile && getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
           {isSelectingTile && `Currently selecting tile ${availableTiles[tileBankFocus]?.type}. Press Enter to place it.`}
@@ -911,7 +931,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                 {feedback === 'sign-error' && (
                   <>
                     <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
-                    <div className="text-lg font-semibold text-red-700">Remember, -1 times x = -x</div>
+                    <div className="text-lg font-semibold text-red-700">Remember, -1 times <i>x</i> = -<i>x</i></div>
                   </>
                 )}
                 {feedback === 'showme' && (
@@ -1026,11 +1046,11 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
             </div>
           </div>
 
-            {/* Caption Display */}
-            {(showCaption && captionsEnabled)  && <CaptionDisplay message={captionMessage} />}
 
           </div>
         </div>
+            {/* Caption Display */}
+            {(showCaption && captionsEnabled)  && <CaptionDisplay message={captionMessage} />}
       </div>
     </DndProvider>
   );

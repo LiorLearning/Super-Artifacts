@@ -610,28 +610,43 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           </div>
                         ))}
                         {/* Next 3 rows: Factor 2 drop zone + 3x3 grid */}
-                        {[0,1,2].map(rowIdx => (
-                          <>
-                            {/* Factor 2 drop zones - now active */}
-                            <div
-                              key={rowIdx}
-                              role="gridcell"
-                              aria-label={`Factor 2 position ${rowIdx + 1} of 3. ${
-                                factor2Tiles.find(t => t.position === rowIdx)
-                                  ? `Contains ${factor2Tiles.find(t => t.position === rowIdx)?.type}` 
-                                  : 'Empty, press Enter to select a tile'
-                              }${currentFocus === rowIdx && !isSelectingTile ? '. Currently focused' : ''}`}
-                              aria-describedby={currentFocus === rowIdx && !isSelectingTile ? "current-focus-help" : undefined}
-                              tabIndex={currentFocus === rowIdx && !isSelectingTile ? 0 : -1}
-                            >
+                        {[0,1,2].map(rowIdx => {
+                          const tileAtPosition = factor2Tiles.find(t => t.position === rowIdx);
+                          const isFocused = currentFocus === rowIdx && !isSelectingTile;
+                          
+                          // Create a more descriptive aria-label
+                          let ariaLabel = `Factor 2 position ${rowIdx + 1} of 3`;
+                          if (tileAtPosition) {
+                            ariaLabel += `. Contains tile: ${tileAtPosition.type}`;
+                            if (tileAtPosition.type === '+x') ariaLabel += ' (positive x)';
+                            else if (tileAtPosition.type === '-x') ariaLabel += ' (negative x)';
+                            else if (tileAtPosition.type === '+x²') ariaLabel += ' (positive x squared)';
+                            else if (tileAtPosition.type === '-x²') ariaLabel += ' (negative x squared)';
+                            else if (tileAtPosition.type === '+1') ariaLabel += ' (positive one)';
+                            else if (tileAtPosition.type === '-1') ariaLabel += ' (negative one)';
+                          } else {
+                            ariaLabel += '. Empty slot, press Enter to select a tile';
+                          }
+                          if (isFocused) ariaLabel += '. Currently focused';
+                          
+                          return (
+                            <>
+                              {/* Factor 2 drop zones - now active */}
+                              <div
+                                key={rowIdx}
+                                role="gridcell"
+                                aria-label={ariaLabel}
+                                aria-describedby={isFocused ? "current-focus-help" : undefined}
+                                tabIndex={isFocused ? 0 : -1}
+                              >
                               <DropZone
                                 onDrop={(tileType, tileId) => handleDrop(tileType, tileId, rowIdx)}
                                 acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
-                                isOccupied={!!factor2Tiles.find(t => t.position === rowIdx)}
-                                occupiedTile={factor2Tiles.find(t => t.position === rowIdx)?.type}
+                                isOccupied={!!tileAtPosition}
+                                occupiedTile={tileAtPosition?.type}
                                 position={rowIdx}
                                 className={`shadow-sm ${
-                                  currentFocus === rowIdx && !isSelectingTile
+                                  isFocused
                                     ? 'border-pink-400 border-[4px] rounded-xl bg-pink-50' 
                                     : ''
                                 }`}
@@ -649,7 +664,8 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                               />
                             ))}
                           </>
-                        ))}
+                        );
+                      })}
                       </div>
                     </div>
                   </div>
@@ -775,7 +791,13 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
             {/* Hidden helper text for screen readers */}
             <div id="current-focus-help" className="sr-only" aria-live="polite">
               {!isSelectingTile && getFocusType(currentFocus) === 'no-selection' && `No selection. Press Tab to start navigating.`}
-              {!isSelectingTile && getFocusType(currentFocus) === 'left-column' && `Currently focused on Factor 2 position ${currentFocus + 1}. Press Enter to select a tile.`}
+              {!isSelectingTile && getFocusType(currentFocus) === 'left-column' && (() => {
+                const tileAtPosition = factor2Tiles.find(t => t.position === currentFocus);
+                const tileInfo = tileAtPosition 
+                  ? `Currently contains ${tileAtPosition.type}`
+                  : 'Currently empty';
+                return `Currently focused on Factor 2 position ${currentFocus + 1}. ${tileInfo}. Press Enter to select a tile.`;
+              })()}
               {!isSelectingTile && getFocusType(currentFocus) === 'proceed-button' && `Currently on proceed button. Press Enter to continue.`}
               {!isSelectingTile && getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
               {isSelectingTile && `Currently selecting tile ${availableTiles[tileBankFocus]?.type}. Press Enter to place it.`}
@@ -922,11 +944,11 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
             </div>
 
-            {/* Caption Display */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
 
           </div>
         </div>
+            {/* Caption Display */}
+            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
       </div>
     </DndProvider>
   );
