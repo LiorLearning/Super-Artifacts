@@ -8,6 +8,7 @@ import NextButton from '../../components/NextButton';
 import { Coach2 } from '../../components/Coach';
 import { sounds } from '../../utils/sound';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
+import { useTimingManager } from '../../utils/timing';
 
 interface Screen1Step2Props extends BaseProps {
 
@@ -42,25 +43,71 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   const [highlightStation, setHighlightStation] = useState(false);
   const [iconClicked, setIconClicked] = useState(true);
 
+  // Destructure timing settings so React can detect changes
+  const { isPaused, speed } = gameStateRef.current.timingSettings;
+  const timingSettings = { isPaused, speed };
+  
+  // Initialize timing manager with current timing settings
+  const timingManager = useTimingManager(timingSettings);
+  const timeoutRefs = useRef<string[]>([]);
+
+  // Add useEffect to monitor timing settings changes
   useEffect(() => {
-    if (!hasGameStartedRef.current) {
-      hasGameStartedRef.current = true;
+    console.log('Step2 - Timing settings changed:', timingSettings);
+    console.log('Step2 - Has active callbacks:', timingManager.hasActiveCallbacks());
+  }, [isPaused, speed]);
 
-      setTimeout(() => {
-        setStart(true);
-        sounds.trainwhistle();
-        sounds.Step2();
-        setTimeout(() => {
+  useEffect(() => {
+    console.log('Step2 COMPONENT MOUNTED');
+    
+    // ALWAYS reset the ref to false when component mounts - this fixes the remounting issue
+    hasGameStartedRef.current = false;
+    
+    console.log('Step2 - Initializing (reset ref to false)');
+    hasGameStartedRef.current = true;
+    
+    console.log('Step2 starting with timing settings:', timingSettings);
+    console.log('Timing manager hasActiveCallbacks:', timingManager.hasActiveCallbacks());
 
-          // Start with first word
-          sounds.astronaut();
-          setTimeout(() => {
-            setHighlightIcon(prev => ({ ...prev, word1: true }));
-            setIconClicked(false);
-          }, 7000);
-        }, 5000);
-      }, 1000);
-    }
+    // Use timing manager for pause/play functionality
+    console.log('Step2 - About to create timing manager timeout');
+    const timeout1 = timingManager.setTimeout(() => {
+      console.log('Step2 - Setting start to true');
+      setStart(true);
+      sounds.trainwhistle();
+      sounds.Step2();
+      
+      const timeout2 = timingManager.setTimeout(() => {
+        console.log('Step2 - Playing astronaut sound and sending message');
+        sounds.astronaut();
+        sendAdminMessage(narration.Screen1Step2Message1.role, narration.Screen1Step2Message1.content);
+        
+        const timeout3 = timingManager.setTimeout(() => {
+          console.log('Step2 - Setting highlight icon word1 to true');
+          setHighlightIcon(prev => ({ ...prev, word1: true }));
+          setIconClicked(false);
+        }, 7000, 'step2-highlight-word1');
+        
+        timeoutRefs.current.push(timeout3);
+      }, 5000, 'step2-astronaut-sound');
+      
+      timeoutRefs.current.push(timeout2);
+    }, 1000, 'step2-start');
+    
+    console.log('Step2 - Created timing manager timeout with ID:', timeout1);
+    timeoutRefs.current.push(timeout1);
+  }, []);
+
+  // Cleanup function that only runs on unmount
+  useEffect(() => {
+    return () => {
+      console.log('Step2 COMPONENT UNMOUNTING - cleanup running');
+      // Clean up timing manager timeouts
+      timeoutRefs.current.forEach(timeoutId => {
+        timingManager.clearTimeout(timeoutId);
+      });
+      timeoutRefs.current = [];
+    };
   }, []);
 
   const handleWordClick = (wordIndex: number) => {
@@ -72,58 +119,72 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     // Set move animation for current word
     setIconAnimation(prev => ({ ...prev, [wordKey]: true }));
     setIconDone(prev => ({ ...prev, [wordKey]: true }));
-    setTimeout(() => {
+    
+    const timeout1 = timingManager.setTimeout(() => {
       setIconAnimation(prev => ({ ...prev, [wordKey]: false }));
       sounds.icondrop();
-    }, 3000);
+    }, 3000, `step2-icon-animation-${wordIndex}`);
+    
+    timeoutRefs.current.push(timeout1);
 
-    setTimeout(() => {
+    const timeout2 = timingManager.setTimeout(() => {
       setHighlightStation(true);
-      setTimeout(() => {
+      
+      const timeout3 = timingManager.setTimeout(() => {
         setHighlightStation(false);
-      }, 1000);
-    }, 3000);
+      }, 1000, `step2-highlight-station-off-${wordIndex}`);
+      
+      timeoutRefs.current.push(timeout3);
+    }, 3000, `step2-highlight-station-${wordIndex}`);
+    
+    timeoutRefs.current.push(timeout2);
 
     // Turn off the clicked word's highlight after a brief delay instead of immediately
     setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
 
-
-    setTimeout(() => {
-
+    const timeout4 = timingManager.setTimeout(() => {
       setCurrentWord(wordIndex + 1);
       sounds.trainwhistle();
-
 
       if (wordIndex < 2) {
         // Move to next word
         const nextWordKey = `word${wordIndex + 2}` as keyof typeof highlightIcon;
 
         // Send narration for next word
-        setTimeout(() => {
-
+        const timeout5 = timingManager.setTimeout(() => {
           const nextMessageIndex = wordIndex + 2; // 2 for second word, 3 for third word
           if (nextMessageIndex === 2) {
             sounds.alligator();
+            sendAdminMessage(narration.Screen1Step2Message2.role, narration.Screen1Step2Message2.content);
           } else if (nextMessageIndex === 3) {
             sounds.actor();
+            sendAdminMessage(narration.Screen1Step2Message3.role, narration.Screen1Step2Message3.content);
           }
-          setTimeout(() => {
+          
+          const timeout6 = timingManager.setTimeout(() => {
             setHighlightIcon(prev => ({ ...prev, [nextWordKey]: true }));
             setIconClicked(false);
-          }, 4000);
-
-        }, 3000);
-
+          }, 4000, `step2-highlight-next-word-${wordIndex}`);
+          
+          timeoutRefs.current.push(timeout6);
+        }, 3000, `step2-next-word-narration-${wordIndex}`);
+        
+        timeoutRefs.current.push(timeout5);
       } else {
         // All words completed, move to end
         setEnd(true);
         setSuccess(true);
         sounds.nextstep();
-        setTimeout(() => {
+        
+        const timeout7 = timingManager.setTimeout(() => {
           setShowNext(true);
-        }, 3000);
+        }, 3000, 'step2-show-next');
+        
+        timeoutRefs.current.push(timeout7);
       }
-    }, 3000);
+    }, 3000, `step2-word-transition-${wordIndex}`);
+    
+    timeoutRefs.current.push(timeout4);
   };
 
   // Custom animation styles with three center positions

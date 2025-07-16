@@ -4,6 +4,7 @@ import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
 import { sounds } from '../../utils/sound';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
+import { useTimingManager } from '../../utils/timing';
 
 interface Screen3Step0Props extends BaseProps {
 
@@ -35,55 +36,120 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
   const [isNarrationPlaying, setIsNarrationPlaying] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
 
+  // Destructure timing settings so React can detect changes
+  const { isPaused, speed } = gameStateRef.current.timingSettings;
+  const timingSettings = { isPaused, speed };
+  
+  // Initialize timing manager with current timing settings
+  const timingManager = useTimingManager(timingSettings);
+  const timeoutRefs = useRef<string[]>([]);
+
+  // Add useEffect to monitor timing settings changes
   useEffect(() => {
-    if (!hasGameStartedRef.current) {
-      hasGameStartedRef.current = true;
+    console.log('ThirdScreen/Step0 - Timing settings changed:', timingSettings);
+    console.log('ThirdScreen/Step0 - Has active callbacks:', timingManager.hasActiveCallbacks());
+  }, [isPaused, speed]);
 
-      sounds.Step6();
+  useEffect(() => {
+    console.log('ThirdScreen/Step0 COMPONENT MOUNTED');
+    
+    // ALWAYS reset the ref to false when component mounts - this fixes the remounting issue
+    hasGameStartedRef.current = false;
+    
+    console.log('ThirdScreen/Step0 - Initializing (reset ref to false)');
+    hasGameStartedRef.current = true;
+    
+    console.log('ThirdScreen/Step0 starting with timing settings:', timingSettings);
+    console.log('Timing manager hasActiveCallbacks:', timingManager.hasActiveCallbacks());
 
-      setTimeout(() => {
-        setStart(true);
-      }, 7000)
-    }
+    // Use timing manager for pause/play functionality
+    console.log('ThirdScreen/Step0 - About to create timing manager timeout');
+    sounds.Step6();
+
+    const timeout1 = timingManager.setTimeout(() => {
+      console.log('ThirdScreen/Step0 - Setting start to true');
+      setStart(true);
+    }, 7000, 'third-screen-start');
+    
+    console.log('ThirdScreen/Step0 - Created timing manager timeout with ID:', timeout1);
+    timeoutRefs.current.push(timeout1);
+  }, []);
+
+  // Cleanup function that only runs on unmount
+  useEffect(() => {
+    return () => {
+      console.log('ThirdScreen/Step0 COMPONENT UNMOUNTING - cleanup running');
+      // Clean up timing manager timeouts
+      timeoutRefs.current.forEach(timeoutId => {
+        timingManager.clearTimeout(timeoutId);
+      });
+      timeoutRefs.current = [];
+    };
   }, []);
 
   useEffect(() => {
     // Auto-show words with 3-second gaps
     if (start) {
-      const showWordsSequentially = () => {
-        for (let i = 0; i < 4; i++) {
-          setTimeout(() => {
-            showNextWord(i);
-            
-            // After showing the last word, set completion done
-            if (i === 3) {
-              setTimeout(() => {
-                setSuccess(true);
-                sounds.nextstep();
-                setTimeout(() => {
-                  setShowComplete(true);
-                  setTimeout(() => {
-                    setShowComplete(false);
-                  }, 10000)
-                }, 3000);
-              }, 2000); // Wait 3 seconds after last word before completion
-            }
-          }, i * 3000); // 3-second gap between words
-        }
-      };
+      console.log('ThirdScreen/Step0 - Starting sequential word display');
       
-      showWordsSequentially();
+      // Show words sequentially using timing manager
+      const timeout1 = timingManager.setTimeout(() => {
+        console.log('ThirdScreen/Step0 - Showing word 1');
+        showNextWord(0);
+      }, 0, 'third-screen-word-1');
+      
+      const timeout2 = timingManager.setTimeout(() => {
+        console.log('ThirdScreen/Step0 - Showing word 2');
+        showNextWord(1);
+      }, 3000, 'third-screen-word-2');
+      
+      const timeout3 = timingManager.setTimeout(() => {
+        console.log('ThirdScreen/Step0 - Showing word 3');
+        showNextWord(2);
+      }, 6000, 'third-screen-word-3');
+      
+      const timeout4 = timingManager.setTimeout(() => {
+        console.log('ThirdScreen/Step0 - Showing word 4');
+        showNextWord(3);
+        
+        // After showing the last word, set completion
+        const timeout5 = timingManager.setTimeout(() => {
+          console.log('ThirdScreen/Step0 - Setting success and completion');
+          setSuccess(true);
+          sounds.nextstep();
+          
+          const timeout6 = timingManager.setTimeout(() => {
+            console.log('ThirdScreen/Step0 - Setting showComplete to true');
+            setShowComplete(true);
+            
+            const timeout7 = timingManager.setTimeout(() => {
+              console.log('ThirdScreen/Step0 - Setting showComplete to false');
+              setShowComplete(false);
+            }, 10000, 'third-screen-hide-complete');
+            
+            timeoutRefs.current.push(timeout7);
+          }, 3000, 'third-screen-show-complete');
+          
+          timeoutRefs.current.push(timeout6);
+        }, 2000, 'third-screen-success');
+        
+        timeoutRefs.current.push(timeout5);
+      }, 9000, 'third-screen-word-4');
+      
+      timeoutRefs.current.push(timeout1, timeout2, timeout3, timeout4);
     }
   }, [start]);
 
   const showNextWord = (wordIndex: number) => {
     const wordKeys = ['word1', 'word2', 'word3', 'word4'];
     const wordNames = ['astronaut', 'alligator', 'apple', 'actor'];
+    const narrationKeys = ['Screen3Step0Message1', 'Screen3Step0Message2', 'Screen3Step0Message3', 'Screen3Step0Message4'];
     
     if (wordIndex >= wordKeys.length) return;
     
     const wordKey = wordKeys[wordIndex] as keyof typeof showImage;
     const wordName = wordNames[wordIndex];
+    const narrationKey = narrationKeys[wordIndex];
     
     // Show the word (opacity 0 to 100)
     setShowImage(prev => ({
@@ -91,27 +157,41 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       [wordKey]: true
     }));
     
-    setTimeout(() => {
+    const timeout1 = timingManager.setTimeout(() => {
       // Highlight the word and play narration at the same time
       setHighlightImage(prev => ({
         ...prev,
         [wordKey]: true
       }));
       
-      // Play narration using sendAdminMessage
+      // Play narration using proper narration key
       setIsNarrationPlaying(true);
-      sendAdminMessage('agent', wordName, () => {
-        setIsNarrationPlaying(false);
-      });
+      
+      // Use the narration system to get the proper message
+      const narrationMessage = narration[narrationKey];
+      if (narrationMessage) {
+        sendAdminMessage(narrationMessage.role, narrationMessage.content, () => {
+          setIsNarrationPlaying(false);
+        });
+      } else {
+        // Fallback to word name if narration not found
+        sendAdminMessage('agent', wordName, () => {
+          setIsNarrationPlaying(false);
+        });
+      }
       
       // Remove highlight after exactly 1 second
-      setTimeout(() => {
+      const timeout2 = timingManager.setTimeout(() => {
         setHighlightImage(prev => ({
           ...prev,
           [wordKey]: false
         }));
-      }, 1000);
-    }, 500); // Small delay before highlighting
+      }, 1000, `third-screen-unhighlight-${wordIndex}`);
+      
+      timeoutRefs.current.push(timeout2);
+    }, 500, `third-screen-highlight-${wordIndex}`); // Small delay before highlighting
+    
+    timeoutRefs.current.push(timeout1);
   };
 
   return (
@@ -126,24 +206,24 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       </div>}
 
 
-      <img src={images.cloud} alt="cloud" className="absolute top-[10vh]  left-[5%] z-10 h-[20vh]" />
-      <img src={images.cloud} alt="cloud" className="absolute top-[25vh]  left-[15%] z-10 h-[20vh]" />
-      <img src={images.cloud} alt="cloud" className="absolute top-[25vh]  right-[20%] z-10 h-[10vh]" />
-      <img src={images.cloud} alt="cloud" className="absolute top-[5vh]  right-[5%] z-10 h-[20vh]" />
-      <img src={images.cloud} alt="cloud" className="absolute top-[2vh]  right-[22%] z-10 h-[15vh]" />
+      <img src={images.cloud} alt="" className="absolute top-[10vh]  left-[5%] z-10 h-[20vh]" />
+      <img src={images.cloud} alt="" className="absolute top-[25vh]  left-[15%] z-10 h-[20vh]" />
+      <img src={images.cloud} alt="" className="absolute top-[25vh]  right-[20%] z-10 h-[10vh]" />
+      <img src={images.cloud} alt="" className="absolute top-[5vh]  right-[5%] z-10 h-[20vh]" />
+      <img src={images.cloud} alt="" className="absolute top-[2vh]  right-[22%] z-10 h-[15vh]" />
 
 
       <div className="absolute top-0 left-0 w-full h-full">
-        <img src={images.blue_background} alt="blue_background" className="w-full h-[80%]" />
-        <img src={images.green_background} alt="green_background" className="w-full h-[20%]" />
+        <img src={images.blue_background} alt="" className="w-full h-[80%]" />
+        <img src={images.green_background} alt="" className="w-full h-[20%]" />
         <div className="w-full h-[20%] flex items-center justify-center translate-y-[-30vh]">
-          <img src={images.fence} alt="fence" className="w-[25%] h-auto" />
-          <img src={images.platform} alt="platform" className="w-[50%] h-auto translate-y-[5vh]" />
-          <img src={images.fence} alt="fence" className="w-[25%] h-auto" />
+          <img src={images.fence} alt="" className="w-[25%] h-auto" />
+          <img src={images.platform} alt="" className="w-[50%] h-auto translate-y-[5vh]" />
+          <img src={images.fence} alt="" className="w-[25%] h-auto" />
         </div>
       </div>
 
-      <img src={images.block} alt="block" className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-auto h-[60vh]" />
+      <img src={images.block} alt="Display platform for completed word review" className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-auto h-[60vh]" />
 
 
       <div className="absolute top-1/2 left-1/2 z-20 flex flex-col items-center justify-center"
@@ -151,7 +231,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
         <div className="grid grid-cols-2 grid-rows-2 gap-[1.8vw] w-full h-full mt-[0.5vh]">
             <img 
               src={images.astronaut} 
-              alt="astronaut" 
+              alt="Astronaut - word that starts with A sound, learned in this level" 
               className="w-[12vw] h-[22vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word1 ? 1 : 0,
@@ -160,7 +240,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
             />
             <img 
               src={images.alligator} 
-              alt="alligator" 
+              alt="Alligator - word that starts with A sound, learned in this level" 
               className="w-[12vw] h-[22vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word2 ? 1 : 0,
@@ -169,7 +249,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
             />
             <img 
               src={images.apple} 
-              alt="apple" 
+              alt="Apple - word that starts with A sound, learned in this level" 
               className="w-[12vw] h-[22vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word3 ? 1 : 0,
@@ -178,7 +258,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
             />
             <img 
               src={images.actor} 
-              alt="actor" 
+              alt="Actor - word that starts with A sound, learned in this level" 
               className="w-[12vw] h-[22vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word4 ? 1 : 0,

@@ -383,8 +383,33 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
+      {/* Screen-specific heading structure */}
+      <h2 className="sr-only">Step 2: Practice Identifying A Sounds</h2>
+      <h3 className="sr-only">Word Selection Challenge</h3>
+      
+      {/* Game State Context */}
+      <div id="practice-context" className="sr-only">
+        This is the practice phase. Listen to each word and decide if it starts with the A sound. 
+        Click the word if it starts with A, or click Skip if it doesn't.
+      </div>
 
-      {/* Progress Bar */}
+      {/* Accessibility: Live region for screen reader announcements */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {currentWord < words.length ? 
+          `Current word: ${words[currentWord]}. Word ${currentWord + 1} of ${words.length}` : 
+          'All words completed!'
+        }
+      </div>
+      <div aria-live="assertive" aria-atomic="true" className="sr-only">
+        {light === true && 'Correct choice!'}
+        {light === false && 'That choice was incorrect. Try a different option.'}
+      </div>
+
+      {/* Progress Section */}
+      <div role="region" aria-labelledby="progress-heading">
+        <h4 id="progress-heading" className="sr-only">Learning Progress</h4>
+        
+        {/* Progress Bar */}
       <div className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-30">
           <div className="w-[35vw] h-[2.5vh] bg-gray-300 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
           <div 
@@ -393,9 +418,14 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           >
             <div className="h-[0.7vh] mb-[0.8vh] w-full mx-[0.7vw] mr-[0.9vw] shadow-lg bg-[#a8d870] rounded-full"></div>
           </div>
-          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="train" className="h-[5vh] w-auto brightness-110 translate-y-[-4.2vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
+          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="Progress indicator: train showing completion of word identification task" className="h-[5vh] w-auto brightness-110 translate-y-[-4.2vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
         </div>
-      </div>
+        
+        <div id="progress-details" className="sr-only">
+          You have completed {currentWord} out of {words.length} words in this practice session.
+        </div>
+              </div>
+        </div>
 
       {showNext && <NextButton onClick={() => {
         goToScreen('third', setGameStateRef)
@@ -403,12 +433,28 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       }
       } />}
 
-      {showSkip && <img src={images.skip} alt="skip"
-        className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
-        onClick={() => buttonClick.skip ? undefined : handleSkipClick(currentWord)}
-        style={{
-          animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
-        }} />}
+      {showSkip && (
+        <button
+          onClick={() => buttonClick.skip ? undefined : handleSkipClick(currentWord)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (!buttonClick.skip) {
+                handleSkipClick(currentWord);
+              }
+            }
+          }}
+          className="focus-skip absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/90 focus:scale-[1.05] bg-transparent border-none p-0 focus-visible:animate-pulse"
+          style={{
+            animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
+          }}
+          aria-label="Skip this word if you think it doesn't start with the A sound"
+          tabIndex={2}
+          disabled={buttonClick.skip}
+        >
+          <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
+        </button>
+      )}
 
       {Object.values(iconAnimation).some(value => value) && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
