@@ -121,12 +121,12 @@ class TimingManager {
     let nextCallback: TimedCallback | null = null;
     let shortestTime = Infinity;
 
-    Array.from(this.callbacks.values()).forEach((callback: TimedCallback) => {
+    for (const callback of this.callbacks.values()) {
       if (callback.isActive && callback.remainingTime < shortestTime) {
         nextCallback = callback;
         shortestTime = callback.remainingTime;
       }
-    });
+    }
 
     if (nextCallback !== null) {
       const callbackId = nextCallback.id;
