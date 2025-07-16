@@ -68,8 +68,15 @@ export default function Game({ sendAdminMessage }: GameProps) {
       {/* Captions Toggle Button */}
       <button
         onClick={toggleCaptions}
-        className="absolute top-[2vh] right-[2vw] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-200 hover:scale-105"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCaptions();
+          }
+        }}
+        className="absolute top-[2vh] right-[2vw] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2"
         aria-label={captionsEnabled ? "Turn off captions" : "Turn on captions"}
+        tabIndex={0}
       >
         {captionsEnabled ? (
           <EyeOff style={{ height: '3vh', width: '3vh' }} className="text-gray-700" />

@@ -20,6 +20,19 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Tab') {
+      // Allow Tab to move to other focusable elements outside this component
+      // Only handle Tab navigation within this component if we're already focused on the button
+      if (currentFocus === 0 && !e.shiftKey) {
+        // If we're on the button and pressing Tab (not Shift+Tab), let it move to next element
+        setCurrentFocus(-1);
+        return;
+      }
+      
+      if (currentFocus === -1 && e.shiftKey) {
+        // If we're not focused on anything and pressing Shift+Tab, let it move to previous element
+        return;
+      }
+      
       e.preventDefault();
       // Move focus to the button
       setCurrentFocus(0);
@@ -107,7 +120,7 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
               aria-label="three x times open parenthesis two x minus one close parenthesis"
               aria-describedby="lesson-content"
             >
-              3x  (2x - 1)
+              3x(2x - 1)
             </div>
             <div className="w-12 border-t border-gray-200 my-2" aria-hidden="true" />
             <div 

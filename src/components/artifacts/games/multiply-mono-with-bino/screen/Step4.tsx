@@ -206,6 +206,19 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
     const totalElements = getTotalFocusableElements();
     
     if (e.key === 'Tab') {
+      // Allow Tab to move to other focusable elements outside this component
+      // Only handle Tab navigation within this component if we're already focused on the last element
+      if (currentFocus === totalElements - 1 && !e.shiftKey) {
+        // If we're on the last element and pressing Tab (not Shift+Tab), let it move to next element
+        setCurrentFocus(-1);
+        return;
+      }
+      
+      if (currentFocus === -1 && e.shiftKey) {
+        // If we're not focused on anything and pressing Shift+Tab, let it move to previous element
+        return;
+      }
+      
       e.preventDefault();
       if (currentFocus === -1) {
         // First tab press - start with first element
