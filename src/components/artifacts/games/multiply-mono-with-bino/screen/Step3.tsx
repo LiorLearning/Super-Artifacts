@@ -75,7 +75,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
   // Simplified keyboard navigation state - matching Step1
-  const [currentFocus, setCurrentFocus] = useState<number>(0); // 0-8: product grid, 9: proceed button
+  const [currentFocus, setCurrentFocus] = useState<number>(-1); // -1: no selection, 0-8: product grid, 9: proceed button
   const [isSelectingTile, setIsSelectingTile] = useState<boolean>(false);
   const [selectedGridSlot, setSelectedGridSlot] = useState<number>(0);
   const [tileBankFocus, setTileBankFocus] = useState<number>(0); // 0-5: tile bank tiles when in selection mode
@@ -167,7 +167,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
   );
 
   const handleTryAgain = () => {
-    // Clear all tiles and return focus to first grid cell
+    // Clear all tiles and return focus to no selection
     setGridTiles([
       [null, null, null],
       [null, null, null],
@@ -181,7 +181,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
       }
     }));
     setFeedback(null);
-    setCurrentFocus(0);
+    setCurrentFocus(-1);
     setIsSelectingTile(false);
   };
 
@@ -194,6 +194,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
   // Helper function to get current focus type
   const getFocusType = (focusIndex: number) => {
+    if (focusIndex === -1) return 'no-selection';
     if (focusIndex >= 0 && focusIndex <= 8) return 'product-grid';
     if (focusIndex === 9) return 'proceed-button';
     if (focusIndex === 10) return 'show-me-button';
@@ -237,10 +238,10 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
         e.preventDefault();
         if (e.shiftKey) {
           // Shift+Tab: move backwards
-          setCurrentFocus(prev => prev === 0 ? totalElements - 1 : prev - 1);
+          setCurrentFocus(prev => prev === -1 ? totalElements - 1 : prev === 0 ? totalElements - 1 : prev - 1);
         } else {
           // Tab: move forwards
-          setCurrentFocus(prev => (prev + 1) % totalElements);
+          setCurrentFocus(prev => prev === -1 ? 0 : (prev + 1) % totalElements);
         }
       } else if (e.key === 'Enter') {
         e.preventDefault();
@@ -319,7 +320,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
   // Focus management
   useEffect(() => {
-    if (keyboardContainerRef.current) {
+    if (keyboardContainerRef.current && currentFocus !== -1) {
       keyboardContainerRef.current.focus();
     }
   }, [currentFocus]);
@@ -405,6 +406,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
   };
 
   const handleProceed = () => {
+    setCurrentFocus(-1);
     goToStep('first', setGameStateRef, 4);
   };
 
@@ -486,7 +488,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
             role="heading"
             aria-level={1}
           >
-            Complete the Multiplication Grid
+            Complete the Product
           </h1>
           <div 
             className="text-lg font-normal text-center" 
@@ -494,15 +496,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
             role="note"
             aria-describedby="game-instructions"
           >
-            {isSelectingTile ? 'Select a tile to place' : 'Use Tab to navigate and Enter to select tiles'}
-          </div>
-          <div 
-            id="game-instructions"
-            className="text-sm text-gray-500 text-center mt-2"
-            role="note"
-            aria-live="polite"
-          >
-            Tab/Shift+Tab to navigate, Enter to select/place tiles, Escape to cancel selection
+            Drag the correct tiles to create a rectangle that represents the product of these factors.
           </div>
         </div>
 
@@ -867,6 +861,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
         {/* Hidden helper text for screen readers */}
         <div id="current-focus-help" className="sr-only" aria-live="polite">
+          {!isSelectingTile && getFocusType(currentFocus) === 'no-selection' && `No selection. Press Tab to start navigating.`}
           {!isSelectingTile && getFocusType(currentFocus) === 'product-grid' && `Currently focused on product grid cell ${currentFocus + 1} of 9. Press Enter to select a tile.`}
           {!isSelectingTile && getFocusType(currentFocus) === 'proceed-button' && `Currently on proceed button. Press Enter to continue.`}
           {!isSelectingTile && getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
