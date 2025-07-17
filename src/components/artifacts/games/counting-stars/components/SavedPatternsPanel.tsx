@@ -48,12 +48,13 @@ function calculateMiniArrowPath(from: StarPosition, to: StarPosition, panelIndex
   }
 }
 
-// Move SavedPattern component to top level to avoid hooks in loops
+// Create a pure component that doesn't use hooks - this is safe to use in loops
 export function SavedPattern({ 
   pattern, 
   index, 
   starPositions, 
   isAnimating,
+  animationProgress = 1,
   customStyle = {},
   customWidth = PANEL_WIDTH,
   customHeight = PANEL_HEIGHT,
@@ -64,24 +65,14 @@ export function SavedPattern({
   index: number, 
   starPositions: StarPosition[], 
   isAnimating: boolean,
+  animationProgress?: number,
   customStyle?: React.CSSProperties,
   customWidth?: number,
   customHeight?: number,
   customStrokeWidth?: number,
   customStarSize?: number
 }) {
-  // These hooks are now at the top level of the component
-  const [animationProgress, setAnimationProgress] = useState(0);
-  
-  useEffect(() => {
-    if (isAnimating) {
-      setAnimationProgress(0);
-      const timer = setTimeout(() => {
-        setAnimationProgress(1);
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [isAnimating]);
+  // No hooks in this component - all state is passed as props
 
   // Calculate bounding box and centering offsets
   const patternPositions = pattern.map(starIndex => starPositions[starIndex]);
@@ -216,6 +207,56 @@ export function SavedPattern({
   );
 }
 
+// Wrapper component that handles animation state with hooks
+function SavedPatternWithAnimation({ 
+  pattern, 
+  index, 
+  starPositions, 
+  isAnimating,
+  customStyle = {},
+  customWidth = PANEL_WIDTH,
+  customHeight = PANEL_HEIGHT,
+  customStrokeWidth = 1,
+  customStarSize = 16
+}: { 
+  pattern: number[], 
+  index: number, 
+  starPositions: StarPosition[], 
+  isAnimating: boolean,
+  customStyle?: React.CSSProperties,
+  customWidth?: number,
+  customHeight?: number,
+  customStrokeWidth?: number,
+  customStarSize?: number
+}) {
+  const [animationProgress, setAnimationProgress] = useState(0);
+  
+  useEffect(() => {
+    if (isAnimating) {
+      setAnimationProgress(0);
+      const timer = setTimeout(() => {
+        setAnimationProgress(1);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isAnimating]);
+
+  return (
+    <SavedPattern
+      pattern={pattern}
+      index={index}
+      starPositions={starPositions}
+      isAnimating={isAnimating}
+      animationProgress={animationProgress}
+      customStyle={customStyle}
+      customWidth={customWidth}
+      customHeight={customHeight}
+      customStrokeWidth={customStrokeWidth}
+      customStarSize={customStarSize}
+    />
+  );
+}
+
 // Move SavedPatternForPanel component to top level as well
 function SavedPatternForPanel({ 
   pattern, 
@@ -238,7 +279,7 @@ function SavedPatternForPanel({
         right: '20px', // Increased from 20px to 30px for better spacing
       }}
     >
-      <SavedPattern
+      <SavedPatternWithAnimation
         pattern={pattern}
         index={index}
         starPositions={starPositions}

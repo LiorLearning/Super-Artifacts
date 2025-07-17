@@ -2112,6 +2112,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
                   index={patternIndex}
                   starPositions={STAR_POSITIONS}
                   isAnimating={animatingPatterns}
+                  animationProgress={1}
                   customWidth={320}
                   customHeight={320}
                   customStrokeWidth={3}
