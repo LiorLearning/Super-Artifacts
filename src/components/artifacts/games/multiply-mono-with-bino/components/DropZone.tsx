@@ -3,7 +3,7 @@ import { TileType } from '../game-state';
 import DraggableTile from './DraggableTile';
 
 interface DropZoneProps {
-  onDrop: (tileType: TileType, tileId: string) => void;
+  onDrop: (tileType: TileType, tileId: string, ...args: any[]) => void;
   acceptedTypes?: TileType[];
   isOccupied?: boolean;
   occupiedTile?: TileType;
@@ -107,8 +107,8 @@ export default function DropZone({
 
   return (
     isOccupied && occupiedTile ? (
-      <div data-row={row} data-col={col}>
-        <DraggableTile tileType={occupiedTile} id={`placed_${occupiedTile}_pos_${position || 0}`} className="min-w-[4rem] min-h-[3rem] flex items-center justify-center px-4 py-2 font-bold text-lg text-center" />
+      <div data-row={row} data-col={col} className={className}>
+        <DraggableTile tileType={occupiedTile} id={`placed_${occupiedTile}_pos_${position || 0}`} className={`min-w-[4rem] min-h-[3rem] flex items-center justify-center px-4 py-2 font-bold text-lg text-center ${className.includes('ring-pink') ? 'ring-2 ring-pink-300' : ''}`} />
       </div>
     ) : (
       <div
