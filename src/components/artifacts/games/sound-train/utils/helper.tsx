@@ -1,0 +1,122 @@
+import { Button } from '@/components/custom_ui/button';
+import { GameScreen, GameState } from '../game-state';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useGameState } from '../state-utils';
+import { Input } from '@/components/custom_ui/input';
+import { useState } from 'react';
+
+export const DevHelper = () => {
+  const { gameStateRef, setGameStateRef } = useGameState();
+  const { screen } = gameStateRef.current;
+  const { step: step1 } = gameStateRef.current.state1;
+  const { step: step2 } = gameStateRef.current.state2;
+
+  const [directStep, setDirectStep] = useState('');
+
+  const getCurrentStep = () => {
+    switch(screen) {
+      case 'first': return step1;
+      case 'second': return step2;
+      default: return 0;
+    }
+  }
+
+  const handleDirectStepChange = () => {
+    const stepNumber = parseInt(directStep);
+    if (!isNaN(stepNumber)) {
+      goToStep(screen, setGameStateRef, stepNumber);
+    }
+  }
+
+  return (
+    <div className="flex items-center justify-between my-2 font-inter">
+      <Button className='m-2' onClick={() => prevStep(screen, setGameStateRef)}>Previous Step</Button>
+      <div className="text-lg">
+        <Select 
+          value={screen} 
+          onValueChange={(selectedScreen) => {
+            setGameStateRef(prev => ({ ...prev, screen: selectedScreen as GameScreen }));
+          }}
+        >
+          <SelectTrigger className="m-2">
+            <SelectValue placeholder="Select a screen" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="first">First Screen</SelectItem>
+            <SelectItem value="second">Second Screen</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex items-center">
+        <Input 
+          type="number" 
+          onChange={(e) => setDirectStep(e.target.value)}
+          className="w-16 mr-2 border-2 border-gray-300 rounded-md text-center"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              handleDirectStepChange();
+            }
+          }}
+          placeholder="Step"
+        />
+        <Button onClick={handleDirectStepChange}>Go to Step</Button>
+      </div>
+      <div className="text-center">Current Step: {getCurrentStep()}</div>
+      <Button className='m-2' onClick={() => nextStep(screen, setGameStateRef)}>Next Step</Button>
+
+      <style jsx global>{`
+          @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+          .font-inter {
+            font-family: "Inter", sans-serif;
+            font-weight: 400;
+            font-style: normal;
+          }
+        `}</style>
+    </div>
+  );
+};
+
+export const nextStep = (
+  screen: GameScreen, 
+  setGameStateRef: (newState: (prevState: GameState) => GameState) => void
+) => {
+  if (screen === 'first') {
+    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step: prev.state1.step + 1 } }));
+  } else if (screen === 'second') {
+    setGameStateRef(prev => ({ ...prev, state2: { ...prev.state2, step: prev.state2.step + 1 } }));
+  }
+}
+
+export const goToStep = (
+  screen: GameScreen, 
+  setGameStateRef: (newState: (prevState: GameState) => GameState) => void,
+  step: number
+) => {
+  if (screen === 'first') {
+    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step } }));
+  } else if (screen === 'second') {
+    setGameStateRef(prev => ({ ...prev, state2: { ...prev.state2, step } }));
+  }
+}
+
+export const goToScreen = (
+  screen: GameScreen, 
+  setGameStateRef: (newState: (prevState: GameState) => GameState) => void
+) => {
+  setGameStateRef(prev => ({ ...prev, screen }));
+}
+
+export const prevStep = (
+  screen: GameScreen, 
+  setGameStateRef: (newState: (prevState: GameState) => GameState) => void
+) => {
+  if (screen === 'first') {
+    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step: Math.max(prev.state1.step - 1, 0) } }));
+  } else if (screen === 'second') {
+    setGameStateRef(prev => ({ ...prev, state2: { ...prev.state2, step: Math.max(prev.state2.step - 1, 0) } }));
+  }
+}
+
+export function formatMessage(template: string, values: object) {
+  return new Function(...Object.keys(values), `return \`${template}\`;`)(...Object.values(values));
+}
