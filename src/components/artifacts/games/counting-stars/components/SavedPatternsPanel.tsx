@@ -48,6 +48,7 @@ function calculateMiniArrowPath(from: StarPosition, to: StarPosition, panelIndex
   }
 }
 
+// Move SavedPattern component to top level to avoid hooks in loops
 export function SavedPattern({ 
   pattern, 
   index, 
@@ -69,6 +70,7 @@ export function SavedPattern({
   customStrokeWidth?: number,
   customStarSize?: number
 }) {
+  // These hooks are now at the top level of the component
   const [animationProgress, setAnimationProgress] = useState(0);
   
   useEffect(() => {
@@ -214,6 +216,7 @@ export function SavedPattern({
   );
 }
 
+// Move SavedPatternForPanel component to top level as well
 function SavedPatternForPanel({ 
   pattern, 
   index, 
