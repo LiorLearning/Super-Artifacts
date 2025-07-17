@@ -22,7 +22,9 @@ import DivisionGame from './games/division/game';
 import TemplateCodeGame from './games/template-game/game';  
 import SoundTrainGame from './games/sound-train/game';
 import MultiplyMonoWithBino from './games/multiply-mono-with-bino/game';  
+import CountingStarsGame from './games/counting-stars/game';
 
+import { narrations as countingStarsNarrations } from './games/counting-stars/narrations'
 import { narrations as multiplyMonoWithBinoNarrations } from './games/multiply-mono-with-bino/narrations';
 import { narrations as divisionNarrations } from './games/division/narrations';
 import { narrations as multiplying2DigitsNumbersNarrations } from './games/multiplying-2-digits-numbers/narrations';
@@ -32,6 +34,7 @@ import { narrations as commonDecimalsFractionsNarrations } from './games/common-
 import { narrations as templateCodeGameNarrations } from './games/template-game/narrations';
 import { narrations as soundTrainGameNarrations } from './games/sound-train/narrations';
 
+import { initialGameState as countingStarsInitialState } from './games/counting-stars/game-state';
 import { initialGameState as divisionInitialState } from './games/division/game-state';
 import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
 import { initialGameState as multiplying2DigitsNumbersInitialState } from './games/multiplying-2-digits-numbers/game-state';
@@ -81,6 +84,7 @@ import { GameStateProvider as Multiplying2DigitsNumbersV2GameStateProvider, useG
 import { GameStateProvider as TemplateCodeGameStateProvider, useGameState as TemplateCodeGameState } from './games/template-game/state-utils';
 import { GameStateProvider as SoundTrainGameStateProvider, useGameState as SoundTrainGameState } from './games/sound-train/state-utils';
 import { GameStateProvider as MultiplyMonoWithBinoGameStateProvider, useGameState as MultiplyMonoWithBinoGameState } from './games/multiply-mono-with-bino/state-utils';
+import { GameStateProvider as CountingStarsGameStateProvider, useGameState as CountingStarsGameState } from './games/counting-stars/state-utils';
 
 interface GameInfo {
   game: React.ComponentType<{ sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string> }>;
@@ -248,5 +252,12 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: MultiplyMonoWithBinoGameStateProvider,
     initialGameState: multiplyMonoWithBinoInitialState,
     narrations: multiplyMonoWithBinoNarrations
+  },
+  'counting-stars': {
+    game: CountingStarsGame,
+    useState: CountingStarsGameState,
+    provider: CountingStarsGameStateProvider,
+    initialGameState: countingStarsInitialState,
+    narrations: countingStarsNarrations
   }
 };
