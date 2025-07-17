@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useRef } from 'react';
+import IntroScreen from './screen/intro';
 import FirstScreen from './screen/first';
 import SecondScreen from './screen/second';
-import ThirdScreen from './screen/third';
 import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
 
@@ -29,9 +29,9 @@ export default function Game({sendAdminMessage}: GameProps) {
     <div className="mx-auto game">
       <DevHelper />
       {/* Game screens */}
-      {screen === 'first' && <FirstScreen sendAdminMessage={sendAdminMessage} />}
-      {screen === 'second' && <SecondScreen sendAdminMessage={sendAdminMessage} />}
-      {screen === 'third' && <ThirdScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'first' && <IntroScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'second' && <FirstScreen sendAdminMessage={sendAdminMessage} />}
+      {screen === 'third' && <SecondScreen sendAdminMessage={sendAdminMessage} />}
 
       
       {/* Apply Work Sans font family to the entire game */}
