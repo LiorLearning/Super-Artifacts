@@ -15,3 +15,4 @@ Open [http://localhost:3000/dev](http://localhost:3000/dev) with your browser to
 ## Games
 
 1. The games are present in the `./src/components/artifacts/games` directory.
+ 
