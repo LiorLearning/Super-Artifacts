@@ -20,7 +20,7 @@ const START_BUTTON_MAX_WIDTH = 200;      // Maximum width in pixels
 const START_BUTTON_MAX_HEIGHT = 80;      // Maximum height in pixels
 
 // Background Zoom Controls
-const BACKGROUND_ZOOM_DURATION = 50;     // Duration in seconds for zoom in/out cycle
+const BACKGROUND_ZOOM_DURATION = 30;     // Duration in seconds for zoom in/out cycle
 const BACKGROUND_ZOOM_SCALE = 1.2;       // Maximum zoom scale (1.0 = no zoom, 1.2 = 20% zoom)
 
 // Moving stars configuration

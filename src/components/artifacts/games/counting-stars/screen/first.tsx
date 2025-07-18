@@ -1591,7 +1591,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setShowValidation(true);
     
     if (selectedAnswer === 8) {
-      // Correct answer - show green validation, then start counting animation
+      // Correct answer - play correct sound and show green validation, then start counting animation
+      sounds.correct(); // Play correct answer sound
       setTimeout(() => {
         setShowValidation(false);
         
@@ -1631,7 +1632,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     sounds.click(); // Play click sound
     
     if (choice === 'yes') {
-      // YES: Show black film, correct image, and confetti immediately, then play narration
+      // YES: Play correct sound, show black film, correct image, and confetti immediately, play narration during confetti
+      sounds.correct(); // Play correct answer sound
       setYesButtonPressed(true);
       setTimeout(() => setYesButtonPressed(false), 200); // Reset button press effect
       
@@ -1639,30 +1641,32 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       setShowThumbsUp(true);
       setShowConfetti(true); // Show confetti immediately with the correct image
       
-      // Play correct feedback narration (confetti already showing)
-      sendAdminMessage(narration.FinalCorrectFeedback.role, narration.FinalCorrectFeedback.content);
+      // Play correct feedback narration during confetti, then go to intro when narration ends
+      sendAdminMessage(narration.FinalCorrectFeedback.role, narration.FinalCorrectFeedback.content, () => {
+        // After narration completes, go to intro screen
+        setGameState({ screen: 'first' });
+      });
     } else {
-      // NO: Play narration then show confetti (no thumbs up or black film)
+      // NO: Play narration without confetti
       setNoButtonPressed(true);
       setTimeout(() => setNoButtonPressed(false), 200); // Reset button press effect
       
-      // Play incorrect feedback narration
+      // Play incorrect feedback narration, then go to intro when narration ends
       sendAdminMessage(narration.FinalIncorrectFeedback.role, narration.FinalIncorrectFeedback.content, () => {
-        // After narration completes, show confetti
-        setShowConfetti(true);
+        // After narration completes, go to intro screen
+        setGameState({ screen: 'first' });
       });
     }
   };
 
   // Handle confetti completion (module completion)
   const handleConfettiComplete = () => {
-    // Reset all animation states
+    // Reset all animation states (transition handled by narration callback)
     setShowThumbsUp(false);
     setShowConfetti(false);
     setShowBlackFilm(false);
     
-    // Module completed - could transition to next module or show completion screen
-    console.log('Module completed!');
+    console.log('Confetti animation completed');
   };
 
   // Handle thumbs up completion
@@ -2193,20 +2197,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           </Button>
           */}
           
-          <Button
-            onClick={handleTestFinalScreen}
-            className="text-sm px-4 py-2"
-            style={{
-              zIndex: 20,
-              position: 'absolute',
-              right: '4vw',
-              bottom: '12vh',
-              background: 'rgba(255, 0, 0, 0.8)',
-              border: '1px solid red',
-            }}
-          >
-            TEST FINAL SCREEN
-          </Button>
+
         </>
       )}
       
@@ -2257,28 +2248,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
             }}
           />
           
-          {/* TEMPORARY: Reset button in bottom right */}
-          <button
-            onClick={handleResetTest}
-            style={{
-              position: 'absolute',
-              bottom: '4vh',
-              right: '4vw',
-              zIndex: 30,
-              padding: '8px 24px',
-              fontSize: '16px',
-              fontWeight: 'bold',
-              fontFamily: 'var(--font-work-sans), sans-serif',
-              background: 'rgba(255, 0, 0, 0.8)',
-              color: '#ffffff',
-              border: '2px solid red',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
-            }}
-          >
-            RESET TEST
-          </button>
+
           
           <div
             style={{

@@ -28,14 +28,49 @@ export const narrations: { [key: string]: Message } = {
     content: "Watch closely — here comes the counting path!",
     send: true
   },
+  DemoStarClickOne: {
+    role: "agent",
+    content: "One!",
+    send: true
+  },
+  DemoStarClickTwo: {
+    role: "agent",
+    content: "Two!",
+    send: true
+  },
+  DemoStarClickThree: {
+    role: "agent",
+    content: "Three!",
+    send: true
+  },
+  DemoStarClickFour: {
+    role: "agent",
+    content: "Four!",
+    send: true
+  },
+  DemoStarClickFive: {
+    role: "agent",
+    content: "Five!",
+    send: true
+  },
+  DemoStarClickSix: {
+    role: "agent",
+    content: "Six!",
+    send: true
+  },
+  DemoStarClickSeven: {
+    role: "agent",
+    content: "Seven!",
+    send: true
+  },
+  DemoStarClickEight: {
+    role: "agent",
+    content: "Eight!",
+    send: true
+  },
   DemoCountingAnimation: {
     role: "agent",
     content: "One… two… three… four… five… six… seven… eight.",
-    send: true
-  },
-  DemoPatternCompletion: {
-    role: "agent",
-    content: "Nice! We counted 8 stars!",
     send: true
   },
   DemoQuestionPhase: {
@@ -45,24 +80,74 @@ export const narrations: { [key: string]: Message } = {
   },
   DemoCorrectAnswer: {
     role: "agent",
-    content: "Correct! Let's count again to be sure.",
+    content: "That's right, the answer is 8",
     send: true
   },
-  DemoRecounting: {
+  DemoOkButtonPrompt: {
     role: "agent",
-    content: "One… two… three… four… five… six… seven… eight. 8 stars!",
+    content: "We'll click OK to submit",
+    send: true
+  },
+  DemoRecountingStart: {
+    role: "agent",
+    content: "And now let's recount",
+    send: true
+  },
+  DemoRecountOne: {
+    role: "agent",
+    content: "One",
+    send: true
+  },
+  DemoRecountTwo: {
+    role: "agent",
+    content: "Two",
+    send: true
+  },
+  DemoRecountThree: {
+    role: "agent",
+    content: "Three",
+    send: true
+  },
+  DemoRecountFour: {
+    role: "agent",
+    content: "Four",
+    send: true
+  },
+  DemoRecountFive: {
+    role: "agent",
+    content: "Five",
+    send: true
+  },
+  DemoRecountSix: {
+    role: "agent",
+    content: "Six",
+    send: true
+  },
+  DemoRecountSeven: {
+    role: "agent",
+    content: "Seven",
+    send: true
+  },
+  DemoRecountEight: {
+    role: "agent",
+    content: "Eight",
     send: true
   },
   DemoEnd: {
     role: "agent",
-    content: "Great job! Now it's your turn to give it a try.",
+    content: "Now it's your turn to try it!",
     send: true
   },
 
   // Normal Gameplay
   NewPatternStart: {
     role: "agent",
-    content: "Here's a new way to count the stars! Start at the glowing one.",
+    content: "Let's count the stars in a different way, start by clicking on the glowing one",
+    send: true
+  },
+  ThirdPatternStart: {
+    role: "agent",
+    content: "Let's try another way, click on the glowing star",
     send: true
   },
   StarClickOne: {
@@ -139,7 +224,7 @@ export const narrations: { [key: string]: Message } = {
   // Final Screen
   FinalIntro: {
     role: "agent",
-    content: "We counted the same stars in three different ways…",
+    content: "We counted the same stars in three different ways",
     send: true
   },
   FinalPrompt: {
@@ -149,7 +234,12 @@ export const narrations: { [key: string]: Message } = {
   },
   FinalCorrectFeedback: {
     role: "agent",
-    content: "You're right! We always get eight stars — no matter the order!",
+    content: "You're Right! We can count the stars in any order. We'll always get eight stars!",
+    send: true
+  },
+  FinalIncorrectFeedback: {
+    role: "agent",
+    content: "We can count the stars in any order. We'll always get eight stars!",
     send: true
   }
 };

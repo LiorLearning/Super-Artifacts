@@ -3,20 +3,24 @@ export const soundFiles = {
   bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/bgm.mp3',
   // Button click from sound-train
   click: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/click.mp3',
-  // Local counting stars sounds
+  // Local counting stars sounds - now in public directory
   path: '/counting-stars-assets/sound/path.mp3',
   complete: '/counting-stars-assets/sound/complete.mp3',
+  correct: '/counting-stars-assets/sound/correct.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {
   // between 0 and 1
-  bgm: 0.2,
-  click: 0.6,
-  path: 0.7,
-  complete: 0.8,
+  bgm: 0.1,
+  click: 0.3,
+  path: 1,
+  complete: 1,
+  correct: 1,
 };
 
 let bgmAudio: HTMLAudioElement;
+let isMuted = false;
+let wasPlayingBeforeMute = false;
 
 if (typeof window !== 'undefined') {
   bgmAudio = new Audio(soundFiles.bgm);
@@ -26,7 +30,7 @@ if (typeof window !== 'undefined') {
 
 export const sounds = {
   bgm: () => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !isMuted) {
       const playPromise = bgmAudio.play();
       if (playPromise !== undefined) {
         playPromise.catch(e => console.log('Audio play failed:', e));
@@ -39,6 +43,37 @@ export const sounds = {
       bgmAudio.currentTime = 0;
     }
   },
+  muteBgm: () => {
+    if (typeof window !== 'undefined') {
+      if (!isMuted) {
+        wasPlayingBeforeMute = !bgmAudio.paused;
+        bgmAudio.pause();
+        isMuted = true;
+      }
+    }
+  },
+  unmuteBgm: () => {
+    if (typeof window !== 'undefined') {
+      if (isMuted) {
+        isMuted = false;
+        if (wasPlayingBeforeMute) {
+          const playPromise = bgmAudio.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(e => console.log('Audio play failed:', e));
+          }
+        }
+      }
+    }
+  },
+  toggleMute: () => {
+    if (isMuted) {
+      sounds.unmuteBgm();
+    } else {
+      sounds.muteBgm();
+    }
+    return !isMuted; // Return new mute state
+  },
+  isMuted: () => isMuted,
   click: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.click);
@@ -57,6 +92,13 @@ export const sounds = {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.complete);
       audio.volume = soundVolumes.complete;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  correct: () => {
+    if (typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.correct);
+      audio.volume = soundVolumes.correct;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },

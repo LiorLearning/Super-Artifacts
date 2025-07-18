@@ -14,6 +14,7 @@ interface QuestionPanelProps {
   disabled?: boolean;
   attemptedWrongAnswers?: number[]; // New prop to track wrong answers
   showValidation?: boolean; // New prop to show validation colors
+  isDemoMode?: boolean; // New prop to disable interactions during demo
 }
 
 const numbers = Array.from({ length: 10 }, (_, i) => i);
@@ -59,7 +60,8 @@ export default function QuestionPanel({
   onOk, 
   disabled,
   attemptedWrongAnswers = [],
-  showValidation = false
+  showValidation = false,
+  isDemoMode = false
 }: QuestionPanelProps) {
   
   // Add state to track which button is being pushed
@@ -316,7 +318,7 @@ export default function QuestionPanel({
               }}
             >
               {firstRow.map((n) => {
-                const isDisabled = attemptedWrongAnswers.includes(n);
+                const isDisabled = attemptedWrongAnswers.includes(n) || isDemoMode;
                 return (
                   <button
                     key={n}
@@ -350,7 +352,7 @@ export default function QuestionPanel({
               }}
             >
               {secondRow.map((n) => {
-                const isDisabled = attemptedWrongAnswers.includes(n);
+                const isDisabled = attemptedWrongAnswers.includes(n) || isDemoMode;
                 return (
                   <button
                     key={n}
@@ -379,20 +381,20 @@ export default function QuestionPanel({
           
           {/* OK button positioned to the right and vertically centered */}
           <button
-            onClick={handleOkClick}
+            onClick={isDemoMode ? () => {} : handleOkClick} // Ignore clicks during demo mode
             onMouseDown={() => !(disabled || selected === null || okButtonClicked) && setPushedOkButton(true)}
             onMouseUp={() => setPushedOkButton(false)}
             onMouseLeave={() => setPushedOkButton(false)}
             onTouchStart={() => !(disabled || selected === null || okButtonClicked) && setPushedOkButton(true)}
             onTouchEnd={() => setPushedOkButton(false)}
-            disabled={disabled || selected === null || okButtonClicked}
+            disabled={disabled || selected === null || okButtonClicked} // Don't disable during demo mode
             style={{
               width: OK_BUTTON_WIDTH * OK_BUTTON_SCALE,
               height: OK_BUTTON_HEIGHT * OK_BUTTON_SCALE,
               border: 'none',
               background: 'none',
               padding: 0,
-              cursor: disabled || selected === null || okButtonClicked ? 'not-allowed' : 'pointer',
+              cursor: disabled || selected === null || okButtonClicked ? 'not-allowed' : isDemoMode ? 'default' : 'pointer', // Show default cursor during demo
               outline: 'none',
               transition: pushedOkButton ? 'all 0.1s ease-out' : 'all 0.18s cubic-bezier(0.77,0,0.175,1)',
               userSelect: 'none',
@@ -402,10 +404,10 @@ export default function QuestionPanel({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              opacity: disabled || selected === null || okButtonClicked ? 0.5 : 1,
-              // Handle filter states - don't override glow animation when button should glow
-              filter: disabled || selected === null || okButtonClicked ? 'grayscale(1)' : undefined,
-              // Add floating animation and glow when option is selected (but not when pushed or clicked)
+              opacity: disabled || selected === null || okButtonClicked ? 0.5 : 1, // Full opacity during demo if answer selected
+              // Handle filter states - allow normal coloring during demo
+              filter: disabled || selected === null || okButtonClicked ? 'grayscale(1)' : undefined, // Don't grayscale during demo
+              // Add floating animation and glow when option is selected (including during demo)
               animation: selected !== null && !(disabled || selected === null || okButtonClicked) && !pushedOkButton
                 ? 'okButtonFloat 2s ease-in-out infinite, okButtonGlow 2s ease-in-out infinite' 
                 : 'none',
