@@ -113,11 +113,9 @@ export function SavedPattern({
     border: '2px solid rgba(255, 255, 255, 0.2)',
     backdropFilter: 'blur(15px)',
     boxShadow: '0 12px 40px rgba(91, 33, 182, 0.4), 0 0 20px rgba(139, 69, 194, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
-    transform: isAnimating 
-      ? `translateX(${(1 - animationProgress) * 300}px) scale(${0.5 + animationProgress * 0.5})` 
-      : 'translateX(0) scale(1)',
-    opacity: isAnimating ? animationProgress : 1,
-    transition: 'all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+    transform: 'translateX(0) scale(1)',
+    opacity: 1,
+    transition: 'all 0.3s ease',
     zIndex: 50,
     overflow: 'hidden',
     position: 'relative',
@@ -167,9 +165,6 @@ export function SavedPattern({
             filter={`url(#cosmic-glow-${index})`}
             style={{
               transition: 'all 0.3s ease-in-out',
-              strokeDasharray: isAnimating ? '100' : 'none',
-              strokeDashoffset: isAnimating ? `${100 * (1 - animationProgress)}` : '0',
-              animationDelay: `${arrowIndex * 0.1}s`,
             }}
           />
         ))}
@@ -195,10 +190,8 @@ export function SavedPattern({
               transform: 'translate(-50%, -50%)',
               boxShadow: '0 0 4px rgba(255, 215, 0, 0.5), 0 0 8px rgba(255, 215, 0, 0.2)', // Further reduced glow for cleaner look
               zIndex: 2,
-              opacity: isAnimating ? animationProgress : 1,
+              opacity: 1,
               transition: 'all 0.3s ease-in-out',
-              animation: isAnimating ? 'miniStarGlow 0.6s ease-in-out infinite alternate' : 'none',
-              animationDelay: `${patternIndex * 0.1}s`,
             }}
           />
         );
@@ -207,55 +200,7 @@ export function SavedPattern({
   );
 }
 
-// Wrapper component that handles animation state with hooks
-function SavedPatternWithAnimation({ 
-  pattern, 
-  index, 
-  starPositions, 
-  isAnimating,
-  customStyle = {},
-  customWidth = PANEL_WIDTH,
-  customHeight = PANEL_HEIGHT,
-  customStrokeWidth = 1,
-  customStarSize = 16
-}: { 
-  pattern: number[], 
-  index: number, 
-  starPositions: StarPosition[], 
-  isAnimating: boolean,
-  customStyle?: React.CSSProperties,
-  customWidth?: number,
-  customHeight?: number,
-  customStrokeWidth?: number,
-  customStarSize?: number
-}) {
-  const [animationProgress, setAnimationProgress] = useState(0);
-  
-  useEffect(() => {
-    if (isAnimating) {
-      setAnimationProgress(0);
-      const timer = setTimeout(() => {
-        setAnimationProgress(1);
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [isAnimating]);
 
-  return (
-    <SavedPattern
-      pattern={pattern}
-      index={index}
-      starPositions={starPositions}
-      isAnimating={isAnimating}
-      animationProgress={animationProgress}
-      customStyle={customStyle}
-      customWidth={customWidth}
-      customHeight={customHeight}
-      customStrokeWidth={customStrokeWidth}
-      customStarSize={customStarSize}
-    />
-  );
-}
 
 // Move SavedPatternForPanel component to top level as well
 function SavedPatternForPanel({ 
@@ -279,11 +224,12 @@ function SavedPatternForPanel({
         right: '20px', // Increased from 20px to 30px for better spacing
       }}
     >
-      <SavedPatternWithAnimation
+      <SavedPattern
         pattern={pattern}
         index={index}
         starPositions={starPositions}
         isAnimating={isAnimating}
+        animationProgress={1}
       />
     </div>
   );
@@ -294,21 +240,6 @@ export default function SavedPatternsPanel({
   starPositions, 
   containerRect 
 }: SavedPatternsPanelProps) {
-  const [animatingPattern, setAnimatingPattern] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (savedPatterns.length > 0) {
-      const latestIndex = savedPatterns.length - 1;
-      setAnimatingPattern(latestIndex);
-      
-      // Reset animation after it completes
-      const timer = setTimeout(() => {
-        setAnimatingPattern(null);
-      }, 1000);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [savedPatterns.length]);
 
   // Add CSS animation for mini star glow
   useEffect(() => {
@@ -342,7 +273,7 @@ export default function SavedPatternsPanel({
         width: `${PANEL_WIDTH + 20}px`, // Increased padding from 40px to 60px for larger panels
         height: '300vh',
         pointerEvents: 'none',
-        zIndex: 40,
+        zIndex: 19,
       }}
     >
       {/* Saved patterns */}
@@ -352,7 +283,7 @@ export default function SavedPatternsPanel({
           pattern={pattern}
           index={index}
           starPositions={starPositions}
-          isAnimating={animatingPattern === index}
+          isAnimating={false}
         />
       ))}
     </div>

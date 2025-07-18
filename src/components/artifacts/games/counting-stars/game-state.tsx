@@ -9,13 +9,13 @@ interface Description {
 export const descriptions: Description[] = [
   {
     title: 'first',
-    oneliner: 'Changelog',
-    description: 'Track all changes and feature additions'
+    oneliner: 'Introduction',
+    description: 'Game introduction screen'
   },
   {
     title: 'second',
-    oneliner: 'First screen',
-    description: 'First screen description'
+    oneliner: 'Main Game',
+    description: 'Connect the stars in order'
   },
   {
     title: 'third',

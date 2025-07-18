@@ -1,9 +1,12 @@
-import { useGameState } from '../state-utils';
+import { useGameState, useNarrations } from '../state-utils';
 import { BaseProps } from '../utils/types';
 import { Button } from '@/components/ui/button';
 import React, { useEffect, useRef, useState } from 'react';
 import QuestionPanel from '../components/QuestionPanel';
 import SavedPatternsPanel, { SavedPattern } from '../components/SavedPatternsPanel';
+import { sounds } from '../utils/sound';
+import PatternCompletionAnimation from '../components/PatternCompletionAnimation';
+import ConfettiAnimation from '../components/ConfettiAnimation';
 
 // Asset imports
 import starImage from '../counting-stars-assets/image/star.png';
@@ -11,6 +14,7 @@ import pointerImage from '../counting-stars-assets/image/pointer.png';
 import surfaceImage from '../counting-stars-assets/image/surface.png';
 import shelbyImage from '../counting-stars-assets/image/shelby.png';
 import backgroundImage from '../counting-stars-assets/image/background.png';
+import correctImage from '../counting-stars-assets/image/correct.png';
 
 // ShiningStarsOverlay: overlays a few softly glowing, animated circles
 const shiningStars = [
@@ -208,11 +212,11 @@ const GLOW_STAR_POSITIONS = [
   { top: '30%', left: '90%' },
   { top: '90%', left: '40%' },
 ];
-const GLOW_STAR_SIZE = '3vw';
-const GLOW_STAR_MIN = 24;
-const GLOW_STAR_MAX = 48;
-const GLOW_STAR_BLUR = 18;
-const GLOW_STAR_OPACITY = 0.18;
+const GLOW_STAR_SIZE = '1.5vw';       // Reduced from 3vw to 1.5vw (50% smaller)
+const GLOW_STAR_MIN = 12;             // Reduced from 24 to 12 (50% smaller)
+const GLOW_STAR_MAX = 24;             // Reduced from 48 to 24 (50% smaller)
+const GLOW_STAR_BLUR = 8;             // Reduced from 18 to 8 (more subtle)
+const GLOW_STAR_OPACITY = 0.08;       // Reduced from 0.18 to 0.08 (more subtle)
 
 // MoonCounter: displays current star count in a moon/asteroid shape
 function MoonCounter({ count }: { count: number }) {
@@ -505,9 +509,9 @@ const SURFACE_SCALE = 1;       // 1 = original size, 2 = double, etc.
 const SURFACE_HEIGHT = '100%'; // Height of the surface image
 // =========================================
 // === Shelby image position and scale variables ===
-const SHELBY_SCALE = 0.8;
-const SHELBY_LEFT_DIST = '6vw';
-const SHELBY_BOTTOM_DIST = '8vh';
+const SHELBY_SCALE = 0.3;
+const SHELBY_LEFT_DIST = '9vw';
+const SHELBY_BOTTOM_DIST = '10vh';
 
 // === Moon/Asteroid Counter positioning ===
 const MOON_SIZE = '12vw';
@@ -527,6 +531,10 @@ interface ArrowSegment {
   isCompleted: boolean;
   path: string;
 }
+
+// Background Zoom Controls (similar to intro screen)
+const BACKGROUND_ZOOM_DURATION = 30;     // Duration in seconds for zoom in/out cycle
+const BACKGROUND_ZOOM_SCALE = 1.2;       // Maximum zoom scale (1.0 = no zoom, 1.2 = 20% zoom)
 
 interface StarPosition {
   top: string;
@@ -635,182 +643,49 @@ function ArrowSegment({ segment, isAnimating, container, countingAnimationActive
   );
 }
 
-// Pattern completion animation component
-function PatternCompletionAnimation({ 
-  arrows, 
-  container, 
-  isVisible 
-}: { 
-  arrows: ArrowSegment[]; 
-  container: DOMRect | null; 
-  isVisible: boolean; 
-}) {
-  if (!isVisible || !container) return null;
-
-  return (
-    <svg
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: 12,
-      }}
-      width={container.width}
-      height={container.height}
-    >
-      <defs>
-        <filter id="tracing-glow">
-          <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-          <feMerge> 
-            <feMergeNode in="coloredBlur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-        <filter id="pattern-highlight">
-          <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
-          <feMerge> 
-            <feMergeNode in="coloredBlur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-      </defs>
-      
-      {/* Tracing animation */}
-      <path
-        d={arrows.map(arrow => arrow.path).join(' ')}
-        stroke="#FFD700"
-        strokeWidth={6}
-        strokeLinecap="round"
-        fill="none"
-        filter="url(#tracing-glow)"
-        className="pattern-trace"
-        style={{
-          opacity: 0.9,
-        }}
-      />
-      
-      {/* Pattern highlight overlay */}
-      <path
-        d={arrows.map(arrow => arrow.path).join(' ')}
-        stroke="#FFD700"
-        strokeWidth={8}
-        strokeLinecap="round"
-        fill="none"
-        filter="url(#pattern-highlight)"
-        className="pattern-highlight"
-        style={{
-          opacity: 0.4,
-        }}
-      />
-      
-      <style>{`
-        .pattern-trace {
-          stroke-dasharray: 1000;
-          stroke-dashoffset: 1000;
-          animation: tracePattern 3s ease-in-out infinite;
-        }
-        
-        .pattern-highlight {
-          stroke-dasharray: 1000;
-          stroke-dashoffset: 1000;
-          animation: highlightPattern 3s ease-in-out infinite;
-          animation-delay: 0.5s;
-        }
-        
-        @keyframes tracePattern {
-          0% {
-            stroke-dashoffset: 1000;
-            opacity: 0.9;
-          }
-          50% {
-            stroke-dashoffset: 0;
-            opacity: 1;
-          }
-          100% {
-            stroke-dashoffset: 0;
-            opacity: 0.9;
-          }
-        }
-        
-        @keyframes highlightPattern {
-          0% {
-            stroke-dashoffset: 1000;
-            opacity: 0.4;
-          }
-          50% {
-            stroke-dashoffset: 0;
-            opacity: 0.6;
-          }
-          100% {
-            stroke-dashoffset: 0;
-            opacity: 0.4;
-          }
-        }
-        
-        @keyframes starPulse {
-          0%, 100% {
-            transform: translate(-50%, -50%) rotate(var(--rotation, 0deg)) scale(1);
-          }
-          50% {
-            transform: translate(-50%, -50%) rotate(var(--rotation, 0deg)) scale(1.1);
-          }
-        }
-        
-        @keyframes starGlow {
-          0%, 100% {
-            filter: drop-shadow(0 0 20px rgba(255,215,0,0.8)) drop-shadow(0 4px 0px rgba(0,0,0,0.8));
-          }
-          50% {
-            filter: drop-shadow(0 0 30px rgba(255,215,0,1)) drop-shadow(0 4px 0px rgba(0,0,0,0.8));
-          }
-        }
-        
-        @keyframes glowPulse {
-          0%, 100% {
-            opacity: 0.9;
-            transform: translate(-50%, -50%) rotate(var(--rotation, 0deg)) scale(1);
-          }
-          50% {
-            opacity: 1;
-            transform: translate(-50%, -50%) rotate(var(--rotation, 0deg)) scale(1.1);
-          }
-        }
-        
-
-        
-        @keyframes starGlitter {
-          0%, 100% {
-            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.8)) drop-shadow(0 0 8px rgba(255,255,180,0.6));
-          }
-          25% {
-            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.8)) drop-shadow(0 0 12px rgba(255,255,180,0.8)) drop-shadow(0 0 20px rgba(255,255,180,0.4));
-          }
-          50% {
-            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.8)) drop-shadow(0 0 16px rgba(255,255,180,1)) drop-shadow(0 0 25px rgba(255,255,180,0.6));
-          }
-          75% {
-            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.8)) drop-shadow(0 0 10px rgba(255,255,180,0.7)) drop-shadow(0 0 15px rgba(255,255,180,0.3));
-          }
-        }
-        
-        @keyframes pointerBounce {
-          0% {
-            transform: rotate(-15deg) translateY(0px) scale(1);
-          }
-          100% {
-            transform: rotate(-15deg) translateY(-8px) scale(1.05);
-          }
-        }
-      `}</style>
-    </svg>
-  );
-}
-
 export default function FirstScreen({ sendAdminMessage }: BaseProps) {
+  // Helper function to debug and fallback sendAdminMessage
+  const debugSendAdminMessage = (role: string, content: string, onComplete?: () => void) => {
+    console.log('COUNTING STARS: Calling sendAdminMessage with:', { role, content });
+    
+    if (!sendAdminMessage) {
+      console.error('COUNTING STARS: sendAdminMessage is not provided!');
+      // Fallback: just call onComplete after a delay
+      setTimeout(() => {
+        console.log('COUNTING STARS: Using fallback for sendAdminMessage - calling onComplete');
+        onComplete?.();
+      }, 100);
+      return;
+    }
+    
+    try {
+      const result = sendAdminMessage(role, content, () => {
+        console.log('COUNTING STARS: sendAdminMessage onComplete called for:', content.substring(0, 50) + '...');
+        onComplete?.();
+      });
+      
+      if (result && result.catch) {
+        result.catch((error: any) => {
+          console.error('COUNTING STARS: sendAdminMessage failed:', error);
+          // Fallback: call onComplete anyway
+          setTimeout(() => {
+            console.log('COUNTING STARS: Calling onComplete after sendAdminMessage error');
+            onComplete?.();
+          }, 100);
+        });
+      }
+    } catch (error) {
+      console.error('COUNTING STARS: Error calling sendAdminMessage:', error);
+      // Fallback: call onComplete anyway
+      setTimeout(() => {
+        console.log('COUNTING STARS: Calling onComplete after sendAdminMessage exception');
+        onComplete?.();
+      }, 100);
+    }
+  };
+
   const { setGameState } = useGameState();
+  const narration = useNarrations();
   const [selectedStars, setSelectedStars] = useState<number[]>([]); // order of selection
   const [arrows, setArrows] = useState<ArrowSegment[]>([]);
   const [animatingArrow, setAnimatingArrow] = useState<string | null>(null);
@@ -839,6 +714,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const [suggestedStartStar, setSuggestedStartStar] = useState<number | null>(null);
   const [startPointerVisible, setStartPointerVisible] = useState(false);
   const [startPointerPosition, setStartPointerPosition] = useState({ x: 0, y: 0 });
+  const [thirdPatternStartStar, setThirdPatternStartStar] = useState<number | null>(null); // Store third pattern start star
 
   // Demo mode state variables
   const [isDemoMode, setIsDemoMode] = useState(true);
@@ -846,17 +722,29 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const [demoPointerVisible, setDemoPointerVisible] = useState(false);
   const [demoPointerPosition, setDemoPointerPosition] = useState({ x: 0, y: 0 });
   const [demoSequence, setDemoSequence] = useState<number[]>([]);
+  const [demoPointerClicking, setDemoPointerClicking] = useState(false);
+  
+  // Final celebration state variables
+  const [showThumbsUp, setShowThumbsUp] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [showBlackFilm, setShowBlackFilm] = useState(false);
+  const [correctImagePhase, setCorrectImagePhase] = useState<'hidden' | 'appearing' | 'visible' | 'disappearing'>('hidden');
+  const [yesButtonPressed, setYesButtonPressed] = useState(false);
+  const [noButtonPressed, setNoButtonPressed] = useState(false);
+  
+  // Mute button state
+  const [isBgmMuted, setIsBgmMuted] = useState(false);
   
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerRect, setContainerRect] = useState<DOMRect | null>(null);
   
-  console.log('DEMO: Component state', { 
-    isDemoMode, 
-    containerRect: !!containerRect, 
-    selectedStarsLength: selectedStars.length,
-    demoPointerVisible,
-    demoSequence: demoSequence.length 
-  });
+  // console.log('DEMO: Component state', { 
+  //   isDemoMode, 
+  //   containerRect: !!containerRect, 
+  //   selectedStarsLength: selectedStars.length,
+  //   demoPointerVisible,
+  //   demoSequence: demoSequence.length 
+  // });
 
   useEffect(() => {
     if (containerRef.current) {
@@ -907,24 +795,34 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       return;
     }
     
-    // Generate demo sequence
-    const sequence = generateDemoSequence();
-    console.log('DEMO: Generated sequence:', sequence);
-    
-    // Reset all demo state
-    setDemoSequence(sequence);
-    setDemoStep(0);
-    setDemoPointerVisible(true);
-    setSelectedStars([]);
-    setArrows([]);
-    setFirstStar(null);
-    setNextStar(null);
-    setIsPatternCompleted(false);
-    
-    console.log('DEMO: Starting with first star:', sequence[0]);
-    
-    // Start with first star
-    animateDemoStep(sequence, 0, []);
+    // Play demo start narration
+    console.log('DEMO: Calling sendAdminMessage for DemoStart narration');
+    debugSendAdminMessage(narration.DemoStart.role, narration.DemoStart.content, () => {
+      console.log('DEMO: DemoStart narration onComplete callback triggered');
+      // Generate demo sequence
+      const sequence = generateDemoSequence();
+      console.log('DEMO: Generated sequence:', sequence);
+      
+      // Reset all demo state
+      setDemoSequence(sequence);
+      setDemoStep(0);
+      setDemoPointerVisible(true);
+      setSelectedStars([]);
+      setArrows([]);
+      setFirstStar(null);
+      setNextStar(null);
+      setIsPatternCompleted(false);
+      
+      console.log('DEMO: Starting with first star:', sequence[0]);
+      
+      // Play pattern creation narration
+      console.log('DEMO: Calling sendAdminMessage for DemoPatternCreation narration');
+      debugSendAdminMessage(narration.DemoPatternCreation.role, narration.DemoPatternCreation.content, () => {
+        console.log('DEMO: DemoPatternCreation narration onComplete callback triggered');
+        // Start with first star
+        animateDemoStep(sequence, 0, []);
+      });
+    });
   };
 
   const animateDemoStep = (sequence: number[], stepIndex: number, currentSelectedStars: number[]) => {
@@ -956,8 +854,10 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     // Wait for pointer movement, then simulate click
     setTimeout(() => {
       console.log(`DEMO: About to simulate click on star ${starIndex}`);
+      triggerPointerClick(); // Add click animation
+      sounds.click(); // Play click sound
       simulateDemoClick(starIndex, sequence, stepIndex, currentSelectedStars);
-    }, 800);
+    }, 1200); // Increased from 800ms to 1200ms to allow more time for narration
   };
 
   const simulateDemoClick = (starIndex: number, sequence: number[], stepIndex: number, currentSelectedStars: number[]) => {
@@ -971,6 +871,9 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       setFirstStar(starIndex);
       newSelectedStars = [starIndex];
       setSelectedStars(newSelectedStars);
+      
+      // Play individual star count narration
+      sendAdminMessage(narration.DemoStarClickOne.role, narration.DemoStarClickOne.content);
       
       if (sequence.length > 1) {
         const next = sequence[1];
@@ -999,33 +902,39 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       newSelectedStars = [...currentSelectedStars, starIndex];
       setSelectedStars(newSelectedStars);
       
-              // Check if this is the last star (8 total stars)
-        if (newSelectedStars.length === STAR_POSITIONS.length) {
-          const firstStarIndex = sequence[0]; // Use sequence directly instead of React state
-          console.log('DEMO: Last star reached! Closing loop...', { 
-            starIndex, 
-            firstStarIndex, 
-            firstStar, 
-            newSelectedStars: newSelectedStars.length,
-            sequence: sequence
-          });
-          
-          // Last star - close the loop
-          const path = calculateArrowPathPx(
-            getOffsetStarPosition(STAR_POSITIONS[starIndex]),
-            getOffsetStarPosition(STAR_POSITIONS[firstStarIndex]),
-            containerRect
-          );
-          const closingArrow: ArrowSegment = {
-            id: `arrow-${starIndex}-${firstStarIndex}`,
-            fromStar: starIndex,
-            toStar: firstStarIndex,
-            isActive: true,
-            isCompleted: false,
-            path,
-          };
+      // Play individual star count narration based on count
+      const starCount = newSelectedStars.length;
+      const narrationKey = `DemoStarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
+      
+      // Check if this is the last star (8 total stars)
+      if (newSelectedStars.length === STAR_POSITIONS.length) {
+        const firstStarIndex = sequence[0]; // Use sequence directly instead of React state
+        console.log('DEMO: Last star reached! Closing loop...', { 
+          starIndex, 
+          firstStarIndex, 
+          firstStar, 
+          newSelectedStars: newSelectedStars.length,
+          sequence: sequence
+        });
+        
+        // Last star - close the loop
+        const path = calculateArrowPathPx(
+          getOffsetStarPosition(STAR_POSITIONS[starIndex]),
+          getOffsetStarPosition(STAR_POSITIONS[firstStarIndex]),
+          containerRect
+        );
+        const closingArrow: ArrowSegment = {
+          id: `arrow-${starIndex}-${firstStarIndex}`,
+          fromStar: starIndex,
+          toStar: firstStarIndex,
+          isActive: true,
+          isCompleted: false,
+          path,
+        };
         setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([closingArrow]));
         setAnimatingArrow(closingArrow.id);
+        sounds.path(); // Play path sound when drawing closing arrow
         setNextStar(null);
         
         setTimeout(() => {
@@ -1034,6 +943,12 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
           setIsPatternCompleted(true);
           setDemoPointerVisible(false);
+          
+          // Play pattern completion sound
+          sounds.complete();
+          
+          // Add pattern completion narration for demo mode and wait for it to complete
+          sendAdminMessage(narration.PatternComplete.role, narration.PatternComplete.content);
         }, 800);
         return; // Don't continue to next step for last star
       } else {
@@ -1056,6 +971,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         };
         setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([newArrow]));
         setAnimatingArrow(newArrow.id);
+        sounds.path(); // Play path sound when drawing arrow
         setTimeout(() => setAnimatingArrow(null), 800);
       }
     }
@@ -1065,103 +981,142 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       setTimeout(() => {
         setDemoStep(stepIndex + 1);
         animateDemoStep(sequence, stepIndex + 1, newSelectedStars);
-      }, 1200);
+      }, 2000); // Increased from 1200ms to 2000ms to allow narration to complete
     }
   };
 
   const moveDemoPointerToAnswer8 = () => {
-    // Calculate position of the "8" button in the question panel
-    // The "8" button is in the second row (5,6,7,8,9), 4th position (index 3)
+    console.log('DEMO: Moving pointer to answer 8...');
     
-    // Question panel is positioned at bottom: '4vh', centered horizontally
-    // Based on QuestionPanel layout:
-    // - Panel width: 90vw, max 1200px, min 900px
-    // - Buttons are in a 5x2 grid with 25px gap
-    // - Button size: 65px
-    // - Second row buttons: 5,6,7,8,9
-    
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    
-    // Calculate panel center
-    const panelWidth = Math.min(Math.max(viewportWidth * 0.9, 900), 1200);
-    const panelCenterX = viewportWidth / 2;
-    const panelBottomY = viewportHeight - (viewportHeight * 0.04); // 4vh from bottom
-    
-    // Calculate button grid start position
-    // Panel has 3rem padding = 48px, buttons are 65px with 25px gap
-    const buttonSize = 65;
-    const buttonGap = 25;
-    const rowGap = 20;
-    
-    // Grid is centered in panel, 5 buttons per row
-    const gridWidth = (buttonSize * 5) + (buttonGap * 4); // 5 buttons + 4 gaps
-    const gridStartX = panelCenterX - (gridWidth / 2);
-    
-    // Second row Y position (panel top + some offset for layout)
-    const panelTopY = panelBottomY - 300; // Approximate panel height
-    const firstRowY = panelTopY + 100; // Approximate position of first row
-    const secondRowY = firstRowY + buttonSize + rowGap;
-    
-    // Button "8" is index 3 in second row (5,6,7,8,9)
-    const button8X = gridStartX + (buttonSize + buttonGap) * 3 + (buttonSize / 2);
-    const button8Y = secondRowY + (buttonSize / 2);
-    
-    // Position demo pointer at button 8
-    const POINTER_WIDTH = 80;
-    const POINTER_HEIGHT = 80;
-    const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
-    const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
-    
-    setDemoPointerVisible(true);
-    setDemoPointerPosition({
-      x: button8X - TIP_OFFSET_X,
-      y: button8Y - TIP_OFFSET_Y
-    });
-    
-    // After pointer movement, simulate clicking the "8" button
+    // Wait a bit for the question panel to fully render
     setTimeout(() => {
-      setSelectedAnswer(8);
-      // Then move to OK button and click it
-      setTimeout(() => {
-        moveDemoPointerToOkButton();
-      }, 800);
-    }, 1000);
+      // Find the "8" button in the DOM
+      const button8 = Array.from(document.querySelectorAll('button')).find(btn => 
+        btn.textContent?.trim() === '8' && btn.getAttribute('aria-label')?.includes('Select 8')
+      ) as HTMLButtonElement;
+      
+      if (button8) {
+        const rect = button8.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        console.log('DEMO: Found button 8 at position:', { centerX, centerY, rect });
+        
+        // Position demo pointer at button 8
+        const POINTER_WIDTH = 80;
+        const POINTER_HEIGHT = 80;
+        const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
+        const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
+        
+        setDemoPointerVisible(true);
+        setDemoPointerPosition({
+          x: centerX - TIP_OFFSET_X,
+          y: centerY - TIP_OFFSET_Y
+        });
+        
+        console.log('DEMO: Pointer positioned at:', { x: centerX - TIP_OFFSET_X, y: centerY - TIP_OFFSET_Y });
+        
+        // After pointer movement, simulate clicking the "8" button
+        setTimeout(() => {
+          console.log('DEMO: Clicking button 8');
+          triggerPointerClick(); // Add click animation
+          sounds.click(); // Play click sound
+          setSelectedAnswer(8);
+          
+          // Play correct answer narration
+          sendAdminMessage(narration.DemoCorrectAnswer.role, narration.DemoCorrectAnswer.content, () => {
+            // Reduced delay for OK button press
+            setTimeout(() => {
+              // Play OK button prompt narration before moving pointer
+              sendAdminMessage(narration.DemoOkButtonPrompt.role, narration.DemoOkButtonPrompt.content, () => {
+                moveDemoPointerToOkButton();
+              });
+            }, 800); // Reduced from 2500ms to 800ms
+          });
+        }, 1000);
+      } else {
+        console.error('DEMO: Could not find button 8 in DOM');
+        // Fallback to just selecting the answer without pointer movement
+        triggerPointerClick(); // Add click animation even in fallback
+        sounds.click(); // Play click sound
+        setSelectedAnswer(8);
+        
+        // Play correct answer narration
+        sendAdminMessage(narration.DemoCorrectAnswer.role, narration.DemoCorrectAnswer.content, () => {
+          setTimeout(() => {
+            // Play OK button prompt narration before moving pointer
+            sendAdminMessage(narration.DemoOkButtonPrompt.role, narration.DemoOkButtonPrompt.content, () => {
+              moveDemoPointerToOkButton();
+            });
+          }, 800); // Reduced to match the main path timing
+        });
+      }
+    }, 200); // Wait for panel to render
   };
 
   const moveDemoPointerToOkButton = () => {
-    // Calculate OK button position
-    // OK button is to the right of the number grid, vertically centered
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    console.log('DEMO: Moving pointer to OK button...');
     
-    const panelCenterX = viewportWidth / 2;
-    const panelBottomY = viewportHeight - (viewportHeight * 0.04);
-    const panelTopY = panelBottomY - 300;
-    
-    // OK button is positioned to the right of the grid with 40px gap
-    const buttonSize = 65;
-    const buttonGap = 25;
-    const gridWidth = (buttonSize * 5) + (buttonGap * 4);
-    const gridEndX = panelCenterX + (gridWidth / 2);
-    
-    const okButtonX = gridEndX + 40 + (140 / 2); // 40px gap + half OK button width
-    const okButtonY = panelTopY + 150; // Vertically centered in panel
-    
-    const POINTER_WIDTH = 80;
-    const POINTER_HEIGHT = 80;
-    const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
-    const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
-    
-    setDemoPointerPosition({
-      x: okButtonX - TIP_OFFSET_X,
-      y: okButtonY - TIP_OFFSET_Y
-    });
-    
-    // After pointer movement, simulate clicking OK
+    // Wait a bit for the selection to take effect
     setTimeout(() => {
-      handleDemoOk();
-    }, 800);
+      // Find the OK button in the DOM
+      const okButton = Array.from(document.querySelectorAll('button')).find(btn => {
+        const img = btn.querySelector('img');
+        return img && img.alt === 'OK';
+      }) as HTMLButtonElement;
+      
+      if (okButton) {
+        const rect = okButton.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        console.log('DEMO: Found OK button at position:', { centerX, centerY, rect });
+        
+        const POINTER_WIDTH = 80;
+        const POINTER_HEIGHT = 80;
+        const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
+        const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
+        
+        setDemoPointerPosition({
+          x: centerX - TIP_OFFSET_X,
+          y: centerY - TIP_OFFSET_Y
+        });
+        
+        console.log('DEMO: Pointer positioned at OK button:', { x: centerX - TIP_OFFSET_X, y: centerY - TIP_OFFSET_Y });
+        
+        // After pointer movement, simulate clicking OK with visual press effect
+        setTimeout(() => {
+          console.log('DEMO: Pressing OK button');
+          triggerPointerClick(); // Add click animation
+          
+          // Simulate mousedown to show button press effect
+          const mouseDownEvent = new MouseEvent('mousedown', { bubbles: true });
+          okButton.dispatchEvent(mouseDownEvent);
+          
+          // Wait a bit to show the pressed state, then release and click
+          setTimeout(() => {
+            console.log('DEMO: Releasing and clicking OK button');
+            const mouseUpEvent = new MouseEvent('mouseup', { bubbles: true });
+            okButton.dispatchEvent(mouseUpEvent);
+            
+            // Actually trigger the demo OK handler
+            sounds.click(); // Play click sound
+            handleDemoOk();
+          }, 300); // Show pressed state for 300ms
+        }, 800);
+      } else {
+        console.error('DEMO: Could not find OK button in DOM');
+        // Fallback to just clicking OK without pointer movement
+        sounds.click(); // Play click sound
+        handleDemoOk();
+      }
+    }, 200); // Wait for selection to take effect
+  };
+
+  // Helper function to trigger pointer click animation
+  const triggerPointerClick = () => {
+    setDemoPointerClicking(true);
+    setTimeout(() => setDemoPointerClicking(false), 200);
   };
 
   const handleDemoOk = () => {
@@ -1171,37 +1126,47 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     
     setTimeout(() => {
       setShowValidation(false);
-      startCountingAnimation();
       
-      // After counting animation, end demo mode
-      setTimeout(() => {
-        // Save the demo pattern
-        const newSavedPatterns = [...savedPatterns, selectedStars];
-        setSavedPatterns(newSavedPatterns);
+      // Play recounting start narration
+      sendAdminMessage(narration.DemoRecountingStart.role, narration.DemoRecountingStart.content, () => {
+        startDemoCountingAnimation();
         
-        // Reset for normal gameplay
-        setSelectedStars([]);
-        setArrows([]);
-        setAnimatingArrow(null);
-        setNextStar(null);
-        setFirstStar(null);
-        setIsPatternCompleted(false);
-        setShowQuestionPanel(false);
-        setSelectedAnswer(null);
-        setShowValidation(false);
-        setCountingAnimationActive(false);
-        setCurrentCountingIndex(0);
-        setCountingStarZoomIndex(null);
-        setPointerVisible(false);
-        
-        // Exit demo mode
-        setIsDemoMode(false);
-        
-        // Start normal gameplay
+        // After counting animation, end demo mode
         setTimeout(() => {
-          selectRandomStartingStar();
-        }, 1000);
-      }, selectedStars.length * 700 + 500);
+          // Play demo end narration
+          sendAdminMessage(narration.DemoEnd.role, narration.DemoEnd.content, () => {
+            // Save the demo pattern
+            const newSavedPatterns = [...savedPatterns, selectedStars];
+            setSavedPatterns(newSavedPatterns);
+            
+            // Reset for normal gameplay
+            setSelectedStars([]);
+            setArrows([]);
+            setAnimatingArrow(null);
+            setNextStar(null);
+            setFirstStar(null);
+            setIsPatternCompleted(false);
+            setShowQuestionPanel(false);
+            setSelectedAnswer(null);
+            setShowValidation(false);
+            setCountingAnimationActive(false);
+            setCurrentCountingIndex(0);
+            setCountingStarZoomIndex(null);
+            setPointerVisible(false);
+            
+            // Reset third pattern star for fresh normal gameplay
+            setThirdPatternStartStar(null);
+            
+            // Exit demo mode
+            setIsDemoMode(false);
+            
+            // Start normal gameplay
+            setTimeout(() => {
+              selectRandomStartingStar();
+            }, 1000);
+          });
+        }, selectedStars.length * 1200 + 800); // Updated from 700ms to 1200ms per star + buffer
+      });
     }, 1500);
   };
 
@@ -1216,10 +1181,27 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       return;
     }
     
-    // Randomly select a star (0 to 7)
-    const randomStarIndex = Math.floor(Math.random() * STAR_POSITIONS.length);
+    let randomStarIndex: number;
+    let narrationToUse: any;
     
-    // Calculate pointer position for the suggested starting star immediately
+    // Check if this is the third pattern
+    if (savedPatterns.length === 2) {
+      // Third pattern - use consistent star and different narration
+      if (thirdPatternStartStar === null) {
+        // First time setting third pattern star - choose randomly but store it
+        randomStarIndex = Math.floor(Math.random() * STAR_POSITIONS.length);
+        setThirdPatternStartStar(randomStarIndex);
+      } else {
+        // Use the stored third pattern star
+        randomStarIndex = thirdPatternStartStar;
+      }
+      narrationToUse = narration.ThirdPatternStart;
+    } else {
+      // First or second pattern - use normal random selection
+      randomStarIndex = Math.floor(Math.random() * STAR_POSITIONS.length);
+      narrationToUse = narration.NewPatternStart;
+    }
+    
     const starPos = getOffsetStarPosition(STAR_POSITIONS[randomStarIndex]);
     const px = getStarCenterPx(starPos, containerRect);
     
@@ -1229,18 +1211,23 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
     const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
     
-    // Set all states together to avoid timing issues
+    // Set all states together immediately to avoid timing issues
     setSuggestedStartStar(randomStarIndex);
     setStartPointerPosition({ 
       x: px.x - TIP_OFFSET_X,
       y: px.y - TIP_OFFSET_Y
     });
     setStartPointerVisible(true);
+    
+    // Play appropriate pattern start narration after everything is set
+    sendAdminMessage(narrationToUse.role, narrationToUse.content);
   };
 
   const handleStarClick = (starIndex: number) => {
     // Prevent clicks during demo mode
     if (isDemoMode) return;
+    
+    sounds.click(); // Play click sound
     
     // Prevent new patterns if we already have 3 or are in final decision mode
     if (savedPatterns.length >= 3 || showFinalDecision) return;
@@ -1259,6 +1246,10 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       
       setFirstStar(starIndex);
       setSelectedStars([starIndex]);
+      
+      // Play first star click narration
+      sendAdminMessage(narration.StarClickOne.role, narration.StarClickOne.content);
+      
       // Pick next random star
       const next = pickRandomUnconnected([starIndex]);
       setNextStar(next);
@@ -1279,6 +1270,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         };
         setArrows([newArrow]);
         setAnimatingArrow(newArrow.id);
+        sounds.path(); // Play path sound when drawing arrow
         setTimeout(() => setAnimatingArrow(null), 800);
       }
       return;
@@ -1287,6 +1279,11 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     if (starIndex !== nextStar) return;
     const newSelectedStars = [...selectedStars, starIndex];
     setSelectedStars(newSelectedStars);
+    
+    // Play star click narration based on count
+    const starCount = newSelectedStars.length;
+    const narrationKey = `StarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+    sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
     // If this is the last unconnected star, close the loop
     if (newSelectedStars.length === STAR_POSITIONS.length && firstStar !== null) {
       const path = calculateArrowPathPx(
@@ -1304,11 +1301,18 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       };
       setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([closingArrow]));
       setAnimatingArrow(closingArrow.id);
+      sounds.path(); // Play path sound when drawing closing arrow
       setNextStar(null);
       setTimeout(() => {
         setAnimatingArrow(null);
         setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
         setIsPatternCompleted(true); // Mark pattern as completed
+        
+        // Play pattern completion sound
+        sounds.complete();
+        
+        // Play pattern completion narration
+        sendAdminMessage(narration.PatternComplete.role, narration.PatternComplete.content);
       }, 800);
       return;
     }
@@ -1331,21 +1335,24 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       };
       setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([newArrow]));
       setAnimatingArrow(newArrow.id);
+      sounds.path(); // Play path sound when drawing arrow
       setTimeout(() => setAnimatingArrow(null), 800);
     }
   };
 
   const handleNextScreen = () => {
+    sounds.click(); // Play click sound
     setGameState({ screen: 'second' });
   };
 
-  // Function to start the sequential star counting animation
-  const startCountingAnimation = () => {
+  // Function to start the sequential star counting animation with individual demo recount narrations
+  const startDemoCountingAnimation = () => {
     setCountingAnimationActive(true);
     setCurrentCountingIndex(0);
     setCountingStarZoomIndex(null);
     setPointerVisible(true);
     
+    // Start with the first star immediately (no pre-recorded sentence)
     const animateNextStar = (index: number) => {
       if (index >= selectedStars.length) {
         // Animation complete
@@ -1376,11 +1383,69 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         });
       }
       
-      // Zoom in for 400ms, then move to next star
+      // Play individual recount narration immediately when star is highlighted
+      const starCount = index + 1;
+      const narrationKey = `DemoRecount${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
+      
+      // Zoom in for longer duration, then move to next star with delay for narration to complete
       setTimeout(() => {
         setCountingStarZoomIndex(null);
-        setTimeout(() => animateNextStar(index + 1), 100); // Brief pause between stars
-      }, 700);
+        setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
+      }, 1200); // Increased timing to allow narration to complete
+    };
+    
+    animateNextStar(0);
+  };
+
+  // Function to start the sequential star counting animation
+  const startCountingAnimation = () => {
+    setCountingAnimationActive(true);
+    setCurrentCountingIndex(0);
+    setCountingStarZoomIndex(null);
+    setPointerVisible(true);
+    
+    // Start with the first star immediately (no pre-recorded sentence)
+    const animateNextStar = (index: number) => {
+      if (index >= selectedStars.length) {
+        // Animation complete
+        setCountingAnimationActive(false);
+        setCountingStarZoomIndex(null);
+        setPointerVisible(false);
+        return;
+      }
+      
+      const starIndex = selectedStars[index];
+      setCurrentCountingIndex(index + 1); // Moon counter shows 1-8, not 0-7
+      setCountingStarZoomIndex(starIndex);
+      
+      // Calculate pointer position for current star
+      if (containerRect) {
+        const starPos = getOffsetStarPosition(STAR_POSITIONS[starIndex]);
+        const px = getStarCenterPx(starPos, containerRect);
+        
+        // Calibration constants - adjust these to match your pointer image
+        const POINTER_WIDTH = 80;
+        const POINTER_HEIGHT = 80; // Estimate based on aspect ratio
+        const TIP_OFFSET_X = POINTER_WIDTH * 0.4; // Where the tip is horizontally (80% from left)
+        const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4; // Where the tip is vertically (90% from top)
+        
+        setPointerPosition({ 
+          x: px.x - TIP_OFFSET_X, // Position so tip points to star center
+          y: px.y - TIP_OFFSET_Y  // Position so tip points to star center
+        });
+      }
+      
+      // Play individual recount narration immediately when star is highlighted
+      const starCount = index + 1;
+      const narrationKey = `DemoRecount${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
+      
+      // Zoom in for longer duration, then move to next star with delay for narration to complete
+      setTimeout(() => {
+        setCountingStarZoomIndex(null);
+        setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
+      }, 1200); // Increased timing to allow narration to complete
     };
     
     animateNextStar(0);
@@ -1404,6 +1469,11 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setSuggestedStartStar(null);
     setStartPointerVisible(false);
     
+    // Only reset thirdPatternStartStar when all patterns are complete or starting over
+    if (savedPatterns.length >= 3) {
+      setThirdPatternStartStar(null);
+    }
+    
     // After a short delay, select a new random starting star
     setTimeout(() => {
       selectRandomStartingStar();
@@ -1412,6 +1482,12 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   // Function to save current pattern and reset
   const savePatternAndReset = () => {
+    // Immediately reset critical states to prevent race condition with useEffect
+    setIsPatternCompleted(false);
+    setShowQuestionPanel(false);
+    setSelectedAnswer(null);
+    setShowValidation(false);
+    
     // Save the current pattern locally
     const newSavedPatterns = [...savedPatterns, selectedStars];
     setSavedPatterns(newSavedPatterns);
@@ -1425,6 +1501,13 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         setAnimatingPatterns(true);
         setTimeout(() => {
           setShowFinalDecision(true);
+          
+          // Play final intro narration
+          sendAdminMessage(narration.FinalIntro.role, narration.FinalIntro.content, () => {
+            // Play final prompt narration
+            sendAdminMessage(narration.FinalPrompt.role, narration.FinalPrompt.content);
+          });
+          
           setTimeout(() => {
             setAnimatingPatterns(false);
           }, 100);
@@ -1442,17 +1525,26 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   useEffect(() => {
     if (isPatternCompleted && savedPatterns.length < 3 && selectedStars.length === STAR_POSITIONS.length) {
       if (isDemoMode) {
-        // For demo mode, show question panel and then move pointer to answer
+        // For demo mode, wait longer for pattern completion narration to finish, then show question panel
         setTimeout(() => {
           setShowQuestionPanel(true);
-          // Move demo pointer to the "8" button after panel appears
-          setTimeout(() => {
-            moveDemoPointerToAnswer8();
-          }, 1000);
-        }, 1200); // Same delay as normal mode for pattern completion animation
+          
+          // Play question narration
+          sendAdminMessage(narration.DemoQuestionPhase.role, narration.DemoQuestionPhase.content, () => {
+            // Move demo pointer to the "8" button after panel appears and narration completes
+            setTimeout(() => {
+              moveDemoPointerToAnswer8();
+            }, 1500); // Increased delay to ensure panel is fully rendered
+          });
+        }, 3000); // Increased from 1200ms to 3000ms to wait for "You've connected all the stars!" narration
       } else {
-        // For normal mode, just show the question panel
-        setTimeout(() => setShowQuestionPanel(true), 1200);
+        // For normal mode, wait for pattern completion narration to finish
+        setTimeout(() => {
+          setShowQuestionPanel(true);
+          
+          // Play question narration  
+          sendAdminMessage(narration.QuestionPrompt.role, narration.QuestionPrompt.content);
+        }, 3000); // Increased from 1200ms to 3000ms to wait for "You've connected all the stars!" narration
       }
     }
   }, [isPatternCompleted, savedPatterns.length, selectedStars.length, isDemoMode]);
@@ -1477,34 +1569,57 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     }
   }, [isDemoMode, containerRect, selectedStars.length, demoPointerVisible]);
 
+  // Start BGM when component mounts
+  useEffect(() => {
+    console.log('COUNTING STARS: Starting BGM...');
+    sounds.bgm();
+    
+    // Stop BGM when component unmounts
+    return () => {
+      console.log('COUNTING STARS: Stopping BGM...');
+      sounds.stopBgm();
+    };
+  }, []);
+
   // Handler for OK button
   const handleOk = () => {
     if (selectedAnswer === null) return;
+    
+    sounds.click(); // Play click sound
     
     // Show validation colors
     setShowValidation(true);
     
     if (selectedAnswer === 8) {
-      // Correct answer - show green validation, then start counting animation
+      // Correct answer - play correct sound and show green validation, then start counting animation
+      sounds.correct(); // Play correct answer sound
       setTimeout(() => {
         setShowValidation(false);
-        startCountingAnimation();
         
-        // Save pattern and reset after counting animation completes
-        setTimeout(() => {
-          savePatternAndReset();
-        }, selectedStars.length * 700 + 500); // 700ms per star + buffer
+        // Play correct answer feedback
+        sendAdminMessage(narration.CorrectAnswerFeedback.role, narration.CorrectAnswerFeedback.content, () => {
+          startCountingAnimation();
+          
+          // Save pattern and reset after counting animation completes
+          setTimeout(() => {
+            savePatternAndReset();
+          }, selectedStars.length * 1200 + 800); // Updated from 700ms to 1200ms per star + buffer
+        });
       }, 1500);
     } else {
       // Wrong answer - show red validation, then start counting animation
       setTimeout(() => {
         setShowValidation(false);
-        startCountingAnimation();
         
-        // Save pattern and reset after counting animation completes
-        setTimeout(() => {
-          savePatternAndReset();
-        }, selectedStars.length * 700 + 500); // 700ms per star + buffer
+        // Play incorrect answer feedback
+        sendAdminMessage(narration.IncorrectAnswerFeedback.role, narration.IncorrectAnswerFeedback.content, () => {
+          startCountingAnimation();
+          
+          // Save pattern and reset after counting animation completes
+          setTimeout(() => {
+            savePatternAndReset();
+          }, selectedStars.length * 1200 + 800); // Updated from 700ms to 1200ms per star + buffer
+        });
       }, 1500);
     }
   };
@@ -1513,11 +1628,84 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const handleFinalDecision = (choice: 'yes' | 'no') => {
     // Handle the final decision here
     console.log('Final decision:', choice);
-    // You can add logic here to proceed to next screen or handle the decision
+    
+    sounds.click(); // Play click sound
+    
+    if (choice === 'yes') {
+      // YES: Play correct sound, show black film, correct image, and confetti immediately, play narration during confetti
+      sounds.correct(); // Play correct answer sound
+      setYesButtonPressed(true);
+      setTimeout(() => setYesButtonPressed(false), 200); // Reset button press effect
+      
+      setShowBlackFilm(true);
+      setShowThumbsUp(true);
+      setShowConfetti(true); // Show confetti immediately with the correct image
+      
+      // Play correct feedback narration during confetti, then go to intro when narration ends
+      sendAdminMessage(narration.FinalCorrectFeedback.role, narration.FinalCorrectFeedback.content, () => {
+        // After narration completes, go to intro screen
+        setGameState({ screen: 'first' });
+      });
+    } else {
+      // NO: Play narration without confetti
+      setNoButtonPressed(true);
+      setTimeout(() => setNoButtonPressed(false), 200); // Reset button press effect
+      
+      // Play incorrect feedback narration, then go to intro when narration ends
+      sendAdminMessage(narration.FinalIncorrectFeedback.role, narration.FinalIncorrectFeedback.content, () => {
+        // After narration completes, go to intro screen
+        setGameState({ screen: 'first' });
+      });
+    }
+  };
+
+  // Handle confetti completion (module completion)
+  const handleConfettiComplete = () => {
+    // Reset all animation states (transition handled by narration callback)
+    setShowThumbsUp(false);
+    setShowConfetti(false);
+    setShowBlackFilm(false);
+    
+    console.log('Confetti animation completed');
+  };
+
+  // Handle thumbs up completion
+  const handleThumbsUpComplete = () => {
+    setShowThumbsUp(false);
+  };
+
+  // Handle correct image animation
+  useEffect(() => {
+    if (showThumbsUp && correctImagePhase === 'hidden') {
+      setCorrectImagePhase('appearing');
+      
+      // Animation sequence
+      setTimeout(() => {
+        setCorrectImagePhase('visible');
+      }, 100);
+      
+      // Complete after 3 seconds
+      setTimeout(() => {
+        setCorrectImagePhase('disappearing');
+        setTimeout(() => {
+          setCorrectImagePhase('hidden');
+          handleThumbsUpComplete();
+        }, 500);
+      }, 3000);
+    }
+  }, [showThumbsUp, correctImagePhase]);
+
+  // Handler for mute button toggle
+  const handleMuteToggle = () => {
+    sounds.click(); // Play click sound (this will still work even when muted since it's not BGM)
+    const newMuteState = sounds.toggleMute();
+    setIsBgmMuted(newMuteState);
+    console.log('COUNTING STARS: BGM mute toggled to:', newMuteState);
   };
 
   // TEMPORARY: Test function to directly show final screen with mock patterns
   const handleTestFinalScreen = () => {
+    sounds.click(); // Play click sound
     const mockPatterns = [
       [0, 1, 2, 3, 4, 5, 6, 7], // Full pattern
       [0, 2, 4, 6], // Every other star
@@ -1530,6 +1718,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   // TEMPORARY: Reset function to go back from test final screen
   const handleResetTest = () => {
+    sounds.click(); // Play click sound
     setSavedPatterns([]);
     setShowFinalDecision(false);
     setAnimatingPatterns(false);
@@ -1539,20 +1728,27 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     <div
       ref={containerRef}
       className="mx-auto space-y-4 p-4 flex justify-center items-center min-h-screen relative"
-              style={{
-          backgroundImage: `url(${backgroundImage.src})`,
-          backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
+      style={{
         overflow: 'hidden',
       }}
     >
+      {/* Background with slow zoom effect */}
+      <div 
+        className="absolute inset-0 slow-zoom-background"
+        style={{
+          backgroundImage: `url(${backgroundImage.src})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      />
+      
       {/* Film overlay over background image */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'rgba(0,67,181,0.7)',
+          background: 'rgba(6, 0, 129, 0.7)',
           zIndex: 1,
           pointerEvents: 'none',
         }}
@@ -1561,31 +1757,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       <FloatingNebula />
       <ShiningStarsOverlay />
       
-      {/* Demo mode banner */}
-      {isDemoMode && (
-        <div
-          style={{
-            position: 'absolute',
-            top: '4vh',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 30,
-            padding: '12px 32px',
-            background: 'linear-gradient(135deg, rgba(255,215,0,0.95) 0%, rgba(255,140,0,0.95) 100%)',
-            color: '#2d2d2d',
-            fontWeight: 'bold',
-            fontSize: '24px',
-            fontFamily: 'var(--font-work-sans), sans-serif',
-            borderRadius: '16px',
-            border: '3px solid rgba(255,255,255,0.8)',
-            boxShadow: '0 8px 32px rgba(255,215,0,0.4), inset 0 2px 0 rgba(255,255,255,0.4)',
-            textShadow: '0 2px 4px rgba(0,0,0,0.3)',
-            animation: 'demoBannerGlow 2s ease-in-out infinite alternate',
-          }}
-        >
-          🌟 DEMO MODE - Watch How To Play! 🌟
-        </div>
-      )}
+
       
       {/* Moon/Asteroid counter showing current star count */}
       <MoonCounter count={countingAnimationActive ? currentCountingIndex : selectedStars.length} />
@@ -1608,21 +1780,6 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
               transform: 'rotate(-15deg)',
               filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))',
               animation: 'pointerBounce 0.4s ease-in-out infinite alternate',
-            }}
-          />
-          {/* Debug dot to show target position - remove when calibrated */}
-          <div
-            style={{
-              position: 'absolute',
-              left: `${pointerPosition.x + 80 * 0.8}px`,
-              top: `${pointerPosition.y + 80 * 0.9}px`,
-              width: '8px',
-              height: '8px',
-              backgroundColor: 'red',
-              borderRadius: '50%',
-              zIndex: 25,
-              pointerEvents: 'none',
-              border: '2px solid white',
             }}
           />
         </>
@@ -1648,21 +1805,6 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
               animation: 'pointerFloat 2s ease-in-out infinite, pointerBounce 0.4s ease-in-out infinite alternate',
             }}
           />
-          {/* Debug dot to show target position - remove when calibrated */}
-          <div
-            style={{
-              position: 'absolute',
-              left: `${startPointerPosition.x + 80 * 0.4}px`,
-              top: `${startPointerPosition.y + 80 * 0.4}px`,
-              width: '8px',
-              height: '8px',
-              backgroundColor: 'blue',
-              borderRadius: '50%',
-              zIndex: 25,
-              pointerEvents: 'none',
-              border: '2px solid white',
-            }}
-          />
         </>
       )}
       
@@ -1678,29 +1820,12 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
                 top: `${demoPointerPosition.y}px`,
                 width: '80px',
                 height: 'auto',
-                zIndex: 20,
+                zIndex: 200,
                 pointerEvents: 'none',
-                transition: 'all 0.8s ease-in-out',
-                transform: 'rotate(-15deg)',
+                transition: demoPointerClicking ? 'all 0.1s ease-out' : 'all 0.8s ease-in-out',
+                transform: demoPointerClicking ? 'rotate(-15deg) scale(0.85) translateY(3px)' : 'rotate(-15deg)',
                 filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3)) drop-shadow(0 0 20px rgba(255,215,0,0.6))',
-                animation: 'pointerBounce 0.4s ease-in-out infinite alternate',
-              }}
-            />
-            {/* Demo pointer has a golden glow to distinguish it */}
-            <div
-              style={{
-                position: 'absolute',
-                left: `${demoPointerPosition.x + 80 * 0.4}px`,
-                top: `${demoPointerPosition.y + 80 * 0.4}px`,
-                width: '12px',
-                height: '12px',
-                backgroundColor: '#FFD700',
-                borderRadius: '50%',
-                zIndex: 25,
-                pointerEvents: 'none',
-                border: '2px solid white',
-                boxShadow: '0 0 15px rgba(255,215,0,0.8)',
-                animation: 'starGlow 0.8s ease-in-out infinite alternate',
+                animation: demoPointerClicking ? 'none' : 'pointerBounce 0.4s ease-in-out infinite alternate',
               }}
             />
           </>
@@ -1970,9 +2095,94 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         }
       `}</style>
       
+      {/* Mute Button - Top Right Corner */}
+      <button
+        onClick={handleMuteToggle}
+        style={{
+          position: 'absolute',
+          top: '2vh',
+          right: '2vw',
+          zIndex: 50,
+          width: '60px',
+          height: '60px',
+          borderRadius: '16px',
+          background: isBgmMuted 
+            ? 'linear-gradient(135deg, #6B21A8 0%, #8B45C2 50%, #A855F7 100%)'
+            : 'linear-gradient(135deg, #8B45C2 0%, #A855F7 50%, #C084FC 100%)',
+          border: `3px solid ${isBgmMuted ? '#581C87' : '#B868E5'}`,
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: isBgmMuted
+            ? '4px 4px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.1)'
+            : '6px 6px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.2)',
+          transition: 'all 0.2s ease',
+          transform: 'scale(1)',
+          backdropFilter: 'blur(10px)',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'scale(1.05)';
+          e.currentTarget.style.boxShadow = isBgmMuted
+            ? '6px 6px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.15)'
+            : '8px 8px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.25)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'scale(1)';
+          e.currentTarget.style.boxShadow = isBgmMuted
+            ? '4px 4px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.1)'
+            : '6px 6px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.2)';
+        }}
+        onMouseDown={(e) => {
+          e.currentTarget.style.transform = 'scale(0.95)';
+          e.currentTarget.style.boxShadow = isBgmMuted
+            ? '2px 2px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.05)'
+            : '3px 3px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.1)';
+        }}
+        onMouseUp={(e) => {
+          e.currentTarget.style.transform = 'scale(1.05)';
+          e.currentTarget.style.boxShadow = isBgmMuted
+            ? '6px 6px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.15)'
+            : '8px 8px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.25)';
+        }}
+        title={isBgmMuted ? 'Unmute BGM' : 'Mute BGM'}
+      >
+        {/* Music Icon */}
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          style={{
+            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+          }}
+        >
+          {isBgmMuted ? (
+            // Muted icon with X
+            <>
+              <path
+                d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm-2.5-8.77c-1.42.64-2.5 2.01-2.5 3.77 0 .72.2 1.39.54 1.96L14.5 6.5c0-.94-.2-1.82-.5-2.27zM20 12c0 .94-.2 1.82-.54 2.64l1.51 1.51C21.58 14.83 22 13.45 22 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71z"
+                fill="#FFFFFF"
+                opacity="0.3"
+              />
+              <line x1="23" y1="9" x2="17" y2="15" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round"/>
+              <line x1="17" y1="9" x2="23" y2="15" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round"/>
+            </>
+          ) : (
+            // Unmuted icon
+            <path
+              d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+              fill="#FFFFFF"
+            />
+          )}
+        </svg>
+      </button>
+      
       {/* Move to next screen button - hide when in final decision mode */}
       {!showFinalDecision && (
         <>
+          {/* Temporarily hidden buttons */}
+          {/*
           <Button
             onClick={handleNextScreen}
             className="text-lg px-8 py-4"
@@ -1985,22 +2195,9 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           >
             MOVE TO NEXT SCREEN
           </Button>
+          */}
           
-          {/* TEMPORARY: Test button for final screen */}
-          <Button
-            onClick={handleTestFinalScreen}
-            className="text-sm px-4 py-2"
-            style={{
-              zIndex: 20,
-              position: 'absolute',
-              right: '4vw',
-              bottom: '12vh',
-              background: 'rgba(255, 0, 0, 0.8)',
-              border: '1px solid red',
-            }}
-          >
-            TEST FINAL SCREEN
-          </Button>
+
         </>
       )}
       
@@ -2015,12 +2212,13 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       {!showFinalDecision && selectedStars.length === STAR_POSITIONS.length && isPatternCompleted && (
         <QuestionPanel
           visible={showQuestionPanel}
-          onSelect={isDemoMode ? () => {} : setSelectedAnswer}
+          onSelect={setSelectedAnswer}
           selected={selectedAnswer}
           onOk={isDemoMode ? () => {} : handleOk}
-          disabled={isDemoMode}
+          disabled={false}
           attemptedWrongAnswers={[]} // Remove wrong answer tracking
           showValidation={showValidation}
+          isDemoMode={isDemoMode}
         />
       )}
       
@@ -2050,28 +2248,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
             }}
           />
           
-          {/* TEMPORARY: Reset button in bottom right */}
-          <button
-            onClick={handleResetTest}
-            style={{
-              position: 'absolute',
-              bottom: '4vh',
-              right: '4vw',
-              zIndex: 30,
-              padding: '8px 24px',
-              fontSize: '16px',
-              fontWeight: 'bold',
-              fontFamily: 'var(--font-work-sans), sans-serif',
-              background: 'rgba(255, 0, 0, 0.8)',
-              color: '#ffffff',
-              border: '2px solid red',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
-            }}
-          >
-            RESET TEST
-          </button>
+
           
           <div
             style={{
@@ -2112,7 +2289,6 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
                   index={patternIndex}
                   starPositions={STAR_POSITIONS}
                   isAnimating={animatingPatterns}
-                  animationProgress={1}
                   customWidth={320}
                   customHeight={320}
                   customStrokeWidth={3}
@@ -2141,6 +2317,10 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           >
             <button
               onClick={() => handleFinalDecision('yes')}
+              onMouseDown={() => setYesButtonPressed(true)}
+              onMouseUp={() => setYesButtonPressed(false)}
+              onTouchStart={() => setYesButtonPressed(true)}
+              onTouchEnd={() => setYesButtonPressed(false)}
               style={{
                 padding: '16px 48px',
                 fontSize: '28px',
@@ -2153,15 +2333,19 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
                 cursor: 'pointer',
                 boxShadow: '8px 8px 0px #6B21A8, inset 0 4px 16px rgba(255,255,255,0.2)',
                 backdropFilter: 'blur(15px)',
-                transition: 'all 0.3s ease',
+                transition: yesButtonPressed ? 'all 0.1s ease-out' : 'all 0.3s ease',
                 textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+                transform: yesButtonPressed ? 'scale(0.95)' : 'scale(1)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.08)';
-                e.currentTarget.style.boxShadow = '12px 12px 0px #581C87, inset 0 4px 16px rgba(255,255,255,0.3)';
-                e.currentTarget.style.background = '#A855F7';
+                if (!yesButtonPressed) {
+                  e.currentTarget.style.transform = 'scale(1.08)';
+                  e.currentTarget.style.boxShadow = '12px 12px 0px #581C87, inset 0 4px 16px rgba(255,255,255,0.3)';
+                  e.currentTarget.style.background = '#A855F7';
+                }
               }}
               onMouseLeave={(e) => {
+                setYesButtonPressed(false); // Reset press state
                 e.currentTarget.style.transform = 'scale(1)';
                 e.currentTarget.style.boxShadow = '8px 8px 0px #6B21A8, inset 0 4px 16px rgba(255,255,255,0.2)';
                 e.currentTarget.style.background = '#8B45C2';
@@ -2172,6 +2356,10 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
             
             <button
               onClick={() => handleFinalDecision('no')}
+              onMouseDown={() => setNoButtonPressed(true)}
+              onMouseUp={() => setNoButtonPressed(false)}
+              onTouchStart={() => setNoButtonPressed(true)}
+              onTouchEnd={() => setNoButtonPressed(false)}
               style={{
                 padding: '16px 48px',
                 fontSize: '28px',
@@ -2184,15 +2372,19 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
                 cursor: 'pointer',
                 boxShadow: '8px 8px 0px #6B21A8, inset 0 4px 16px rgba(255,255,255,0.2)',
                 backdropFilter: 'blur(15px)',
-                transition: 'all 0.3s ease',
+                transition: noButtonPressed ? 'all 0.1s ease-out' : 'all 0.3s ease',
                 textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+                transform: noButtonPressed ? 'scale(0.95)' : 'scale(1)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'scale(1.08)';
-                e.currentTarget.style.boxShadow = '12px 12px 0px #581C87, inset 0 4px 16px rgba(255,255,255,0.3)';
-                e.currentTarget.style.background = '#A855F7';
+                if (!noButtonPressed) {
+                  e.currentTarget.style.transform = 'scale(1.08)';
+                  e.currentTarget.style.boxShadow = '12px 12px 0px #581C87, inset 0 4px 16px rgba(255,255,255,0.3)';
+                  e.currentTarget.style.background = '#A855F7';
+                }
               }}
               onMouseLeave={(e) => {
+                setNoButtonPressed(false); // Reset press state
                 e.currentTarget.style.transform = 'scale(1)';
                 e.currentTarget.style.boxShadow = '8px 8px 0px #6B21A8, inset 0 4px 16px rgba(255,255,255,0.2)';
                 e.currentTarget.style.background = '#8B45C2';
@@ -2240,15 +2432,105 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           }
         }
         
-        @keyframes demoBannerGlow {
+        @keyframes slowZoomIn {
+          from {
+            transform: scale(1);
+          }
+          to {
+            transform: scale(${BACKGROUND_ZOOM_SCALE});
+          }
+        }
+
+        .slow-zoom-background {
+          animation: slowZoomIn ${BACKGROUND_ZOOM_DURATION}s ease-in-out infinite alternate;
+        }
+
+        @keyframes correctImageAppear {
           0% {
-            box-shadow: 0 8px 32px rgba(255,215,0,0.4), inset 0 2px 0 rgba(255,255,255,0.4);
+            transform: translate(-50%, -50%) scale(1.5);
+            opacity: 0;
+          }
+          50% {
+            transform: translate(-50%, -50%) scale(1.8);
+            opacity: 0.8;
           }
           100% {
-            box-shadow: 0 8px 40px rgba(255,215,0,0.6), inset 0 2px 0 rgba(255,255,255,0.6);
+            transform: translate(-50%, -50%) scale(1.3);
+            opacity: 1;
+          }
+        }
+        
+        @keyframes correctImageBounce {
+          0%, 100% {
+            transform: translate(-50%, -50%) scale(1.3);
+          }
+          50% {
+            transform: translate(-50%, -50%) scale(1.4);
+          }
+        }
+        
+        @keyframes correctImageDisappear {
+          0% {
+            transform: translate(-50%, -50%) scale(1.3);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1.5);
+            opacity: 0;
           }
         }
       `}</style>
+      
+      {/* Black film overlay for final celebration */}
+      {showBlackFilm && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            background: 'rgba(0, 0, 0, 0.9)',
+            zIndex: 998,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+      
+      {/* Correct Image Animation */}
+      {correctImagePhase !== 'hidden' && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '50%',
+            left: '50%',
+            zIndex: 1000,
+            pointerEvents: 'none',
+            transform: 'translate(-50%, -50%)',
+            animation: correctImagePhase === 'appearing' 
+              ? 'correctImageAppear 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)' 
+              : correctImagePhase === 'visible' 
+              ? 'correctImageBounce 1.5s ease-in-out infinite'
+              : 'correctImageDisappear 0.5s ease-in-out',
+          }}
+        >
+          <img
+            src={correctImage.src}
+            alt="Correct"
+            style={{
+              width: '200px',
+              height: 'auto',
+              filter: 'drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 40px rgba(255, 215, 0, 0.4))',
+            }}
+          />
+        </div>
+      )}
+      
+      {/* Confetti Animation */}
+      <ConfettiAnimation 
+        visible={showConfetti} 
+        onComplete={handleConfettiComplete}
+      />
     </div>
   );
 }

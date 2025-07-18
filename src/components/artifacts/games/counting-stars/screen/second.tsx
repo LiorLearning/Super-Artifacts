@@ -1,16 +1,11 @@
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import { Button } from '@/components/ui/button';
 
 // Asset imports
 import backgroundImage from '../counting-stars-assets/image/background.png';
 
 export default function SecondScreen({ sendAdminMessage }: BaseProps) {
   const { setGameState } = useGameState();
-
-  const handleNextScreen = () => {
-    setGameState({ screen: 'third' });
-  };
 
   return (
     <div 
@@ -22,9 +17,9 @@ export default function SecondScreen({ sendAdminMessage }: BaseProps) {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      <Button onClick={handleNextScreen} className="text-lg px-8 py-4">
-        MOVE TO NEXT SCREEN
-      </Button>
+      <div className="text-white text-2xl font-bold">
+        Final Screen - Game Complete!
+      </div>
     </div>
   );
 }
