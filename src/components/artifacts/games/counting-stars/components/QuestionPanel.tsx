@@ -225,10 +225,10 @@ export default function QuestionPanel({
   return (
     <div
       style={{
-        position: 'fixed',
+        position: 'absolute',
         left: 0,
         right: 0,
-        bottom: '4vh', // Lower on the screen
+        bottom: '4%', // Lower on the screen, relative to container
         zIndex: 100,
         display: 'flex',
         justifyContent: 'center',

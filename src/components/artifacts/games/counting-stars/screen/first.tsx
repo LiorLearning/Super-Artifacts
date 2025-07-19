@@ -237,7 +237,11 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setThirdPatternStartStar,
     savedPatterns,
     setSavedPatterns,
-    selectRandomStartingStar
+    selectRandomStartingStar,
+    // Add transition effect parameters
+    setPatternFading,
+    setNewlyAddedPatternIndex,
+    setPanelGlowing
   });
   
   // console.log('DEMO: Component state', { 
@@ -909,11 +913,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       {showBlackFilm && (
         <div
           style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
+            position: 'absolute',
+            inset: 0,
             background: 'rgba(0, 0, 0, 0.9)',
             zIndex: 110,
             pointerEvents: 'none',
@@ -925,7 +926,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       {correctImagePhase !== 'hidden' && (
         <div
           style={{
-            position: 'fixed',
+            position: 'absolute',
             top: '50%',
             left: '50%',
             zIndex: 113,
