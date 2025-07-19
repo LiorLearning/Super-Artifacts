@@ -26,7 +26,7 @@ export default function CelebrationOverlay({
             width: '100vw',
             height: '100vh',
             background: 'rgba(0, 0, 0, 0.9)',
-            zIndex: 998,
+            zIndex: 110,
             pointerEvents: 'none',
           }}
         />
@@ -39,7 +39,7 @@ export default function CelebrationOverlay({
             position: 'fixed',
             top: '50%',
             left: '50%',
-            zIndex: 1000,
+            zIndex: 113,
             pointerEvents: 'none',
             transform: 'translate(-50%, -50%)',
             animation: correctImagePhase === 'appearing' 

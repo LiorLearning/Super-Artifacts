@@ -16,6 +16,8 @@ interface SavedPatternsPanelProps {
   savedPatterns: number[][];
   starPositions: StarPosition[];
   containerRect: DOMRect | null;
+  newlyAddedPatternIndex?: number | null; // Track which pattern was just added
+  panelGlowing?: boolean; // Whether the whole panel should glow
 }
 
 // Scale down the patterns for the side panel
@@ -207,21 +209,35 @@ function SavedPatternForPanel({
   pattern, 
   index, 
   starPositions, 
-  isAnimating 
+  isAnimating,
+  isNewlyAdded,
+  shouldPulse
 }: { 
   pattern: number[], 
   index: number, 
   starPositions: StarPosition[], 
-  isAnimating: boolean 
+  isAnimating: boolean,
+  isNewlyAdded?: boolean,
+  shouldPulse?: boolean 
 }) {
   const topPosition = index * (PANEL_HEIGHT + PANEL_MARGIN) + 20; // Reduced from 30 to 20 for more compact spacing
 
+  // Generate dynamic class names for animations
+  const animationClasses = [];
+  if (isNewlyAdded) {
+    animationClasses.push('slide-in-pattern');
+    animationClasses.push('pattern-color-transition');
+  }
+  if (shouldPulse) animationClasses.push('pulse-pattern');
+
   return (
     <div
+      className={animationClasses.join(' ')}
       style={{
         position: 'absolute',
         top: `${topPosition}px`,
         right: '20px', // Increased from 20px to 30px for better spacing
+        transition: 'all 0.3s ease-out',
       }}
     >
       <SavedPattern
@@ -230,6 +246,9 @@ function SavedPatternForPanel({
         starPositions={starPositions}
         isAnimating={isAnimating}
         animationProgress={1}
+        customStyle={shouldPulse ? {
+          filter: 'brightness(1.3) drop-shadow(0 0 8px rgba(255, 215, 0, 0.6))'
+        } : {}}
       />
     </div>
   );
@@ -238,14 +257,16 @@ function SavedPatternForPanel({
 export default function SavedPatternsPanel({ 
   savedPatterns, 
   starPositions, 
-  containerRect 
+  containerRect,
+  newlyAddedPatternIndex = null,
+  panelGlowing = false
 }: SavedPatternsPanelProps) {
 
-  // Add CSS animation for mini star glow
+  // Add CSS animations for mini star glow and panel effects
   useEffect(() => {
-    if (!document.getElementById('miniStarGlowStyle')) {
+    if (!document.getElementById('savedPatternAnimationsStyle')) {
       const style = document.createElement('style');
-      style.id = 'miniStarGlowStyle';
+      style.id = 'savedPatternAnimationsStyle';
       style.textContent = `
         @keyframes miniStarGlow {
           0% {
@@ -257,6 +278,62 @@ export default function SavedPatternsPanel({
             transform: translate(-50%, -50%) scale(1.05); 
           }
         }
+
+        @keyframes slide-in-pattern {
+          0% {
+            opacity: 0;
+            transform: translateX(50px) scale(0.8);
+          }
+          100% {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+          }
+        }
+
+        @keyframes pulse-pattern {
+          0%, 100% {
+            transform: scale(1);
+            filter: brightness(1) drop-shadow(0 0 4px rgba(255, 215, 0, 0.3));
+          }
+          50% {
+            transform: scale(1.05);
+            filter: brightness(1.2) drop-shadow(0 0 12px rgba(255, 215, 0, 0.7));
+          }
+        }
+
+        @keyframes panel-glow {
+          0%, 100% {
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+          }
+          50% {
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+          }
+        }
+
+        .slide-in-pattern {
+          animation: slide-in-pattern 0.6s ease-out;
+        }
+
+        .pulse-pattern {
+          animation: pulse-pattern 2s ease-in-out infinite;
+        }
+
+        .pattern-color-transition {
+          animation: pattern-color-transition 3s ease-out;
+        }
+
+        @keyframes pattern-color-transition {
+          0% {
+            filter: brightness(1.5) saturate(1.3) drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));
+          }
+          100% {
+            filter: brightness(1) saturate(1) drop-shadow(0 0 2px rgba(255, 215, 0, 0.2));
+          }
+        }
+
+        .panel-glow {
+          animation: panel-glow 1s ease-in-out 3; /* Repeat 3 times */
+        }
       `;
       document.head.appendChild(style);
     }
@@ -266,6 +343,7 @@ export default function SavedPatternsPanel({
 
   return (
     <div
+      className={panelGlowing ? 'panel-glow' : ''}
       style={{
         position: 'fixed',
         top: 0,
@@ -274,6 +352,7 @@ export default function SavedPatternsPanel({
         height: '300vh',
         pointerEvents: 'none',
         zIndex: 19,
+        transition: 'box-shadow 0.3s ease-out',
       }}
     >
       {/* Saved patterns */}
@@ -284,6 +363,8 @@ export default function SavedPatternsPanel({
           index={index}
           starPositions={starPositions}
           isAnimating={false}
+          isNewlyAdded={newlyAddedPatternIndex === index}
+          shouldPulse={newlyAddedPatternIndex === index}
         />
       ))}
     </div>

@@ -25,6 +25,7 @@ export default function InteractiveStarsGrid({
   countingAnimationActive,
   currentCountingIndex,
   containerRect,
+  patternFading,
   onStarClick
 }: InteractiveStarsGridProps) {
   return (
@@ -108,16 +109,19 @@ export default function InteractiveStarsGrid({
                 filter: 'blur(15px)',
                 pointerEvents: 'none',
                 userSelect: 'none',
-                transition: 'all 0.3s ease-in-out',
-                animation: countingAnimationActive && glowLevel === 2
-                  ? 'glowPulse 0.4s ease-in-out infinite alternate'
-                  : isSuggestedStart
-                    ? 'glowPulse 1s ease-in-out infinite alternate'
-                    : isDemoTargetStar
-                      ? 'glowPulse 0.6s ease-in-out infinite alternate'
-                      : isPatternStar 
-                        ? 'glowPulse 2s ease-in-out infinite' 
-                        : 'none',
+                transition: patternFading ? 'all 2s ease-out' : 'all 0.3s ease-in-out',
+                opacity: patternFading && isActive ? 0.05 : 1, // Fade out glow for selected stars
+                animation: patternFading && isActive
+                  ? 'none' // Stop animations during fade
+                  : countingAnimationActive && glowLevel === 2
+                    ? 'glowPulse 0.4s ease-in-out infinite alternate'
+                    : isSuggestedStart
+                      ? 'glowPulse 1s ease-in-out infinite alternate'
+                      : isDemoTargetStar
+                        ? 'glowPulse 0.6s ease-in-out infinite alternate'
+                        : isPatternStar 
+                          ? 'glowPulse 2s ease-in-out infinite' 
+                          : 'none',
               }}
             />
             <img
@@ -169,22 +173,24 @@ export default function InteractiveStarsGrid({
                               : '')
                           : 'drop-shadow(0 4px 0px rgba(0,0,0,0.3))',
                 cursor: isClickable ? 'pointer' : 'default',
-                transition: 'all 0.3s ease-in-out',
-                opacity: countingAnimationActive
-                  ? glowLevel === 2 
-                    ? 1 
-                    : glowLevel === 1 
-                      ? 0.8 
-                      : 0.3
-                  : isDemoTargetStar
-                    ? 1
-                    : isSuggestedStart
+                transition: patternFading ? 'all 2s ease-out' : 'all 0.3s ease-in-out',
+                opacity: patternFading && isActive
+                  ? 0.1 // Fade out selected stars during pattern reset
+                  : countingAnimationActive
+                    ? glowLevel === 2 
+                      ? 1 
+                      : glowLevel === 1 
+                        ? 0.8 
+                        : 0.3
+                    : isDemoTargetStar
                       ? 1
-                      : showFinalDecision
-                        ? 0.3
-                        : isDemoMode
-                          ? (isActive ? 0.8 : 0.2)
-                          : isActive ? 1 : 0.2,
+                      : isSuggestedStart
+                        ? 1
+                        : showFinalDecision
+                          ? 0.3
+                          : isDemoMode
+                            ? (isActive ? 0.8 : 0.2)
+                            : isActive ? 1 : 0.2,
                 animation: countingAnimationActive && glowLevel === 2
                   ? 'starGlow 0.4s ease-in-out infinite alternate'
                   : isDemoTargetStar

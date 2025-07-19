@@ -125,7 +125,7 @@ export default function ConfettiAnimation({ visible, onComplete }: ConfettiAnima
         width: '100vw',
         height: '100vh',
         pointerEvents: 'none',
-        zIndex: 999,
+        zIndex: 112,
         overflow: 'hidden',
       }}
     >
