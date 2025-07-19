@@ -61,6 +61,7 @@ export interface ArrowSegmentProps {
   isAnimating: boolean;
   container: DOMRect | null;
   countingAnimationActive?: boolean;
+  patternFading?: boolean;
 }
 
 export interface GamePointerProps {
@@ -94,6 +95,7 @@ export interface InteractiveStarsGridProps {
   countingAnimationActive: boolean;
   currentCountingIndex: number;
   containerRect: DOMRect | null;
+  patternFading: boolean;
   onStarClick: (starIndex: number) => void;
 }
 

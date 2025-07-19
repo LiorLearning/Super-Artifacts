@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowSegmentProps } from '../../types';
 
-export default function ArrowSegment({ segment, isAnimating, container, countingAnimationActive = false }: ArrowSegmentProps) {
+export default function ArrowSegment({ segment, isAnimating, container, countingAnimationActive = false, patternFading = false }: ArrowSegmentProps) {
   return (
     <svg
       style={{
@@ -31,12 +31,14 @@ export default function ArrowSegment({ segment, isAnimating, container, counting
         strokeWidth={segment.isActive ? 4 : segment.isCompleted ? 3 : 2}
         strokeLinecap="round"
         fill="none"
-        opacity={countingAnimationActive 
-          ? (segment.isActive ? 0.3 : segment.isCompleted ? 0.2 : 0.1)
-          : (segment.isActive ? 1 : segment.isCompleted ? 0.6 : 0.4)}
-        filter={segment.isActive ? `url(#glow-${segment.id})` : 'none'}
+        opacity={patternFading 
+          ? 0.05 // Fade out arrows during pattern reset
+          : countingAnimationActive 
+            ? (segment.isActive ? 0.3 : segment.isCompleted ? 0.2 : 0.1)
+            : (segment.isActive ? 1 : segment.isCompleted ? 0.6 : 0.4)}
+        filter={segment.isActive && !patternFading ? `url(#glow-${segment.id})` : 'none'}
         style={{
-          transition: 'all 0.3s ease-in-out',
+          transition: patternFading ? 'all 2s ease-out' : 'all 0.3s ease-in-out',
         }}
         className={isAnimating ? 'drawing-arrow' : ''}
       />
