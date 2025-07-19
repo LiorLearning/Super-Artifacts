@@ -6,7 +6,7 @@ export const LoadingAssets = () => {
       <h1 className="text-2xl font-inter mb-4 text-center">
         Loading Game
       </h1>
-      <Loader2 className="h-8 w-8 animate-spin text-gray-600" />
+      <Loader2 className="h-8 w-8 animate-spin text-gray-800" />
 
 
       <style jsx global>{`
