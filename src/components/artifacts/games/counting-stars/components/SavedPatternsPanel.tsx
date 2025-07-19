@@ -20,18 +20,23 @@ interface SavedPatternsPanelProps {
   panelGlowing?: boolean; // Whether the whole panel should glow
 }
 
-// Scale down the patterns for the side panel
-const PANEL_SCALE = 0.6;
-const PANEL_WIDTH = 400; // Increased from 200 to 500 (2.5x)
-const PANEL_HEIGHT = 300; // Increased from 150 to 375 (2.5x)
-const PANEL_MARGIN = 10; // Increased margin proportionally
+// Master scale for the entire saved pattern component (box + pattern)
+const SAVED_PATTERN_SCALE = 1; // Adjust this to scale the entire saved pattern component
 
-function calculateMiniArrowPath(from: StarPosition, to: StarPosition, panelIndex: number, offsetX: number, offsetY: number, width: number = PANEL_WIDTH, height: number = PANEL_HEIGHT): string {
+// Scale down the patterns for the side panel
+const PANEL_SCALE = 0.4;
+const BASE_PANEL_WIDTH = 320;
+const BASE_PANEL_HEIGHT = 240;
+const PANEL_WIDTH = BASE_PANEL_WIDTH * SAVED_PATTERN_SCALE;
+const PANEL_HEIGHT = BASE_PANEL_HEIGHT * SAVED_PATTERN_SCALE;
+const PANEL_MARGIN = 10 * SAVED_PATTERN_SCALE; // Scale margin proportionally
+
+function calculateMiniArrowPath(from: StarPosition, to: StarPosition, panelIndex: number, offsetX: number, offsetY: number, width: number = PANEL_WIDTH, height: number = PANEL_HEIGHT, scale: number = 1.3): string {
   // Convert percentage positions to panel coordinates with centering offset
-  const fromX = (parseFloat(from.left) / 100) * width * 0.95 + offsetX; // Increased from 0.8 to 0.95 for bigger patterns
-  const fromY = (parseFloat(from.top) / 100) * height * 0.95 + offsetY; // Increased from 0.8 to 0.95 for bigger patterns
-  const toX = (parseFloat(to.left) / 100) * width * 0.95 + offsetX; // Increased from 0.8 to 0.95 for bigger patterns
-  const toY = (parseFloat(to.top) / 100) * height * 0.95 + offsetY; // Increased from 0.8 to 0.95 for bigger patterns
+  const fromX = (parseFloat(from.left) / 100) * width * scale + offsetX;
+  const fromY = (parseFloat(from.top) / 100) * height * scale + offsetY;
+  const toX = (parseFloat(to.left) / 100) * width * scale + offsetX;
+  const toY = (parseFloat(to.top) / 100) * height * scale + offsetY;
   
   const dx = toX - fromX;
   const dy = toY - fromY;
@@ -60,8 +65,8 @@ export function SavedPattern({
   customStyle = {},
   customWidth = PANEL_WIDTH,
   customHeight = PANEL_HEIGHT,
-  customStrokeWidth = 1,
-  customStarSize = 16
+  customStrokeWidth = 1 * SAVED_PATTERN_SCALE,
+  customStarSize = 16 * SAVED_PATTERN_SCALE
 }: { 
   pattern: number[], 
   index: number, 
@@ -86,10 +91,14 @@ export function SavedPattern({
   const minTop = Math.min(...topValues);
   const maxTop = Math.max(...topValues);
   
-  const patternWidth = (maxLeft - minLeft) / 100 * customWidth * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
-  const patternHeight = (maxTop - minTop) / 100 * customHeight * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
-  const patternCenterX = (minLeft + maxLeft) / 2 / 100 * customWidth * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
-  const patternCenterY = (minTop + maxTop) / 2 / 100 * customHeight * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
+  // Calculate pattern center in original coordinate space (0-100%)
+  const patternCenterXPercent = (minLeft + maxLeft) / 2;
+  const patternCenterYPercent = (minTop + maxTop) / 2;
+  
+  // Convert to pixel coordinates and apply scaling
+  const PATTERN_SCALE = 1.6; // Controls how much of the box the pattern fills (relative scale)
+  const patternCenterX = (patternCenterXPercent / 100) * customWidth * PATTERN_SCALE;
+  const patternCenterY = (patternCenterYPercent / 100) * customHeight * PATTERN_SCALE;
   
   const offsetX = customWidth / 2 - patternCenterX;
   const offsetY = customHeight / 2 - patternCenterY;
@@ -103,7 +112,7 @@ export function SavedPattern({
       id: `saved-arrow-${index}-${i}`,
       fromStar: fromIndex,
       toStar: toIndex,
-      path: calculateMiniArrowPath(starPositions[fromIndex], starPositions[toIndex], index, offsetX, offsetY, customWidth, customHeight)
+      path: calculateMiniArrowPath(starPositions[fromIndex], starPositions[toIndex], index, offsetX, offsetY, customWidth, customHeight, PATTERN_SCALE)
     });
   }
 
@@ -175,8 +184,8 @@ export function SavedPattern({
       {/* Mini stars */}
       {pattern.map((starIndex, patternIndex) => {
         const pos = starPositions[starIndex];
-        const x = (parseFloat(pos.left) / 100) * customWidth * 0.95 + offsetX; // Increased from 0.8 to 0.95 for bigger patterns
-        const y = (parseFloat(pos.top) / 100) * customHeight * 0.95 + offsetY; // Increased from 0.8 to 0.95 for bigger patterns
+        const x = (parseFloat(pos.left) / 100) * customWidth * PATTERN_SCALE + offsetX;
+        const y = (parseFloat(pos.top) / 100) * customHeight * PATTERN_SCALE + offsetY;
         
         return (
           <div
@@ -236,7 +245,7 @@ function SavedPatternForPanel({
       style={{
         position: 'absolute',
         top: `${topPosition}px`,
-        right: '20px', // Increased from 20px to 30px for better spacing
+        right: '10px',   // 10px from panel's right edge
         transition: 'all 0.3s ease-out',
       }}
     >
@@ -345,11 +354,11 @@ export default function SavedPatternsPanel({
     <div
       className={panelGlowing ? 'panel-glow' : ''}
       style={{
-        position: 'fixed',
-        top: 0,
-        right: 0,
+        position: 'absolute',
+        top: '80px',     // 80px down from top
+        right: '30px',   // 30px inward from right edge
         width: `${PANEL_WIDTH + 20}px`, // Increased padding from 40px to 60px for larger panels
-        height: '300vh',
+        height: '100%',
         pointerEvents: 'none',
         zIndex: 19,
         transition: 'box-shadow 0.3s ease-out',

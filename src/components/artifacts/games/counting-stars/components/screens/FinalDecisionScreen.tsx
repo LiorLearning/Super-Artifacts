@@ -26,11 +26,8 @@ export default function FinalDecisionScreen({
       {/* Black film overlay for focus */}
       <div
         style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100vw',
-          height: '100vh',
+          position: 'absolute',
+          inset: 0,
           background: 'rgba(0, 0, 0, 0.8)',
           zIndex: 20,
           pointerEvents: 'none',
@@ -54,10 +51,11 @@ export default function FinalDecisionScreen({
         <div
           style={{
             display: 'flex',
-            width: '100vw',
+            width: '100%',
             alignItems: 'center',
-            justifyContent: 'space-evenly',
-            padding: '0 18vw',
+            justifyContent: 'center',
+            padding: '0 10%',
+            gap: '5rem',
             animation: animatingPatterns ? 'patternsSlideIn 2s ease-out' : 'none',
           }}
         >
@@ -257,15 +255,15 @@ export default function FinalDecisionScreen({
       <style>{`
         @keyframes patternsSlideIn {
           0% {
-            transform: translateX(100vw);
+            transform: translateX(100%);
             opacity: 0.3;
           }
           20% {
-            transform: translateX(80vw);
+            transform: translateX(80%);
             opacity: 0.5;
           }
           60% {
-            transform: translateX(20vw);
+            transform: translateX(20%);
             opacity: 0.8;
           }
           100% {

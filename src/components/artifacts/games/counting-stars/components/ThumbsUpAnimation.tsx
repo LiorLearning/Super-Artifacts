@@ -93,7 +93,7 @@ export default function ThumbsUpAnimation({ visible, onComplete }: ThumbsUpAnima
   return (
     <div
       style={{
-        position: 'fixed',
+        position: 'absolute',
         top: '50%',
         left: '50%',
         zIndex: 113,

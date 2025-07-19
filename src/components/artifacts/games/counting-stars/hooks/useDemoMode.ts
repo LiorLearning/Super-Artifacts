@@ -35,6 +35,10 @@ interface UseDemoModeProps {
   savedPatterns: number[][];
   setSavedPatterns: (patterns: number[][] | ((prev: number[][]) => number[][])) => void;
   selectRandomStartingStar: () => void;
+  // Add transition effect parameters
+  setPatternFading: (fading: boolean) => void;
+  setNewlyAddedPatternIndex: (index: number | null) => void;
+  setPanelGlowing: (glowing: boolean) => void;
 }
 
 export const useDemoMode = ({
@@ -60,7 +64,11 @@ export const useDemoMode = ({
   setThirdPatternStartStar,
   savedPatterns,
   setSavedPatterns,
-  selectRandomStartingStar
+  selectRandomStartingStar,
+  // Add transition effect parameters
+  setPatternFading,
+  setNewlyAddedPatternIndex,
+  setPanelGlowing
 }: UseDemoModeProps) => {
   // Demo mode state variables
   const [isDemoMode, setIsDemoMode] = useState(true);
@@ -417,39 +425,86 @@ export const useDemoMode = ({
         startDemoCountingAnimation(() => {
           // Counting animation completed, now play demo end narration
           sendAdminMessage(narration.DemoEnd.role, narration.DemoEnd.content, () => {
-            // Save the demo pattern
-            const newSavedPatterns = [...savedPatterns, selectedStars];
-            setSavedPatterns(newSavedPatterns);
-            
-            // Reset for normal gameplay
-            setSelectedStars([]);
-            setArrows([]);
-            setAnimatingArrow(null);
-            setNextStar(null);
-            setFirstStar(null);
+            // Apply transition effects like normal mode
             setIsPatternCompleted(false);
             setShowQuestionPanel(false);
             setSelectedAnswer(null);
             setShowValidation(false);
-            setCountingAnimationActive(false);
-            setCurrentCountingIndex(0);
-            setCountingStarZoomIndex(null);
-            setPointerVisible(false);
             
-            // Reset third pattern star for fresh normal gameplay
-            setThirdPatternStartStar(null);
+            // Save the demo pattern with transition effects
+            const newSavedPatterns = [...savedPatterns, selectedStars];
+            setSavedPatterns(newSavedPatterns);
             
-            // Exit demo mode
-            setIsDemoMode(false);
+            // Start pattern fade animation immediately
+            setPatternFading(true);
             
-            // Start normal gameplay
-            setTimeout(() => {
-              selectRandomStartingStar();
-            }, 1000);
+            // Play step complete sound and trigger visual effects
+            sounds.stepComplete();
+            const newPatternIndex = newSavedPatterns.length - 1;
+            setNewlyAddedPatternIndex(newPatternIndex);
+            setPanelGlowing(true);
+            
+            // Play step completion narration
+            let narrationText = "Great work! Demo pattern saved. Now you can try on your own!";
+            
+            // Play narration and wait for it to complete before resetting
+            sendAdminMessage(narration.ProgressUpdate.role, narrationText, () => {
+              // Narration completed - now proceed with demo reset
+              proceedWithDemoReset();
+            });
+            
+            // Trigger visual effects cleanup (independent of narration)
+            triggerDemoVisualEffectsCleanup();
           });
         });
       });
     }, 1500);
+  };
+
+  // Helper function to handle demo reset after narration completes
+  const proceedWithDemoReset = () => {
+    // Clear pattern fade state
+    setPatternFading(false);
+    
+    setTimeout(() => {
+      // Reset for normal gameplay
+      setSelectedStars([]);
+      setArrows([]);
+      setAnimatingArrow(null);
+      setNextStar(null);
+      setFirstStar(null);
+      setIsPatternCompleted(false);
+      setShowQuestionPanel(false);
+      setSelectedAnswer(null);
+      setShowValidation(false);
+      setCountingAnimationActive(false);
+      setCurrentCountingIndex(0);
+      setCountingStarZoomIndex(null);
+      setPointerVisible(false);
+      
+      // Reset third pattern star for fresh normal gameplay
+      setThirdPatternStartStar(null);
+      
+      // Exit demo mode
+      setIsDemoMode(false);
+      
+      // Start normal gameplay
+      setTimeout(() => {
+        selectRandomStartingStar();
+      }, 1000);
+    }, 500); // Small delay to let fade complete
+  };
+
+  // Trigger visual effects cleanup for demo (called alongside proceedWithDemoReset)
+  const triggerDemoVisualEffectsCleanup = () => {
+    // Clear visual effects after animations complete
+    setTimeout(() => {
+      setPanelGlowing(false);
+    }, 1000); // Panel glow duration
+    
+    setTimeout(() => {
+      setNewlyAddedPatternIndex(null);
+    }, 3000); // Pulse animation duration
   };
 
   // Function to start the sequential star counting animation with individual demo recount narrations
