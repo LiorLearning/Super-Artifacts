@@ -8,152 +8,94 @@ import { sounds } from '../utils/sound';
 import PatternCompletionAnimation from '../components/PatternCompletionAnimation';
 import ConfettiAnimation from '../components/ConfettiAnimation';
 
+// Import visual effects
+import { BackgroundEffects } from '../components/effects';
+
+// Import from our organized structure
+import {
+  STAR_POSITIONS,
+  STAR_ROTATIONS,
+  GLOW_STAR_POSITIONS,
+  SHINING_STARS,
+  STAR_GRID_OFFSET_X,
+  STAR_GRID_OFFSET_Y,
+  STAR_SHADOW_OPACITY,
+  STAR_SHADOW_BLUR,
+  STAR_SHADOW_SPREAD,
+  GLOW_STAR_SIZE,
+  GLOW_STAR_MIN,
+  GLOW_STAR_MAX,
+  GLOW_STAR_BLUR,
+  GLOW_STAR_OPACITY,
+  SURFACE_TOP,
+  SURFACE_LEFT,
+  SURFACE_ZINDEX,
+  SURFACE_SCALE,
+  SURFACE_HEIGHT,
+  SHELBY_SCALE,
+  SHELBY_LEFT_DIST,
+  SHELBY_BOTTOM_DIST,
+  MOON_SIZE,
+  MOON_MIN_SIZE,
+  MOON_MAX_SIZE,
+  MOON_LEFT,
+  MOON_TOP,
+  MOON_ZINDEX,
+  BACKGROUND_ZOOM_DURATION,
+  BACKGROUND_ZOOM_SCALE,
+  TOTAL_STARS,
+  POINTER_WIDTH,
+  POINTER_HEIGHT,
+  POINTER_TIP_OFFSET_X,
+  POINTER_TIP_OFFSET_Y,
+  COUNTING_ANIMATION_STAR_DURATION,
+  COUNTING_ANIMATION_BUFFER,
+  PATTERN_COMPLETION_DELAY,
+  DEMO_STEP_DELAY,
+  DEMO_POINTER_MOVEMENT_DELAY,
+  ARROW_ANIMATION_DURATION,
+  VALIDATION_DISPLAY_DURATION,
+  DEMO_CLICK_DELAY,
+  DEMO_OK_BUTTON_DELAY,
+  SHOOTING_STAR_MIN_INTERVAL,
+  SHOOTING_STAR_MAX_INTERVAL,
+  SHOOTING_STAR_FIRST_DELAY_MIN,
+  SHOOTING_STAR_FIRST_DELAY_MAX
+} from '../constants';
+import {
+  StarPosition,
+  ArrowSegment,
+  PointerPosition,
+  CorrectImagePhase,
+  GameDecision
+} from '../types';
+import {
+  getOffsetStarPosition,
+  getStarCenterPx,
+  pickRandomUnconnected,
+  calculateArrowPathPx,
+  generateArrowId,
+  generateDemoSequence,
+  findElementByText,
+  findOkButton,
+  calculatePointerPosition,
+  createDebugSendAdminMessage,
+  delay,
+  simulateButtonPress
+} from '../utils';
+
 // Asset imports
 import starImage from '../counting-stars-assets/image/star.png';
 import pointerImage from '../counting-stars-assets/image/pointer.png';
 import surfaceImage from '../counting-stars-assets/image/surface.png';
 import shelbyImage from '../counting-stars-assets/image/shelby.png';
-import backgroundImage from '../counting-stars-assets/image/background.png';
 import correctImage from '../counting-stars-assets/image/correct.png';
 
-// ShiningStarsOverlay: overlays a few softly glowing, animated circles
-const shiningStars = [
-  { top: '20%', left: '30%', size: 12, delay: 0 },
-  { top: '40%', left: '60%', size: 10, delay: 1 },
-  { top: '65%', left: '25%', size: 8, delay: 2 },
-  { top: '75%', left: '70%', size: 14, delay: 0.5 },
-  { top: '55%', left: '80%', size: 9, delay: 1.5 },
-];
+// (ShiningStarsOverlay moved to components/effects/)
 
-function ShiningStarsOverlay() {
-  return (
-    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1 }}>
-      {shiningStars.map((star, i) => (
-        <div
-          key={i}
-          style={{
-            position: 'absolute',
-            top: star.top,
-            left: star.left,
-            width: star.size,
-            height: star.size,
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, #fffbe9 60%, #fff0 100%)',
-            boxShadow: '0 0 12px 4px #fffbe9',
-            opacity: 0.7,
-            animation: `shine 2.2s ${star.delay}s infinite ease-in-out`,
-          }}
-        />
-      ))}
-      <style>{`
-        @keyframes shine {
-          0%, 100% { opacity: 0.7; box-shadow: 0 0 12px 4px #fffbe9; }
-          40% { opacity: 1; box-shadow: 0 0 24px 8px #fffbe9; }
-          60% { opacity: 0.5; box-shadow: 0 0 8px 2px #fffbe9; }
-        }
-      `}</style>
-    </div>
-  );
-}
+// (FloatingNebula moved to components/effects/)
 
-// FloatingNebula: softly colored, blurred blobs that drift slowly
-function FloatingNebula() {
-  return (
-    <>
-      <div style={{
-        position: 'absolute',
-        top: '10%',
-        left: '60%',
-        width: 220,
-        height: 120,
-        background: 'radial-gradient(circle at 30% 30%, #aaf 0%, #fff0 80%)',
-        opacity: 0.13,
-        filter: 'blur(24px)',
-        animation: 'drift1 38s linear infinite alternate',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'absolute',
-        top: '60%',
-        left: '20%',
-        width: 180,
-        height: 100,
-        background: 'radial-gradient(circle at 60% 60%, #f9f 0%, #fff0 80%)',
-        opacity: 0.10,
-        filter: 'blur(20px)',
-        animation: 'drift2 44s linear infinite alternate',
-        zIndex: 0,
-        pointerEvents: 'none',
-      }} />
-      <style>{`
-        @keyframes drift1 {
-          0% { transform: translateX(0) translateY(0); }
-          100% { transform: translateX(-60px) translateY(30px); }
-        }
-        @keyframes drift2 {
-          0% { transform: translateX(0) translateY(0); }
-          100% { transform: translateX(80px) translateY(-20px); }
-        }
-      `}</style>
-    </>
-  );
-}
-
-// ShootingStarsOverlay: occasionally animates a shooting star across the screen
-function ShootingStarsOverlay() {
-  const [shootingStar, setShootingStar] = useState(null as null | { key: number, top: string, left: string, angle: number });
-  const starKey = useRef(0);
-
-  useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    function launchStar() {
-      // Randomize position and angle
-      const top = `${10 + Math.random() * 70}%`;
-      const left = `${5 + Math.random() * 70}%`;
-      const angle = -20 + Math.random() * 40; // -20 to +20 degrees
-      starKey.current += 1;
-      setShootingStar({ key: starKey.current, top, left, angle });
-      // Next star in 10-20 seconds
-      timeout = setTimeout(launchStar, 10000 + Math.random() * 10000);
-    }
-    timeout = setTimeout(launchStar, 4000 + Math.random() * 6000); // first star
-    return () => clearTimeout(timeout);
-  }, []);
-
-  return (
-    <>
-      {shootingStar && (
-        <div
-          key={shootingStar.key}
-          style={{
-            position: 'absolute',
-            top: shootingStar.top,
-            left: shootingStar.left,
-            width: 2,
-            height: 60,
-            background: 'linear-gradient(180deg, #fffbe9 0%, #fff0 80%)',
-            borderRadius: 2,
-            opacity: 0.7,
-            transform: `rotate(${shootingStar.angle}deg)`,
-            pointerEvents: 'none',
-            zIndex: 2,
-            animation: 'shooting-star 1.1s linear',
-          }}
-          onAnimationEnd={() => setShootingStar(null)}
-        />
-      )}
-      <style>{`
-        @keyframes shooting-star {
-          0% { opacity: 0; transform: translateY(0) scaleY(0.5) rotate(var(--angle, 0deg)); }
-          10% { opacity: 0.7; }
-          80% { opacity: 0.7; }
-          100% { opacity: 0; transform: translateY(120px) scaleY(1.2) rotate(var(--angle, 0deg)); }
-        }
-      `}</style>
-    </>
-  );
-}
+// (ShootingStarsOverlay moved to components/effects/)
 
 // === Adjustable variables for image position and scale ===
 // const SURFACE_SCALE = 0.5; // 1 = original, 2 = double size, etc.
@@ -165,58 +107,9 @@ function ShootingStarsOverlay() {
 // =========================================
 
 // === Star Grid Positioning ===
-const STAR_GRID_OFFSET_X = '-5%'; // Horizontal offset for entire star grid (positive moves right, negative moves left)
-const STAR_GRID_OFFSET_Y = '-5%'; // Vertical offset for entire star grid (positive moves down, negative moves up)
+// (Now imported from constants)
 
-// === Star positions (percentages of container) ===
-const STAR_POSITIONS = [
-  { top: '20%', left: '64%' }, // 1
-  { top: '18%', left: '52%' }, // 2
-  { top: '38%', left: '70%' }, // 3
-  { top: '59%', left: '67%' }, // 4
-  { top: '65%', left: '56%' }, // 5
-  { top: '53%', left: '43%' }, // 6
-  { top: '32%', left: '42%' }, // 7
-  { top: '40%', left: '56%' }, // 8 (center-ish)
-];
-// =========================================
-
-// === Star shadow variables ===
-const STAR_SHADOW_OPACITY = 0.8; // 0 to 1
-const STAR_SHADOW_BLUR = 0; // px
-const STAR_SHADOW_SPREAD = 200; // px (simulated by a second shadow)
-// ============================
-
-// === Stable random rotation for each star ===
-const STAR_ROTATIONS = [
-  12,  // 1
-  -18, // 2
-  7,   // 3
-  23,  // 4
-  -5,  // 5
-  15,  // 6
-  -12, // 7
-  8,   // 8
-];
-// =========================================
-
-// === Glow-stars (background, not main stars) ===
-const GLOW_STAR_POSITIONS = [
-  { top: '8%', left: '12%' },
-  { top: '18%', left: '85%' },
-  { top: '80%', left: '20%' },
-  { top: '75%', left: '80%' },
-  { top: '60%', left: '10%' },
-  { top: '10%', left: '70%' },
-  { top: '85%', left: '60%' },
-  { top: '30%', left: '90%' },
-  { top: '90%', left: '40%' },
-];
-const GLOW_STAR_SIZE = '1.5vw';       // Reduced from 3vw to 1.5vw (50% smaller)
-const GLOW_STAR_MIN = 12;             // Reduced from 24 to 12 (50% smaller)
-const GLOW_STAR_MAX = 24;             // Reduced from 48 to 24 (50% smaller)
-const GLOW_STAR_BLUR = 8;             // Reduced from 18 to 8 (more subtle)
-const GLOW_STAR_OPACITY = 0.08;       // Reduced from 0.18 to 0.08 (more subtle)
+// === All constants now imported from ../constants ===
 
 // MoonCounter: displays current star count in a moon/asteroid shape
 function MoonCounter({ count }: { count: number }) {
@@ -395,35 +288,7 @@ function MoonCounter({ count }: { count: number }) {
   );
 }
 
-function GlowStarsBackground() {
-  return (
-    <>
-      {GLOW_STAR_POSITIONS.map((pos, i) => (
-        <span
-          key={i}
-          style={{
-            position: 'absolute',
-            top: pos.top,
-            left: pos.left,
-            width: GLOW_STAR_SIZE,
-            minWidth: GLOW_STAR_MIN,
-            maxWidth: GLOW_STAR_MAX,
-            height: GLOW_STAR_SIZE,
-            minHeight: GLOW_STAR_MIN,
-            maxHeight: GLOW_STAR_MAX,
-            borderRadius: '50%',
-            background: `radial-gradient(circle, rgba(255,255,200,${GLOW_STAR_OPACITY}) 0%, rgba(255,255,200,0) 100%)`,
-            filter: `blur(${GLOW_STAR_BLUR}px)`,
-            pointerEvents: 'none',
-            userSelect: 'none',
-            zIndex: 2,
-            transform: 'translate(-50%, -50%)',
-          }}
-        />
-      ))}
-    </>
-  );
-}
+// (GlowStarsBackground moved to components/effects/)
 
 function StarsLayout() {
   return (
@@ -501,94 +366,11 @@ function StarsLayout() {
   );
 }
 
-// === Surface (moon) image variables for lower edge coverage ===
-const SURFACE_TOP = 10; // e.g., 'auto' or '60vh' (leave undefined to anchor to bottom)
-const SURFACE_LEFT = 0;        // e.g., '0', '5vw', etc.
-const SURFACE_ZINDEX = 3;      // z-index for layering
-const SURFACE_SCALE = 1;       // 1 = original size, 2 = double, etc.
-const SURFACE_HEIGHT = '100%'; // Height of the surface image
-// =========================================
-// === Shelby image position and scale variables ===
-const SHELBY_SCALE = 0.3;
-const SHELBY_LEFT_DIST = '9vw';
-const SHELBY_BOTTOM_DIST = '10vh';
+// === All positioning constants, types, and utilities now imported from organized structure ===
 
-// === Moon/Asteroid Counter positioning ===
-const MOON_SIZE = '12vw';
-const MOON_MIN_SIZE = 120;
-const MOON_MAX_SIZE = 180;
-const MOON_LEFT = '8vw';
-const MOON_TOP = '12vh';
-const MOON_ZINDEX = 15;
-// =========================================
+// (Utility functions now imported from ../utils)
 
-// === Arrow types and utilities ===
-interface ArrowSegment {
-  id: string;
-  fromStar: number;
-  toStar: number;
-  isActive: boolean;
-  isCompleted: boolean;
-  path: string;
-}
-
-// Background Zoom Controls (similar to intro screen)
-const BACKGROUND_ZOOM_DURATION = 30;     // Duration in seconds for zoom in/out cycle
-const BACKGROUND_ZOOM_SCALE = 1.2;       // Maximum zoom scale (1.0 = no zoom, 1.2 = 20% zoom)
-
-interface StarPosition {
-  top: string;
-  left: string;
-}
-
-// Apply grid offset to a star position
-function getOffsetStarPosition(pos: StarPosition): StarPosition {
-  const topPercent = parseFloat(pos.top);
-  const leftPercent = parseFloat(pos.left);
-  const offsetXPercent = parseFloat(STAR_GRID_OFFSET_X);
-  const offsetYPercent = parseFloat(STAR_GRID_OFFSET_Y);
-  
-  return {
-    top: `${topPercent + offsetYPercent}%`,
-    left: `${leftPercent + offsetXPercent}%`,
-  };
-}
-
-// Calculate pixel position of a star given container size
-function getStarCenterPx(pos: StarPosition, container: DOMRect | null): { x: number; y: number } {
-  if (!container) return { x: 0, y: 0 };
-  const topPercent = parseFloat(pos.top) / 100;
-  const leftPercent = parseFloat(pos.left) / 100;
-  return {
-    x: container.width * leftPercent,
-    y: container.height * topPercent,
-  };
-}
-
-// Calculate arrow path between two stars in pixel coordinates
-function calculateArrowPathPx(from: StarPosition, to: StarPosition, container: DOMRect | null): string {
-  const fromPx = getStarCenterPx(from, container);
-  const toPx = getStarCenterPx(to, container);
-  const dx = toPx.x - fromPx.x;
-  const dy = toPx.y - fromPx.y;
-  const distance = Math.sqrt(dx * dx + dy * dy);
-  if (distance < 40) {
-    // Short distance: straight line
-    return `M ${fromPx.x} ${fromPx.y} L ${toPx.x} ${toPx.y}`;
-  } else {
-    // Curve: control point offset perpendicular to the line
-    const mx = (fromPx.x + toPx.x) / 2;
-    const my = (fromPx.y + toPx.y) / 2;
-    // Perpendicular offset for curve
-    const norm = Math.sqrt(dx * dx + dy * dy) || 1;
-    const offset = Math.min(distance * 0.25, 60);
-    const perpX = -dy / norm * offset;
-    const perpY = dx / norm * offset;
-    return `M ${fromPx.x} ${fromPx.y} Q ${mx + perpX} ${my + perpY} ${toPx.x} ${toPx.y}`;
-  }
-}
-
-function ArrowSegment({ segment, isAnimating, container, countingAnimationActive = false }: { segment: ArrowSegment; isAnimating: boolean; container: DOMRect | null; countingAnimationActive?: boolean }) {
+function ArrowSegmentComponent({ segment, isAnimating, container, countingAnimationActive = false }: { segment: ArrowSegment; isAnimating: boolean; container: DOMRect | null; countingAnimationActive?: boolean }) {
   return (
     <svg
       style={{
@@ -644,45 +426,8 @@ function ArrowSegment({ segment, isAnimating, container, countingAnimationActive
 }
 
 export default function FirstScreen({ sendAdminMessage }: BaseProps) {
-  // Helper function to debug and fallback sendAdminMessage
-  const debugSendAdminMessage = (role: string, content: string, onComplete?: () => void) => {
-    console.log('COUNTING STARS: Calling sendAdminMessage with:', { role, content });
-    
-    if (!sendAdminMessage) {
-      console.error('COUNTING STARS: sendAdminMessage is not provided!');
-      // Fallback: just call onComplete after a delay
-      setTimeout(() => {
-        console.log('COUNTING STARS: Using fallback for sendAdminMessage - calling onComplete');
-        onComplete?.();
-      }, 100);
-      return;
-    }
-    
-    try {
-      const result = sendAdminMessage(role, content, () => {
-        console.log('COUNTING STARS: sendAdminMessage onComplete called for:', content.substring(0, 50) + '...');
-        onComplete?.();
-      });
-      
-      if (result && result.catch) {
-        result.catch((error: any) => {
-          console.error('COUNTING STARS: sendAdminMessage failed:', error);
-          // Fallback: call onComplete anyway
-          setTimeout(() => {
-            console.log('COUNTING STARS: Calling onComplete after sendAdminMessage error');
-            onComplete?.();
-          }, 100);
-        });
-      }
-    } catch (error) {
-      console.error('COUNTING STARS: Error calling sendAdminMessage:', error);
-      // Fallback: call onComplete anyway
-      setTimeout(() => {
-        console.log('COUNTING STARS: Calling onComplete after sendAdminMessage exception');
-        onComplete?.();
-      }, 100);
-    }
-  };
+  // Use imported debug helper function
+  const debugSendAdminMessage = createDebugSendAdminMessage(sendAdminMessage);
 
   const { setGameState } = useGameState();
   const narration = useNarrations();
@@ -759,34 +504,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Helper: pick a random unconnected star
-  const pickRandomUnconnected = (connected: number[]): number | null => {
-    const all = Array.from({ length: STAR_POSITIONS.length }, (_, i) => i);
-    const available = all.filter(i => !connected.includes(i));
-    return available.length > 0 ? available[Math.floor(Math.random() * available.length)] : null;
-  };
-
-  // Demo functions
-  const generateDemoSequence = (): number[] => {
-    const sequence: number[] = [];
-    let connected: number[] = [];
-    
-    // Pick random starting star
-    const start = Math.floor(Math.random() * STAR_POSITIONS.length);
-    sequence.push(start);
-    connected.push(start);
-    
-    // Generate remaining sequence
-    while (connected.length < STAR_POSITIONS.length) {
-      const next = pickRandomUnconnected(connected);
-      if (next !== null) {
-        sequence.push(next);
-        connected.push(next);
-      }
-    }
-    
-    return sequence;
-  };
+  // (Utility functions now imported from ../utils)
 
   const startDemoAnimation = () => {
     console.log('DEMO: startDemoAnimation called', { containerRect: !!containerRect });
@@ -895,7 +613,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         };
         setArrows([newArrow]);
         setAnimatingArrow(newArrow.id);
-        setTimeout(() => setAnimatingArrow(null), 800);
+        setTimeout(() => setAnimatingArrow(null), ARROW_ANIMATION_DURATION);
       }
     } else {
       // Subsequent stars
@@ -908,7 +626,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
       
       // Check if this is the last star (8 total stars)
-      if (newSelectedStars.length === STAR_POSITIONS.length) {
+      if (newSelectedStars.length === TOTAL_STARS) {
         const firstStarIndex = sequence[0]; // Use sequence directly instead of React state
         console.log('DEMO: Last star reached! Closing loop...', { 
           starIndex, 
@@ -947,8 +665,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           // Play pattern completion sound
           sounds.complete();
           
-          // Add pattern completion narration for demo mode and wait for it to complete
-          sendAdminMessage(narration.PatternComplete.role, narration.PatternComplete.content);
+          // Add demo-specific pattern completion narration
+          sendAdminMessage(narration.DemoPatternComplete.role, narration.DemoPatternComplete.content);
         }, 800);
         return; // Don't continue to next step for last star
       } else {
@@ -976,8 +694,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       }
     }
     
-    // Continue to next step (only if not the last star)
-    if (newSelectedStars.length < STAR_POSITIONS.length) {
+          // Continue to next step (only if not the last star)
+      if (newSelectedStars.length < TOTAL_STARS) {
       setTimeout(() => {
         setDemoStep(stepIndex + 1);
         animateDemoStep(sequence, stepIndex + 1, newSelectedStars);
@@ -1189,7 +907,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       // Third pattern - use consistent star and different narration
       if (thirdPatternStartStar === null) {
         // First time setting third pattern star - choose randomly but store it
-        randomStarIndex = Math.floor(Math.random() * STAR_POSITIONS.length);
+        randomStarIndex = Math.floor(Math.random() * TOTAL_STARS);
         setThirdPatternStartStar(randomStarIndex);
       } else {
         // Use the stored third pattern star
@@ -1198,7 +916,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       narrationToUse = narration.ThirdPatternStart;
     } else {
       // First or second pattern - use normal random selection
-      randomStarIndex = Math.floor(Math.random() * STAR_POSITIONS.length);
+      randomStarIndex = Math.floor(Math.random() * TOTAL_STARS);
       narrationToUse = narration.NewPatternStart;
     }
     
@@ -1285,7 +1003,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     const narrationKey = `StarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
     sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
     // If this is the last unconnected star, close the loop
-    if (newSelectedStars.length === STAR_POSITIONS.length && firstStar !== null) {
+    if (newSelectedStars.length === TOTAL_STARS && firstStar !== null) {
       const path = calculateArrowPathPx(
         getOffsetStarPosition(STAR_POSITIONS[starIndex]),
         getOffsetStarPosition(STAR_POSITIONS[firstStar]),
@@ -1523,7 +1241,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   // Show question panel after pattern is completed
   useEffect(() => {
-    if (isPatternCompleted && savedPatterns.length < 3 && selectedStars.length === STAR_POSITIONS.length) {
+    if (isPatternCompleted && savedPatterns.length < 3 && selectedStars.length === TOTAL_STARS) {
       if (isDemoMode) {
         // For demo mode, wait longer for pattern completion narration to finish, then show question panel
         setTimeout(() => {
@@ -1732,30 +1450,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         overflow: 'hidden',
       }}
     >
-      {/* Background with slow zoom effect */}
-      <div 
-        className="absolute inset-0 slow-zoom-background"
-        style={{
-          backgroundImage: `url(${backgroundImage.src})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        }}
-      />
-      
-      {/* Film overlay over background image */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'rgba(6, 0, 129, 0.7)',
-          zIndex: 1,
-          pointerEvents: 'none',
-        }}
-      />
-      <GlowStarsBackground />
-      <FloatingNebula />
-      <ShiningStarsOverlay />
+      {/* All visual background effects */}
+      <BackgroundEffects />
       
 
       
@@ -1833,7 +1529,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         
         {/* Render arrows */}
         {arrows.map(arrow => (
-          <ArrowSegment
+          <ArrowSegmentComponent
             key={arrow.id}
             segment={arrow}
             isAnimating={animatingArrow === arrow.id}
@@ -2181,6 +1877,23 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       {/* Move to next screen button - hide when in final decision mode */}
       {!showFinalDecision && (
         <>
+          {/* Test final screen button - for development */}
+          <Button
+            onClick={handleTestFinalScreen}
+            className="text-sm px-4 py-2"
+            style={{
+              zIndex: 20,
+              position: 'absolute',
+              right: '4vw',
+              bottom: '12vh',
+              background: '#8B45C2',
+              border: '2px solid #B868E5',
+              color: '#ffffff',
+            }}
+          >
+            TEST FINAL SCREEN
+          </Button>
+          
           {/* Temporarily hidden buttons */}
           {/*
           <Button
@@ -2209,7 +1922,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       />
       
       {/* Question panel - only show if not in final decision mode and pattern is actually completed */}
-      {!showFinalDecision && selectedStars.length === STAR_POSITIONS.length && isPatternCompleted && (
+      {!showFinalDecision && selectedStars.length === TOTAL_STARS && isPatternCompleted && (
         <QuestionPanel
           visible={showQuestionPanel}
           onSelect={setSelectedAnswer}
@@ -2304,6 +2017,88 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
                 />
               </div>
             ))}
+          </div>
+          
+          {/* Question text with voice button */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1rem',
+              marginBottom: '1rem',
+            }}
+          >
+            <h2
+              style={{
+                fontSize: '32px',
+                fontWeight: 'bold',
+                fontFamily: 'var(--font-work-sans), sans-serif',
+                color: '#ffffff',
+                textShadow: '0 4px 12px rgba(0,0,0,0.8), 0 2px 6px rgba(139, 69, 194, 0.6)',
+                textAlign: 'center',
+                margin: 0,
+              }}
+            >
+              Did we get the same number each time?
+            </h2>
+            
+            {/* Voice button to replay question */}
+            <button
+              onClick={() => {
+                sounds.click();
+                // Play the final prompt narration again
+                debugSendAdminMessage(narration.FinalPrompt.role, narration.FinalPrompt.content);
+              }}
+              style={{
+                width: '48px',
+                height: '48px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #8B45C2 0%, #A855F7 50%, #C084FC 100%)',
+                border: '3px solid #B868E5',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '4px 4px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.2)',
+                transition: 'all 0.2s ease',
+                transform: 'scale(1)',
+                backdropFilter: 'blur(10px)',
+                flexShrink: 0,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'scale(1.05)';
+                e.currentTarget.style.boxShadow = '6px 6px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.25)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'scale(1)';
+                e.currentTarget.style.boxShadow = '4px 4px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.2)';
+              }}
+              onMouseDown={(e) => {
+                e.currentTarget.style.transform = 'scale(0.95)';
+                e.currentTarget.style.boxShadow = '2px 2px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.1)';
+              }}
+              onMouseUp={(e) => {
+                e.currentTarget.style.transform = 'scale(1.05)';
+                e.currentTarget.style.boxShadow = '6px 6px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.25)';
+              }}
+              title="Hear question again"
+            >
+              {/* Speaker Icon */}
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                style={{
+                  filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+                }}
+              >
+                <path
+                  d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+                  fill="#FFFFFF"
+                />
+              </svg>
+            </button>
           </div>
           
           {/* YES and NO buttons */}
@@ -2432,18 +2227,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           }
         }
         
-        @keyframes slowZoomIn {
-          from {
-            transform: scale(1);
-          }
-          to {
-            transform: scale(${BACKGROUND_ZOOM_SCALE});
-          }
-        }
-
-        .slow-zoom-background {
-          animation: slowZoomIn ${BACKGROUND_ZOOM_DURATION}s ease-in-out infinite alternate;
-        }
+        // (Background zoom animation moved to components/effects/BackgroundEffects)
 
         @keyframes correctImageAppear {
           0% {
