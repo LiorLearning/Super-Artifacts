@@ -75,17 +75,17 @@ export const narrations: { [key: string]: Message } = {
   },
   DemoQuestionPhase: {
     role: "agent",
-    content: "How many stars did we count?",
+    content: "He counted 8 stars in total",
     send: true
   },
   DemoCorrectAnswer: {
     role: "agent",
-    content: "That's right, the answer is 8",
+    content: "Captain Shelby marks the answer!",
     send: true
   },
   DemoOkButtonPrompt: {
     role: "agent",
-    content: "We'll click OK to submit",
+    content: "And he will now click OK to submit",
     send: true
   },
   DemoRecountingStart: {
@@ -133,9 +133,14 @@ export const narrations: { [key: string]: Message } = {
     content: "Eight",
     send: true
   },
+  DemoPatternComplete: {
+    role: "agent",
+    content: "Shelby has connected all stars",
+    send: true
+  },
   DemoEnd: {
     role: "agent",
-    content: "Now it's your turn to try it!",
+    content: "Now it's your turn to help Captain Shelby",
     send: true
   },
 
