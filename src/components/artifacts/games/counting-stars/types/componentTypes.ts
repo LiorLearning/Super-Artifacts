@@ -1,56 +1,29 @@
 import React from 'react';
 import { ArrowSegment, StarPosition, PointerPosition } from './gameTypes';
 
-// Base props for game components
-export interface BaseGameProps {
-  sendAdminMessage?: (role: string, content: string, onComplete?: () => void) => any;
+// Component prop types
+export interface BaseProps {
+  sendAdminMessage: (role: string, content: string, onComplete?: () => void) => void;
 }
 
-// Moon counter component props
-export interface MoonCounterProps {
-  count: number;
+export interface SavedPatternProps {
+  pattern: number[];
+  index: number;
+  starPositions: StarPosition[];
+  isAnimating?: boolean;
+  customWidth?: number;
+  customHeight?: number;
+  customStrokeWidth?: number;
+  customStarSize?: number;
+  customStyle?: React.CSSProperties;
 }
 
-// Arrow segment component props
-export interface ArrowSegmentProps {
-  segment: ArrowSegment;
-  isAnimating: boolean;
-  container: DOMRect | null;
-  countingAnimationActive?: boolean;
-}
-
-// Star layout component props
-export interface StarsLayoutProps {
-  selectedStars: number[];
-  nextStar: number | null;
-  firstStar: number | null;
-  isPatternCompleted: boolean;
-  showFinalDecision: boolean;
+export interface SavedPatternsPanelProps {
   savedPatterns: number[][];
-  isDemoMode: boolean;
-  demoSequence: number[];
-  demoStep: number;
-  countingAnimationActive: boolean;
-  currentCountingIndex: number;
-  countingStarZoomIndex: number | null;
-  suggestedStartStar: number | null;
-  startPointerVisible: boolean;
+  starPositions: StarPosition[];
   containerRect: DOMRect | null;
-  onStarClick: (starIndex: number) => void;
 }
 
-// Game pointer component props
-export interface GamePointerProps {
-  pointerVisible: boolean;
-  pointerPosition: PointerPosition;
-  startPointerVisible: boolean;
-  startPointerPosition: PointerPosition;
-  demoPointerVisible: boolean;
-  demoPointerPosition: PointerPosition;
-  demoPointerClicking: boolean;
-}
-
-// Question panel props
 export interface QuestionPanelProps {
   visible: boolean;
   onSelect: (answer: number) => void;
@@ -62,14 +35,68 @@ export interface QuestionPanelProps {
   isDemoMode: boolean;
 }
 
-// Saved patterns panel props
-export interface SavedPatternsPanelProps {
-  savedPatterns: number[][];
-  starPositions: StarPosition[];
-  containerRect: DOMRect | null;
+export interface PatternCompletionAnimationProps {
+  arrows: ArrowSegment[];
+  container: DOMRect | null;
+  isVisible: boolean;
 }
 
-// Final decision screen props
+export interface ConfettiAnimationProps {
+  visible: boolean;
+  onComplete: () => void;
+}
+
+export interface ThumbsUpAnimationProps {
+  visible: boolean;
+  onComplete: () => void;
+}
+
+// New UI component types
+export interface MoonCounterProps {
+  count: number;
+}
+
+export interface ArrowSegmentProps {
+  segment: ArrowSegment;
+  isAnimating: boolean;
+  container: DOMRect | null;
+  countingAnimationActive?: boolean;
+}
+
+export interface GamePointerProps {
+  pointerVisible: boolean;
+  pointerPosition: { x: number; y: number };
+  startPointerVisible: boolean;
+  startPointerPosition: { x: number; y: number };
+  demoPointerVisible: boolean;
+  demoPointerPosition: { x: number; y: number };
+  demoPointerClicking: boolean;
+}
+
+export interface MuteButtonProps {
+  isBgmMuted: boolean;
+  onMuteToggle: () => void;
+}
+
+// New Phase 4 component types
+export interface InteractiveStarsGridProps {
+  selectedStars: number[];
+  showFinalDecision: boolean;
+  savedPatterns: number[][];
+  isDemoMode: boolean;
+  startPointerVisible: boolean;
+  suggestedStartStar: number | null;
+  nextStar: number | null;
+  isPatternCompleted: boolean;
+  countingStarZoomIndex: number | null;
+  demoSequence: number[];
+  demoStep: number;
+  countingAnimationActive: boolean;
+  currentCountingIndex: number;
+  containerRect: DOMRect | null;
+  onStarClick: (starIndex: number) => void;
+}
+
 export interface FinalDecisionScreenProps {
   showFinalDecision: boolean;
   animatingPatterns: boolean;
@@ -78,24 +105,13 @@ export interface FinalDecisionScreenProps {
   noButtonPressed: boolean;
   onFinalDecision: (choice: 'yes' | 'no') => void;
   onReplayQuestion: () => void;
+  debugSendAdminMessage: (role: string, content: string, onComplete?: () => void) => void;
 }
 
-// Celebration screen props
-export interface CelebrationScreenProps {
+export interface CelebrationOverlayProps {
   showBlackFilm: boolean;
   showThumbsUp: boolean;
   showConfetti: boolean;
   correctImagePhase: 'hidden' | 'appearing' | 'visible' | 'disappearing';
   onConfettiComplete: () => void;
-}
-
-// Visual effects props
-export interface VisualEffectsProps {
-  // No props needed for most effects as they're self-contained
-}
-
-// Mute button props
-export interface MuteButtonProps {
-  isBgmMuted: boolean;
-  onMuteToggle: () => void;
 } 

@@ -11,6 +11,16 @@ import ConfettiAnimation from '../components/ConfettiAnimation';
 // Import visual effects
 import { BackgroundEffects } from '../components/effects';
 
+// Import UI components
+import { MoonCounter, GamePointer, MuteButton } from '../components/ui';
+import { default as ArrowSegmentComponent } from '../components/ui/ArrowSegment';
+
+// Import game components
+import { InteractiveStarsGrid, GameSurface, CelebrationOverlay } from '../components/game';
+
+// Import screen components
+import { FinalDecisionScreen } from '../components/screens';
+
 // Import from our organized structure
 import {
   STAR_POSITIONS,
@@ -64,11 +74,11 @@ import {
 } from '../constants';
 import {
   StarPosition,
-  ArrowSegment,
   PointerPosition,
   CorrectImagePhase,
   GameDecision
 } from '../types';
+import type { ArrowSegment } from '../types';
 import {
   getOffsetStarPosition,
   getStarCenterPx,
@@ -111,182 +121,7 @@ import correctImage from '../counting-stars-assets/image/correct.png';
 
 // === All constants now imported from ../constants ===
 
-// MoonCounter: displays current star count in a moon/asteroid shape
-function MoonCounter({ count }: { count: number }) {
-  const [isGlittering, setIsGlittering] = useState(false);
-  const [prevCount, setPrevCount] = useState(count);
-
-  // Trigger glitter animation when count changes
-  useEffect(() => {
-    if (count > prevCount) {
-      setIsGlittering(true);
-      setTimeout(() => setIsGlittering(false), 1000); // Animation duration
-    }
-    setPrevCount(count);
-  }, [count, prevCount]);
-
-  return (
-    <>
-      <div
-        style={{
-          position: 'absolute',
-          top: MOON_TOP,
-          left: MOON_LEFT,
-          width: MOON_SIZE,
-          height: MOON_SIZE,
-          minWidth: MOON_MIN_SIZE,
-          minHeight: MOON_MIN_SIZE,
-          maxWidth: MOON_MAX_SIZE,
-          maxHeight: MOON_MAX_SIZE,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle at 35% 25%, rgba(255,255,255,0.95) 0%, rgba(250,250,250,0.9) 30%, rgba(240,240,240,0.95) 60%, rgba(220,220,220,1) 100%)',
-          border: '3px solid rgba(200,200,200,0.8)',
-          boxShadow: 
-            'inset -3px -3px 12px rgba(0,0,0,0.4), ' +
-            'inset 3px 3px 8px rgba(255,255,255,0.6), ' +
-            '0 0 30px rgba(200,200,200,0.7), ' +
-            '0 6px 20px rgba(0,0,0,0.6)',
-          zIndex: MOON_ZINDEX,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transform: 'rotate(-15deg)',
-          animation: `moonFloat 6s ease-in-out infinite${isGlittering ? ', moonGlitter 1s ease-out' : ''}`,
-          filter: isGlittering ? 'brightness(1.3) saturate(1.4)' : 'brightness(1)',
-          transition: 'filter 0.3s ease',
-        }}
-      >
-        {/* Crater effects */}
-        <div
-          style={{
-            position: 'absolute',
-            width: '25%',
-            height: '25%',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(180,180,180,0.8) 0%, rgba(210,210,210,0.3) 100%)',
-            top: '20%',
-            right: '25%',
-            boxShadow: 'inset 2px 2px 4px rgba(0,0,0,0.5)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            width: '15%',
-            height: '15%',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(170,170,170,0.7) 0%, rgba(200,200,200,0.3) 100%)',
-            bottom: '25%',
-            left: '30%',
-            boxShadow: 'inset 1px 1px 3px rgba(0,0,0,0.4)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            width: '12%',
-            height: '12%',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(160,160,160,0.6) 0%, rgba(190,190,190,0.3) 100%)',
-            top: '60%',
-            right: '40%',
-            boxShadow: 'inset 1px 1px 2px rgba(0,0,0,0.3)',
-          }}
-        />
-        
-                {/* Count display */}
-        <span
-          style={{
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-            fontSize: '4.5vw',
-            fontWeight: '800',
-            textShadow: 
-              '0 2px 4px rgba(0,0,0,0.3), ' +
-              '0 4px 8px rgba(102,126,234,0.4), ' +
-              '0 8px 16px rgba(118,75,162,0.3)',
-            fontFamily: 'var(--font-work-sans), sans-serif',
-            zIndex: 1,
-            transform: 'rotate(15deg)',
-            minWidth: '1.5em',
-            textAlign: 'center',
-            filter: isGlittering 
-              ? 'drop-shadow(0 0 25px rgba(102,126,234,0.8)) drop-shadow(0 0 40px rgba(118,75,162,0.6)) brightness(1.2)'
-              : 'drop-shadow(0 0 15px rgba(102,126,234,0.5)) drop-shadow(0 0 25px rgba(118,75,162,0.4))',
-            transition: 'all 0.3s ease',
-            animation: isGlittering ? 'countGlitter 1s ease-out' : 'none',
-            position: 'relative',
-          }}
-        >
-          {count}
-        </span>
-      </div>
-      
-      {/* Floating animation for the moon */}
-      <style>{`
-        @keyframes moonFloat {
-          0%, 100% {
-            transform: rotate(-15deg) translateY(0px) scale(1);
-          }
-          25% {
-            transform: rotate(-12deg) translateY(-8px) scale(1.02);
-          }
-          50% {
-            transform: rotate(-18deg) translateY(-4px) scale(1);
-          }
-          75% {
-            transform: rotate(-15deg) translateY(-12px) scale(0.98);
-          }
-        }
-        
-        @keyframes moonGlitter {
-          0% {
-            box-shadow: 
-              inset -3px -3px 12px rgba(0,0,0,0.4),
-              inset 3px 3px 8px rgba(255,255,255,0.6),
-              0 0 30px rgba(200,200,200,0.7),
-              0 6px 20px rgba(0,0,0,0.6);
-          }
-          50% {
-            box-shadow: 
-              inset -3px -3px 12px rgba(0,0,0,0.4),
-              inset 3px 3px 8px rgba(255,255,255,0.8),
-              0 0 50px rgba(200,200,200,1),
-              0 6px 20px rgba(0,0,0,0.6),
-              0 0 80px rgba(255,255,255,0.4);
-          }
-          100% {
-            box-shadow: 
-              inset -3px -3px 12px rgba(0,0,0,0.4),
-              inset 3px 3px 8px rgba(255,255,255,0.6),
-              0 0 30px rgba(200,200,200,0.7),
-              0 6px 20px rgba(0,0,0,0.6);
-          }
-        }
-        
-        @keyframes countGlitter {
-          0% {
-            transform: rotate(15deg) scale(1);
-          }
-          25% {
-            transform: rotate(15deg) scale(1.15);
-          }
-          50% {
-            transform: rotate(15deg) scale(1.1);
-          }
-          75% {
-            transform: rotate(15deg) scale(1.05);
-          }
-          100% {
-            transform: rotate(15deg) scale(1);
-          }
-        }
-      `}</style>
-    </>
-  );
-}
+// (MoonCounter moved to components/ui/)
 
 // (GlowStarsBackground moved to components/effects/)
 
@@ -370,60 +205,7 @@ function StarsLayout() {
 
 // (Utility functions now imported from ../utils)
 
-function ArrowSegmentComponent({ segment, isAnimating, container, countingAnimationActive = false }: { segment: ArrowSegment; isAnimating: boolean; container: DOMRect | null; countingAnimationActive?: boolean }) {
-  return (
-    <svg
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: 8,
-      }}
-      width={container?.width || 0}
-      height={container?.height || 0}
-    >
-      <defs>
-        <filter id={`glow-${segment.id}`}>
-          <feGaussianBlur stdDeviation={countingAnimationActive ? "1" : "3"} result="coloredBlur"/>
-          <feMerge> 
-            <feMergeNode in="coloredBlur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-      </defs>
-      <path
-        d={segment.path}
-        stroke={segment.isActive ? '#fffbe9' : segment.isCompleted ? '#fffbe9' : '#fffbe9'}
-        strokeWidth={segment.isActive ? 4 : segment.isCompleted ? 3 : 2}
-        strokeLinecap="round"
-        fill="none"
-        opacity={countingAnimationActive 
-          ? (segment.isActive ? 0.3 : segment.isCompleted ? 0.2 : 0.1)
-          : (segment.isActive ? 1 : segment.isCompleted ? 0.6 : 0.4)}
-        filter={segment.isActive ? `url(#glow-${segment.id})` : 'none'}
-        style={{
-          transition: 'all 0.3s ease-in-out',
-        }}
-        className={isAnimating ? 'drawing-arrow' : ''}
-      />
-      <style>{`
-        .drawing-arrow {
-          stroke-dasharray: 1000;
-          stroke-dashoffset: 1000;
-          animation: drawArrow 0.8s ease-out forwards;
-        }
-        @keyframes drawArrow {
-          to {
-            stroke-dashoffset: 0;
-          }
-        }
-      `}</style>
-    </svg>
-  );
-}
+// (ArrowSegmentComponent moved to components/ui/ArrowSegment)
 
 export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   // Use imported debug helper function
@@ -1413,13 +1195,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     }
   }, [showThumbsUp, correctImagePhase]);
 
-  // Handler for mute button toggle
-  const handleMuteToggle = () => {
-    sounds.click(); // Play click sound (this will still work even when muted since it's not BGM)
-    const newMuteState = sounds.toggleMute();
-    setIsBgmMuted(newMuteState);
-    console.log('COUNTING STARS: BGM mute toggled to:', newMuteState);
-  };
+// (handleMuteToggle moved to MuteButton component)
 
   // TEMPORARY: Test function to directly show final screen with mock patterns
   const handleTestFinalScreen = () => {
@@ -1458,74 +1234,16 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       {/* Moon/Asteroid counter showing current star count */}
       <MoonCounter count={countingAnimationActive ? currentCountingIndex : selectedStars.length} />
       
-      {/* Pointer image that follows the current star during counting animation */}
-      {pointerVisible && (
-        <>
-                      <img
-              src={pointerImage.src}
-              alt="Pointer"
-            style={{
-              position: 'absolute',
-              left: `${pointerPosition.x}px`,
-              top: `${pointerPosition.y}px`,
-              width: '80px',
-              height: 'auto',
-              zIndex: 20,
-              pointerEvents: 'none',
-              transition: 'all 0.3s ease-in-out',
-              transform: 'rotate(-15deg)',
-              filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))',
-              animation: 'pointerBounce 0.4s ease-in-out infinite alternate',
-            }}
-          />
-        </>
-      )}
-
-      {/* Starting pointer that points to randomly selected starting star */}
-      {startPointerVisible && (
-        <>
-                      <img
-              src={pointerImage.src}
-              alt="Starting Pointer"
-            style={{
-              position: 'absolute',
-              left: `${startPointerPosition.x}px`,
-              top: `${startPointerPosition.y}px`,
-              width: '80px',
-              height: 'auto',
-              zIndex: 20,
-              pointerEvents: 'none',
-              transition: 'all 0.3s ease-in-out',
-              transform: 'rotate(-15deg)',
-              filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))',
-              animation: 'pointerFloat 2s ease-in-out infinite, pointerBounce 0.4s ease-in-out infinite alternate',
-            }}
-          />
-        </>
-      )}
-      
-      {/* Demo pointer that automatically moves and clicks stars */}
-      {demoPointerVisible && (
-        <>
-                      <img
-              src={pointerImage.src}
-              alt="Demo Pointer"
-              style={{
-                position: 'absolute',
-                left: `${demoPointerPosition.x}px`,
-                top: `${demoPointerPosition.y}px`,
-                width: '80px',
-                height: 'auto',
-                zIndex: 200,
-                pointerEvents: 'none',
-                transition: demoPointerClicking ? 'all 0.1s ease-out' : 'all 0.8s ease-in-out',
-                transform: demoPointerClicking ? 'rotate(-15deg) scale(0.85) translateY(3px)' : 'rotate(-15deg)',
-                filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3)) drop-shadow(0 0 20px rgba(255,215,0,0.6))',
-                animation: demoPointerClicking ? 'none' : 'pointerBounce 0.4s ease-in-out infinite alternate',
-              }}
-            />
-          </>
-        )}
+      {/* All game pointers (counting, starting, demo) */}
+      <GamePointer
+        pointerVisible={pointerVisible}
+        pointerPosition={pointerPosition}
+        startPointerVisible={startPointerVisible}
+        startPointerPosition={startPointerPosition}
+        demoPointerVisible={demoPointerVisible}
+        demoPointerPosition={demoPointerPosition}
+        demoPointerClicking={demoPointerClicking}
+      />
         
         {/* Render arrows */}
         {arrows.map(arrow => (
@@ -1537,342 +1255,36 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
             countingAnimationActive={countingAnimationActive}
           />
         ))}
-        {/* Stars with click handlers and state */}
-        {STAR_POSITIONS.map((pos, i) => {
-          const offsetPos = getOffsetStarPosition(pos);
-          let left = offsetPos.left;
-          let top = offsetPos.top;
-          if (containerRect) {
-            const px = getStarCenterPx(offsetPos, containerRect);
-            left = `${px.x}px`;
-            top = `${px.y}px`;
-          }
-          const isActive = selectedStars.includes(i);
-          const isClickable = !showFinalDecision && savedPatterns.length < 3 && !isDemoMode && (
-            (selectedStars.length === 0 && startPointerVisible && suggestedStartStar === i) || // Only suggested star is clickable when pointer is visible
-            (i === nextStar) // Allow clicking next star in sequence
-          );
-          const isPatternStar = isPatternCompleted && selectedStars.includes(i);
-          const isCountingZoom = countingStarZoomIndex === i;
-          const isSuggestedStart = suggestedStartStar === i; // Check if this is the suggested starting star
-          const isDemoTargetStar = isDemoMode && demoSequence.length > demoStep && demoSequence[demoStep] === i; // Check if this is the current demo target
-          
-          // Determine glow level during counting animation
-          let glowLevel = 0; // Default: not counted yet
-          if (countingAnimationActive) {
-            const starPositionInSequence = selectedStars.indexOf(i);
-            if (starPositionInSequence !== -1) {
-              if (isCountingZoom) {
-                glowLevel = 2; // Max glow: currently being counted
-              } else if (starPositionInSequence < currentCountingIndex - 1) {
-                glowLevel = 1; // Medium glow: already counted
-              } else {
-                glowLevel = 0; // Least glow: not counted yet
-              }
-            }
-          }
-          
-          // Calculate background for star glow
-          let starBackground = '';
-          if (countingAnimationActive) {
-            if (glowLevel === 2) {
-              starBackground = 'radial-gradient(circle, rgba(255,215,0,1) 0%, rgba(255,215,0,0.8) 40%, rgba(255,215,0,0.4) 70%, rgba(255,215,0,0) 100%)';
-            } else if (glowLevel === 1) {
-              starBackground = 'radial-gradient(circle, rgba(255,255,180,0.6) 0%, rgba(255,255,180,0.3) 60%, rgba(255,255,180,0) 100%)';
-            } else {
-              starBackground = 'radial-gradient(circle, rgba(180,180,180,0.15) 0%, rgba(180,180,180,0.08) 60%, rgba(180,180,180,0) 100%)';
-            }
-          } else if (isDemoTargetStar) {
-            starBackground = 'radial-gradient(circle, rgba(255,215,0,0.9) 0%, rgba(255,215,0,0.6) 40%, rgba(255,215,0,0.3) 70%, rgba(255,215,0,0) 100%)';
-          } else if (isSuggestedStart) {
-            starBackground = 'radial-gradient(circle, rgba(0,191,255,0.8) 0%, rgba(0,191,255,0.5) 40%, rgba(0,191,255,0.2) 70%, rgba(0,191,255,0) 100%)';
-          } else if (isPatternStar) {
-            starBackground = 'radial-gradient(circle, rgba(255,215,0,0.9) 0%, rgba(255,215,0,0.6) 40%, rgba(255,215,0,0.3) 70%, rgba(255,215,0,0) 100%)';
-          } else if (isActive) {
-            starBackground = 'radial-gradient(circle, rgba(255,255,180,0.8) 0%, rgba(255,255,180,0.4) 60%, rgba(255,255,180,0) 100%)';
-          } else {
-            starBackground = 'radial-gradient(circle, rgba(180,180,180,0.25) 0%, rgba(180,180,180,0.12) 60%, rgba(180,180,180,0) 100%)';
-          }
-          
-          return (
-            <React.Fragment key={i}>
-              {/* Glow behind the star */}
-              <span
-                style={{
-                  position: 'absolute',
-                  top,
-                  left,
-                  transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
-                  ['--rotation' as string]: `${STAR_ROTATIONS[i]}deg`,
-                  zIndex: 9,
-                  width: '5vw',
-                  minWidth: 60,
-                  maxWidth: 120,
-                  height: '5vw',
-                  minHeight: 60,
-                  maxHeight: 120,
-                  borderRadius: '70%',
-                  background: starBackground,
-                  filter: 'blur(15px)',
-                  pointerEvents: 'none',
-                  userSelect: 'none',
-                  transition: 'all 0.3s ease-in-out',
-                  animation: countingAnimationActive && glowLevel === 2
-                    ? 'glowPulse 0.4s ease-in-out infinite alternate'
-                    : isSuggestedStart
-                      ? 'glowPulse 1s ease-in-out infinite alternate'
-                      : isDemoTargetStar
-                        ? 'glowPulse 0.6s ease-in-out infinite alternate'
-                        : isPatternStar 
-                          ? 'glowPulse 2s ease-in-out infinite' 
-                          : 'none',
-                }}
-              />
-              <img
-                src={starImage.src}
-              alt={`Star ${i + 1}`}
-              style={{
-                position: 'absolute',
-                top,
-                left,
-                width: '7vw',
-                minWidth: 48,
-                maxWidth: 90,
-                height: 'auto',
-                zIndex: 10,
-                pointerEvents: isClickable ? 'auto' : 'none',
-                userSelect: 'none',
-                transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
-                filter: countingAnimationActive
-                  ? glowLevel === 2
-                    ? `drop-shadow(0 0 30px rgba(255,215,0,1)) drop-shadow(0 0 50px rgba(255,215,0,0.8)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
-                      (STAR_SHADOW_SPREAD > 0
-                        ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
-                        : '')
-                    : glowLevel === 1
-                      ? `drop-shadow(0 0 15px rgba(255,255,180,0.6)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
-                        (STAR_SHADOW_SPREAD > 0
-                          ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
-                          : '')
-                      : 'drop-shadow(0 4px 0px rgba(0,0,0,0.2))'
-                  : isDemoTargetStar
-                    ? `drop-shadow(0 0 25px rgba(255,215,0,0.9)) drop-shadow(0 0 40px rgba(255,215,0,0.6)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
-                      (STAR_SHADOW_SPREAD > 0
-                        ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
-                        : '')
-                    : isSuggestedStart
-                      ? `drop-shadow(0 0 25px rgba(0,191,255,0.9)) drop-shadow(0 0 40px rgba(0,191,255,0.6)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
-                        (STAR_SHADOW_SPREAD > 0
-                          ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
-                          : '')
-                      : isPatternStar
-                        ? `drop-shadow(0 0 20px rgba(255,215,0,0.8)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
-                          (STAR_SHADOW_SPREAD > 0
-                            ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
-                            : '')
-                        : isActive
-                          ? `drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
-                            (STAR_SHADOW_SPREAD > 0
-                              ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
-                              : '')
-                          : 'drop-shadow(0 4px 0px rgba(0,0,0,0.3))',
-                cursor: isClickable ? 'pointer' : 'default',
-                transition: 'all 0.3s ease-in-out',
-                opacity: countingAnimationActive
-                  ? glowLevel === 2 
-                    ? 1 
-                    : glowLevel === 1 
-                      ? 0.8 
-                      : 0.3
-                  : isDemoTargetStar
-                    ? 1
-                    : isSuggestedStart
-                      ? 1
-                      : showFinalDecision
-                        ? 0.3
-                        : isDemoMode
-                          ? (isActive ? 0.8 : 0.2)
-                          : isActive ? 1 : 0.2,
-                animation: countingAnimationActive && glowLevel === 2
-                  ? 'starGlow 0.4s ease-in-out infinite alternate'
-                  : isDemoTargetStar
-                    ? 'starGlow 0.6s ease-in-out infinite alternate'
-                    : isSuggestedStart
-                      ? 'starGlow 1s ease-in-out infinite alternate'
-                      : isPatternStar 
-                        ? 'starGlow 2s ease-in-out infinite' 
-                        : isActive 
-                          ? 'starGlitter 3s ease-in-out infinite' 
-                          : 'none',
-              }}
-              onClick={() => handleStarClick(i)}
-            />
-            <span
-              style={{
-                position: 'absolute',
-                top,
-                left,
-                transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
-                ['--rotation' as string]: `${STAR_ROTATIONS[i]}deg`,
-                zIndex: 11,
-                color: isPatternStar ? '#FFD700' : isActive ? '#fffbe9' : '#888',
-                fontWeight: 700,
-                fontSize: '2vw',
-                textShadow: isPatternStar
-                  ? '0 1px 4px #2d2d2d, 0 0 12px #FFD700, 0 0 20px #FFD700'
-                  : isActive
-                    ? '0 1px 4px #2d2d2d, 0 0 8px #fffbe9'
-                    : '0 1px 4px #fff, 0 0 2px #fff',
-                pointerEvents: 'none',
-                userSelect: 'none',
-                fontFamily: 'var(--font-work-sans), sans-serif',
-                transition: 'all 0.3s ease-in-out',
-                animation: isPatternStar ? 'starPulse 2s ease-in-out infinite' : 'none',
-                opacity: showFinalDecision ? 0.5 : 1,
-                display: 'none',
-              }}
-            >
-              {i + 1}
-            </span>
-          </React.Fragment>
-        );
-      })}
-              {/* Surface image at the bottom, covers lower edge, fully adjustable */}
-        <img
-          src={surfaceImage.src}
-          alt="Moon Surface"
-        style={{
-          position: 'absolute',
-          left: SURFACE_LEFT,
-          right: 0,
-          bottom: SURFACE_TOP ? undefined : 0,
-          top: SURFACE_TOP,
-          width: '100%',
-          height: SURFACE_HEIGHT,
-          objectFit: 'cover',
-          zIndex: SURFACE_ZINDEX,
-          pointerEvents: 'none',
-          display: 'block',
-          transform: `scale(${SURFACE_SCALE})`,
-          transformOrigin: 'left bottom',
-        }}
-      />
-              {/* Shelby the turtle astronaut, scaled and positioned by variables */}
-        <img
-          src={shelbyImage.src}
-          alt="Shelby the Astronaut Turtle"
-        style={{
-          position: 'absolute',
-          left: SHELBY_LEFT_DIST,
-          bottom: SHELBY_BOTTOM_DIST,
-          zIndex: 4,
-          pointerEvents: 'none',
-          display: 'block',
-          transform: `scale(${SHELBY_SCALE})`,
-          transformOrigin: 'left bottom',
-          height: 'auto',
-          animation: 'shelbyFloat 4s ease-in-out infinite',
-        }}
-      />
-      <style>{`
-        @keyframes shelbyFloat {
-          0%, 100% {
-            transform: scale(${SHELBY_SCALE}) translateY(0px) rotate(0deg);
-          }
-          25% {
-            transform: scale(${SHELBY_SCALE}) translateY(-30px) rotate(2deg);
-          }
-          50% {
-            transform: scale(${SHELBY_SCALE}) translateY(-15px) rotate(0deg);
-          }
-          75% {
-            transform: scale(${SHELBY_SCALE}) translateY(-3px) rotate(-2deg);
-          }
-        }
-      `}</style>
+        {/* Interactive stars with click handlers and state-based styling */}
+        <InteractiveStarsGrid
+          selectedStars={selectedStars}
+          showFinalDecision={showFinalDecision}
+          savedPatterns={savedPatterns}
+          isDemoMode={isDemoMode}
+          startPointerVisible={startPointerVisible}
+          suggestedStartStar={suggestedStartStar}
+          nextStar={nextStar}
+          isPatternCompleted={isPatternCompleted}
+          countingStarZoomIndex={countingStarZoomIndex}
+          demoSequence={demoSequence}
+          demoStep={demoStep}
+          countingAnimationActive={countingAnimationActive}
+          currentCountingIndex={currentCountingIndex}
+          containerRect={containerRect}
+          onStarClick={handleStarClick}
+        />
+      {/* Game surface with surface and Shelby astronaut */}
+      <GameSurface />
       
-      {/* Mute Button - Top Right Corner */}
-      <button
-        onClick={handleMuteToggle}
-        style={{
-          position: 'absolute',
-          top: '2vh',
-          right: '2vw',
-          zIndex: 50,
-          width: '60px',
-          height: '60px',
-          borderRadius: '16px',
-          background: isBgmMuted 
-            ? 'linear-gradient(135deg, #6B21A8 0%, #8B45C2 50%, #A855F7 100%)'
-            : 'linear-gradient(135deg, #8B45C2 0%, #A855F7 50%, #C084FC 100%)',
-          border: `3px solid ${isBgmMuted ? '#581C87' : '#B868E5'}`,
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: isBgmMuted
-            ? '4px 4px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.1)'
-            : '6px 6px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.2)',
-          transition: 'all 0.2s ease',
-          transform: 'scale(1)',
-          backdropFilter: 'blur(10px)',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'scale(1.05)';
-          e.currentTarget.style.boxShadow = isBgmMuted
-            ? '6px 6px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.15)'
-            : '8px 8px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.25)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = 'scale(1)';
-          e.currentTarget.style.boxShadow = isBgmMuted
-            ? '4px 4px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.1)'
-            : '6px 6px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.2)';
-        }}
-        onMouseDown={(e) => {
-          e.currentTarget.style.transform = 'scale(0.95)';
-          e.currentTarget.style.boxShadow = isBgmMuted
-            ? '2px 2px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.05)'
-            : '3px 3px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.1)';
-        }}
-        onMouseUp={(e) => {
-          e.currentTarget.style.transform = 'scale(1.05)';
-          e.currentTarget.style.boxShadow = isBgmMuted
-            ? '6px 6px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.15)'
-            : '8px 8px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.25)';
-        }}
-        title={isBgmMuted ? 'Unmute BGM' : 'Mute BGM'}
-      >
-        {/* Music Icon */}
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          style={{
-            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
-          }}
-        >
-          {isBgmMuted ? (
-            // Muted icon with X
-            <>
-              <path
-                d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm-2.5-8.77c-1.42.64-2.5 2.01-2.5 3.77 0 .72.2 1.39.54 1.96L14.5 6.5c0-.94-.2-1.82-.5-2.27zM20 12c0 .94-.2 1.82-.54 2.64l1.51 1.51C21.58 14.83 22 13.45 22 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71z"
-                fill="#FFFFFF"
-                opacity="0.3"
-              />
-              <line x1="23" y1="9" x2="17" y2="15" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round"/>
-              <line x1="17" y1="9" x2="23" y2="15" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round"/>
-            </>
-          ) : (
-            // Unmuted icon
-            <path
-              d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
-              fill="#FFFFFF"
-            />
-          )}
-        </svg>
-      </button>
+      {/* Mute Button */}
+      <MuteButton 
+        isBgmMuted={isBgmMuted} 
+        onMuteToggle={() => {
+          const newMuteState = sounds.toggleMute();
+          setIsBgmMuted(newMuteState);
+          console.log('COUNTING STARS: BGM mute toggled to:', newMuteState);
+        }} 
+      />
       
       {/* Move to next screen button - hide when in final decision mode */}
       {!showFinalDecision && (
