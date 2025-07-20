@@ -59,7 +59,8 @@ export const DevHelper = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="bg-white shadow-lg border-b border-gray-300 font-inter relative">
+    // Position dev controls fixed at top of viewport so they do not disrupt game layout and always remain clickable
+    <div className="fixed top-0 left-0 w-full bg-white shadow-lg border-b border-gray-300 font-inter z-[1000]">
       {/* Toggle Button */}
       <Button
         variant="outline"
@@ -111,14 +112,13 @@ export const DevHelper = () => {
         </div>
       )}
 
+      {/* Reserve space so game content is not hidden behind fixed dev controls */}
       <style jsx global>{`
-          @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-          .font-inter {
-            font-family: "Inter", sans-serif;
-            font-weight: 400;
-            font-style: normal;
-          }
-        `}</style>
+        body {
+          /* Height of the dev controls bar when collapsed is ~4vh, when expanded the bar grows; reserve max 12vh */
+          padding-top: 12vh;
+        }
+      `}</style>
     </div>
   );
 };
@@ -134,7 +134,7 @@ export const nextStep = (
 
 export const goToStep = (
   screen: GameScreen, 
-  setGameStateRef: (newState: (prevState: GameState) => GameState) => void,
+  setGameStateRef: (newState: ((prevState: GameState) => GameState) | Partial<GameState>, shouldRerender?: boolean) => void, 
   step: number
 ) => {
   if (screen === 'first') {
@@ -144,7 +144,7 @@ export const goToStep = (
 
 export const prevStep = (
   screen: GameScreen, 
-  setGameStateRef: (newState: (prevState: GameState) => GameState) => void
+  setGameStateRef: (newState: ((prevState: GameState) => GameState) | Partial<GameState>, shouldRerender?: boolean) => void
 ) => {
   if (screen === 'first') {
     setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step: Math.max(prev.state1.step - 1, 0) } }));
@@ -153,7 +153,7 @@ export const prevStep = (
 
 export const goToScreen = (
   screen: GameScreen, 
-  setGameStateRef: (newState: (prevState: GameState) => GameState) => void
+  setGameStateRef: (newState: ((prevState: GameState) => GameState) | Partial<GameState>, shouldRerender?: boolean) => void
 ) => {
   setGameStateRef(prev => ({ ...prev, screen }));
 }

@@ -5,7 +5,7 @@ import { DevHelper } from './utils/helper';
 import { LoadingAssets } from './utils/loadingassets';
 import { preloadAssets } from './utils/preloader';
 import { sounds } from './utils/sound';
-import { Volume2, VolumeX, Subtitles, EyeOff } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 
 interface GameProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
@@ -74,16 +74,32 @@ export default function Game({ sendAdminMessage }: GameProps) {
             toggleCaptions();
           }
         }}
-        className="absolute top-[2vh] right-[2vw] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2"
+        className={`absolute top-[2vh] right-[2vw] z-50 hover:opacity-80 rounded-lg p-[1vh] shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none border-2 captions-button min-w-[24px] min-h-[24px] flex items-center justify-center ${
+          captionsEnabled 
+            ? 'bg-black border-black' 
+            : 'bg-white border-gray-300'
+        }`}
         aria-label={captionsEnabled ? "Turn off captions" : "Turn on captions"}
-        tabIndex={0}
+        tabIndex={1}
       >
-        {captionsEnabled ? (
-          <EyeOff style={{ height: '3vh', width: '3vh' }} className="text-gray-700" />
-        ) : (
-          <Subtitles style={{ height: '3vh', width: '3vh' }} className="text-gray-700" />
-        )}
+        <div 
+          className={`font-bold text-[2vh] leading-none ${
+            captionsEnabled ? 'text-white' : 'text-black'
+          }`}
+          style={{ fontFamily: 'monospace' }}
+        >
+          CC
+        </div>
       </button>
+
+      {/* Focus styles for captions button */}
+      <style jsx>{`
+        .captions-button:focus {
+          outline: none !important;
+          border: 2px solid white !important;
+          box-shadow: 0 0 0 2px #003366 !important;
+        }
+      `}</style>
 
       <DevHelper />
       
@@ -100,6 +116,32 @@ export default function Game({ sendAdminMessage }: GameProps) {
           @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
           .font-patrick {
             font-family: 'Patrick Hand', cursive;
+          }
+          
+          /* Dual-ring focus indicator for captions button */
+          .captions-button:focus {
+            transform: scale(1.02);
+            box-shadow: 
+              0 0 0 2px #FFFFFF,
+              0 0 0 4px #003366,
+              0 0 20px rgba(0, 51, 102, 0.3) !important;
+          }
+          
+          /* High contrast mode support */
+          @media (prefers-contrast: high) {
+            .captions-button:focus {
+              outline: 3px solid #000000 !important;
+              outline-offset: 2px !important;
+              box-shadow: none !important;
+            }
+          }
+          
+          /* Reduced motion support */
+          @media (prefers-reduced-motion: reduce) {
+            .captions-button:focus {
+              transition: none !important;
+              transform: none !important;
+            }
           }
       `}</style>
     </div>

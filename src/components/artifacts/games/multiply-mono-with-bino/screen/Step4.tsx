@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import { resetGame } from '../utils/helper';
+import { goToStep, resetGame } from '../utils/helper';
 import { TileType } from '../game-state';
 import { CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
@@ -39,31 +39,20 @@ function multiplyTiles(factor1: TileType, factor2: TileType): TileType {
   return (resultSign > 0 ? '+' : '-') + resultValue as TileType;
 }
 
-// Helper function to get tile colors (same as in DropZone component)
+// Helper function to get tile colors - uniform completed state styling
 const getTileColor = (tileType: TileType) => {
-  switch (tileType) {
-    case '+x': return 'bg-yellow-400 border-yellow-600 text-yellow-900';
-    case '-x': return 'bg-blue-500 border-blue-700 text-white';
-    case '+x²': return 'bg-yellow-300 border-yellow-500 text-yellow-900';
-    case '-x²': return 'bg-blue-600 border-blue-800 text-white';
-    case '+1': return 'bg-yellow-200 border-yellow-400 text-yellow-900';
-    case '-1': return 'bg-blue-400 border-blue-600 text-white';
-    default: return 'bg-gray-400 border-gray-600 text-gray-900';
-  }
+  // All tiles use the same green styling for completed state
+  return 'bg-green-100 border-green-400 text-green-900';
 };
 
 export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
+  const [isZoomMode, setIsZoomMode] = useState<boolean>(false); // Track zoom status
   
-  // Simplified keyboard navigation state - matching Step1
-  const [currentFocus, setCurrentFocus] = useState<number>(-1); // -1: no focus, 0-2: options, 3: submit button, 4: show me button
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null); // No default selection
-  
-  // Scaling state
-  const [width, setWidth] = useState(1400);
-  const [height, setHeight] = useState(750);
+  // Enhanced state for keyboard navigation - matching Step 2
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -82,28 +71,137 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
   };
 
   const hasGameStartedRef = useRef(false);  
-  const keyboardContainerRef = useRef<HTMLDivElement>(null);
-  const scaleContainerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Responsive scaling logic
+  // Enhanced zoom detection with proper top-left anchoring
   useEffect(() => {
-    const baseWidth = width;
-    const baseHeight = height;
+    const container = containerRef.current;
+    if (!container) return;
 
-    const scaleContent = () => {
-      const container = scaleContainerRef.current;
-      if (!container) return;
-
-      const scaleX = window.innerWidth / baseWidth;
-      const scaleY = window.innerHeight / baseHeight;
-      const scale = Math.min(scaleX, scaleY);
-
-      container.style.transform = `scale(${scale})`;
+    const detectZoom = () => {
+      // Multiple zoom detection methods with detailed logging
+      let zoomLevel = 1;
+      let detectionMethod = 'none';
+      
+      // Method 1: Visual Viewport API (most reliable)
+      const visualViewport = (window as any).visualViewport;
+      if (visualViewport) {
+        zoomLevel = window.innerWidth / visualViewport.width;
+        detectionMethod = 'visualViewport';
+        console.log('Visual Viewport - innerWidth:', window.innerWidth, 'visualViewport.width:', visualViewport.width);
+      }
+      
+      // Method 2: Device Pixel Ratio fallback
+      if (zoomLevel === 1) {
+        zoomLevel = window.devicePixelRatio || 1;
+        detectionMethod = 'devicePixelRatio';
+      }
+      
+      // Method 3: Force detection for testing - window size comparison
+      const screenWidth = window.screen.width;
+      const windowWidth = window.outerWidth;
+      if (screenWidth && windowWidth && screenWidth > windowWidth * 2) {
+        zoomLevel = screenWidth / windowWidth;
+        detectionMethod = 'screenComparison';
+      }
+      
+      console.log(`Zoom Detection - Level: ${zoomLevel}, Method: ${detectionMethod}, DPR: ${window.devicePixelRatio}`);
+      console.log(`Window: ${window.innerWidth}x${window.innerHeight}, Screen: ${window.screen.width}x${window.screen.height}`);
+      
+      // Increased threshold to 1.5 to be less aggressive
+      return zoomLevel > 1.5;
     };
 
-    scaleContent();
-    window.addEventListener("resize", scaleContent);
-    return () => window.removeEventListener("resize", scaleContent);
+    const updateLayout = () => {
+      const isZoomed = detectZoom();
+      // Increased threshold to 1.7 to be less aggressive
+      const forceZoomMode = window.devicePixelRatio > 1.7;
+      
+      if (isZoomed || forceZoomMode) {
+        // ZOOM MODE: Override for top-left anchoring
+        container.style.position = 'absolute';
+        container.style.top = '20px';
+        container.style.left = '20px';
+        container.style.width = '1200px';
+        container.style.height = '650px';
+        container.style.transformOrigin = 'top left';
+        container.style.removeProperty('transform');
+        
+        const parent = container.parentElement;
+        if (parent) {
+          parent.style.overflow = 'auto';
+          parent.style.width = '100vw';
+          parent.style.height = '100vh';
+          parent.classList.remove('flex', 'items-center', 'justify-center');
+          parent.classList.add('block');
+        }
+        
+        setIsZoomMode(true);
+      } else {
+        // NORMAL MODE: Use responsive scaling to fit viewport
+        const baseWidth = 1200;
+        const baseHeight = 650;
+        const scaleX = (window.innerWidth - 40) / baseWidth; // 40px margin
+        const scaleY = (window.innerHeight - 40) / baseHeight; // 40px margin
+        const scale = Math.min(scaleX, scaleY, 1);
+        
+        container.style.removeProperty('position');
+        container.style.removeProperty('top');
+        container.style.removeProperty('left');
+        container.style.width = `${baseWidth}px`;
+        container.style.height = `${baseHeight}px`;
+        container.style.transformOrigin = 'center center';
+        container.style.transform = `scale(${scale})`;
+        
+        const parent = container.parentElement;
+        if (parent) {
+          parent.style.removeProperty('overflow');
+          parent.style.removeProperty('width');
+          parent.style.removeProperty('height');
+          parent.classList.remove('block');
+          parent.classList.add('flex', 'items-center', 'justify-center');
+        }
+        
+        setIsZoomMode(false);
+      }
+    };
+
+    // Initial layout
+    updateLayout();
+    
+    // Listen for various zoom triggers
+    window.addEventListener('resize', updateLayout);
+    
+    // Visual Viewport changes (zoom)
+    const visualViewport = (window as any).visualViewport;
+    if (visualViewport) {
+      visualViewport.addEventListener('resize', updateLayout);
+    }
+    
+    // Ctrl/Cmd + Wheel zoom detection
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        setTimeout(updateLayout, 100);
+      }
+    };
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    
+    // Keyboard zoom detection
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0')) {
+        setTimeout(updateLayout, 100);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    
+    return () => {
+      window.removeEventListener('resize', updateLayout);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyDown);
+      if (visualViewport) {
+        visualViewport.removeEventListener('resize', updateLayout);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -131,10 +229,12 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
 
   const [step4Feedback, setStep4Feedback] = useState<null | 'correct' | 'incorrect' | 'showme'>(null);
   const [step4Attempts, setStep4Attempts] = useState(0);
+  const [showMeUsed, setShowMeUsed] = useState(false);
   const [showSuccessPanel, setShowSuccessPanel] = useState(false);
   
   // Ref for Step 4 auto-scroll
   const step4Ref = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
 
   const options = [
     { id: 'A', label: 'A)', value: 'x² - 3x' },
@@ -171,103 +271,41 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
     }));
   }, []);
 
-  // Focus management
+  // Handle Escape key to clear selection
   useEffect(() => {
-    if (keyboardContainerRef.current) {
-      keyboardContainerRef.current.focus();
-    }
-  }, [currentFocus]);
-
-  // Get total focusable elements count
-  const getTotalFocusableElements = () => {
-    // If success panel is shown, only 1 continue button
-    if (showSuccessPanel) return 1;
-    
-    // 3 options + 1 submit button + 1 show me (if available) = 4 or 5 total
-    const showMeAvailable = step4Feedback === 'incorrect' && step4Attempts >= 2;
-    const completeAvailable = step4Feedback === 'correct' || step4Feedback === 'showme';
-    
-    if (completeAvailable) return 4; // 3 options + 1 complete button
-    if (showMeAvailable) return 5; // 3 options + 1 submit + 1 show me
-    return 4; // 3 options + 1 submit
-  };
-
-  // Helper function to get current focus type
-  const getFocusType = (focusIndex: number) => {
-    if (showSuccessPanel) return 'continue-button';
-    if (focusIndex >= 0 && focusIndex <= 2) return 'options';
-    if (focusIndex === 3) return 'action-button'; // submit or complete
-    if (focusIndex === 4) return 'show-me-button';
-    return 'unknown';
-  };
-
-  // Keyboard navigation handler - matching Step1 pattern
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    const totalElements = getTotalFocusableElements();
-    
-    if (e.key === 'Tab') {
-      // Allow Tab to move to other focusable elements outside this component
-      // Only handle Tab navigation within this component if we're already focused on the last element
-      if (currentFocus === totalElements - 1 && !e.shiftKey) {
-        // If we're on the last element and pressing Tab (not Shift+Tab), let it move to next element
-        setCurrentFocus(-1);
-        return;
-      }
-      
-      if (currentFocus === -1 && e.shiftKey) {
-        // If we're not focused on anything and pressing Shift+Tab, let it move to previous element
-        return;
-      }
-      
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
       e.preventDefault();
-      if (currentFocus === -1) {
-        // First tab press - start with first element
-        setCurrentFocus(0);
-      } else if (e.shiftKey) {
-        // Shift+Tab: move backwards
-        setCurrentFocus(prev => prev === 0 ? totalElements - 1 : prev - 1);
-      } else {
-        // Tab: move forwards
-        setCurrentFocus(prev => (prev + 1) % totalElements);
-      }
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const focusType = getFocusType(currentFocus);
-      
-      if (focusType === 'options') {
-        // Enter on option: select it
-        const selectedOption = options[currentFocus];
-        setSelectedAnswer(selectedOption.id);
-        // Move focus to submit button
-        setCurrentFocus(3);
-      } else if (focusType === 'action-button') {
-        // Enter on action button
-        if (step4Feedback === 'correct' || step4Feedback === 'showme') {
-          handleStep4Complete();
-        } else {
-          handleStep4Submit();
+        if (selectedAnswer && !step4Feedback) {
+          setSelectedAnswer(null);
         }
-      } else if (focusType === 'show-me-button') {
-        // Enter on show me button
-        handleStep4ShowMe();
-      } else if (focusType === 'continue-button') {
-        // Enter on continue button
-        handleFinalContinue();
       }
-    } else if (e.key === 'Shift' && step4Feedback === 'incorrect' && step4Attempts >= 2) {
-      // Show Me functionality
-      e.preventDefault();
-      handleStep4ShowMe();
-    }
-  };
+    };
 
-  const handleStep4Submit = () => {
-    if (!selectedAnswer) return;
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [selectedAnswer, step4Feedback]);
+
+  // Auto-focus feedback when it appears
+  useEffect(() => {
+    if (step4Feedback && feedbackRef.current) {
+      feedbackRef.current.focus();
+    }
+  }, [step4Feedback]);
+
+  const handleStep4Submit = (answerToSubmit?: string) => {
+    const answerToCheck = answerToSubmit || selectedAnswer;
+    if (!answerToCheck) return;
     
-    if (selectedAnswer === 'B') {
+    // If an answer is provided directly, update the selected answer state
+    if (answerToSubmit) {
+      setSelectedAnswer(answerToSubmit);
+    }
+    
+    if (answerToCheck === 'B') {
       sounds.correct();
 
-      const message = "That's Correct! The product is 6x square minus 3x.";
+      const message = "That's Correct! The product is 6x squared minus 3x.";
       const captionMessage = "That's Correct! The product is 6x² - 3x.";
       setShowCaption(true);
       sendAdminMessage('agent', message, () => {
@@ -276,22 +314,18 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
       setCaptionMessage(captionMessage);
 
       setStep4Feedback('correct');
-      // Move focus to complete button
-      setCurrentFocus(3);
+      setStep4Attempts(0);
     } else {
       sounds.wrong();
       setStep4Feedback('incorrect');
       setStep4Attempts(attempts => attempts + 1);
-      // Keep focus on submit button
-      setCurrentFocus(3);
     }
   };
 
   const handleStep4ShowMe = () => {
+    setShowMeUsed(true);
     setStep4Feedback('showme');
     setSelectedAnswer('B');
-    // Move focus to complete button
-    setCurrentFocus(3);
   };
 
   const handleStep4Complete = () => {
@@ -302,7 +336,6 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
     });
     setCaptionMessage(message);
     setShowSuccessPanel(true);
-    setCurrentFocus(0); // Focus on continue button in success panel
   };
 
   const handleFinalContinue = () => {
@@ -310,398 +343,187 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
     resetGame(setGameStateRef);
   };
 
+  const handleTryAgain = () => {
+    setSelectedAnswer(null);
+    setStep4Feedback(null);
+  };
+
   return (
       <div 
-        className="w-full h-full flex items-center justify-center overflow-x-hidden" 
+        className="w-full h-full flex items-center justify-center overflow-hidden" 
         style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
-        aria-label="Step 4: Final question multiple choice"
+        aria-label="Final Question: Multiplying Monomials and Binomials"
       >
         <div
-          ref={scaleContainerRef}
-          style={{ width: width, height: height }}
-          className="flex flex-col items-center justify-start origin-top">
-          <div 
-            ref={keyboardContainerRef}
-            className="w-full flex flex-col items-center justify-center p-8 py-12" 
-            style={{ outline: 'none' }}
-            onKeyDown={handleKeyDown}
-            tabIndex={0}>
+          ref={containerRef}
+          className="w-[1200px] h-[650px] flex flex-col items-center justify-center origin-center">
+          <div className="w-full flex flex-col items-center justify-center px-4 py-12">
         
         {/* Header with consistent styling */}
         <div className="w-full flex flex-col items-center mb-6">
           <h1 
             className="text-3xl mb-4 text-center" 
-            style={{ color: '#6366F1', fontWeight: 700 }}
-            role="heading"
-            aria-level={1}
-          >
-            Multiplication Grid - Complete
+                style={{ color: '#4338CA', fontWeight: 700 }}
+                tabIndex={1}
+                aria-label="Final Question"
+              >
+                Final Question
           </h1>
           <div 
             className="text-lg font-normal text-center" 
-            style={{ color: '#6B7280' }}
-            role="note"
-            aria-describedby="game-instructions"
-          >
-            Use Tab to navigate and Enter to select your answer
-          </div>
-          <div 
-            id="game-instructions"
-            className="text-sm text-gray-500 text-center mt-2"
-            role="note"
-            aria-live="polite"
-          >
-            Tab/Shift+Tab to navigate, Enter to select answer, Shift for Show Me
+                style={{ color: '#374151' }}
+                tabIndex={2}
+                aria-label="What is the product of 3x times (2x minus 1)?"
+              >
+                What is the product of 3x × (2x - 1)?
           </div>
         </div>
 
-        {/* Centered Grid Layout */}
-        <div className="relative w-full flex justify-center">
+            {/* Reference Grid - smaller, cleaner */}
+            <div className="w-full flex justify-center items-center mb-8">
           <div 
-            className="bg-white rounded-2xl p-12 px-14 shadow-lg" 
+                className="bg-white rounded-2xl p-8 shadow-lg" 
             style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
-            role="region"
-            aria-labelledby="grid-title"
-            aria-describedby="grid-description"
-          >
-            <div 
-              id="grid-title" 
-              className="sr-only"
-            >
-              Completed Multiplication Grid
-            </div>
-            <div 
-              id="grid-description" 
-              className="sr-only"
-            >
-              A 4 by 4 grid showing the complete multiplication of 3x times (2x - 1). All cells are filled with the correct products.
-            </div>
+              >
             <div className="flex flex-col items-center">
-              <div className="flex items-start relative">
-                {/* Grid Layout - 4x4 for 3x3 factors + product */}
-                <div className="relative">
-                  {/* Factor 1 Label - above the top row */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '5.5rem',
-                      top: '-2.5rem',
-                      width: 'calc(15rem + 3rem)',
-                      textAlign: 'center',
-                      zIndex: 3,
-                      color: '#6366F1',
-                      fontWeight: 600,
-                    }}
-                    className="text-lg font-semibold"
-                    role="text"
-                    aria-label="Factor 1 label"
-                  >
-                    Factor 1
+                  <div className="text-sm font-semibold mb-3" style={{ color: '#4338CA' }}>
+                    Completed Product Grid
                   </div>
-                  
-                  {/* Factor 2 Label - to the left of the left column */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '-6rem',
-                      top: '13.5rem',
-                      width: '8rem',
-                      textAlign: 'center',
-                      transform: 'rotate(-90deg)',
-                      transformOrigin: 'center',
-                      zIndex: 3,
-                      color: '#6366F1',
-                      fontWeight: 600,
-                    }}
-                    className="text-lg font-semibold"
-                    role="text"
-                    aria-label="Factor 2 label"
+                  <div 
+                    className="grid grid-cols-4 gap-2 text-sm"
+                    tabIndex={3}
+                    aria-label="Product grid showing 3x times (2x minus 1)"
                   >
-                    Factor 2
-                  </div>
-                  
-                  {/* Product Label - below the grid */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '5.5rem',
-                      top: 'calc(22rem + 1.8rem)',
-                      width: 'calc(15rem + 3rem)',
-                      textAlign: 'center',
-                      zIndex: 3,
-                      color: '#6366F1',
-                      fontWeight: 600,
-                    }}
-                    className="text-lg font-semibold"
-                    role="text"
-                    aria-label="Product label"
-                  >
-                    Product
-                  </div>
-                  
-                  {/* Factor 1 background highlight */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '5.5rem',
-                      top: '-0.5rem',
-                      width: 'calc(15rem + 3rem)',
-                      height: '6rem',
-                      background: 'linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%)',
-                      borderRadius: '0.75rem',
-                      opacity: 0.3,
-                      zIndex: 0,
-                    }}
-                    aria-hidden="true"
-                  />
-                  {/* Factor 2 background highlight */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '-0.5rem',
-                      top: '5.5rem',
-                      width: '6rem',
-                      height: 'calc(15rem + 2rem)',
-                      background: 'linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%)',
-                      borderRadius: '0.75rem',
-                      opacity: 0.3,
-                      zIndex: 0,
-                    }}
-                    aria-hidden="true"
-                  />
-                  {/* Product grid background highlight */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: '5.5rem',
-                      top: '5.5rem',
-                      width: 'calc(17rem + 1rem)',
-                      height: 'calc(17rem + 1rem)',
-                      background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
-                      borderRadius: '0.75rem',
-                      opacity: 0.4,
-                      zIndex: 0,
-                    }}
-                    aria-hidden="true"
-                  />
-                  {/* Horizontal separator line */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: gridLineConfig.horizontal.x,
-                      top: gridLineConfig.horizontal.y,
-                      width: gridLineConfig.horizontal.width,
-                      height: gridLineConfig.horizontal.height,
-                      background: '#6366F1',
-                      borderRadius: '0.3rem',
-                      zIndex: 1,
-                    }}
-                    aria-hidden="true"
-                  />
-                  {/* Vertical separator line */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: gridLineConfig.vertical.x,
-                      top: gridLineConfig.vertical.y,
-                      width: gridLineConfig.vertical.width,
-                      height: gridLineConfig.vertical.height,
-                      background: '#6366F1',
-                      borderRadius: '0.3rem',
-                      zIndex: 1,
-                    }}
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="grid bg-transparent"
-                    style={{
-                      gridTemplateColumns: 'repeat(4, 5rem)',
-                      gridTemplateRows: 'repeat(4, 5rem)',
-                      gap: '1rem',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      position: 'relative',
-                      zIndex: 2,
-                    }}
-                    role="grid"
-                    aria-label="Completed multiplication grid"
-                  >
-                    {/* Top-left empty cell */}
-                    <div 
-                      role="gridcell" 
-                      aria-label="Empty corner cell"
-                      aria-hidden="true"
-                    />
-                    {/* Top row: Factor 1 - pre-filled and disabled */}
-                    {[0,1,2].map(index => (
-                      <div
-                        key={index}
-                        className="border-2 border-gray-300 rounded-lg shadow-sm bg-gray-100 opacity-60 min-w-[4rem] min-h-[3rem] px-4 py-2 font-bold text-lg text-center flex items-center justify-center"
-                        role="gridcell"
-                        aria-label={`Factor 1 position ${index + 1} of 3. Contains ${factor1Tiles[index]}`}
-                        aria-disabled="true"
-                      >
-                        {factor1Tiles[index]}
-                      </div>
-                    ))}
-                    {/* Next 3 rows: Factor 2 + 3x3 grid */}
-                    {[0,1,2].map(rowIdx => (
-                      <>
-                        {/* Factor 2 - pre-filled and disabled */}
-                        <div
-                          key={`factor2-${rowIdx}`}
-                          className="border-2 border-gray-300 rounded-lg shadow-sm bg-gray-100 opacity-60 min-w-[4rem] min-h-[3rem] px-4 py-2 font-bold text-lg text-center flex items-center justify-center"
-                          role="gridcell"
-                          aria-label={`Factor 2 position ${rowIdx + 1} of 3. Contains ${factor2Tiles[rowIdx]}`}
-                          aria-disabled="true"
-                        >
-                          {factor2Tiles[rowIdx]}
-                        </div>
-                        {/* Product grid cells - static tiles with correct answers */}
-                        {[0,1,2].map(colIdx => (
-                          <div
-                            key={`grid-${rowIdx}-${colIdx}`}
-                            className={`border-2 rounded-lg shadow-sm min-w-[4rem] min-h-[3rem] px-4 py-2 font-bold text-lg text-center flex items-center justify-center ${getTileColor(gridTiles[rowIdx][colIdx] || '+1')}`}
-                            role="gridcell"
-                            aria-label={`Product cell row ${rowIdx + 1}, column ${colIdx + 1}. Contains ${gridTiles[rowIdx][colIdx]}`}
-                          >
-                            {gridTiles[rowIdx][colIdx]}
-                          </div>
-                        ))}
-                      </>
-                    ))}
+                    {/* Header row */}
+                    <div></div>
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    
+                    {/* First factor row */}
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    
+                    {/* Second factor row */}
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    
+                    {/* Third factor row */}
+                    <div className="text-center font-semibold text-blue-600">-1</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">-x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">-x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">-x</div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Step 4: Final Question */}
-        <div ref={step4Ref} className="flex flex-col items-center w-full mt-12">
-          {/* Step 4 Header */}
-          <div className="mb-4 w-full flex flex-col items-center">
-            <h2 
-              className="text-xl sm:text-2xl md:text-3xl mb-3 text-center" 
-              style={{ color: '#6366F1', fontWeight: 700 }}
-              role="heading"
-              aria-level={2}
-            >
-              Step 4: Final Question
-            </h2>
-            <div 
-              className="text-lg font-semibold text-center" 
-              style={{ color: '#6B7280' }}
-              role="note"
-            >
-              What is the product of 3x × (2x - 1)?
             </div>
           </div>
 
           {/* Multiple Choice Options */}
           <div 
             className="flex flex-col gap-3 mb-6 w-full max-w-lg"
-            role="radiogroup"
-            aria-labelledby="question-text"
-            aria-describedby="options-help"
-          >
-            <div id="question-text" className="sr-only">
-              What is the product of 3x × (2x - 1)?
-            </div>
-            <div id="options-help" className="sr-only">
-              Use Tab to navigate options, Enter to select
-            </div>
+            >
             {options.map((option, index) => {
-              const isFocused = currentFocus === index;
               const isSelected = selectedAnswer === option.id;
               return (
                 <div
                   key={option.id}
                   onClick={() => {
                     sounds.click();
-                    setSelectedAnswer(option.id);
-                    setCurrentFocus(3); // Move to submit button
-                  }}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer  bg-white shadow-lg ${
-                    isFocused
-                      ? 'border-pink-400 border-[4px] bg-pink-50' 
-                      : isSelected
+                      handleStep4Submit(option.id);
+                    }}
+                    className={`p-4 rounded-2xl border-2 cursor-pointer bg-white shadow-lg transition-all duration-200 ${
+                      isSelected
                       ? 'border-indigo-500 bg-indigo-50' 
                       : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
                   }`}
                   style={{ boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)' }}
                   role="radio"
                   aria-checked={isSelected}
-                  aria-label={`Option ${option.label} ${option.value}${isFocused ? '. Currently focused' : ''}${isSelected ? '. Selected' : ''}`}
-                  tabIndex={isFocused ? 0 : -1}
+                    aria-label={`Option ${option.id}: ${
+                      option.id === 'A' ? 'x squared minus 3x' :
+                      option.id === 'B' ? '6x squared minus 3x' :
+                      'minus x plus 3x'
+                    }`}
+                    tabIndex={4 + index}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        sounds.click();
+                        handleStep4Submit(option.id);
+                      }
+                    }}
                 >
                   <div className="flex items-center gap-4">
-                    <div className="text-xl font-semibold" style={{ color: '#6366F1', fontWeight: 600 }}>{option.label}</div>
+                      <div className="text-xl font-semibold" style={{ color: '#4338CA', fontWeight: 600 }}>{option.label}</div>
                     <div className="text-xl font-semibold" style={{ color: '#6B7280' }}>{option.value}</div>
                   </div>
                 </div>
               );
             })}
           </div>
+            
+            {/* Live region for keyboard actions */}
+            <div 
+              className="sr-only" 
+              aria-live="assertive" 
+              aria-label="Action announcements"
+            >
+            </div>
           
           {/* Feedback */}
           {step4Feedback && (
             <div 
+                ref={feedbackRef}
               className={`rounded-2xl shadow px-6 py-4 flex flex-col items-center gap-2 max-w-sm w-full mb-4
                 ${step4Feedback === 'correct' || step4Feedback === 'showme' ? 'bg-green-50 border-2 border-green-400' : 'bg-red-50 border-2 border-red-400'}`}
               role="alert"
               aria-live="assertive"
-              aria-label={`Feedback: ${
+                tabIndex={0}
+                aria-label={
                 step4Feedback === 'correct' ? 'Correct answer' :
-                step4Feedback === 'showme' ? 'The correct answer is shown' :
-                'Incorrect answer'
-              }`}
+                  step4Feedback === 'showme' ? 'Correct answer shown' :
+                  'Incorrect. Let\'s try again'
+                }
             >
               {step4Feedback === 'correct' && (
                 <>
                   <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
-                  <div className="text-lg font-semibold text-green-700">Correct!</div>
-                </>
-              )}
-              {step4Feedback === 'incorrect' && (
-                <>
-                  <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
-                  <div className="text-lg font-semibold text-red-700">Incorrect</div>
+                    <div className="text-lg font-semibold text-green-700" aria-hidden="true">Correct!</div>
+                    <button 
+                      onClick={() => {
+                        sounds.click();
+                        resetGame(setGameStateRef);
+                      }}
+                      className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 mt-3"
+                      style={{ 
+                        background: '#4F46E5', 
+                        color: '#fff', 
+                        boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                        fontWeight: 600 
+                      }}
+                      onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                      onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
+                      aria-label="Restart the game"
+                    >
+                      Restart
+                    </button>
                 </>
               )}
               {step4Feedback === 'showme' && (
                 <>
                   <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
-                  <div className="text-lg font-semibold text-green-700">The product is 6x² - 3x.</div>
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Hidden helper text for screen readers */}
-          <div id="current-focus-help" className="sr-only" aria-live="polite">
-            {getFocusType(currentFocus) === 'options' && `Currently focused on option ${currentFocus + 1} of ${options.length}. Press Enter to select.`}
-            {getFocusType(currentFocus) === 'action-button' && step4Feedback === 'correct' && `Currently on Complete Exercise button. Press Enter to finish.`}
-            {getFocusType(currentFocus) === 'action-button' && step4Feedback === 'showme' && `Currently on Complete Exercise button. Press Enter to finish.`}
-            {getFocusType(currentFocus) === 'action-button' && !step4Feedback && `Currently on Submit Answer button. Press Enter to submit.`}
-            {getFocusType(currentFocus) === 'action-button' && step4Feedback === 'incorrect' && `Currently on Submit Answer button. Press Enter to try again.`}
-            {getFocusType(currentFocus) === 'show-me-button' && `Currently on Show Me button. Press Enter to see the correct answer.`}
-            {getFocusType(currentFocus) === 'continue-button' && `Currently on Continue button. Press Enter to restart the game.`}
-          </div>
-
-          {/* Controls */}
-          <div className="flex gap-4" role="group" aria-label="Action buttons">
-            {step4Feedback === 'correct' || step4Feedback === 'showme' ? (
+                    <div className="text-lg font-semibold text-green-700" aria-hidden="true">The answer is B</div>
               <button 
                 onClick={() => {
                   sounds.click();
-                  handleStep4Complete();
+                        resetGame(setGameStateRef);
                 }} 
-                className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-indigo-300 ${
-                  currentFocus === 3 ? 'border-4 border-pink-400' : ''
-                }`}
+                      className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 mt-3"
                 style={{ 
                   background: '#4F46E5', 
                   color: '#fff', 
@@ -710,21 +532,23 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
                 }}
                 onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                 onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                tabIndex={currentFocus === 3 ? 0 : -1}
-                aria-label="Complete exercise. Press Enter as shortcut"
+                      aria-label="Restart the game"
               >
-                Complete Exercise
+                      Restart
               </button>
-            ) : (
+                  </>
+                )}
+                {step4Feedback === 'incorrect' && (
               <>
+                    <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
+                    <div className="text-lg font-semibold text-red-700" aria-hidden="true">Try Again</div>
+                    <div className="flex gap-3 mt-3">
                 <button 
                   onClick={() => {
                     sounds.click();
-                    handleStep4Submit();
+                          handleTryAgain();
                   }}
-                  className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-indigo-300 ${
-                    currentFocus === 3 ? 'border-4 border-pink-400' : ''
-                  }`}
+                        className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200"
                   style={{ 
                     background: '#4F46E5', 
                     color: '#fff', 
@@ -733,21 +557,17 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
                   }}
                   onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                   onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                  disabled={!selectedAnswer}
-                  tabIndex={currentFocus === 3 ? 0 : -1}
-                  aria-label="Submit selected answer. Press Enter as shortcut"
+                        aria-label="Try again"
                 >
-                  Submit Answer
+                        Try Again
                 </button>
-                {step4Attempts >= 2 && step4Feedback === 'incorrect' && (
+                      {(step4Attempts >= 2 && !showMeUsed) && (
                   <button 
                     onClick={() => {
                       sounds.click();
                       handleStep4ShowMe();
                     }}
-                    className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-yellow-300 ${
-                      currentFocus === 4 ? 'border-4 border-pink-400' : ''
-                    }`}
+                          className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200"
                     style={{ 
                       background: '#4F46E5', 
                       color: '#fff', 
@@ -756,21 +576,66 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
                     }}
                     onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                     onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                    tabIndex={currentFocus === 4 ? 0 : -1}
-                    aria-label="Show me the correct answer. Press Shift key as shortcut"
+                          aria-label="Show me the answer"
                   >
                     Show Me
                   </button>
                 )}
+                    </div>
               </>
+                )}
+              </div>
             )}
+
+            {/* Caption Display - zoom-aware positioning */}
+            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} isZoomMode={isZoomMode} />}
           </div>
         </div>
 
+        {/* Focus styles - matching other steps exactly */}
+        <style jsx>{`
+          /* Base focus styles - thicker ring that follows element shape */
+          h1[tabindex="1"]:focus-visible,
+          div[tabindex="2"]:focus-visible,
+          div[tabindex="3"]:focus-visible,
+          div[tabindex="4"]:focus-visible,
+          div[tabindex="5"]:focus-visible,
+          div[tabindex="6"]:focus-visible,
+          button[tabindex="7"]:focus-visible,
+          button[tabindex="8"]:focus-visible {
+            outline: none !important;
+            box-shadow: 0 0 0 3px #fff, 0 0 0 6px #003366 !important;
+            border: none !important;
+          }
+          
+          /* Heading focus - matches heading border radius */
+          h1[tabindex="1"]:focus-visible {
+            border-radius: 8px !important;
+          }
+          
+          /* Instructions text focus - matches text element shape */
+          div[tabindex="2"]:focus-visible {
+            border-radius: 8px !important;
+          }
 
-
-          </div>
-        </div>
+          /* Grid focus - matches grid border radius */
+          div[tabindex="3"]:focus-visible {
+            border-radius: 8px !important;
+          }
+          
+          /* Option focus - matches option border radius */
+          div[tabindex="4"]:focus-visible,
+          div[tabindex="5"]:focus-visible,
+          div[tabindex="6"]:focus-visible {
+            border-radius: 16px !important;
+          }
+          
+          /* Button focus - matches button border radius */
+          button[tabindex="7"]:focus-visible,
+          button[tabindex="8"]:focus-visible {
+            border-radius: 16px !important;
+          }
+        `}</style>
         {/* Success Panel */}
         {showSuccessPanel && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -791,14 +656,13 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
                     sounds.click();
                     handleFinalContinue();
                   }}
-                  className={`px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95  focus:outline-none focus:ring-2 focus:ring-white ${
-                    currentFocus === 0 ? 'border-4 border-pink-400' : ''
-                  }`}
+                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200"
                   style={{ background: '#fff', color: '#059669', fontWeight: 600 }}
                   onMouseOver={e => (e.currentTarget.style.background = '#f9fafb')}
                   onMouseOut={e => (e.currentTarget.style.background = '#fff')}
-                  tabIndex={currentFocus === 0 ? 0 : -1}
-                  aria-label="Continue to restart the game. Press Enter as shortcut"
+                  tabIndex={8}
+                  aria-label="Continue to restart the game"
+                  autoFocus
                 >
                   Continue
                 </button>
@@ -806,9 +670,6 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
             </div>
           </div>
         )}
-
-                    {/* Caption Display */}
-                    {showCaption && <CaptionDisplay message={captionMessage} />}
 
       </div>
   );
