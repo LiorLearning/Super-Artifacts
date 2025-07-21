@@ -4,7 +4,7 @@ import { SHINING_STARS } from '../../constants';
 // ShiningStarsOverlay: overlays a few softly glowing, animated circles
 export default function ShiningStarsOverlay() {
   return (
-    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1 }}>
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 2 }}>
       {SHINING_STARS.map((star, i) => (
         <div
           key={i}

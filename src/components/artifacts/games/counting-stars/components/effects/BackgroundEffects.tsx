@@ -27,7 +27,7 @@ export default function BackgroundEffects() {
           position: 'absolute',
           inset: 0,
           background: 'rgba(6, 0, 129, 0.7)',
-          zIndex: 1,
+          zIndex: 2,
           pointerEvents: 'none',
         }}
       />

@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react';
 import { sounds } from '../utils/sound';
 import { 
-  generateDemoSequence,
   getOffsetStarPosition,
   getStarCenterPx,
   calculateArrowPathPx,
   createDebugSendAdminMessage,
   delay
 } from '../utils';
-import { STAR_POSITIONS, TOTAL_STARS, ARROW_ANIMATION_DURATION } from '../constants';
+import { STAR_POSITIONS, TOTAL_STARS, ARROW_ANIMATION_DURATION, type FixedPattern } from '../constants';
 import type { ArrowSegment } from '../types';
 
 interface UseDemoModeProps {
@@ -31,14 +30,16 @@ interface UseDemoModeProps {
   setCountingStarZoomIndex: (index: number | null) => void;
   setPointerVisible: (visible: boolean) => void;
   setPointerPosition: (pos: { x: number; y: number }) => void;
-  setThirdPatternStartStar: (star: number | null) => void;
+  currentPattern: FixedPattern;
   savedPatterns: number[][];
   setSavedPatterns: (patterns: number[][] | ((prev: number[][]) => number[][])) => void;
-  selectRandomStartingStar: () => void;
+  showPatternStartingStar: () => void;
   // Add transition effect parameters
   setPatternFading: (fading: boolean) => void;
   setNewlyAddedPatternIndex: (index: number | null) => void;
   setPanelGlowing: (glowing: boolean) => void;
+  // Add recount arrows parameter
+  setRecountArrows: (arrows: ArrowSegment[] | ((prev: ArrowSegment[]) => ArrowSegment[])) => void;
 }
 
 export const useDemoMode = ({
@@ -61,14 +62,16 @@ export const useDemoMode = ({
   setCountingStarZoomIndex,
   setPointerVisible,
   setPointerPosition,
-  setThirdPatternStartStar,
+  currentPattern,
   savedPatterns,
   setSavedPatterns,
-  selectRandomStartingStar,
+  showPatternStartingStar,
   // Add transition effect parameters
   setPatternFading,
   setNewlyAddedPatternIndex,
-  setPanelGlowing
+  setPanelGlowing,
+  // Add recount arrows parameter
+  setRecountArrows
 }: UseDemoModeProps) => {
   // Demo mode state variables
   const [isDemoMode, setIsDemoMode] = useState(true);
@@ -92,8 +95,9 @@ export const useDemoMode = ({
     console.log('DEMO: Calling sendAdminMessage for DemoStart narration');
     debugSendAdminMessage(narration.DemoStart.role, narration.DemoStart.content, () => {
       console.log('DEMO: DemoStart narration onComplete callback triggered');
-      // Generate demo sequence
-      const sequence = generateDemoSequence();
+      // Use a simple demo sequence that's completely different from user patterns
+      // Demo uses simple sequential order: 0,1,2,3,4,5,6,7 for clarity
+      const sequence = [0, 1, 2, 3, 4, 5, 6, 7]; // Simple left-to-right, top-to-bottom order
       console.log('DEMO: Generated sequence:', sequence);
       
       // Reset all demo state
@@ -445,7 +449,7 @@ export const useDemoMode = ({
             setPanelGlowing(true);
             
             // Play step completion narration
-            let narrationText = "Great work! Demo pattern saved. Now you can try on your own!";
+            let narrationText = "Great work! First pattern saved. Now you can try on your own!";
             
             // Play narration and wait for it to complete before resetting
             sendAdminMessage(narration.ProgressUpdate.role, narrationText, () => {
@@ -482,15 +486,12 @@ export const useDemoMode = ({
       setCountingStarZoomIndex(null);
       setPointerVisible(false);
       
-      // Reset third pattern star for fresh normal gameplay
-      setThirdPatternStartStar(null);
-      
       // Exit demo mode
       setIsDemoMode(false);
       
       // Start normal gameplay
       setTimeout(() => {
-        selectRandomStartingStar();
+        showPatternStartingStar();
       }, 1000);
     }, 500); // Small delay to let fade complete
   };
@@ -514,6 +515,9 @@ export const useDemoMode = ({
     setCountingStarZoomIndex(null);
     setPointerVisible(true);
     
+    // Clear recount arrows at the start
+    setRecountArrows([]);
+    
     // Start with the first star immediately (no pre-recorded sentence)
     const animateNextStar = (index: number) => {
       if (index >= selectedStars.length) {
@@ -521,6 +525,9 @@ export const useDemoMode = ({
         setCountingAnimationActive(false);
         setCountingStarZoomIndex(null);
         setPointerVisible(false);
+        
+        // Clear recount arrows when animation completes
+        setRecountArrows([]);
         
         // Call completion callback if provided
         if (onComplete) {
@@ -549,6 +556,33 @@ export const useDemoMode = ({
           y: px.y - TIP_OFFSET_Y  // Position so tip points to star center
         });
       }
+      
+      // Create arrow from previous star to current star (if not the first star)
+      if (index > 0) {
+        const fromStarIndex = selectedStars[index - 1];
+        const toStarIndex = selectedStars[index];
+        
+        if (containerRect) {
+          const path = calculateArrowPathPx(
+            getOffsetStarPosition(STAR_POSITIONS[fromStarIndex]),
+            getOffsetStarPosition(STAR_POSITIONS[toStarIndex]),
+            containerRect
+          );
+          
+          const newArrow: ArrowSegment = {
+            id: `demo-hook-recount-arrow-${fromStarIndex}-${toStarIndex}`,
+            fromStar: fromStarIndex,
+            toStar: toStarIndex,
+            isActive: false,
+            isCompleted: true,
+            path,
+          };
+          
+          setRecountArrows(prev => [...prev, newArrow]);
+        }
+      }
+      
+      // Note: No closing arrow for recount - we don't connect last star back to first star
       
       // Play individual recount narration immediately when star is highlighted
       const starCount = index + 1;

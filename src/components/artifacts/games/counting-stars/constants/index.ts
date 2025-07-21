@@ -2,4 +2,5 @@
 export * from './gameConfig';
 export * from './starData';
 export * from './styleConstants';
-export * from './animationSettings'; 
+export * from './animationSettings';
+export * from './patternData'; 

@@ -43,7 +43,7 @@ export default function ShootingStarsOverlay() {
             opacity: 0.7,
             transform: `rotate(${shootingStar.angle}deg)`,
             pointerEvents: 'none',
-            zIndex: 2,
+            zIndex: 3,
             animation: 'shooting-star 1.1s linear',
           }}
           onAnimationEnd={() => setShootingStar(null)}

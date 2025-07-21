@@ -97,7 +97,7 @@ export default function InteractiveStarsGrid({
                 left,
                 transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
                 ['--rotation' as string]: `${STAR_ROTATIONS[i]}deg`,
-                zIndex: 9,
+                zIndex: 7,
                 width: '5vw',
                 minWidth: 60,
                 maxWidth: 120,
@@ -131,22 +131,22 @@ export default function InteractiveStarsGrid({
                 position: 'absolute',
                 top,
                 left,
-                width: '7vw',
-                minWidth: 48,
-                maxWidth: 90,
+                width: '6.3vw', // scaled from 7vw
+                minWidth: 43.2, // scaled from 48
+                maxWidth: 81, // scaled from 90
                 height: 'auto',
-                zIndex: 10,
+                zIndex: 8,
                 pointerEvents: isClickable ? 'auto' : 'none',
                 userSelect: 'none',
                 transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
                 filter: countingAnimationActive
                   ? glowLevel === 2
-                    ? `drop-shadow(0 0 30px rgba(255,215,0,1)) drop-shadow(0 0 50px rgba(255,215,0,0.8)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
+                    ? `drop-shadow(0 0 27px rgba(255,215,0,1)) drop-shadow(0 0 45px rgba(255,215,0,0.8)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
                       (STAR_SHADOW_SPREAD > 0
                         ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
                         : '')
                     : glowLevel === 1
-                      ? `drop-shadow(0 0 15px rgba(255,255,180,0.6)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
+                      ? `drop-shadow(0 0 13.5px rgba(255,255,180,0.6)) drop-shadow(0 4px ${STAR_SHADOW_BLUR}px rgba(0,0,0,${STAR_SHADOW_OPACITY}))` +
                         (STAR_SHADOW_SPREAD > 0
                           ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
                           : '')
@@ -212,7 +212,7 @@ export default function InteractiveStarsGrid({
                 left,
                 transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
                 ['--rotation' as string]: `${STAR_ROTATIONS[i]}deg`,
-                zIndex: 11,
+                zIndex: 9,
                 color: isPatternStar ? '#FFD700' : isActive ? '#fffbe9' : '#888',
                 fontWeight: 700,
                 fontSize: '2vw',

@@ -29,7 +29,7 @@ export default function FinalDecisionScreen({
           position: 'absolute',
           inset: 0,
           background: 'rgba(0, 0, 0, 0.8)',
-          zIndex: 20,
+          zIndex: 13,
           pointerEvents: 'none',
         }}
       />
@@ -40,11 +40,11 @@ export default function FinalDecisionScreen({
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          zIndex: 25,
+          zIndex: 14,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: '3rem',
+          gap: '2.7rem', // scaled from 3rem
         }}
       >
         {/* Three patterns arranged horizontally - Full width */}
@@ -54,8 +54,8 @@ export default function FinalDecisionScreen({
             width: '100%',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '0 10%',
-            gap: '5rem',
+            padding: '0 9%', // scaled from 10%
+            gap: '4.5rem', // scaled from 5rem
             animation: animatingPatterns ? 'patternsSlideIn 2s ease-out' : 'none',
           }}
         >
@@ -74,17 +74,17 @@ export default function FinalDecisionScreen({
                 index={patternIndex}
                 starPositions={STAR_POSITIONS}
                 isAnimating={animatingPatterns}
-                customWidth={320}
-                customHeight={320}
-                customStrokeWidth={3}
-                customStarSize={24}
+                customWidth={288} // scaled from 320
+                customHeight={288} // scaled from 320
+                customStrokeWidth={2.7} // scaled from 3
+                customStarSize={21.6} // scaled from 24
                 customStyle={{
                   transform: animatingPatterns 
                     ? 'scale(0.8)' 
                     : 'scale(1)',
                   transition: 'all 0.8s ease-out',
-                  border: '4px solid rgba(255, 255, 255, 0.4)',
-                  boxShadow: '0 20px 60px rgba(91, 33, 182, 0.8), 0 0 40px rgba(139, 69, 194, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.2)',
+                  border: '3.6px solid rgba(255, 255, 255, 0.4)', // scaled from 4px
+                  boxShadow: '0 18px 54px rgba(91, 33, 182, 0.8), 0 0 36px rgba(139, 69, 194, 0.6), inset 0 1.8px 0 rgba(255, 255, 255, 0.2)', // scaled from 20px, 60px, 40px, 2px
                 }}
               />
             </div>

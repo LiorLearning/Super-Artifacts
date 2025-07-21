@@ -29,7 +29,7 @@ export default function GlowStarsBackground() {
             filter: `blur(${GLOW_STAR_BLUR}px)`,
             pointerEvents: 'none',
             userSelect: 'none',
-            zIndex: 2,
+            zIndex: 3,
             transform: 'translate(-50%, -50%)',
           }}
         />

@@ -96,7 +96,7 @@ export default function ThumbsUpAnimation({ visible, onComplete }: ThumbsUpAnima
         position: 'absolute',
         top: '50%',
         left: '50%',
-        zIndex: 113,
+        zIndex: 19,
         pointerEvents: 'none',
         animation: getAnimationStyle(),
       }}

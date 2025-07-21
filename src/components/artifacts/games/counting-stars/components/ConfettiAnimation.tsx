@@ -28,37 +28,37 @@ export default function ConfettiAnimation({ visible, onComplete }: ConfettiAnima
   // Generate random confetti pieces that originate from behind the center image
   const generateConfetti = () => {
     const pieces: ConfettiPiece[] = [];
-    const numPieces = 200; // Increased number of confetti pieces for more dramatic effect
+    const numPieces = 180; // scaled from 200
 
     const centerX = window.innerWidth / 2;
     const centerY = window.innerHeight / 2;
 
     for (let i = 0; i < numPieces; i++) {
       // Start from center area with some spread (behind the image)
-      const spreadRadius = 50; // Small initial spread around center
+      const spreadRadius = 45; // scaled from 50
       const angle = Math.random() * Math.PI * 2; // Random direction
       const startDistance = Math.random() * spreadRadius;
       
       const startX = centerX + Math.cos(angle) * startDistance;
       const startY = centerY + Math.sin(angle) * startDistance;
       
-      // Velocity spreads outward from center
-      const speed = Math.random() * 6 + 3; // 3-9 speed
+              // Velocity spreads outward from center
+        const speed = Math.random() * 5.4 + 2.7; // scaled from 6 + 3 (2.7-8.1 speed)
       const velocityX = Math.cos(angle) * speed;
-      const velocityY = Math.sin(angle) * speed + Math.random() * 2; // Add some downward bias
+              const velocityY = Math.sin(angle) * speed + Math.random() * 1.8; // scaled from 2
       
       pieces.push({
         id: i,
         x: startX,
         y: startY,
         color: colors[Math.floor(Math.random() * colors.length)],
-        size: Math.random() * 10 + 5, // 5-15px (slightly larger)
+        size: Math.random() * 9 + 4.5, // scaled from 10 + 5 (4.5-13.5px)
         velocity: {
           x: velocityX,
           y: velocityY,
         },
         rotation: Math.random() * 360,
-        rotationSpeed: (Math.random() - 0.5) * 15, // -7.5 to 7.5 (faster rotation)
+        rotationSpeed: (Math.random() - 0.5) * 13.5, // scaled from 15 (-6.75 to 6.75)
       });
     }
 
@@ -122,7 +122,7 @@ export default function ConfettiAnimation({ visible, onComplete }: ConfettiAnima
         position: 'absolute',
         inset: 0,
         pointerEvents: 'none',
-        zIndex: 112,
+        zIndex: 18,
         overflow: 'hidden',
       }}
     >
@@ -139,7 +139,7 @@ export default function ConfettiAnimation({ visible, onComplete }: ConfettiAnima
             transform: `rotate(${piece.rotation}deg)`,
             borderRadius: Math.random() > 0.5 ? '50%' : '0%', // Mix of circles and squares
             opacity: 0.8,
-            boxShadow: `0 0 6px ${piece.color}`,
+            boxShadow: `0 0 5.4px ${piece.color}`, // scaled from 6px
           }}
         />
       ))}

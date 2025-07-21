@@ -50,9 +50,9 @@ export default function CelebrationOverlay({
             src={correctImage.src}
             alt="Correct"
             style={{
-              width: '200px',
+              width: '180px', // scaled from 200px
               height: 'auto',
-              filter: 'drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 40px rgba(255, 215, 0, 0.4))',
+                              filter: 'drop-shadow(0 0 18px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 36px rgba(255, 215, 0, 0.4))', // scaled from 20px, 40px
             }}
           />
         </div>

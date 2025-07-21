@@ -32,7 +32,7 @@ export default function GameSurface() {
           pointerEvents: 'none',
           display: 'block',
           transform: `scale(${SURFACE_SCALE})`,
-          transformOrigin: 'left bottom',
+          transformOrigin: 'center bottom',
         }}
       />
       
@@ -44,7 +44,7 @@ export default function GameSurface() {
           position: 'absolute',
           left: SHELBY_LEFT_DIST,
           bottom: SHELBY_BOTTOM_DIST,
-          zIndex: 4,
+          zIndex: 5,
           pointerEvents: 'none',
           display: 'block',
           transform: `scale(${SHELBY_SCALE})`,

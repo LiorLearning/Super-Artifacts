@@ -70,7 +70,11 @@ import {
   SHOOTING_STAR_MIN_INTERVAL,
   SHOOTING_STAR_MAX_INTERVAL,
   SHOOTING_STAR_FIRST_DELAY_MIN,
-  SHOOTING_STAR_FIRST_DELAY_MAX
+  SHOOTING_STAR_FIRST_DELAY_MAX,
+  FIXED_PATTERNS,
+  getPatternForIteration,
+  getNextStarInPattern,
+  isValidStarForPattern
 } from '../constants';
 import {
   StarPosition,
@@ -131,15 +135,18 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const [currentCountingIndex, setCurrentCountingIndex] = useState(0);
   const [countingStarZoomIndex, setCountingStarZoomIndex] = useState<number | null>(null);
   
+  // New state for progressive arrow drawing during recount
+  const [recountArrows, setRecountArrows] = useState<ArrowSegment[]>([]);
+  
   // New state variables for pointer animation
   const [pointerVisible, setPointerVisible] = useState(false);
   const [pointerPosition, setPointerPosition] = useState({ x: 0, y: 0 });
 
-  // New state variables for random starting star
+  // New state variables for pattern management
+  const [currentPattern, setCurrentPattern] = useState(getPatternForIteration(0));
   const [suggestedStartStar, setSuggestedStartStar] = useState<number | null>(null);
   const [startPointerVisible, setStartPointerVisible] = useState(false);
   const [startPointerPosition, setStartPointerPosition] = useState({ x: 0, y: 0 });
-  const [thirdPatternStartStar, setThirdPatternStartStar] = useState<number | null>(null); // Store third pattern start star
   
   // Final celebration state variables
   const [showThumbsUp, setShowThumbsUp] = useState(false);
@@ -162,39 +169,29 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerRect, setContainerRect] = useState<DOMRect | null>(null);
 
-  // Function to randomly select a starting star and show pointer
-  const selectRandomStartingStar = () => {
+  // Function to show the starting star pointer for the current pattern
+  const showPatternStartingStar = () => {
     // Only proceed if containerRect is available
     if (!containerRect) {
       // If containerRect is not available, try again after a short delay
       setTimeout(() => {
-        selectRandomStartingStar();
+        showPatternStartingStar();
       }, 100);
       return;
     }
     
-    let randomStarIndex: number;
+    // Use the current pattern's predetermined start star
+    const startStarIndex = currentPattern.startStar;
     let narrationToUse: any;
     
-    // Check if this is the third pattern
+    // Check if this is the third pattern for different narration
     if (savedPatterns.length === 2) {
-      // Third pattern - use consistent star and different narration
-      if (thirdPatternStartStar === null) {
-        // First time setting third pattern star - choose randomly but store it
-        randomStarIndex = Math.floor(Math.random() * TOTAL_STARS);
-        setThirdPatternStartStar(randomStarIndex);
-      } else {
-        // Use the stored third pattern star
-        randomStarIndex = thirdPatternStartStar;
-      }
       narrationToUse = narration.ThirdPatternStart;
     } else {
-      // First or second pattern - use normal random selection
-      randomStarIndex = Math.floor(Math.random() * TOTAL_STARS);
       narrationToUse = narration.NewPatternStart;
     }
     
-    const starPos = getOffsetStarPosition(STAR_POSITIONS[randomStarIndex]);
+    const starPos = getOffsetStarPosition(STAR_POSITIONS[startStarIndex]);
     const px = getStarCenterPx(starPos, containerRect);
     
     // Use same calibration constants as the counting pointer
@@ -202,7 +199,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     const tipOffsetY = POINTER_HEIGHT * POINTER_TIP_OFFSET_Y;
     
     // Set all states together immediately to avoid timing issues
-    setSuggestedStartStar(randomStarIndex);
+    setSuggestedStartStar(startStarIndex);
     setStartPointerPosition({ 
       x: px.x - tipOffsetX,
       y: px.y - tipOffsetY
@@ -234,14 +231,16 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setCountingStarZoomIndex,
     setPointerVisible,
     setPointerPosition,
-    setThirdPatternStartStar,
+    currentPattern,
     savedPatterns,
     setSavedPatterns,
-    selectRandomStartingStar,
+    showPatternStartingStar,
     // Add transition effect parameters
     setPatternFading,
     setNewlyAddedPatternIndex,
-    setPanelGlowing
+    setPanelGlowing,
+    // Add recount arrows parameter
+    setRecountArrows
   });
   
   // console.log('DEMO: Component state', { 
@@ -302,8 +301,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       // Play first star click narration
       sendAdminMessage(narration.StarClickOne.role, narration.StarClickOne.content);
       
-      // Pick next random star
-      const next = pickRandomUnconnected([starIndex]);
+      // Get next star from current pattern
+      const next = getNextStarInPattern(currentPattern, [starIndex]);
       setNextStar(next);
       if (next !== null) {
         // Draw arrow from first to next
@@ -327,8 +326,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       }
       return;
     }
-    // Only allow clicking the nextStar
-    if (starIndex !== nextStar) return;
+    // Only allow clicking the star that follows the current pattern
+    if (!isValidStarForPattern(currentPattern, selectedStars, starIndex)) return;
     const newSelectedStars = [...selectedStars, starIndex];
     setSelectedStars(newSelectedStars);
     
@@ -368,8 +367,8 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       }, 800);
       return;
     }
-    // Otherwise, pick next random unconnected star
-    const next = pickRandomUnconnected(newSelectedStars);
+    // Otherwise, get next star from current pattern
+    const next = getNextStarInPattern(currentPattern, newSelectedStars);
     setNextStar(next);
     if (next !== null) {
       const path = calculateArrowPathPx(
@@ -401,6 +400,9 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setCountingStarZoomIndex(null);
     setPointerVisible(true);
     
+    // Clear recount arrows at the start
+    setRecountArrows([]);
+    
     // Start with the first star immediately (no pre-recorded sentence)
     const animateNextStar = (index: number) => {
       if (index >= selectedStars.length) {
@@ -408,6 +410,9 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         setCountingAnimationActive(false);
         setCountingStarZoomIndex(null);
         setPointerVisible(false);
+        
+        // Clear recount arrows when animation completes
+        setRecountArrows([]);
         
         // Call completion callback if provided
         if (onComplete) {
@@ -434,6 +439,33 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           y: px.y - tipOffsetY  // Position so tip points to star center
         });
       }
+      
+      // Create arrow from previous star to current star (if not the first star)
+      if (index > 0) {
+        const fromStarIndex = selectedStars[index - 1];
+        const toStarIndex = selectedStars[index];
+        
+        if (containerRect) {
+          const path = calculateArrowPathPx(
+            getOffsetStarPosition(STAR_POSITIONS[fromStarIndex]),
+            getOffsetStarPosition(STAR_POSITIONS[toStarIndex]),
+            containerRect
+          );
+          
+          const newArrow: ArrowSegment = {
+            id: `demo-recount-arrow-${fromStarIndex}-${toStarIndex}`,
+            fromStar: fromStarIndex,
+            toStar: toStarIndex,
+            isActive: false,
+            isCompleted: true,
+            path,
+          };
+          
+          setRecountArrows(prev => [...prev, newArrow]);
+        }
+      }
+      
+      // Note: No closing arrow for recount - we don't connect last star back to first star
       
       // Play individual recount narration immediately when star is highlighted
       const starCount = index + 1;
@@ -454,10 +486,15 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   // Function to start the sequential star counting animation
   const startCountingAnimation = (onComplete?: () => void) => {
+    console.log('🚀 STARTING COUNTING ANIMATION');
     setCountingAnimationActive(true);
     setCurrentCountingIndex(0);
     setCountingStarZoomIndex(null);
     setPointerVisible(true);
+    
+    // Clear recount arrows at the start
+    console.log('🔄 RECOUNT: Clearing all arrows at start');
+    setRecountArrows([]);
     
     // Start with the first star immediately (no pre-recorded sentence)
     const animateNextStar = (index: number) => {
@@ -466,6 +503,9 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         setCountingAnimationActive(false);
         setCountingStarZoomIndex(null);
         setPointerVisible(false);
+        
+        // Clear recount arrows when animation completes
+        setRecountArrows([]);
         
         // Call completion callback if provided
         if (onComplete) {
@@ -492,6 +532,37 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           y: px.y - tipOffsetY  // Position so tip points to star center
         });
       }
+      
+      // Create arrow from previous star to current star (if not the first star)
+      if (index > 0) {
+        const fromStarIndex = selectedStars[index - 1];
+        const toStarIndex = selectedStars[index];
+        
+        if (containerRect) {
+          const path = calculateArrowPathPx(
+            getOffsetStarPosition(STAR_POSITIONS[fromStarIndex]),
+            getOffsetStarPosition(STAR_POSITIONS[toStarIndex]),
+            containerRect
+          );
+          
+          const newArrow: ArrowSegment = {
+            id: `recount-arrow-${fromStarIndex}-${toStarIndex}`,
+            fromStar: fromStarIndex,
+            toStar: toStarIndex,
+            isActive: false,
+            isCompleted: true,
+            path,
+          };
+          
+          // Add a delay to make the progressive drawing more visible
+          setTimeout(() => {
+            console.log(`🔄 RECOUNT: Adding arrow ${fromStarIndex} → ${toStarIndex}`);
+            setRecountArrows(prev => [...prev, newArrow]);
+          }, index * 200); // 200ms delay between each arrow
+        }
+      }
+      
+      // Note: Removed closing arrow for recount - we don't connect last star back to first star
       
       // Play individual recount narration immediately when star is highlighted
       const starCount = index + 1;
@@ -528,13 +599,10 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setSuggestedStartStar(null);
     setStartPointerVisible(false);
     
-    // Only reset thirdPatternStartStar when all patterns are complete or starting over
-    if (savedPatterns.length >= 3) {
-      setThirdPatternStartStar(null);
-    }
+    // Clear recount arrows
+    setRecountArrows([]);
     
-    // Note: Removed selectRandomStartingStar() call here to prevent double-calling
-    // The useEffect will handle showing the starting star when conditions are met
+    // Note: The useEffect will handle showing the starting star when conditions are met
   };
 
   // Function to save current pattern and reset
@@ -606,7 +674,10 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         }, 2000); // Wait for animation to complete
       }, 500); // Small delay to let fade complete
     } else {
-      // Reset the pattern normally
+      // Advance to next pattern and reset
+      const nextPattern = getPatternForIteration(newSavedPatterns.length);
+      setCurrentPattern(nextPattern);
+      
       setTimeout(() => {
         resetStarPattern();
       }, 500); // Small delay to let fade complete
@@ -653,12 +724,12 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     }
   }, [isPatternCompleted, savedPatterns.length, selectedStars.length, demo.isDemoMode]);
 
-  // Trigger initial random starting star selection when game loads (only for normal mode)
+  // Trigger initial pattern starting star selection when game loads (only for normal mode)
   useEffect(() => {
     if (containerRect && selectedStars.length === 0 && savedPatterns.length < 3 && !showFinalDecision && !demo.isDemoMode) {
       // Only show starting star pointer if no pattern is in progress, with a delay for better UX
       setTimeout(() => {
-        selectRandomStartingStar();
+        showPatternStartingStar();
       }, 1000); // Initial delay when game first loads
     }
   }, [containerRect, selectedStars.length, savedPatterns.length, showFinalDecision, demo.isDemoMode]);
@@ -819,16 +890,19 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       />
         
         {/* Render arrows */}
-        {arrows.map(arrow => (
-          <ArrowSegmentComponent
-            key={arrow.id}
-            segment={arrow}
-            isAnimating={animatingArrow === arrow.id}
-            container={containerRect}
-            countingAnimationActive={countingAnimationActive}
-            patternFading={patternFading}
-          />
-        ))}
+        {(() => {
+          console.log(`🎯 RENDERING: countingAnimationActive=${countingAnimationActive}, arrows.length=${arrows.length}, recountArrows.length=${recountArrows.length}`);
+          return (countingAnimationActive ? recountArrows : arrows).map(arrow => (
+                      <ArrowSegmentComponent
+              key={arrow.id}
+              segment={arrow}
+              isAnimating={animatingArrow === arrow.id}
+              container={containerRect}
+              countingAnimationActive={countingAnimationActive}
+              patternFading={patternFading}
+            />
+          ));
+        })()}
         {/* Interactive stars with click handlers and state-based styling */}
         <InteractiveStarsGrid
           selectedStars={selectedStars}
@@ -865,9 +939,9 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       
       {/* Pattern completion animation overlay */}
       <PatternCompletionAnimation
-        arrows={arrows}
+        arrows={countingAnimationActive ? [] : arrows}
         container={containerRect}
-        isVisible={isPatternCompleted}
+        isVisible={isPatternCompleted && !countingAnimationActive}
       />
       
       {/* Question panel - only show if not in final decision mode and pattern is actually completed */}
@@ -916,7 +990,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
             position: 'absolute',
             inset: 0,
             background: 'rgba(0, 0, 0, 0.9)',
-            zIndex: 110,
+            zIndex: 17,
             pointerEvents: 'none',
           }}
         />
@@ -929,7 +1003,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
             position: 'absolute',
             top: '50%',
             left: '50%',
-            zIndex: 113,
+            zIndex: 19,
             pointerEvents: 'none',
             transform: 'translate(-50%, -50%)',
             animation: correctImagePhase === 'appearing' 

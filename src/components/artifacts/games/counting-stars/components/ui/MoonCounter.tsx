@@ -65,6 +65,7 @@ export default function MoonCounter({ count }: MoonCounterProps) {
             top: '20%',
             right: '25%',
             boxShadow: 'inset 2px 2px 4px rgba(0,0,0,0.5)',
+            zIndex: 1,
           }}
         />
         <div
@@ -77,6 +78,7 @@ export default function MoonCounter({ count }: MoonCounterProps) {
             bottom: '25%',
             left: '30%',
             boxShadow: 'inset 1px 1px 3px rgba(0,0,0,0.4)',
+            zIndex: 1,
           }}
         />
         <div
@@ -89,6 +91,7 @@ export default function MoonCounter({ count }: MoonCounterProps) {
             top: '60%',
             right: '40%',
             boxShadow: 'inset 1px 1px 2px rgba(0,0,0,0.3)',
+            zIndex: 1,
           }}
         />
         
@@ -106,7 +109,7 @@ export default function MoonCounter({ count }: MoonCounterProps) {
               '0 4px 8px rgba(102,126,234,0.4), ' +
               '0 8px 16px rgba(118,75,162,0.3)',
             fontFamily: 'var(--font-work-sans), sans-serif',
-            zIndex: 1,
+            zIndex: 3,
             transform: 'rotate(15deg)',
             minWidth: '1.5em',
             textAlign: 'center',

@@ -13,24 +13,20 @@ export default function MuteButton({ isBgmMuted, onMuteToggle }: MuteButtonProps
       onClick={handleMuteToggle}
       style={{
         position: 'absolute',
-        top: '2vh',
-        right: '2vw',
-        zIndex: 50,
+        top: '20px',
+        right: '20px',
         width: '60px',
         height: '60px',
-        borderRadius: '16px',
-        background: isBgmMuted 
-          ? 'linear-gradient(135deg, #6B21A8 0%, #8B45C2 50%, #A855F7 100%)'
-          : 'linear-gradient(135deg, #8B45C2 0%, #A855F7 50%, #C084FC 100%)',
-        border: `3px solid ${isBgmMuted ? '#581C87' : '#B868E5'}`,
+        borderRadius: '50%',
+        background: 'linear-gradient(135deg, rgba(139, 69, 194, 0.9) 0%, rgba(91, 33, 182, 0.9) 100%)',
+        border: '2px solid rgba(255, 255, 255, 0.3)',
+        boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3), 0 0 20px rgba(139, 69, 194, 0.4)',
         cursor: 'pointer',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: isBgmMuted
-          ? '4px 4px 0px #581C87, inset 0 2px 8px rgba(255,255,255,0.1)'
-          : '6px 6px 0px #6B21A8, inset 0 2px 8px rgba(255,255,255,0.2)',
-        transition: 'all 0.2s ease',
+        zIndex: 15,
+        transition: 'all 0.3s ease',
         transform: 'scale(1)',
         backdropFilter: 'blur(10px)',
       }}

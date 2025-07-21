@@ -14,7 +14,7 @@ export default function FloatingNebula() {
         opacity: 0.13,
         filter: 'blur(24px)',
         animation: 'drift1 38s linear infinite alternate',
-        zIndex: 0,
+        zIndex: 1,
         pointerEvents: 'none',
       }} />
       <div style={{
@@ -27,7 +27,7 @@ export default function FloatingNebula() {
         opacity: 0.10,
         filter: 'blur(20px)',
         animation: 'drift2 44s linear infinite alternate',
-        zIndex: 0,
+        zIndex: 1,
         pointerEvents: 'none',
       }} />
       <style>{`

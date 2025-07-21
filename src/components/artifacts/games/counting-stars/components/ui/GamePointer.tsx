@@ -22,7 +22,7 @@ export default function GamePointer({
             position: 'absolute',
             left: `${pointerPosition.x}px`,
             top: `${pointerPosition.y}px`,
-            width: '80px',
+            width: '72px', // scaled from 80px
             height: 'auto',
             zIndex: 50,
             pointerEvents: 'none',
@@ -43,7 +43,7 @@ export default function GamePointer({
             position: 'absolute',
             left: `${startPointerPosition.x}px`,
             top: `${startPointerPosition.y}px`,
-            width: '80px',
+            width: '72px', // scaled from 80px
             height: 'auto',
             zIndex: 50,
             pointerEvents: 'none',
@@ -64,12 +64,12 @@ export default function GamePointer({
             position: 'absolute',
             left: `${demoPointerPosition.x}px`,
             top: `${demoPointerPosition.y}px`,
-            width: '80px',
+            width: '72px', // scaled from 80px
             height: 'auto',
             zIndex: 50,
             pointerEvents: 'none',
             transition: demoPointerClicking ? 'all 0.1s ease-out' : 'all 0.8s ease-in-out',
-            transform: demoPointerClicking ? 'rotate(-15deg) scale(0.85) translateY(3px)' : 'rotate(-15deg)',
+            transform: demoPointerClicking ? 'rotate(-15deg) scale(0.85) translateY(2.7px)' : 'rotate(-15deg)', // scaled 3px to 2.7px
             filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3)) drop-shadow(0 0 20px rgba(255,215,0,0.6))',
             animation: demoPointerClicking ? 'none' : 'pointerBounce 0.4s ease-in-out infinite alternate',
           }}
@@ -83,7 +83,7 @@ export default function GamePointer({
             transform: rotate(-15deg) translateY(0px);
           }
           100% {
-            transform: rotate(-15deg) translateY(-8px);
+            transform: rotate(-15deg) translateY(-7.2px); // scaled from -8px
           }
         }
         
@@ -92,13 +92,13 @@ export default function GamePointer({
             transform: rotate(-15deg) translateX(0px) translateY(0px);
           }
           25% {
-            transform: rotate(-15deg) translateX(-3px) translateY(-10px);
+            transform: rotate(-15deg) translateX(-2.7px) translateY(-9px); // scaled from -3px, -10px
           }
           50% {
-            transform: rotate(-15deg) translateX(5px) translateY(-5px);
+            transform: rotate(-15deg) translateX(4.5px) translateY(-4.5px); // scaled from 5px, -5px
           }
           75% {
-            transform: rotate(-15deg) translateX(-2px) translateY(-15px);
+            transform: rotate(-15deg) translateX(-1.8px) translateY(-13.5px); // scaled from -2px, -15px
           }
         }
       `}</style>
