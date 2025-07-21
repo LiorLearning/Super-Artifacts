@@ -16,32 +16,39 @@ interface SavedPatternsPanelProps {
   savedPatterns: number[][];
   starPositions: StarPosition[];
   containerRect: DOMRect | null;
+  newlyAddedPatternIndex?: number | null; // Track which pattern was just added
+  panelGlowing?: boolean; // Whether the whole panel should glow
 }
 
-// Scale down the patterns for the side panel
-const PANEL_SCALE = 0.6;
-const PANEL_WIDTH = 400; // Increased from 200 to 500 (2.5x)
-const PANEL_HEIGHT = 300; // Increased from 150 to 375 (2.5x)
-const PANEL_MARGIN = 10; // Increased margin proportionally
+// Master scale for the entire saved pattern component (box + pattern)
+const SAVED_PATTERN_SCALE = 0.9; // scaled from 1
 
-function calculateMiniArrowPath(from: StarPosition, to: StarPosition, panelIndex: number, offsetX: number, offsetY: number, width: number = PANEL_WIDTH, height: number = PANEL_HEIGHT): string {
+// Scale down the patterns for the side panel
+const PANEL_SCALE = 0.36; // scaled from 0.4
+const BASE_PANEL_WIDTH = 288; // scaled from 320
+const BASE_PANEL_HEIGHT = 216; // scaled from 240
+const PANEL_WIDTH = BASE_PANEL_WIDTH * SAVED_PATTERN_SCALE;
+const PANEL_HEIGHT = BASE_PANEL_HEIGHT * SAVED_PATTERN_SCALE;
+const PANEL_MARGIN = 9 * SAVED_PATTERN_SCALE; // scaled from 10, Scale margin proportionally
+
+function calculateMiniArrowPath(from: StarPosition, to: StarPosition, panelIndex: number, offsetX: number, offsetY: number, width: number = PANEL_WIDTH, height: number = PANEL_HEIGHT, scale: number = 1.3): string {
   // Convert percentage positions to panel coordinates with centering offset
-  const fromX = (parseFloat(from.left) / 100) * width * 0.95 + offsetX; // Increased from 0.8 to 0.95 for bigger patterns
-  const fromY = (parseFloat(from.top) / 100) * height * 0.95 + offsetY; // Increased from 0.8 to 0.95 for bigger patterns
-  const toX = (parseFloat(to.left) / 100) * width * 0.95 + offsetX; // Increased from 0.8 to 0.95 for bigger patterns
-  const toY = (parseFloat(to.top) / 100) * height * 0.95 + offsetY; // Increased from 0.8 to 0.95 for bigger patterns
+  const fromX = (parseFloat(from.left) / 100) * width * scale + offsetX;
+  const fromY = (parseFloat(from.top) / 100) * height * scale + offsetY;
+  const toX = (parseFloat(to.left) / 100) * width * scale + offsetX;
+  const toY = (parseFloat(to.top) / 100) * height * scale + offsetY;
   
   const dx = toX - fromX;
   const dy = toY - fromY;
   const distance = Math.sqrt(dx * dx + dy * dy);
   
-  if (distance < 15) {
+  if (distance < 13.5) { // scaled from 15
     return `M ${fromX} ${fromY} L ${toX} ${toY}`;
   } else {
     const mx = (fromX + toX) / 2;
     const my = (fromY + toY) / 2;
     const norm = Math.sqrt(dx * dx + dy * dy) || 1;
-    const offset = Math.min(distance * 0.25, 20);
+    const offset = Math.min(distance * 0.25, 18); // scaled from 20
     const perpX = -dy / norm * offset;
     const perpY = dx / norm * offset;
     return `M ${fromX} ${fromY} Q ${mx + perpX} ${my + perpY} ${toX} ${toY}`;
@@ -58,8 +65,8 @@ export function SavedPattern({
   customStyle = {},
   customWidth = PANEL_WIDTH,
   customHeight = PANEL_HEIGHT,
-  customStrokeWidth = 1,
-  customStarSize = 16
+  customStrokeWidth = 0.9 * SAVED_PATTERN_SCALE, // scaled from 1
+  customStarSize = 14.4 * SAVED_PATTERN_SCALE // scaled from 16
 }: { 
   pattern: number[], 
   index: number, 
@@ -84,10 +91,14 @@ export function SavedPattern({
   const minTop = Math.min(...topValues);
   const maxTop = Math.max(...topValues);
   
-  const patternWidth = (maxLeft - minLeft) / 100 * customWidth * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
-  const patternHeight = (maxTop - minTop) / 100 * customHeight * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
-  const patternCenterX = (minLeft + maxLeft) / 2 / 100 * customWidth * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
-  const patternCenterY = (minTop + maxTop) / 2 / 100 * customHeight * 0.95; // Increased from 0.8 to 0.95 for bigger patterns
+  // Calculate pattern center in original coordinate space (0-100%)
+  const patternCenterXPercent = (minLeft + maxLeft) / 2;
+  const patternCenterYPercent = (minTop + maxTop) / 2;
+  
+  // Convert to pixel coordinates and apply scaling
+  const PATTERN_SCALE = 1.6; // Controls how much of the box the pattern fills (relative scale)
+  const patternCenterX = (patternCenterXPercent / 100) * customWidth * PATTERN_SCALE;
+  const patternCenterY = (patternCenterYPercent / 100) * customHeight * PATTERN_SCALE;
   
   const offsetX = customWidth / 2 - patternCenterX;
   const offsetY = customHeight / 2 - patternCenterY;
@@ -101,7 +112,7 @@ export function SavedPattern({
       id: `saved-arrow-${index}-${i}`,
       fromStar: fromIndex,
       toStar: toIndex,
-      path: calculateMiniArrowPath(starPositions[fromIndex], starPositions[toIndex], index, offsetX, offsetY, customWidth, customHeight)
+      path: calculateMiniArrowPath(starPositions[fromIndex], starPositions[toIndex], index, offsetX, offsetY, customWidth, customHeight, PATTERN_SCALE)
     });
   }
 
@@ -116,7 +127,7 @@ export function SavedPattern({
     transform: 'translateX(0) scale(1)',
     opacity: 1,
     transition: 'all 0.3s ease',
-    zIndex: 50,
+    zIndex: 15,
     overflow: 'hidden',
     position: 'relative',
   };
@@ -173,8 +184,8 @@ export function SavedPattern({
       {/* Mini stars */}
       {pattern.map((starIndex, patternIndex) => {
         const pos = starPositions[starIndex];
-        const x = (parseFloat(pos.left) / 100) * customWidth * 0.95 + offsetX; // Increased from 0.8 to 0.95 for bigger patterns
-        const y = (parseFloat(pos.top) / 100) * customHeight * 0.95 + offsetY; // Increased from 0.8 to 0.95 for bigger patterns
+        const x = (parseFloat(pos.left) / 100) * customWidth * PATTERN_SCALE + offsetX;
+        const y = (parseFloat(pos.top) / 100) * customHeight * PATTERN_SCALE + offsetY;
         
         return (
           <div
@@ -189,7 +200,7 @@ export function SavedPattern({
               borderRadius: '50%',
               transform: 'translate(-50%, -50%)',
               boxShadow: '0 0 4px rgba(255, 215, 0, 0.5), 0 0 8px rgba(255, 215, 0, 0.2)', // Further reduced glow for cleaner look
-              zIndex: 2,
+              zIndex: 3,
               opacity: 1,
               transition: 'all 0.3s ease-in-out',
             }}
@@ -207,21 +218,35 @@ function SavedPatternForPanel({
   pattern, 
   index, 
   starPositions, 
-  isAnimating 
+  isAnimating,
+  isNewlyAdded,
+  shouldPulse
 }: { 
   pattern: number[], 
   index: number, 
   starPositions: StarPosition[], 
-  isAnimating: boolean 
+  isAnimating: boolean,
+  isNewlyAdded?: boolean,
+  shouldPulse?: boolean 
 }) {
-  const topPosition = index * (PANEL_HEIGHT + PANEL_MARGIN) + 20; // Reduced from 30 to 20 for more compact spacing
+  const topPosition = index * (PANEL_HEIGHT + PANEL_MARGIN) + 18; // scaled from 20
+
+  // Generate dynamic class names for animations
+  const animationClasses = [];
+  if (isNewlyAdded) {
+    animationClasses.push('slide-in-pattern');
+    animationClasses.push('pattern-color-transition');
+  }
+  if (shouldPulse) animationClasses.push('pulse-pattern');
 
   return (
     <div
+      className={animationClasses.join(' ')}
       style={{
         position: 'absolute',
         top: `${topPosition}px`,
-        right: '20px', // Increased from 20px to 30px for better spacing
+        right: '10px',   // 10px from panel's right edge
+        transition: 'all 0.3s ease-out',
       }}
     >
       <SavedPattern
@@ -230,6 +255,9 @@ function SavedPatternForPanel({
         starPositions={starPositions}
         isAnimating={isAnimating}
         animationProgress={1}
+        customStyle={shouldPulse ? {
+          filter: 'brightness(1.3) drop-shadow(0 0 8px rgba(255, 215, 0, 0.6))'
+        } : {}}
       />
     </div>
   );
@@ -238,14 +266,16 @@ function SavedPatternForPanel({
 export default function SavedPatternsPanel({ 
   savedPatterns, 
   starPositions, 
-  containerRect 
+  containerRect,
+  newlyAddedPatternIndex = null,
+  panelGlowing = false
 }: SavedPatternsPanelProps) {
 
-  // Add CSS animation for mini star glow
+  // Add CSS animations for mini star glow and panel effects
   useEffect(() => {
-    if (!document.getElementById('miniStarGlowStyle')) {
+    if (!document.getElementById('savedPatternAnimationsStyle')) {
       const style = document.createElement('style');
-      style.id = 'miniStarGlowStyle';
+      style.id = 'savedPatternAnimationsStyle';
       style.textContent = `
         @keyframes miniStarGlow {
           0% {
@@ -257,6 +287,62 @@ export default function SavedPatternsPanel({
             transform: translate(-50%, -50%) scale(1.05); 
           }
         }
+
+        @keyframes slide-in-pattern {
+          0% {
+            opacity: 0;
+            transform: translateX(50px) scale(0.8);
+          }
+          100% {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+          }
+        }
+
+        @keyframes pulse-pattern {
+          0%, 100% {
+            transform: scale(1);
+            filter: brightness(1) drop-shadow(0 0 4px rgba(255, 215, 0, 0.3));
+          }
+          50% {
+            transform: scale(1.05);
+            filter: brightness(1.2) drop-shadow(0 0 12px rgba(255, 215, 0, 0.7));
+          }
+        }
+
+        @keyframes panel-glow {
+          0%, 100% {
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+          }
+          50% {
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.5);
+          }
+        }
+
+        .slide-in-pattern {
+          animation: slide-in-pattern 0.6s ease-out;
+        }
+
+        .pulse-pattern {
+          animation: pulse-pattern 2s ease-in-out infinite;
+        }
+
+        .pattern-color-transition {
+          animation: pattern-color-transition 3s ease-out;
+        }
+
+        @keyframes pattern-color-transition {
+          0% {
+            filter: brightness(1.5) saturate(1.3) drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));
+          }
+          100% {
+            filter: brightness(1) saturate(1) drop-shadow(0 0 2px rgba(255, 215, 0, 0.2));
+          }
+        }
+
+        .panel-glow {
+          animation: panel-glow 1s ease-in-out 3; /* Repeat 3 times */
+        }
       `;
       document.head.appendChild(style);
     }
@@ -266,14 +352,16 @@ export default function SavedPatternsPanel({
 
   return (
     <div
+      className={panelGlowing ? 'panel-glow' : ''}
       style={{
-        position: 'fixed',
-        top: 0,
-        right: 0,
+        position: 'absolute',
+        top: '80px',     // 80px down from top
+        right: '30px',   // 30px inward from right edge
         width: `${PANEL_WIDTH + 20}px`, // Increased padding from 40px to 60px for larger panels
-        height: '300vh',
+        height: '100%',
         pointerEvents: 'none',
-        zIndex: 19,
+        zIndex: 12,
+        transition: 'box-shadow 0.3s ease-out',
       }}
     >
       {/* Saved patterns */}
@@ -284,6 +372,8 @@ export default function SavedPatternsPanel({
           index={index}
           starPositions={starPositions}
           isAnimating={false}
+          isNewlyAdded={newlyAddedPatternIndex === index}
+          shouldPulse={newlyAddedPatternIndex === index}
         />
       ))}
     </div>

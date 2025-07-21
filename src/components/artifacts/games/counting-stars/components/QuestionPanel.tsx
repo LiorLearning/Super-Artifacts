@@ -20,7 +20,7 @@ interface QuestionPanelProps {
 const numbers = Array.from({ length: 10 }, (_, i) => i);
 
 // Scale variable for the panel image
-const PANEL_SCALE = 2; // Adjust this value to scale the panel image
+const PANEL_SCALE = 1.8; // scaled from 2
 
 // Panel image positioning and layering variables
 const PANEL_Z_INDEX = -5; // Z-index of the panel background image (negative = behind content, positive = in front)
@@ -30,28 +30,28 @@ const PANEL_ROTATION = 0; // Rotation of panel image in degrees (0 = no rotation
 
 // Panel shadow positioning variables
 const PANEL_SHADOW_Z_INDEX = -10; // Z-index of the panel shadow (behind the panel)
-const PANEL_SHADOW_OFFSET_X = '8px'; // Horizontal offset of panel shadow relative to panel
-const PANEL_SHADOW_OFFSET_Y = '230px'; // Vertical offset of panel shadow relative to panel
-const PANEL_SHADOW_SCALE = 0.65; // Scale of the panel shadow relative to panel scale
+const PANEL_SHADOW_OFFSET_X = '7.2px'; // scaled from 8px
+const PANEL_SHADOW_OFFSET_Y = '207px'; // scaled from 230px
+const PANEL_SHADOW_SCALE = 0.585; // scaled from 0.65
 
 // Button styling variables
-const BUTTON_SIZE = 65; // Size of each button (width and height)
-const BUTTON_GAP = '25px'; // Gap between buttons
-const ROW_GAP = '20px'; // Gap between rows
-const BUTTON_IMAGE_SCALE = 1.8; // Scale of the button background image relative to button size (1.0 = same as button, 1.2 = 20% larger, 0.8 = 20% smaller)
+const BUTTON_SIZE = 58.5; // scaled from 65
+const BUTTON_GAP = '22.5px'; // scaled from 25px
+const ROW_GAP = '18px'; // scaled from 20px
+const BUTTON_IMAGE_SCALE = 2.0; // increased from 1.62 to ensure button background coverage
 
 // Shadow variables for depth effect
 const SHADOW_OPACITY = 1; // Opacity of button shadows (0-1)
-const SHADOW_SPREAD = 4; // Spread/blur of shadows in pixels
-const SHADOW_OFFSET_Y = 3; // Vertical offset of shadows in pixels
+const SHADOW_SPREAD = 3.6; // scaled from 4
+const SHADOW_OFFSET_Y = 2.7; // scaled from 3
 const SHADOW_COLOR = '0, 0, 0'; // Shadow color (RGB values, no alpha)
 
 // OK button styling variables
-const OK_BUTTON_WIDTH = 140; // Width of OK button
-const OK_BUTTON_HEIGHT = 70; // Height of OK button
-const OK_BUTTON_BORDER_RADIUS = 35;
-const OK_BUTTON_SCALE = 1; // Scale of the OK button bounding box (1.0 = original size, 1.2 = 20% larger, 0.8 = 20% smaller)
-const OK_BUTTON_IMAGE_SCALE = 3; // Scale of the OK button image relative to bounding box (1.0 = fits bounding box, 1.2 = 20% larger than box, 0.8 = 20% smaller than box)
+const OK_BUTTON_WIDTH = 126; // scaled from 140
+const OK_BUTTON_HEIGHT = 63; // scaled from 70
+const OK_BUTTON_BORDER_RADIUS = 31.5; // scaled from 35
+const OK_BUTTON_SCALE = 0.9; // scaled from 1
+const OK_BUTTON_IMAGE_SCALE = 3.0; // increased from 2.7 to ensure OK button background coverage
 
 export default function QuestionPanel({ 
   visible, 
@@ -225,11 +225,11 @@ export default function QuestionPanel({
   return (
     <div
       style={{
-        position: 'fixed',
+        position: 'absolute',
         left: 0,
         right: 0,
-        bottom: '4vh', // Lower on the screen
-        zIndex: 100,
+        bottom: '4%', // Lower on the screen, relative to container
+        zIndex: 16,
         display: 'flex',
         justifyContent: 'center',
         pointerEvents: visible ? 'auto' : 'none',
@@ -240,12 +240,12 @@ export default function QuestionPanel({
     >
       <div
         style={{
-          minWidth: 900,
-          maxWidth: 1200,
-          width: '90vw',
+          minWidth: 810, // scaled from 900
+          maxWidth: 1080, // scaled from 1200
+          width: '81vw', // scaled from 90vw
           height: 'auto',
-          minHeight: 300,
-          padding: '3rem',
+          minHeight: 270, // scaled from 300
+          padding: '2.7rem', // scaled from 3rem
           margin: '0 auto',
           display: 'flex',
           alignItems: 'center',
@@ -298,7 +298,7 @@ export default function QuestionPanel({
           style={{ 
             display: 'flex',
             alignItems: 'center',
-            gap: '40px',
+            gap: '36px', // scaled from 40px
             zIndex: 1,
           }}
         >

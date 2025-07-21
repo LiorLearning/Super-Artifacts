@@ -3,7 +3,7 @@ import { GameScreen, GameState } from '../game-state';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useGameState } from '../state-utils';
 import { Input } from '@/components/custom_ui/input';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export const DevHelper = () => {
   const { gameStateRef, setGameStateRef } = useGameState();
@@ -12,6 +12,7 @@ export const DevHelper = () => {
   const { step: step2 } = gameStateRef.current.state2;
   const { step: step3 } = gameStateRef.current.state3;
   const [directStep, setDirectStep] = useState('');
+  const [isVisible, setIsVisible] = useState(false);
 
   const getCurrentStep = () => {
     switch(screen) {
@@ -28,6 +29,36 @@ export const DevHelper = () => {
       goToStep(screen, setGameStateRef, stepNumber);
     }
   }
+
+  // Keyboard shortcut to toggle visibility
+  useEffect(() => {
+    const pressedKeys = new Set<string>();
+    
+    const handleKeyDown = (event: KeyboardEvent) => {
+      pressedKeys.add(event.key.toLowerCase());
+      
+      // Check if m, s, and a are all pressed
+      if (pressedKeys.has('m') && pressedKeys.has('s') && pressedKeys.has('a')) {
+        event.preventDefault();
+        setIsVisible(prev => !prev);
+        pressedKeys.clear(); // Clear to prevent repeated triggers
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      pressedKeys.delete(event.key.toLowerCase());
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+
+  // Don't render anything if not visible
+  if (!isVisible) return null;
 
   return (
     <div className="flex justify-between sticky top-0 bg-white mt-4">

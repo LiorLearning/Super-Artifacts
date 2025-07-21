@@ -7,6 +7,7 @@ export const soundFiles = {
   path: '/counting-stars-assets/sound/path.mp3',
   complete: '/counting-stars-assets/sound/complete.mp3',
   correct: '/counting-stars-assets/sound/correct.mp3',
+  stepComplete: '/counting-stars-assets/sound/step-complete.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {
@@ -16,6 +17,7 @@ const soundVolumes: { [key: string]: number } = {
   path: 1,
   complete: 1,
   correct: 1,
+  stepComplete: 0.8,
 };
 
 let bgmAudio: HTMLAudioElement;
@@ -99,6 +101,13 @@ export const sounds = {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.correct);
       audio.volume = soundVolumes.correct;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  stepComplete: () => {
+    if (typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.stepComplete);
+      audio.volume = soundVolumes.stepComplete;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },

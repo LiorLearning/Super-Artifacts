@@ -30,8 +30,10 @@ export default function PatternCompletionAnimation({
         left: 0,
         width: '100%',
         height: '100%',
+        zIndex: 10,
         pointerEvents: 'none',
-        zIndex: 12,
+        opacity: isVisible ? 1 : 0,
+        transition: 'opacity 0.5s ease-in-out',
       }}
       width={container.width}
       height={container.height}

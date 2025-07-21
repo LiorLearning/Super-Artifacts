@@ -47,7 +47,7 @@ const MovingStars = () => {
             width: `${star.size}px`,
             height: `${star.size}px`,
             top: star.top,
-            left: '100vw',
+            left: '100%',
             boxShadow: `0 0 ${star.size * 5}px rgba(255, 255, 255, 1), 0 0 ${star.size * 10}px rgba(255, 255, 255, 0.6), 0 0 ${star.size * 15}px rgba(255, 255, 255, 0.3)`,
             animation: `moveStarLeftward ${star.duration}s linear infinite`,
             animationDelay: `${star.delay}s`,
