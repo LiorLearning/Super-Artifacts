@@ -1,0 +1,82 @@
+---
+globs: src/components/artifacts/games/multiply-mono-with-bino/**/*.tsx
+description: Layout patterns and structure for multiply monomial with binomial game components
+---
+
+# Math Game Layout Patterns
+
+## Component Structure Reference
+This game follows a multi-step structure with consistent layout patterns:
+- [Step0.tsx](mdc:src/components/artifacts/games/multiply-mono-with-bino/screen/Step0.tsx) - Introduction screen
+- [Step1.tsx](mdc:src/components/artifacts/games/multiply-mono-with-bino/screen/Step1.tsx) - Factor setup
+- [Step2.tsx](mdc:src/components/artifacts/games/multiply-mono-with-bino/screen/Step2.tsx) - Grid building
+- [Step3.tsx](mdc:src/components/artifacts/games/multiply-mono-with-bino/screen/Step3.tsx) - Area calculation
+- [Step4.tsx](mdc:src/components/artifacts/games/multiply-mono-with-bino/screen/Step4.tsx) - Final expression
+
+## Required Layout Elements
+
+### Container Structure
+Every step should have:
+```typescript
+const containerRef = useRef<HTMLDivElement>(null);
+const [isZoomMode, setIsZoomMode] = useState<boolean>(false);
+const [width, setWidth] = useState(1200);  // Base width
+const [height, setHeight] = useState(700); // Base height
+```
+
+### Outer Container Pattern
+```jsx
+<div 
+  className="w-screen h-screen flex items-center justify-center overflow-x-hidden" 
+  style={{ 
+    background: '#F9FAFB', 
+    fontFamily: 'Work Sans, Arial, Helvetica, sans-serif'
+  }}
+  role="main"
+>
+  <div
+    ref={containerRef}
+    style={{ width: width, height: height }}
+    className="flex flex-col items-center justify-center origin-center"
+  >
+    {/* Game content */}
+  </div>
+</div>
+```
+
+## Consistent Responsive Layout Implementation
+Each step must implement the same responsive layout useEffect from [responsive-layout-detection.mdc](mdc:.cursor/rules/responsive-layout-detection.mdc).
+
+### Required useEffect Dependencies
+```typescript
+useEffect(() => {
+  // Layout detection logic here
+}, [width, height]);
+```
+
+## Background Color Consistency
+All steps should use the same background color `#F9FAFB` and ensure it's applied to:
+- Outer container
+- Document body (in zoom mode)
+- Document documentElement (in zoom mode)
+- Parent containers
+
+## Accessibility Requirements
+- All interactive elements must have proper `aria-label` attributes
+- Focus management for screen readers
+- Keyboard navigation support (Tab, Enter, Space)
+- VoiceOver announcements with `aria-live` regions
+
+## Debug Integration
+Every step should include:
+- Console logging for layout detection
+- Manual trigger with 'L' key
+- Delayed layout re-detection (100ms timeout)
+
+## Caption Support
+Include caption display component when available:
+```jsx
+{(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+```
+
+This ensures consistent behavior across all game steps and maintains the same responsive layout strategy throughout the user experience.

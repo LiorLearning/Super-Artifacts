@@ -1,0 +1,45 @@
+---
+alwaysApply: true
+---
+
+# Super Artifacts - Math Education Games
+
+## Project Structure
+This is a Next.js application for interactive math education games:
+
+- **Main Components**: [src/components/artifacts/](mdc:src/components/artifacts/) - Core game components
+- **Game Directory**: [src/components/artifacts/games/](mdc:src/components/artifacts/games/) - Individual math games
+- **UI Components**: [src/components/ui/](mdc:src/components/ui/) - Reusable UI components  
+- **Game Utils**: [src/components/artifacts/utils/](mdc:src/components/artifacts/utils/) - Shared game utilities
+
+## Key Patterns
+
+### Game Component Structure
+Each game follows this pattern:
+- `game.tsx` - Main game wrapper
+- `game-state.tsx` - State management
+- `screen/` - Individual step components (Step0.tsx, Step1.tsx, etc.)
+- `utils/` - Game-specific utilities
+- `components/` - Game-specific components
+
+### Responsive Layout Requirements
+All game screens must implement consistent responsive layout patterns:
+1. Proper zoom detection (see [responsive-layout-detection.mdc](mdc:.cursor/rules/responsive-layout-detection.mdc))
+2. CSS override strategies for Tailwind conflicts (see [css-override-strategies.mdc](mdc:.cursor/rules/css-override-strategies.mdc))
+3. Debug logging and testing triggers (see [responsive-layout-debugging.mdc](mdc:.cursor/rules/responsive-layout-debugging.mdc))
+
+### Code Quality Standards
+- Use TypeScript for all new components
+- Implement proper accessibility features (aria-labels, keyboard navigation)
+- Include comprehensive error handling
+- Add debug logging for complex layout logic
+- Follow existing naming conventions
+
+### Development Notes
+- Uses Tailwind CSS for styling
+- React 18+ with hooks
+- Next.js 15+ for framework
+- Audio support via custom sound utilities
+- Drag & drop functionality via react-dnd
+
+When working on game components, prioritize accessibility, responsive design, and cross-device compatibility.

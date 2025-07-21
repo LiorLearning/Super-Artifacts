@@ -1,0 +1,76 @@
+---
+globs: **/screen/*.tsx,**/games/**/*.tsx
+description: Debugging tools and strategies for responsive layout issues
+---
+
+# Responsive Layout Debugging
+
+## Essential Debug Console Logs
+Add these console logs to track layout detection and application:
+
+```typescript
+console.log(`Layout Detection - Viewport: ${viewportWidth}x${viewportHeight}, DPR: ${window.devicePixelRatio}, Screen: ${window.screen.width}x${window.screen.height}`);
+
+// For zoom mode
+console.log('🔍 ACCESSIBILITY ZOOM MODE: Using fixed positioning');
+
+// For responsive mode  
+console.log('📱 RESPONSIVE MODE: Using proportional scaling with absolute positioning');
+console.log(`Proportional Scale: ${scale} (viewport: ${viewportWidth}x${viewportHeight}, padding: ${padding})`);
+console.log(`✅ Applied styles: parent.display=block, container.position=absolute, transform=translate(-50%, -50%) scale(${scale})`);
+```
+
+## Manual Testing Triggers
+Add a manual trigger for testing layout detection:
+
+```typescript
+// Manual trigger for testing (press 'L' key)
+const handleKeyDown = (e: KeyboardEvent) => {
+  if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey) {
+    console.log('🎯 Manual layout detection triggered by "L" key');
+    detectLayout();
+  }
+};
+window.addEventListener('keydown', handleKeyDown);
+```
+
+## Debugging Delayed Layout Issues
+Force re-detection after component mount to catch timing issues:
+
+```typescript
+// Force re-detection after a short delay to ensure styles are applied
+setTimeout(() => {
+  console.log('🔄 Running delayed layout detection...');
+  detectLayout();
+}, 100);
+```
+
+## Common Issues to Debug
+
+### Issue: Layout not updating after resize
+- Check if event listeners are properly attached
+- Verify `detectLayout` function is being called
+- Look for console errors that might prevent execution
+
+### Issue: Content still off-center
+- Check if parent styles are being overridden by CSS
+- Verify `!important` declarations are applied
+- Inspect element to see computed styles vs applied styles
+
+### Issue: False zoom detection
+- Check viewport vs screen dimensions in console
+- Verify devicePixelRatio and visual viewport zoom calculations
+- Test on different devices/browsers
+
+## Browser Console Testing Commands
+Run these in browser console for quick testing:
+
+```javascript
+// Check current detection state
+console.log('Viewport:', window.innerWidth, 'x', window.innerHeight);
+console.log('DPR:', window.devicePixelRatio);
+console.log('Visual Viewport:', window.visualViewport?.width, window.visualViewport?.height);
+
+// Trigger manual layout detection
+window.dispatchEvent(new KeyboardEvent('keydown', { key: 'l' }));
+```
