@@ -22,6 +22,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   const successAnnouncementRef = useRef<HTMLDivElement>(null);
   const transitionAnnouncementRef = useRef<HTMLDivElement>(null);
   const completionAnnouncementRef = useRef<HTMLDivElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
   const word2Ref = useRef<HTMLButtonElement>(null);
   const word3Ref = useRef<HTMLButtonElement>(null);
   const words = gameStateRef.current.state1.words;
@@ -212,6 +213,11 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         
         const timeout7 = timingManager.setTimeout(() => {
           setShowNext(true);
+          
+          // Focus Next button when it becomes visible
+          setTimeout(() => {
+            nextButtonRef.current?.focus();
+          }, 100);
         }, 3000, 'step2-show-next');
         
         timeoutRefs.current.push(timeout7);
@@ -270,7 +276,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
       <div className="mx-auto overflow-hidden relative h-full select-none">
 
-      {showNext && <NextButton onClick={() => {
+      {showNext && <NextButton ref={nextButtonRef} onClick={() => {
         goToStep('first', setGameStateRef, 3);
         sounds.click();
       }} tabIndex={7} />}

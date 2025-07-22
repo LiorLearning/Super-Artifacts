@@ -19,6 +19,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
   const word = gameStateRef.current.state1.words[0];
   const [showNext, setShowNext] = useState(false);
   const [start, setStart] = useState(true);
@@ -82,6 +83,11 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
             
             const timeout5 = timingManager.setTimeout(() => {
               setShowNext(true);
+              
+              // Focus Next button when it becomes visible
+              setTimeout(() => {
+                nextButtonRef.current?.focus();
+              }, 100);
             }, 3000, 'step0-show-next');
             
             timeoutRefs.current.push(timeout5);
@@ -169,16 +175,17 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
 
         <img src={images.master} alt="Game master character guiding the learning experience" className="h-[25vh] w-auto "/>
         <button
+          ref={nextButtonRef}
           onClick={() => {
             sounds.click();
             goToStep('first', setGameStateRef, 1)
           }}
           onKeyDown={handleNextKeyDown}
-          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#275d7f] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#275d7f] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
-          aria-label="Start Level 1"
+          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
+          aria-label="Continue to next step"
           tabIndex={5}
         >
-          <img src={images.startlevel1} alt="" className="h-full w-full pointer-events-none" role="presentation" />
+          <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>
       </div>}
 

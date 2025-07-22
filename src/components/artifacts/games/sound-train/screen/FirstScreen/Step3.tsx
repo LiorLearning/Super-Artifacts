@@ -20,6 +20,11 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
+  const successAnnouncementRef = useRef<HTMLDivElement>(null);
+  const transitionAnnouncementRef = useRef<HTMLDivElement>(null);
+  const completionAnnouncementRef = useRef<HTMLDivElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const sunRef = useRef<HTMLButtonElement>(null);
   const words = gameStateRef.current.state1.words;
   const letter = gameStateRef.current.state1.letter;
   const [start, setStart] = useState(false);
@@ -107,38 +112,70 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     setIconClicked(true);
     sounds.click();
     setHighlighSkip(false);
+    
+    // Focus the hidden success announcement element for clean VoiceOver announcement
+    setTimeout(() => {
+      successAnnouncementRef.current?.focus();
+    }, 100);
 
     const timeout1 = timingManager.setTimeout(() => {
       setCurrentWord(wordIndex + 1);
       sounds.trainwhistle();
 
       if (wordIndex < 1) {
+        // Transition announcement before next word
+        const timeout2 = timingManager.setTimeout(() => {
+          // Focus transition element to explain what's happening
+          setTimeout(() => {
+            transitionAnnouncementRef.current?.focus();
+          }, 100);
+        }, 1500, `step3-transition-announcement-${wordIndex}`);
+        
+        timeoutRefs.current.push(timeout2);
+
         sounds.sun();
         sendAdminMessage(narration.Screen1Step3Message3.role, narration.Screen1Step3Message3.content);
         
-        const timeout2 = timingManager.setTimeout(() => {
+        const timeout3 = timingManager.setTimeout(() => {
           sendAdminMessage(narration.Screen1Step3Message4.role, narration.Screen1Step3Message4.content);
           
-          const timeout3 = timingManager.setTimeout(() => {
+          const timeout4 = timingManager.setTimeout(() => {
             setHighlighSkip(true);
             setIconClicked(false);
+            
+            // Focus the next word (sun) for intuitive VoiceOver navigation
+            setTimeout(() => {
+              if (sunRef.current) {
+                sunRef.current.focus();
+              }
+            }, 500);
           }, 2000, `step3-highlight-skip-next-${wordIndex}`);
           
-          timeoutRefs.current.push(timeout3);
+          timeoutRefs.current.push(timeout4);
         }, 3000, `step3-next-message-${wordIndex}`);
         
-        timeoutRefs.current.push(timeout2);
+        timeoutRefs.current.push(timeout3);
       } else {
         // All words completed, move to end
         setEnd(true);
         sounds.nextstep();
         setShowSuccess(true);
         
-        const timeout4 = timingManager.setTimeout(() => {
+        // Announce completion
+        setTimeout(() => {
+          completionAnnouncementRef.current?.focus();
+        }, 1000);
+        
+        const timeout5 = timingManager.setTimeout(() => {
           setShowNext(true);
+          
+                  // Focus Next button when it becomes visible
+        setTimeout(() => {
+          nextButtonRef.current?.focus();
+        }, 100);
         }, 3000, 'step3-show-next');
         
-        timeoutRefs.current.push(timeout4);
+        timeoutRefs.current.push(timeout5);
       }
     }, 3000, `step3-skip-transition-${wordIndex}`);
     
@@ -182,26 +219,53 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
 
   return (
-    <div className="mx-auto overflow-hidden relative h-full select-none">
+    <>
+      {/* Hidden success announcement element - outside main landmarks */}
+      <div 
+        ref={successAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={currentWord === 0 ? "Good job skipping book! Book does not start with A sound." : "Good job skipping sun! Sun does not start with A sound."}
+        role="status"
+      ></div>
+
+      {/* Hidden transition announcement element - outside main landmarks */}
+      <div 
+        ref={transitionAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Next object arriving in train, please wait..."
+        role="status"
+      ></div>
+
+      {/* Hidden completion announcement element - outside main landmarks */}
+      <div 
+        ref={completionAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="All words skipped! Good job learning to skip words that don't start with A sound."
+        role="status"
+      ></div>
+
+      <div className="mx-auto overflow-hidden relative h-full select-none">
 
 
       {showNext && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-4vh]">
 
-        <img src={images.master} alt="Game master character celebrating level completion" className="h-[25vh] w-auto " />
+        <img src={images.master} alt="Game master character guiding the learning experience" className="h-[25vh] w-auto " />
         <button
+          ref={nextButtonRef}
           onClick={() => {
             sounds.click();
             goToScreen('second', setGameStateRef)
           }}
           onKeyDown={handleNextKeyDown}
-          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#226081] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#226081] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
-          aria-label="Start Level 2"
+          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
+          aria-label="Continue to next step"
           tabIndex={7}
         >
-          <img src={images.startlevel2} alt="" className="h-full w-full pointer-events-none" role="presentation" />
+          <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>
-
-        <div className="text-[#d9c189] text-[4vh] font-balsamiq pt-[10vh]">Level 1 Completed !</div>
       </div>}
 
       {!end && (
@@ -212,7 +276,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
-          aria-label="Skip this word if you think it doesn't start with the A sound"
+          aria-label="Skip button. Press enter to skip this word."
           tabIndex={6}
           disabled={iconClicked}
         >
@@ -229,12 +293,14 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
         {/* Second Coach - Sun */}
         <Coach2
+          ref={sunRef}
           word={words[4]}
           iconSrc={images.sun}
           iconAlt="Sun - does not start with A sound"
           onWordClick={() => handleWordClick(1)}
           currentWord={currentWord === 1}
           tabIndex={5}
+          ariaLabel="Second object is a sun. Sun does not begin with A sound so we will skip this. Press tab to navigate to skip button."
         />
 
         <img src={images.joint} alt="" className="h-[3vh] w-[6vw] -mb-[20.7vh] z-10" />
@@ -247,6 +313,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           onWordClick={() => handleWordClick(0)}
           currentWord={currentWord === 0}
           tabIndex={4}
+          ariaLabel="Train has arrived carrying two objects. First object is a book. Book does not begin with A sound so we will skip this. Press tab to navigate to skip button."
         />
 
         <img src={images.joint} alt="" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />
@@ -294,6 +361,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           animation: moveicon 1s ease-out 1;
         }
       `}</style>
-    </div>
+      </div>
+    </>
   );
 }

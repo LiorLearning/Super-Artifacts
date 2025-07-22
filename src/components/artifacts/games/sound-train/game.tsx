@@ -152,7 +152,7 @@ export default function Game({sendAdminMessage}: GameProps) {
             className="control-button mute-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
             aria-label={isMuted ? "Unmute game audio" : "Mute game audio"}
             aria-describedby="audio-status"
-            tabIndex={1}
+            tabIndex={2}
           >
             {isMuted ? (
               <VolumeX size={24} className="text-gray-700" />

@@ -35,6 +35,12 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
   const [start, setStart] = useState(false);
   const [isNarrationPlaying, setIsNarrationPlaying] = useState(false);
   const [showComplete, setShowComplete] = useState(false);
+  
+  // Refs for keyboard navigation
+  const astronautRef = useRef<HTMLButtonElement>(null);
+  const alligatorRef = useRef<HTMLButtonElement>(null);
+  const appleRef = useRef<HTMLButtonElement>(null);
+  const actorRef = useRef<HTMLButtonElement>(null);
 
   // Destructure timing settings so React can detect changes
   const { isPaused, speed } = gameStateRef.current.timingSettings;
@@ -194,6 +200,48 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
     timeoutRefs.current.push(timeout1);
   };
 
+  const handleIconClick = (wordIndex: number) => {
+    const wordNames = ['astronaut', 'alligator', 'apple', 'actor'];
+    const narrationKeys = ['Screen3Step0Message1', 'Screen3Step0Message2', 'Screen3Step0Message3', 'Screen3Step0Message4'];
+    
+    const wordName = wordNames[wordIndex];
+    const narrationKey = narrationKeys[wordIndex];
+    
+    sounds.click();
+    
+    // Highlight the clicked word
+    const wordKeys = ['word1', 'word2', 'word3', 'word4'];
+    const wordKey = wordKeys[wordIndex] as keyof typeof highlightImage;
+    
+    setHighlightImage(prev => ({
+      ...prev,
+      [wordKey]: true
+    }));
+    
+    // Play narration
+    const narrationMessage = narration[narrationKey];
+    if (narrationMessage) {
+      sendAdminMessage(narrationMessage.role, narrationMessage.content);
+    } else {
+      sendAdminMessage('agent', wordName);
+    }
+    
+    // Remove highlight after 1 second
+    setTimeout(() => {
+      setHighlightImage(prev => ({
+        ...prev,
+        [wordKey]: false
+      }));
+    }, 1000);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, wordIndex: number) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleIconClick(wordIndex);
+    }
+  };
+
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
@@ -202,7 +250,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
 
         <img src={images.master} alt="master" className="h-[25vh] w-auto " />
 
-        <div className="text-[#d9c189] text-[4vh] font-balsamiq pt-[10vh]">Level 2 Completed !</div>
+        <div className="text-[#d9c189] text-[4vh] font-balsamiq pt-[10vh]">Great job, you've completed the game!</div>
       </div>}
 
 
@@ -229,42 +277,86 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       <div className="absolute top-1/2 left-1/2 z-20 flex flex-col items-center justify-center"
         style={{ transform: 'translate(-50%, -50%)', width: '25vw', height: '50vh' }}>
         <div className="grid grid-cols-2 grid-rows-2 gap-[1.8vw] w-full h-full mt-[0.5vh]">
-            <img 
-              src={images.astronaut} 
-              alt="Astronaut - word that starts with A sound, learned in this level" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+            <button
+              ref={astronautRef}
+              onClick={() => handleIconClick(0)}
+              onKeyDown={(e) => handleKeyDown(e, 0)}
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              aria-label="Astronaut icon, starts with A"
+              tabIndex={showImage.word1 ? 6 : -1}
+              disabled={!showImage.word1}
               style={{ 
                 opacity: showImage.word1 ? 1 : 0,
                 animation: highlightImage.word1 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
-            <img 
-              src={images.alligator} 
-              alt="Alligator - word that starts with A sound, learned in this level" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+            >
+              <img 
+                src={images.astronaut} 
+                alt="" 
+                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                role="presentation"
+              />
+            </button>
+            <button
+              ref={alligatorRef}
+              onClick={() => handleIconClick(1)}
+              onKeyDown={(e) => handleKeyDown(e, 1)}
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              aria-label="Alligator icon, starts with A"
+              tabIndex={showImage.word2 ? 7 : -1}
+              disabled={!showImage.word2}
               style={{ 
                 opacity: showImage.word2 ? 1 : 0,
                 animation: highlightImage.word2 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
-            <img 
-              src={images.apple} 
-              alt="Apple - word that starts with A sound, learned in this level" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+            >
+              <img 
+                src={images.alligator} 
+                alt="" 
+                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                role="presentation"
+              />
+            </button>
+            <button
+              ref={appleRef}
+              onClick={() => handleIconClick(2)}
+              onKeyDown={(e) => handleKeyDown(e, 2)}
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              aria-label="Apple icon, starts with A"
+              tabIndex={showImage.word3 ? 8 : -1}
+              disabled={!showImage.word3}
               style={{ 
                 opacity: showImage.word3 ? 1 : 0,
                 animation: highlightImage.word3 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
-            <img 
-              src={images.actor} 
-              alt="Actor - word that starts with A sound, learned in this level" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+            >
+              <img 
+                src={images.apple} 
+                alt="" 
+                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                role="presentation"
+              />
+            </button>
+            <button
+              ref={actorRef}
+              onClick={() => handleIconClick(3)}
+              onKeyDown={(e) => handleKeyDown(e, 3)}
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              aria-label="Actor icon, starts with A"
+              tabIndex={showImage.word4 ? 9 : -1}
+              disabled={!showImage.word4}
               style={{ 
                 opacity: showImage.word4 ? 1 : 0,
                 animation: highlightImage.word4 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
+            >
+              <img 
+                src={images.actor} 
+                alt="" 
+                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                role="presentation"
+              />
+            </button>
         </div>
       </div>
 

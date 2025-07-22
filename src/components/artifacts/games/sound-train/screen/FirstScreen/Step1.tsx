@@ -21,6 +21,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
   const successAnnouncementRef = useRef<HTMLDivElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
   const word = gameStateRef.current.state1.words[0];
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
@@ -146,6 +147,11 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
       
       const timeout3 = timingManager.setTimeout(() => {
         setShowNext(true);
+        
+        // Focus Next button when it becomes visible
+        setTimeout(() => {
+          nextButtonRef.current?.focus();
+        }, 100);
       }, 3000, 'step1-show-next');
       
       timeoutRefs.current.push(timeout3);
@@ -189,7 +195,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
         {success && 'Great job! You correctly identified that apple starts with the A sound.'}
       </div>
 
-      {showNext && <NextButton onClick={() => {
+      {showNext && <NextButton ref={nextButtonRef} onClick={() => {
         sounds.click();
         goToStep('first', setGameStateRef, 2);
       }} tabIndex={6} />}

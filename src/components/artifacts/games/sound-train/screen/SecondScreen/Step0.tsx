@@ -18,6 +18,12 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
+  const successAnnouncementRef = useRef<HTMLDivElement>(null);
+  const transitionAnnouncementRef = useRef<HTMLDivElement>(null);
+  const completionAnnouncementRef = useRef<HTMLDivElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const currentWordRef = useRef<HTMLButtonElement>(null);
+  const incorrectAnnouncementRef = useRef<HTMLDivElement>(null);
   const words = gameStateRef.current.state2.words;
   const letter = gameStateRef.current.state2.letter;
   const [start, setStart] = useState(false);
@@ -157,6 +163,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const [highlightStation, setHighlightStation] = useState(false);
   const [light, setLight] = useState(true); // Default to green light
   const [highlighSkip, setHighlighSkip] = useState(false);
+  const [incorrectFeedback, setIncorrectFeedback] = useState('');
   
   const [buttonClick, setButtonClick] = useState({
     icon: false,
@@ -207,6 +214,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
     setHighlighSkip(false);
     setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
+    
+    // Focus the hidden success announcement element for clean VoiceOver announcement
+    setTimeout(() => {
+      successAnnouncementRef.current?.focus();
+    }, 100);
 
     if (wordStartsWithLetter(wordIndex)) {
       setIconAnimation(prev => ({ ...prev, [wordKey]: true }));
@@ -235,6 +247,13 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
       sendAdminMessage('agent', ` ${word} <break time=\"1.0s\" /> ${randomFeedback} `);
 
+      // Transition announcement before next word (if not last word)
+      if (wordIndex < 29) {
+        setTimeout(() => {
+          transitionAnnouncementRef.current?.focus();
+        }, 1500);
+      }
+
       setTimeout(() => {
         proceedToNextWord(wordIndex);
       }, 3000)
@@ -249,6 +268,15 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       }, 1500);
       setLight(false);
 
+      // Set incorrect feedback for clicking when should skip
+      const incorrectClickFeedback = `${word.charAt(0).toUpperCase() + word.slice(1)} starts with ${word.charAt(0).toUpperCase()}, not A. Go ahead and press tab to skip this word.`;
+      setIncorrectFeedback(incorrectClickFeedback);
+      
+      // Focus the incorrect announcement element
+      setTimeout(() => {
+        incorrectAnnouncementRef.current?.focus();
+      }, 100);
+
       if (word == 'book') {
         sounds.book_wrong();
       } else if (word == 'sun') {
@@ -260,6 +288,12 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setTimeout(() => {
         setButtonClick(prev => ({ ...prev, skip: false }));
         setHighlighSkip(true);
+        
+        // Wait longer for button to be fully re-enabled and re-rendered before focusing
+        setTimeout(() => {
+          const skipButton = document.querySelector('.focus-skip') as HTMLButtonElement;
+          skipButton?.focus();
+        }, 300);
       }, 5000);
     }
   };
@@ -272,6 +306,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     const word = words[wordIndex];
 
     setHighlighSkip(false);
+    
+    // Focus the hidden success announcement element for clean VoiceOver announcement
+    setTimeout(() => {
+      successAnnouncementRef.current?.focus();
+    }, 100);
 
     if (!wordStartsWithLetter(wordIndex)) {
 
@@ -290,6 +329,13 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
       sendAdminMessage('agent', ` ${randomFeedback} `);
 
+      // Transition announcement before next word (if not last word)
+      if (wordIndex < 29) {
+        setTimeout(() => {
+          transitionAnnouncementRef.current?.focus();
+        }, 1500);
+      }
+
       setTimeout(() => {
         proceedToNextWord(wordIndex);
       }, 3000)
@@ -298,6 +344,15 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       sounds.wrongclicked();
       setLight(false);
+
+      // Set incorrect feedback for skipping when should click
+      const incorrectSkipFeedback = `${word.charAt(0).toUpperCase() + word.slice(1)} starts with A. Go ahead and click the ${word} to drop it at the station.`;
+      setIncorrectFeedback(incorrectSkipFeedback);
+      
+      // Focus the incorrect announcement element
+      setTimeout(() => {
+        incorrectAnnouncementRef.current?.focus();
+      }, 100);
 
       if (word == 'apple') {
         sounds.apple_wrong();
@@ -314,6 +369,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setTimeout(() => {
         setHighlightIcon(prev => ({ ...prev, [wordKey]: true }));
         setButtonClick(prev => ({ ...prev, icon: false }));
+        
+        // Wait longer for button to be fully re-enabled and re-rendered before focusing
+        setTimeout(() => {
+          currentWordRef.current?.focus();
+        }, 300);
       }, 5000);
     }
   };
@@ -328,9 +388,25 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setShowSkip(false);
       sounds.nextstep();
       setShowSuccess(true);
+      
+      // Announce completion
+      setTimeout(() => {
+        completionAnnouncementRef.current?.focus();
+      }, 1000);
+      
       setTimeout(() => {
         setShowNext(true);
+        
+        // Focus Next button when it becomes visible
+        setTimeout(() => {
+          nextButtonRef.current?.focus();
+        }, 100);
       }, 3000);
+    } else {
+      // Focus the next word when it becomes active
+      setTimeout(() => {
+        currentWordRef.current?.focus();
+      }, 3500); // After train movement and setup
     }
   };
 
@@ -382,56 +458,88 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   };
 
   return (
-    <div className="mx-auto overflow-hidden relative h-full select-none">
-      {/* Screen-specific heading structure */}
-      <h2 className="sr-only">Step 2: Practice Identifying A Sounds</h2>
-      <h3 className="sr-only">Word Selection Challenge</h3>
-      
-      {/* Game State Context */}
-      <div id="practice-context" className="sr-only">
-        This is the practice phase. Listen to each word and decide if it starts with the A sound. 
-        Click the word if it starts with A, or click Skip if it doesn't.
-      </div>
+    <>
+      {/* Hidden success announcement element - outside main landmarks */}
+      <div 
+        ref={successAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Good choice! Moving to next practice word."
+        role="status"
+      ></div>
 
-      {/* Accessibility: Live region for screen reader announcements */}
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {currentWord < words.length ? 
-          `Current word: ${words[currentWord]}. Word ${currentWord + 1} of ${words.length}` : 
-          'All words completed!'
-        }
-      </div>
-      <div aria-live="assertive" aria-atomic="true" className="sr-only">
-        {light === true && 'Correct choice!'}
-        {light === false && 'That choice was incorrect. Try a different option.'}
-      </div>
+      {/* Hidden transition announcement element - outside main landmarks */}
+      <div 
+        ref={transitionAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Next practice word arriving in train, please wait..."
+        role="status"
+      ></div>
 
-      {/* Progress Section */}
-      <div role="region" aria-labelledby="progress-heading">
-        <h4 id="progress-heading" className="sr-only">Learning Progress</h4>
+      {/* Hidden completion announcement element - outside main landmarks */}
+      <div 
+        ref={completionAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Practice complete! Great job identifying A sounds."
+        role="status"
+      ></div>
+
+      {/* Hidden incorrect feedback announcement element - outside main landmarks */}
+      <div 
+        ref={incorrectAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={incorrectFeedback}
+        role="status"
+      ></div>
+
+      {/* Progress Section - moved outside main container to avoid overflow-hidden */}
+      <div 
+        role="region" 
+        className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-[250] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80"
+        tabIndex={1}
+        aria-label={`Practice progress: you're currently on word ${currentWord + 1} of 30`}
+      >
         
         {/* Progress Bar */}
-      <div className="absolute top-[3vh] left-1/2 transform -translate-x-1/2 z-30">
-          <div className="w-[35vw] h-[2.5vh] bg-gray-300 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
+        <div className="w-[35vw] h-[2.5vh] bg-gray-300 rounded-full border-2 border-white border-opacity-50 shadow-lg backdrop-blur-sm">
           <div 
-              className="h-full bg-[#99c95f] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
+            className="h-full bg-[#99c95f] rounded-full flex items-end transition-all duration-500 ease-out shadow-inner"
             style={{ width: `${getProgress()}%` }}
           >
             <div className="h-[0.7vh] mb-[0.8vh] w-full mx-[0.7vw] mr-[0.9vw] shadow-lg bg-[#a8d870] rounded-full"></div>
           </div>
-          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="Progress indicator: train showing completion of word identification task" className="h-[5vh] w-auto brightness-110 translate-y-[-4.2vh] translate-x-[-0.6vw]  transition-all duration-500 ease-out"/>
+          <img src={images.train} style={{ marginLeft: `${getProgress()}%`, animation: 'smalltrain 2s ease-in-out infinite' }} alt="Progress indicator: train showing completion of word identification task" className="h-[5vh] w-auto brightness-110 translate-y-[-4.2vh] translate-x-[-0.6vw] transition-all duration-500 ease-out"/>
         </div>
-        
-        <div id="progress-details" className="sr-only">
-          You have completed {currentWord} out of {words.length} words in this practice session.
-        </div>
-              </div>
         </div>
 
-      {showNext && <NextButton onClick={() => {
-        goToScreen('third', setGameStateRef)
-        sounds.click();
-      }
-      } tabIndex={6} />}
+      <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {showNext && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-4vh]">
+
+        <img src={images.master} alt="Game master character guiding the learning experience" className="h-[25vh] w-auto " />
+        <button
+          ref={nextButtonRef}
+          onClick={() => {
+            sounds.click();
+            goToScreen('third', setGameStateRef)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              sounds.click();
+              goToScreen('third', setGameStateRef);
+            }
+          }}
+          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
+          aria-label="Continue to next step"
+          tabIndex={8}
+        >
+          <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
+        </button>
+      </div>}
 
       {showSkip && (
         <button
@@ -448,8 +556,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
-          aria-label="Skip this word if you think it doesn't start with the A sound"
-          tabIndex={5}
+          aria-label="Skip button. Press enter to skip this word if it does not start with an A sound."
+          tabIndex={7}
           disabled={buttonClick.skip}
         >
           <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
@@ -516,6 +624,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           return (
             <div key={originalIndex} className='flex flex-row justify-center items-center -space-x-[2vw]'>
               <Coach2
+                ref={currentWord === originalIndex ? currentWordRef : undefined}
                 word={word}
                 iconSrc={icon.src}
                 iconAlt={icon.alt}
@@ -526,7 +635,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
                 iconDone={iconDone[wordKey]}
                 clickAnimation={false}
                 iconClicked={buttonClick.icon}
-                tabIndex={currentWord === originalIndex ? 4 : -1}
+                tabIndex={currentWord === originalIndex ? 6 : -1}
+                ariaLabel={`${word}. Listen carefully and decide: does this word start with an A sound? Click the word if yes, or press tab to skip if no.`}
               />
               {originalIndex !== 0 && <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />}
             </div>
@@ -608,6 +718,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           }
         }
       `}</style>
-    </div>
+      </div>
+    </>
   );
 }
