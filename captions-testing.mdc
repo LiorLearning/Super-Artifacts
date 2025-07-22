@@ -1,0 +1,139 @@
+---
+description: "Comprehensive testing checklist for TTS caption implementation, ensuring complete coverage, proper timing, accessibility compliance, and user experience quality."
+globs: ["src/components/artifacts/games/**"]
+alwaysApply: false
+---
+
+# Captions Testing & QA
+
+## Code Audit Checklist
+
+### TTS Call Coverage
+- [ ] Audit all `sendAdminMessage` calls in game directory
+- [ ] Verify every TTS call is wrapped with caption logic
+- [ ] Check custom hooks for TTS calls (`useDemoMode`, `useNarration`, etc.)
+- [ ] Ensure no hardcoded strings in TTS calls
+- [ ] Validate narration object usage vs direct strings
+
+### Component Integration
+- [ ] `CaptionDisplay` component exists and imports correctly
+- [ ] `captionsEnabled` prop flows to all screen components
+- [ ] CC button appears in main game component
+- [ ] All screen components receive `captionsEnabled` prop
+- [ ] Custom hooks receive caption setters
+
+### Type Safety
+- [ ] `BaseProps` interface includes `captionsEnabled?: boolean`
+- [ ] All screen component props extend `BaseProps`
+- [ ] Hook interfaces include caption setter props
+- [ ] No TypeScript errors related to caption props
+
+## Functionality Testing
+
+### CC Button Behavior
+- [ ] Button toggles `captionsEnabled` state correctly
+- [ ] Visual state changes (purple/white background)
+- [ ] Keyboard navigation works (Tab, Enter, Space)
+- [ ] Focus indicators visible and accessible
+- [ ] ARIA labels update dynamically
+
+### Caption Display
+- [ ] Captions appear when `captionsEnabled` is true
+- [ ] Captions show exact TTS content
+- [ ] Auto-hide after specified duration
+- [ ] Proper positioning (bottom center)
+- [ ] Readable styling (contrast, font size)
+
+### TTS Synchronization
+- [ ] Captions start when TTS begins
+- [ ] Captions hide when TTS completes
+- [ ] No captions show when TTS is disabled
+- [ ] Multiple narrations don't overlap incorrectly
+
+## Timing & State Testing
+
+### One-Time Triggers
+- [ ] Intro narrations play only once
+- [ ] Demo start narrations don't repeat
+- [ ] Game phase transitions reset caption state
+- [ ] `useRef` guards prevent multiple triggers
+
+### Demo Mode Testing
+- [ ] Demo narrations have captions
+- [ ] Demo start/end transitions work correctly
+- [ ] Demo doesn't interfere with regular gameplay captions
+- [ ] Demo refs reset when demo mode changes
+
+### Error Scenarios
+- [ ] Captions hide if TTS fails
+- [ ] Error handling preserves game state
+- [ ] No infinite caption loops
+- [ ] Graceful fallback for missing TTS
+
+## Accessibility Testing
+
+### Keyboard Navigation
+- [ ] CC button reachable via Tab
+- [ ] Enter/Space keys trigger toggle
+- [ ] Focus indicators visible in high contrast mode
+- [ ] No keyboard traps
+
+### Screen Reader Support
+- [ ] ARIA labels are descriptive and accurate
+- [ ] Button state changes announced
+- [ ] Caption content accessible to screen readers
+- [ ] No redundant or conflicting ARIA attributes
+
+### Visual Accessibility
+- [ ] High contrast mode support
+- [ ] Reduced motion preferences respected
+- [ ] Caption text readable at different zoom levels
+- [ ] Button size meets touch target requirements
+
+## User Experience Testing
+
+### Content Accuracy
+- [ ] All narrations have corresponding captions
+- [ ] Caption text matches TTS exactly
+- [ ] No missing narrations (check narration.tsx)
+- [ ] No duplicate captions
+
+### Responsive Design
+- [ ] Captions display correctly on mobile
+- [ ] Button positioning works on different screen sizes
+- [ ] Text scaling doesn't break layout
+- [ ] Touch interactions work properly
+
+### Performance
+- [ ] No memory leaks from caption timers
+- [ ] Smooth transitions between captions
+- [ ] No performance impact when captions disabled
+- [ ] Efficient state updates
+
+## Integration Testing
+
+### Game Flow
+- [ ] Captions work through complete game cycle
+- [ ] State persists correctly between screens
+- [ ] No caption artifacts from previous screens
+- [ ] Game completion doesn't break captions
+
+### Edge Cases
+- [ ] Rapid clicking doesn't break caption state
+- [ ] Network errors handled gracefully
+- [ ] Game reset clears caption state
+- [ ] Multiple game instances don't conflict
+
+## Final Validation
+
+### Documentation
+- [ ] Caption implementation documented
+- [ ] CSS variables for positioning documented
+- [ ] Accessibility features documented
+- [ ] Testing checklist completed
+
+### Code Quality
+- [ ] No console errors or warnings
+- [ ] Clean code structure maintained
+- [ ] Consistent naming conventions
+- [ ] Proper error boundaries in place

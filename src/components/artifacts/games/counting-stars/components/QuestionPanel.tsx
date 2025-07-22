@@ -72,7 +72,6 @@ export default function QuestionPanel({
   // Add error handling for image loading
   React.useEffect(() => {
     const img = new Image();
-    img.onload = () => console.log('Button image loaded successfully');
     img.onerror = () => console.error('Button image failed to load');
           img.src = buttonStyleImage.src;
   }, []);

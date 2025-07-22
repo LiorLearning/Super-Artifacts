@@ -1,0 +1,124 @@
+---
+description: "Integration patterns for custom hooks that make TTS calls, ensuring caption state is properly managed across complex game logic and demo modes."
+globs: ["src/components/artifacts/games/**/hooks/*.ts"]
+alwaysApply: false
+---
+
+# Captions Hooks Integration
+
+## Hook Interface Pattern
+
+### Props Interface
+```typescript
+interface UseCustomHookProps {
+  sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
+  setShowCaption: (show: boolean) => void;
+  setCaptionMessage: (message: string) => void;
+}
+```
+
+### Hook Signature
+- Accept caption setters as required props
+- Destructure `setShowCaption` and `setCaptionMessage` in hook parameters
+- Maintain existing `sendAdminMessage` parameter
+
+## TTS Integration in Hooks
+
+### Wrapping TTS Calls
+```typescript
+// Inside hook functions
+const playNarration = (message: string) => {
+  setShowCaption(true);
+  setCaptionMessage(message);
+  sendAdminMessage('agent', message, () => {
+    setShowCaption(false);
+  });
+};
+```
+
+### Demo Mode Integration
+- Wrap all demo narrations with caption logic
+- Use descriptive variable names: `demoStartMessage`, `demoPatternMessage`
+- Implement `useRef` guards for demo start: `hasStartedDemoRef.current`
+- Reset demo refs when demo mode changes
+
+### Sequential Narration Pattern
+```typescript
+// For chained narrations
+const playSequentialNarrations = async () => {
+  // First narration
+  setShowCaption(true);
+  setCaptionMessage(firstMessage);
+  await sendAdminMessage('agent', firstMessage, () => {
+    setShowCaption(false);
+  });
+  
+  // Second narration
+  setShowCaption(true);
+  setCaptionMessage(secondMessage);
+  await sendAdminMessage('agent', secondMessage, () => {
+    setShowCaption(false);
+  });
+};
+```
+
+## State Management in Hooks
+
+### useRef Guards
+- Add `hasStartedRef` for one-time triggers
+- Add `hasTriggeredDemoRef` for demo-specific guards
+- Reset refs when relevant state changes
+
+### Error Handling
+- Wrap TTS calls in try-catch blocks
+- Ensure `setShowCaption(false)` is called in error cases
+- Maintain existing error handling patterns
+
+## Hook Usage Pattern
+
+### Component Integration
+```typescript
+// In screen components
+const { playNarration, startDemo } = useCustomHook({
+  sendAdminMessage,
+  setShowCaption,
+  setCaptionMessage
+});
+```
+
+### Demo Mode Pattern
+```typescript
+// Pass caption setters to demo hooks
+const demo = useDemoMode({
+  sendAdminMessage,
+  setShowCaption,
+  setCaptionMessage,
+  // ... other props
+});
+```
+
+## Common Hook Types
+
+### Narration Hooks
+- Wrap all `sendAdminMessage` calls with caption logic
+- Use `playNarration` helper function for consistency
+- Maintain existing callback patterns
+
+### Demo Hooks
+- Integrate captions for all demo phase narrations
+- Use `useRef` guards to prevent multiple demo starts
+- Reset caption state between demo phases
+
+### Animation Hooks
+- Add captions for animation-related narrations
+- Ensure captions sync with animation timing
+- Handle rapid succession of narrations
+
+## Implementation Checklist
+- [ ] Hook props interface includes caption setters
+- [ ] All `sendAdminMessage` calls wrapped with caption logic
+- [ ] `useRef` guards implemented for one-time triggers
+- [ ] Variable naming conflicts resolved in complex functions
+- [ ] Demo mode captions properly integrated
+- [ ] Error handling preserves caption state cleanup
+- [ ] Sequential narration pattern implemented correctly

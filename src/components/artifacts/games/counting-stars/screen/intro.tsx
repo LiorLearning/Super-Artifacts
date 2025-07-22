@@ -1,4 +1,6 @@
 import { useGameState } from '../state-utils';
+import { useState, useEffect, useRef } from 'react';
+import CaptionDisplay from '../components/CaptionDisplay';
 
 // Asset imports
 import introImage from '../counting-stars-assets/image/intro.png';
@@ -79,14 +81,40 @@ const MovingStars = () => {
 
 interface IntroScreenProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
+  captionsEnabled?: boolean;
 }
 
-export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
+export default function IntroScreen({ sendAdminMessage, captionsEnabled }: IntroScreenProps) {
   const { setGameState } = useGameState();
+  const [captionMessage, setCaptionMessage] = useState<string | null>(null);
+  const [showCaption, setShowCaption] = useState<boolean>(false);
+  const hasGameStartedRef = useRef(false);
 
   const handleStartGame = () => {
     setGameState({ screen: 'second' });
   };
+
+  // Add intro narration with captions
+  useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      
+      // Play intro welcome narration with captions
+      const welcomeMessage = "Welcome to Counting Stars! Astronaut Shelby is ready to explore the skies with you.";
+      setShowCaption(true);
+      sendAdminMessage('agent', welcomeMessage, () => {
+        setShowCaption(false);
+        // Play start prompt narration with captions
+        const startMessage = "Click the big Start button to begin your star adventure!";
+        setShowCaption(true);
+        sendAdminMessage('agent', startMessage, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(startMessage);
+      });
+      setCaptionMessage(welcomeMessage);
+    }
+  }, [sendAdminMessage]);
 
   return (
     <div className="relative w-full h-screen overflow-hidden">
@@ -210,6 +238,9 @@ export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
           </button>
         </div>
       </div>
+
+      {/* Caption Display */}
+      {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
     </div>
   );
 } 

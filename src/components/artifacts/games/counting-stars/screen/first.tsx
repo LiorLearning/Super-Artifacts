@@ -12,7 +12,7 @@ import { useDemoMode } from '../hooks/useDemoMode';
 import { BackgroundEffects } from '../components/effects';
 
 // Import UI components
-import { MoonCounter, GamePointer, MuteButton } from '../components/ui';
+import { MoonCounter, GamePointer } from '../components/ui';
 import { default as ArrowSegmentComponent } from '../components/ui/ArrowSegment';
 
 // Import game components
@@ -20,6 +20,7 @@ import { InteractiveStarsGrid, GameSurface, CelebrationOverlay } from '../compon
 
 // Import screen components
 import { FinalDecisionScreen } from '../components/screens';
+import CaptionDisplay from '../components/CaptionDisplay';
 
 // Import from our organized structure
 import {
@@ -109,7 +110,7 @@ import correctImage from '../counting-stars-assets/image/correct.png';
 
 
 
-export default function FirstScreen({ sendAdminMessage }: BaseProps) {
+export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseProps) {
   // Use imported debug helper function
   const debugSendAdminMessage = createDebugSendAdminMessage(sendAdminMessage);
 
@@ -157,7 +158,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   const [noButtonPressed, setNoButtonPressed] = useState(false);
   
   // Mute button state
-  const [isBgmMuted, setIsBgmMuted] = useState(false);
+
   
   // Visual effects state for saved patterns
   const [newlyAddedPatternIndex, setNewlyAddedPatternIndex] = useState<number | null>(null);
@@ -165,6 +166,10 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   
   // Pattern reset transition state
   const [patternFading, setPatternFading] = useState(false);
+  
+  // Captions state
+  const [captionMessage, setCaptionMessage] = useState<string | null>(null);
+  const [showCaption, setShowCaption] = useState<boolean>(false);
   
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerRect, setContainerRect] = useState<DOMRect | null>(null);
@@ -206,8 +211,13 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     });
     setStartPointerVisible(true);
     
-    // Play appropriate pattern start narration after everything is set
-    sendAdminMessage(narrationToUse.role, narrationToUse.content);
+    // Play appropriate pattern start narration after everything is set with captions
+    const message = narrationToUse.content;
+    setShowCaption(true);
+    sendAdminMessage(narrationToUse.role, message, () => {
+      setShowCaption(false);
+    });
+    setCaptionMessage(message);
   };
 
   // Demo mode hook
@@ -240,16 +250,13 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setNewlyAddedPatternIndex,
     setPanelGlowing,
     // Add recount arrows parameter
-    setRecountArrows
+    setRecountArrows,
+    // Add captions state
+    setShowCaption,
+    setCaptionMessage
   });
   
-  // console.log('DEMO: Component state', { 
-  //   isDemoMode, 
-  //   containerRect: !!containerRect, 
-  //   selectedStarsLength: selectedStars.length,
-  //   demoPointerVisible,
-  //   demoSequence: demoSequence.length 
-  // });
+
 
   useEffect(() => {
     if (containerRef.current) {
@@ -298,8 +305,13 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       setFirstStar(starIndex);
       setSelectedStars([starIndex]);
       
-      // Play first star click narration
-      sendAdminMessage(narration.StarClickOne.role, narration.StarClickOne.content);
+          // Play first star click narration with captions
+    const message = narration.StarClickOne.content;
+    setShowCaption(true);
+    sendAdminMessage(narration.StarClickOne.role, message, () => {
+      setShowCaption(false);
+    });
+    setCaptionMessage(message);
       
       // Get next star from current pattern
       const next = getNextStarInPattern(currentPattern, [starIndex]);
@@ -331,10 +343,15 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     const newSelectedStars = [...selectedStars, starIndex];
     setSelectedStars(newSelectedStars);
     
-    // Play star click narration based on count
+    // Play star click narration based on count with captions
     const starCount = newSelectedStars.length;
     const narrationKey = `StarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
-    sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
+    const message = narration[narrationKey].content;
+    setShowCaption(true);
+    sendAdminMessage(narration[narrationKey].role, message, () => {
+      setShowCaption(false);
+    });
+    setCaptionMessage(message);
     // If this is the last unconnected star, close the loop
     if (newSelectedStars.length === TOTAL_STARS && firstStar !== null) {
       const path = calculateArrowPathPx(
@@ -362,8 +379,13 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         // Play pattern completion sound
         sounds.complete();
         
-        // Play pattern completion narration and wait for it to complete
-        sendAdminMessage(narration.PatternComplete.role, narration.PatternComplete.content);
+        // Play pattern completion narration and wait for it to complete with captions
+        const message = narration.PatternComplete.content;
+        setShowCaption(true);
+        sendAdminMessage(narration.PatternComplete.role, message, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(message);
       }, 800);
       return;
     }
@@ -471,14 +493,18 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       const starCount = index + 1;
       const narrationKey = `DemoRecount${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
       
-      // Use callback to ensure each counting narration completes before the next
-      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content, () => {
+      // Use callback to ensure each counting narration completes before the next with captions
+      const message = narration[narrationKey].content;
+      setShowCaption(true);
+      sendAdminMessage(narration[narrationKey].role, message, () => {
+        setShowCaption(false);
         // Narration completed, now proceed to next star
         setTimeout(() => {
           setCountingStarZoomIndex(null);
           setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
         }, 300); // Small delay after narration completes
       });
+      setCaptionMessage(message);
     };
     
     animateNextStar(0);
@@ -486,14 +512,12 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
 
   // Function to start the sequential star counting animation
   const startCountingAnimation = (onComplete?: () => void) => {
-    console.log('🚀 STARTING COUNTING ANIMATION');
     setCountingAnimationActive(true);
     setCurrentCountingIndex(0);
     setCountingStarZoomIndex(null);
     setPointerVisible(true);
     
     // Clear recount arrows at the start
-    console.log('🔄 RECOUNT: Clearing all arrows at start');
     setRecountArrows([]);
     
     // Start with the first star immediately (no pre-recorded sentence)
@@ -556,7 +580,6 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           
           // Add a delay to make the progressive drawing more visible
           setTimeout(() => {
-            console.log(`🔄 RECOUNT: Adding arrow ${fromStarIndex} → ${toStarIndex}`);
             setRecountArrows(prev => [...prev, newArrow]);
           }, index * 200); // 200ms delay between each arrow
         }
@@ -568,14 +591,18 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       const starCount = index + 1;
       const narrationKey = `DemoRecount${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
       
-      // Use callback to ensure each counting narration completes before the next
-      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content, () => {
+      // Use callback to ensure each counting narration completes before the next with captions
+      const message = narration[narrationKey].content;
+      setShowCaption(true);
+      sendAdminMessage(narration[narrationKey].role, message, () => {
+        setShowCaption(false);
         // Narration completed, now proceed to next star
         setTimeout(() => {
           setCountingStarZoomIndex(null);
           setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
         }, 300); // Small delay after narration completes
       });
+      setCaptionMessage(message);
     };
     
     animateNextStar(0);
@@ -626,22 +653,26 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setNewlyAddedPatternIndex(newPatternIndex);
     setPanelGlowing(true);
     
-    // Play step completion narration based on progress and wait for completion
-    const patternCount = newSavedPatterns.length;
-    let narrationText = "";
-    if (patternCount === 1) {
-      narrationText = "Great work! Pattern saved. Let's create another one!";
-    } else if (patternCount === 2) {
-      narrationText = "Excellent! Two patterns saved. One more to go!";
-    } else if (patternCount === 3) {
-      narrationText = "Perfect! All three patterns saved!";
-    }
-    
-    // Play narration and wait for it to complete before resetting
-    sendAdminMessage(narration.ProgressUpdate.role, narrationText, () => {
-      // Narration completed - now proceed with pattern reset
-      proceedWithPatternReset(newSavedPatterns);
-    });
+            // Play step completion narration based on progress and wait for completion
+        const patternCount = newSavedPatterns.length;
+        let narrationText = "";
+        if (patternCount === 1) {
+          narrationText = "Great work! Pattern saved. Let's create another one!";
+        } else if (patternCount === 2) {
+          narrationText = "Excellent! Two patterns saved. One more to go!";
+        } else if (patternCount === 3) {
+          narrationText = "Perfect! All three patterns saved!";
+        }
+        
+        // Play narration and wait for it to complete before resetting with captions
+        const message = narrationText;
+        setShowCaption(true);
+        sendAdminMessage(narration.ProgressUpdate.role, message, () => {
+          setShowCaption(false);
+          // Narration completed - now proceed with pattern reset
+          proceedWithPatternReset(newSavedPatterns);
+        });
+        setCaptionMessage(message);
     
     // Trigger visual effects cleanup immediately (independent of narration)
     triggerVisualEffectsCleanup();
@@ -663,10 +694,20 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
           setShowFinalDecision(true);
           
           // Play final intro narration, then final prompt narration
-          sendAdminMessage(narration.FinalIntro.role, narration.FinalIntro.content, () => {
-            // Wait for intro to complete, then play final prompt narration
-            sendAdminMessage(narration.FinalPrompt.role, narration.FinalPrompt.content);
+          // Play final intro narration with captions
+          const introMessage = narration.FinalIntro.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.FinalIntro.role, introMessage, () => {
+            setShowCaption(false);
+            // Wait for intro to complete, then play final prompt narration with captions
+            const promptMessage = narration.FinalPrompt.content;
+            setShowCaption(true);
+            sendAdminMessage(narration.FinalPrompt.role, promptMessage, () => {
+              setShowCaption(false);
+            });
+            setCaptionMessage(promptMessage);
           });
+          setCaptionMessage(introMessage);
           
           setTimeout(() => {
             setAnimatingPatterns(false);
@@ -697,32 +738,51 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   };
 
   // Show question panel after pattern is completed
+  // Add ref to prevent multiple calls to moveDemoPointerToAnswer8
+  const hasTriggeredDemoQuestionRef = useRef(false);
+
   useEffect(() => {
     if (isPatternCompleted && savedPatterns.length < 3 && selectedStars.length === TOTAL_STARS) {
-      if (demo.isDemoMode) {
+      if (demo.isDemoMode && !hasTriggeredDemoQuestionRef.current) {
+        hasTriggeredDemoQuestionRef.current = true;
         // For demo mode, wait longer for pattern completion narration to finish, then show question panel
         setTimeout(() => {
           setShowQuestionPanel(true);
           
-          // Play question narration
-          sendAdminMessage(narration.DemoQuestionPhase.role, narration.DemoQuestionPhase.content, () => {
+          // Play question narration with captions
+          const message = narration.DemoQuestionPhase.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.DemoQuestionPhase.role, message, () => {
+            setShowCaption(false);
             // Move demo pointer to the "8" button after panel appears and narration completes
             setTimeout(() => {
               demo.moveDemoPointerToAnswer8();
             }, 1500); // Increased delay to ensure panel is fully rendered
           });
+          setCaptionMessage(message);
         }, 3000); // Increased from 1200ms to 3000ms to wait for "You've connected all the stars!" narration
-      } else {
+      } else if (!demo.isDemoMode) {
         // For normal mode, wait for pattern completion narration to finish
         setTimeout(() => {
           setShowQuestionPanel(true);
           
           // Play question narration  
-          sendAdminMessage(narration.QuestionPrompt.role, narration.QuestionPrompt.content);
+          // Play question prompt narration with captions
+          const message = narration.QuestionPrompt.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.QuestionPrompt.role, message, () => {
+            setShowCaption(false);
+          });
+          setCaptionMessage(message);
         }, 3000); // Increased from 1200ms to 3000ms to wait for "You've connected all the stars!" narration
       }
     }
   }, [isPatternCompleted, savedPatterns.length, selectedStars.length, demo.isDemoMode]);
+
+  // Reset the demo question trigger when demo mode changes
+  useEffect(() => {
+    hasTriggeredDemoQuestionRef.current = false;
+  }, [demo.isDemoMode]);
 
   // Trigger initial pattern starting star selection when game loads (only for normal mode)
   useEffect(() => {
@@ -734,17 +794,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     }
   }, [containerRect, selectedStars.length, savedPatterns.length, showFinalDecision, demo.isDemoMode]);
 
-  // Start BGM when component mounts
-  useEffect(() => {
-    console.log('COUNTING STARS: Starting BGM...');
-    sounds.bgm();
-    
-    // Stop BGM when component unmounts
-    return () => {
-      console.log('COUNTING STARS: Stopping BGM...');
-      sounds.stopBgm();
-    };
-  }, []);
+
 
   // Handler for OK button
   const handleOk = () => {
@@ -761,28 +811,36 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       setTimeout(() => {
         setShowValidation(false);
         
-        // Play correct answer feedback, then start counting, then save pattern
-        sendAdminMessage(narration.CorrectAnswerFeedback.role, narration.CorrectAnswerFeedback.content, () => {
+        // Play correct answer feedback, then start counting, then save pattern with captions
+        const message = narration.CorrectAnswerFeedback.content;
+        setShowCaption(true);
+        sendAdminMessage(narration.CorrectAnswerFeedback.role, message, () => {
+          setShowCaption(false);
           // Start counting animation and wait for it to complete
           startCountingAnimation(() => {
             // Counting animation completed, now save pattern and reset
             savePatternAndReset();
           });
         });
+        setCaptionMessage(message);
       }, 1500);
     } else {
       // Wrong answer - show red validation, then start counting animation
       setTimeout(() => {
         setShowValidation(false);
         
-        // Play incorrect answer feedback, then start counting, then save pattern
-        sendAdminMessage(narration.IncorrectAnswerFeedback.role, narration.IncorrectAnswerFeedback.content, () => {
+        // Play incorrect answer feedback, then start counting, then save pattern with captions
+        const message = narration.IncorrectAnswerFeedback.content;
+        setShowCaption(true);
+        sendAdminMessage(narration.IncorrectAnswerFeedback.role, message, () => {
+          setShowCaption(false);
           // Start counting animation and wait for it to complete
           startCountingAnimation(() => {
             // Counting animation completed, now save pattern and reset
             savePatternAndReset();
           });
         });
+        setCaptionMessage(message);
       }, 1500);
     }
   };
@@ -790,7 +848,6 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
   // Handler for final decision buttons
   const handleFinalDecision = (choice: 'yes' | 'no') => {
     // Handle the final decision here
-    console.log('Final decision:', choice);
     
     sounds.click(); // Play click sound
     
@@ -804,21 +861,29 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       setShowThumbsUp(true);
       setShowConfetti(true); // Show confetti immediately with the correct image
       
-      // Play correct feedback narration during confetti, then go to intro when narration ends
-      sendAdminMessage(narration.FinalCorrectFeedback.role, narration.FinalCorrectFeedback.content, () => {
+      // Play correct feedback narration during confetti, then go to intro when narration ends with captions
+      const message = narration.FinalCorrectFeedback.content;
+      setShowCaption(true);
+      sendAdminMessage(narration.FinalCorrectFeedback.role, message, () => {
+        setShowCaption(false);
         // After correct feedback narration completes, go to intro screen
         setGameState({ screen: 'first' });
       });
+      setCaptionMessage(message);
     } else {
       // NO: Play narration without confetti
       setNoButtonPressed(true);
       setTimeout(() => setNoButtonPressed(false), 200); // Reset button press effect
       
-      // Play incorrect feedback narration, then go to intro when narration ends
-      sendAdminMessage(narration.FinalIncorrectFeedback.role, narration.FinalIncorrectFeedback.content, () => {
+      // Play incorrect feedback narration, then go to intro when narration ends with captions
+      const message = narration.FinalIncorrectFeedback.content;
+      setShowCaption(true);
+      sendAdminMessage(narration.FinalIncorrectFeedback.role, message, () => {
+        setShowCaption(false);
         // After incorrect feedback narration completes, go to intro screen
         setGameState({ screen: 'first' });
       });
+      setCaptionMessage(message);
     }
   };
 
@@ -828,8 +893,6 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
     setShowThumbsUp(false);
     setShowConfetti(false);
     setShowBlackFilm(false);
-    
-    console.log('Confetti animation completed');
   };
 
   // Handle thumbs up completion
@@ -891,7 +954,6 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         
         {/* Render arrows */}
         {(() => {
-          console.log(`🎯 RENDERING: countingAnimationActive=${countingAnimationActive}, arrows.length=${arrows.length}, recountArrows.length=${recountArrows.length}`);
           return (countingAnimationActive ? recountArrows : arrows).map(arrow => (
                       <ArrowSegmentComponent
               key={arrow.id}
@@ -925,15 +987,7 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
       {/* Game surface with surface and Shelby astronaut */}
       <GameSurface />
       
-      {/* Mute Button */}
-      <MuteButton 
-        isBgmMuted={isBgmMuted} 
-        onMuteToggle={() => {
-          const newMuteState = sounds.toggleMute();
-          setIsBgmMuted(newMuteState);
-          console.log('COUNTING STARS: BGM mute toggled to:', newMuteState);
-        }} 
-      />
+
       
 
       
@@ -1030,6 +1084,9 @@ export default function FirstScreen({ sendAdminMessage }: BaseProps) {
         visible={showConfetti} 
         onComplete={handleConfettiComplete}
       />
+
+      {/* Caption Display */}
+      {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
     </div>
   );
 }

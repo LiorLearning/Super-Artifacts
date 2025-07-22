@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { sounds } from '../utils/sound';
 import { 
   getOffsetStarPosition,
@@ -40,6 +40,9 @@ interface UseDemoModeProps {
   setPanelGlowing: (glowing: boolean) => void;
   // Add recount arrows parameter
   setRecountArrows: (arrows: ArrowSegment[] | ((prev: ArrowSegment[]) => ArrowSegment[])) => void;
+  // Add captions state
+  setShowCaption: (show: boolean) => void;
+  setCaptionMessage: (message: string | null) => void;
 }
 
 export const useDemoMode = ({
@@ -71,7 +74,10 @@ export const useDemoMode = ({
   setNewlyAddedPatternIndex,
   setPanelGlowing,
   // Add recount arrows parameter
-  setRecountArrows
+  setRecountArrows,
+  // Add captions state
+  setShowCaption,
+  setCaptionMessage
 }: UseDemoModeProps) => {
   // Demo mode state variables
   const [isDemoMode, setIsDemoMode] = useState(true);
@@ -91,9 +97,12 @@ export const useDemoMode = ({
       return;
     }
     
-    // Play demo start narration
+    // Play demo start narration with captions
     console.log('DEMO: Calling sendAdminMessage for DemoStart narration');
-    debugSendAdminMessage(narration.DemoStart.role, narration.DemoStart.content, () => {
+    const startMessage = narration.DemoStart.content;
+    setShowCaption(true);
+    debugSendAdminMessage(narration.DemoStart.role, startMessage, () => {
+      setShowCaption(false);
       console.log('DEMO: DemoStart narration onComplete callback triggered');
       // Use a simple demo sequence that's completely different from user patterns
       // Demo uses simple sequential order: 0,1,2,3,4,5,6,7 for clarity
@@ -112,14 +121,19 @@ export const useDemoMode = ({
       
       console.log('DEMO: Starting with first star:', sequence[0]);
       
-      // Play pattern creation narration
+      // Play pattern creation narration with captions
       console.log('DEMO: Calling sendAdminMessage for DemoPatternCreation narration');
-      debugSendAdminMessage(narration.DemoPatternCreation.role, narration.DemoPatternCreation.content, () => {
+      const patternMessage = narration.DemoPatternCreation.content;
+      setShowCaption(true);
+      debugSendAdminMessage(narration.DemoPatternCreation.role, patternMessage, () => {
+        setShowCaption(false);
         console.log('DEMO: DemoPatternCreation narration onComplete callback triggered');
         // Start with first star
         animateDemoStep(sequence, 0, []);
       });
+      setCaptionMessage(patternMessage);
     });
+    setCaptionMessage(startMessage);
   };
 
   const animateDemoStep = (sequence: number[], stepIndex: number, currentSelectedStars: number[]) => {
@@ -169,8 +183,13 @@ export const useDemoMode = ({
       newSelectedStars = [starIndex];
       setSelectedStars(newSelectedStars);
       
-      // Play individual star count narration
-      sendAdminMessage(narration.DemoStarClickOne.role, narration.DemoStarClickOne.content);
+      // Play individual star count narration with captions
+      const message = narration.DemoStarClickOne.content;
+      setShowCaption(true);
+      sendAdminMessage(narration.DemoStarClickOne.role, message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(message);
       
       if (sequence.length > 1) {
         const next = sequence[1];
@@ -199,10 +218,15 @@ export const useDemoMode = ({
       newSelectedStars = [...currentSelectedStars, starIndex];
       setSelectedStars(newSelectedStars);
       
-      // Play individual star count narration based on count
+      // Play individual star count narration based on count with captions
       const starCount = newSelectedStars.length;
       const narrationKey = `DemoStarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
-      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
+      const message = narration[narrationKey].content;
+      setShowCaption(true);
+      sendAdminMessage(narration[narrationKey].role, message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(message);
       
       // Check if this is the last star (8 total stars)
       if (newSelectedStars.length === TOTAL_STARS) {
@@ -243,8 +267,13 @@ export const useDemoMode = ({
           // Play pattern completion sound
           sounds.complete();
           
-          // Add demo-specific pattern completion narration and wait for it to complete
-          sendAdminMessage(narration.DemoPatternComplete.role, narration.DemoPatternComplete.content);
+          // Add demo-specific pattern completion narration and wait for it to complete with captions
+          const message = narration.DemoPatternComplete.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.DemoPatternComplete.role, message, () => {
+            setShowCaption(false);
+          });
+          setCaptionMessage(message);
         }, 800);
         return; // Don't continue to next step for last star
       } else {
@@ -319,16 +348,23 @@ export const useDemoMode = ({
           sounds.click(); // Play click sound
           setSelectedAnswer(8);
           
-          // Play correct answer narration
-          sendAdminMessage(narration.DemoCorrectAnswer.role, narration.DemoCorrectAnswer.content, () => {
+          // Play correct answer narration with captions
+          const message = narration.DemoCorrectAnswer.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.DemoCorrectAnswer.role, message, () => {
+            setShowCaption(false);
             // Reduced delay for OK button press
             setTimeout(() => {
-              // Play OK button prompt narration before moving pointer
-              sendAdminMessage(narration.DemoOkButtonPrompt.role, narration.DemoOkButtonPrompt.content, () => {
+              // Play OK button prompt narration before moving pointer with captions
+              const promptMessage = narration.DemoOkButtonPrompt.content;
+              setShowCaption(true);
+              sendAdminMessage(narration.DemoOkButtonPrompt.role, promptMessage, () => {
+                setShowCaption(false);
                 moveDemoPointerToOkButton();
               });
             }, 800); // Reduced from 2500ms to 800ms
           });
+          setCaptionMessage(message);
         }, 1000);
       } else {
         console.error('DEMO: Could not find button 8 in DOM');
@@ -337,15 +373,22 @@ export const useDemoMode = ({
         sounds.click(); // Play click sound
         setSelectedAnswer(8);
         
-        // Play correct answer narration
-        sendAdminMessage(narration.DemoCorrectAnswer.role, narration.DemoCorrectAnswer.content, () => {
+        // Play correct answer narration with captions
+        const message = narration.DemoCorrectAnswer.content;
+        setShowCaption(true);
+        sendAdminMessage(narration.DemoCorrectAnswer.role, message, () => {
+          setShowCaption(false);
           setTimeout(() => {
-            // Play OK button prompt narration before moving pointer
-            sendAdminMessage(narration.DemoOkButtonPrompt.role, narration.DemoOkButtonPrompt.content, () => {
+            // Play OK button prompt narration before moving pointer with captions
+            const promptMessage = narration.DemoOkButtonPrompt.content;
+            setShowCaption(true);
+            sendAdminMessage(narration.DemoOkButtonPrompt.role, promptMessage, () => {
+              setShowCaption(false);
               moveDemoPointerToOkButton();
             });
           }, 800); // Reduced to match the main path timing
         });
+        setCaptionMessage(message);
       }
     }, 200); // Wait for panel to render
   };
@@ -423,12 +466,18 @@ export const useDemoMode = ({
     setTimeout(() => {
       setShowValidation(false);
       
-      // Play recounting start narration, then count, then end demo
-      sendAdminMessage(narration.DemoRecountingStart.role, narration.DemoRecountingStart.content, () => {
+      // Play recounting start narration, then count, then end demo with captions
+      const recountMessage = narration.DemoRecountingStart.content;
+      setShowCaption(true);
+      sendAdminMessage(narration.DemoRecountingStart.role, recountMessage, () => {
+        setShowCaption(false);
         // Start counting animation and wait for it to complete
         startDemoCountingAnimation(() => {
-          // Counting animation completed, now play demo end narration
-          sendAdminMessage(narration.DemoEnd.role, narration.DemoEnd.content, () => {
+          // Counting animation completed, now play demo end narration with captions
+          const endMessage = narration.DemoEnd.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.DemoEnd.role, endMessage, () => {
+            setShowCaption(false);
             // Apply transition effects like normal mode
             setIsPatternCompleted(false);
             setShowQuestionPanel(false);
@@ -451,11 +500,15 @@ export const useDemoMode = ({
             // Play step completion narration
             let narrationText = "Great work! First pattern saved. Now you can try on your own!";
             
-            // Play narration and wait for it to complete before resetting
-            sendAdminMessage(narration.ProgressUpdate.role, narrationText, () => {
+            // Play narration and wait for it to complete before resetting with captions
+            const progressMessage = narrationText;
+            setShowCaption(true);
+            sendAdminMessage(narration.ProgressUpdate.role, progressMessage, () => {
+              setShowCaption(false);
               // Narration completed - now proceed with demo reset
               proceedWithDemoReset();
             });
+            setCaptionMessage(progressMessage);
             
             // Trigger visual effects cleanup (independent of narration)
             triggerDemoVisualEffectsCleanup();
@@ -588,28 +641,41 @@ export const useDemoMode = ({
       const starCount = index + 1;
       const narrationKey = `DemoRecount${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
       
-      // Use callback to ensure each counting narration completes before the next
-      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content, () => {
+      // Use callback to ensure each counting narration completes before the next with captions
+      const message = narration[narrationKey].content;
+      setShowCaption(true);
+      sendAdminMessage(narration[narrationKey].role, message, () => {
+        setShowCaption(false);
         // Narration completed, now proceed to next star
         setTimeout(() => {
           setCountingStarZoomIndex(null);
           setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
         }, 300); // Small delay after narration completes
       });
+      setCaptionMessage(message);
     };
     
     animateNextStar(0);
   };
 
+  // Add ref to prevent multiple demo starts
+  const hasStartedDemoRef = useRef(false);
+
   // Start demo animation when component is ready
   useEffect(() => {
-    if (isDemoMode && containerRect && selectedStars.length === 0 && !demoPointerVisible) {
+    if (isDemoMode && containerRect && selectedStars.length === 0 && !demoPointerVisible && !hasStartedDemoRef.current) {
+      hasStartedDemoRef.current = true;
       console.log('DEMO: Starting demo animation...');
       setTimeout(() => {
         startDemoAnimation();
       }, 1500); // Give some time for everything to load
     }
   }, [isDemoMode, containerRect, selectedStars.length, demoPointerVisible]);
+
+  // Reset demo start ref when demo mode changes
+  useEffect(() => {
+    hasStartedDemoRef.current = false;
+  }, [isDemoMode]);
 
   return {
     isDemoMode,

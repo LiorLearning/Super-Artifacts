@@ -1,0 +1,73 @@
+---
+description: "Standard implementation pattern for TTS captioning in educational games using sendAdminMessage. Ensures consistent caption display, proper state management, and accessibility compliance."
+globs: ["src/components/artifacts/games/**"]
+alwaysApply: false
+---
+
+# Captions Core Implementation
+
+## Core Components
+
+### CaptionDisplay Component
+- Create `components/CaptionDisplay.tsx` with auto-hide functionality
+- Use fixed positioning at bottom center with z-index 50
+- Implement `message`, `duration`, and `isZoomMode` props
+- Style with black background, white text, rounded corners, and shadow
+
+### Main Game Component
+- Add `captionsEnabled` state with `useState(false)`
+- Implement CC toggle button with keyboard support (Enter/Space)
+- Position button using CSS variables: `--control-buttons-top`, `--control-buttons-right`
+- Use purple theme: `bg-purple-600` for active state, `bg-white` for inactive
+- Pass `captionsEnabled` prop to all screen components
+
+### Type Definitions
+- Extend `BaseProps` interface with `captionsEnabled?: boolean`
+- Update all screen component props to include `captionsEnabled`
+
+## TTS Integration Pattern
+
+### Wrapping sendAdminMessage
+```typescript
+// Before TTS call
+setShowCaption(true);
+setCaptionMessage(message);
+
+// TTS call with caption cleanup
+sendAdminMessage('agent', message, () => {
+  setShowCaption(false);
+  onComplete?.(); // Preserve existing callback
+});
+```
+
+### State Management
+- Add `captionMessage` and `showCaption` states to each screen component
+- Use `useRef` guards to prevent multiple triggers: `hasStartedRef.current`
+- Reset refs when game phases change: `useEffect(() => { hasStartedRef.current = false; }, [phase])`
+
+### Variable Naming
+- Use descriptive names: `startMessage`, `patternMessage`, `welcomeMessage`
+- Avoid generic `message` variable in complex functions
+- Prefix demo variables: `demoStartMessage`, `demoPatternMessage`
+
+## Accessibility Standards
+
+### CC Button
+- Include `aria-label` with dynamic text: "Turn on/off captions"
+- Add `tabIndex={1}` for keyboard navigation
+- Support `onKeyDown` for Enter and Space keys
+- Use focus styles with white border and blue outline
+
+### Global CSS
+- Add `.control-button` class with backdrop blur and hover effects
+- Support `@media (prefers-contrast: high)` for thicker borders
+- Support `@media (prefers-reduced-motion: reduce)` for disabled transitions
+
+## Implementation Checklist
+- [ ] CaptionDisplay component created and imported
+- [ ] CC button added to main game component
+- [ ] `captionsEnabled` prop passed to all screen components
+- [ ] All `sendAdminMessage` calls wrapped with caption logic
+- [ ] `useRef` guards implemented for one-time triggers
+- [ ] Variable naming conflicts resolved
+- [ ] Accessibility attributes added to CC button
