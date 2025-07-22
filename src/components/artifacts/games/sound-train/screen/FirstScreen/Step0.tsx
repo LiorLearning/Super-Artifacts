@@ -131,7 +131,11 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   };
 
   return (
-    <div className="mx-auto overflow-hidden  relative h-full select-none">
+    <div 
+      className="mx-auto overflow-hidden relative h-full select-none focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80"
+      tabIndex={4}
+      aria-label="Animation showing a train arriving at the station and dropping an apple. The train will drop all objects that begin with an 'A' sound, like apple"
+    >
 
 
       {start && <div className="fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center gap-[2vh]">
@@ -141,9 +145,9 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
         <button
           onClick={handleStart}
           onKeyDown={handleStartKeyDown}
-          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 hover:scale-[1.05] shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-4 focus:ring-black focus:scale-[1.05]"
+          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 hover:scale-[1.05] shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05]"
           aria-label="Start the Sound Train game"
-          tabIndex={1}
+          tabIndex={4}
         >
           <img src={images.start} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>
@@ -170,9 +174,9 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
             goToStep('first', setGameStateRef, 1)
           }}
           onKeyDown={handleNextKeyDown}
-          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#275d7f] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#275d7f] focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/90 focus:scale-[1.05] focus-visible:animate-pulse"
+          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#275d7f] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#275d7f] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
           aria-label="Start Level 1"
-          tabIndex={3}
+          tabIndex={5}
         >
           <img src={images.startlevel1} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>

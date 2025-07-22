@@ -19,6 +19,11 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
+  const successAnnouncementRef = useRef<HTMLDivElement>(null);
+  const transitionAnnouncementRef = useRef<HTMLDivElement>(null);
+  const completionAnnouncementRef = useRef<HTMLDivElement>(null);
+  const word2Ref = useRef<HTMLButtonElement>(null);
+  const word3Ref = useRef<HTMLButtonElement>(null);
   const words = gameStateRef.current.state1.words;
   const [start, setStart] = useState(false);
   const [showNext, setShowNext] = useState(false);
@@ -115,6 +120,11 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     const wordKey = `word${wordIndex + 1}` as keyof typeof iconAnimation;
 
     sounds.click();
+    
+    // Focus the hidden success announcement element for clean VoiceOver announcement
+    setTimeout(() => {
+      successAnnouncementRef.current?.focus();
+    }, 100);
 
     // Set move animation for current word
     setIconAnimation(prev => ({ ...prev, [wordKey]: true }));
@@ -150,8 +160,18 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         // Move to next word
         const nextWordKey = `word${wordIndex + 2}` as keyof typeof highlightIcon;
 
-        // Send narration for next word
+        // Transition announcement before next word
         const timeout5 = timingManager.setTimeout(() => {
+          // Focus transition element to explain what's happening
+          setTimeout(() => {
+            transitionAnnouncementRef.current?.focus();
+          }, 100);
+        }, 1500, `step2-transition-announcement-${wordIndex}`);
+        
+        timeoutRefs.current.push(timeout5);
+
+        // Send narration for next word
+        const timeout6 = timingManager.setTimeout(() => {
           const nextMessageIndex = wordIndex + 2; // 2 for second word, 3 for third word
           if (nextMessageIndex === 2) {
             sounds.alligator();
@@ -161,20 +181,34 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
             sendAdminMessage(narration.Screen1Step2Message3.role, narration.Screen1Step2Message3.content);
           }
           
-          const timeout6 = timingManager.setTimeout(() => {
+          const timeout7 = timingManager.setTimeout(() => {
             setHighlightIcon(prev => ({ ...prev, [nextWordKey]: true }));
             setIconClicked(false);
+            
+            // Focus the next word for intuitive VoiceOver navigation
+            setTimeout(() => {
+              if (wordIndex === 0 && word2Ref.current) {
+                word2Ref.current.focus();
+              } else if (wordIndex === 1 && word3Ref.current) {
+                word3Ref.current.focus();
+              }
+            }, 500); // Small delay to ensure the element is ready
           }, 4000, `step2-highlight-next-word-${wordIndex}`);
           
-          timeoutRefs.current.push(timeout6);
+          timeoutRefs.current.push(timeout7);
         }, 3000, `step2-next-word-narration-${wordIndex}`);
         
-        timeoutRefs.current.push(timeout5);
+        timeoutRefs.current.push(timeout6);
       } else {
         // All words completed, move to end
         setEnd(true);
         setSuccess(true);
         sounds.nextstep();
+        
+        // Announce completion
+        setTimeout(() => {
+          completionAnnouncementRef.current?.focus();
+        }, 1000);
         
         const timeout7 = timingManager.setTimeout(() => {
           setShowNext(true);
@@ -206,12 +240,40 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
   };
 
   return (
-    <div className="mx-auto overflow-hidden relative h-full select-none">
+    <>
+      {/* Hidden success announcement element - outside main landmarks */}
+      <div 
+        ref={successAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Word successfully dropped at the station, good job."
+        role="status"
+      ></div>
+
+      {/* Hidden transition announcement element - outside main landmarks */}
+      <div 
+        ref={transitionAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Next word arriving in train, please wait..."
+        role="status"
+      ></div>
+
+      {/* Hidden completion announcement element - outside main landmarks */}
+      <div 
+        ref={completionAnnouncementRef}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="All words completed! Great job learning the A sound."
+        role="status"
+      ></div>
+
+      <div className="mx-auto overflow-hidden relative h-full select-none">
 
       {showNext && <NextButton onClick={() => {
         goToStep('first', setGameStateRef, 3);
         sounds.click();
-      }} />}
+      }} tabIndex={7} />}
 
       {(iconAnimation.word1 || iconAnimation.word2 || iconAnimation.word3) && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
@@ -235,6 +297,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
         {/* Third Coach - Actor */}
         <Coach2
+          ref={word3Ref}
           word={words[3]}
           iconSrc={images.actor}
           iconAlt="actor"
@@ -244,6 +307,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           iconDone={iconDone.word3}
           iconClicked={iconClicked}
           clickAnimation={highlightIcon.word3}
+          tabIndex={6}
+          ariaLabel="3rd coach is carrying an actor. Since Actor starts with an A, click to drop it at the station."
         />
 
 
@@ -251,6 +316,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
         {/* Second Coach - Aligator */}
         <Coach2
+          ref={word2Ref}
           word={words[2]}
           iconSrc={images.alligator}
           iconAlt="alligator"
@@ -260,6 +326,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           iconDone={iconDone.word2}
           iconClicked={iconClicked}
           clickAnimation={highlightIcon.word2}
+          tabIndex={5}
+          ariaLabel="2nd coach is carrying an alligator. Since Alligator starts with an A, click to drop it at the station."
         />
 
         <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />
@@ -276,6 +344,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           iconDone={iconDone.word1}
           iconClicked={iconClicked}
           clickAnimation={highlightIcon.word1}
+          tabIndex={4}
+          ariaLabel="A train has arrived with three coaches. 1st coach is carrying an astronaut. Since Astronaut starts with an A, click to drop it at the station."
         />
 
 
@@ -340,6 +410,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           }
         }
       `}</style>
-    </div>
+      </div>
+    </>
   );
 }

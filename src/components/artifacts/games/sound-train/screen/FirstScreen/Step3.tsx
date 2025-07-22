@@ -194,9 +194,9 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
             goToScreen('second', setGameStateRef)
           }}
           onKeyDown={handleNextKeyDown}
-          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#226081] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#226081] focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/90 focus:scale-[1.05] focus-visible:animate-pulse"
+          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#226081] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#226081] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
           aria-label="Start Level 2"
-          tabIndex={3}
+          tabIndex={7}
         >
           <img src={images.startlevel2} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>
@@ -208,12 +208,12 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         <button
           onClick={() => iconClicked ? undefined : handleSkipClick(currentWord)}
           onKeyDown={handleSkipKeyDown}
-          className="focus-skip absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/90 focus:scale-[1.05] bg-transparent border-none p-0 focus-visible:animate-pulse"
+          className="focus-skip absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] bg-transparent border-none p-0 focus-visible:animate-pulse"
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
           aria-label="Skip this word if you think it doesn't start with the A sound"
-          tabIndex={2}
+          tabIndex={6}
           disabled={iconClicked}
         >
           <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
@@ -234,6 +234,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           iconAlt="Sun - does not start with A sound"
           onWordClick={() => handleWordClick(1)}
           currentWord={currentWord === 1}
+          tabIndex={5}
         />
 
         <img src={images.joint} alt="" className="h-[3vh] w-[6vw] -mb-[20.7vh] z-10" />
@@ -245,6 +246,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           iconAlt="Book - does not start with A sound"
           onWordClick={() => handleWordClick(0)}
           currentWord={currentWord === 0}
+          tabIndex={4}
         />
 
         <img src={images.joint} alt="" className="h-[3vh] w-[6vw] -mb-[20.2vh] z-[1] rotate-[-2deg]" />

@@ -3,10 +3,12 @@ import { images } from "../utils/image";
 
 interface NextButtonProps {
   onClick: () => void;
+  tabIndex?: number;
 }
 
 export default function NextButton({
   onClick,
+  tabIndex = 6,
 }: NextButtonProps) {
   
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -21,9 +23,9 @@ export default function NextButton({
       <button
         onClick={onClick}
         onKeyDown={handleKeyDown}
-        className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-4 focus:ring-black focus:scale-[1.05]"
+        className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05]"
         aria-label="Continue to next step of the Sound Train game"
-        tabIndex={3}
+        tabIndex={tabIndex}
       >
         <img 
           src={images.next} 

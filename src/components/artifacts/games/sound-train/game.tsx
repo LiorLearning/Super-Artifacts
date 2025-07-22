@@ -149,10 +149,10 @@ export default function Game({sendAdminMessage}: GameProps) {
           <button
             onClick={toggleMute}
             onKeyDown={handleMuteKeyDown}
-            className="control-button mute-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-black focus:scale-105"
+            className="control-button mute-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
             aria-label={isMuted ? "Unmute game audio" : "Mute game audio"}
             aria-describedby="audio-status"
-            tabIndex={4}
+            tabIndex={1}
           >
             {isMuted ? (
               <VolumeX size={24} className="text-gray-700" />
@@ -209,6 +209,14 @@ export default function Game({sendAdminMessage}: GameProps) {
       </div>
 
       <DevHelper />
+      
+      {/* Add padding to game content when dev helper is visible */}
+      <style jsx>{`
+        .game-viewport-container {
+          padding-top: 0px;
+          transition: padding-top 0.3s ease-in-out;
+        }
+      `}</style>
 
       {/* Select font */}
       <style jsx global>{`
@@ -434,7 +442,7 @@ export default function Game({sendAdminMessage}: GameProps) {
           /* Enhanced focus indicators for game elements */
           *:focus {
             outline: none;
-            box-shadow: 0 0 0 4px #000000;
+            box-shadow: 0 0 0 4px #ec4899; /* pink-400 */
             border-radius: 4px;
           }
 
@@ -462,17 +470,17 @@ export default function Game({sendAdminMessage}: GameProps) {
             }
           }
 
-          /* Specific color classes for different game elements - all black for consistency */
+          /* Specific color classes for different game elements - all pink for consistency */
           .focus-coach:focus-visible {
-            color: #000000; /* black */
+            color: #ec4899; /* pink-400 */
           }
 
           .focus-hand:focus-visible {
-            color: #000000; /* black */
+            color: #ec4899; /* pink-400 */
           }
 
           .focus-skip:focus-visible {
-            color: #000000; /* black */
+            color: #ec4899; /* pink-400 */
           }
 
           /* High visibility focus for accessibility */
@@ -488,8 +496,8 @@ export default function Game({sendAdminMessage}: GameProps) {
               animation: none;
               box-shadow: 
                 0 0 0 2px white,
-                0 0 0 8px #000000,
-                0 0 20px #000000;
+                0 0 0 8px #ec4899,
+                0 0 20px #ec4899;
               transform: scale(1.05);
             }
           }

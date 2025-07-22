@@ -51,10 +51,10 @@ export default function TimingControls({
       <button
         onClick={handlePausePlayClick}
         onKeyDown={handlePausePlayKeyDown}
-        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-black focus:scale-105"
+        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
         aria-label={isPaused ? "Resume game audio and animations" : "Pause game audio and animations"}
         aria-describedby="timing-status"
-        tabIndex={6}
+        tabIndex={3}
       >
         {isPaused ? (
           <Play size={24} className="text-green-600" />
@@ -68,9 +68,9 @@ export default function TimingControls({
         <button
           onClick={onNext}
           onKeyDown={handleNextKeyDown}
-          className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-black focus:scale-105"
+          className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
           aria-label="Go to next step"
-          tabIndex={7}
+          tabIndex={4}
         >
           <SkipForward size={24} className="text-green-600" />
         </button>

@@ -1,4 +1,4 @@
-import { KeyboardEvent } from 'react';
+import { KeyboardEvent, forwardRef } from 'react';
 import { images } from '../utils/image';
 
 // New Coach component for Step0 with complex interaction logic
@@ -12,10 +12,12 @@ interface Coach2Props {
   wrongIconClick?: boolean;
   iconDone?: boolean;
   clickAnimation?: boolean;
-  iconClicked?: boolean;  
+  iconClicked?: boolean;
+  tabIndex?: number;
+  ariaLabel?: string;
 }
 
-export function Coach2({ 
+export const Coach2 = forwardRef<HTMLButtonElement, Coach2Props>(function Coach2({ 
   word, 
   iconSrc, 
   iconAlt, 
@@ -26,7 +28,9 @@ export function Coach2({
   wrongIconClick=false,
   clickAnimation=false,   
   iconClicked=false,
-}: Coach2Props) {
+  tabIndex=1,
+  ariaLabel,
+}, ref) {
   
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -44,8 +48,9 @@ export function Coach2({
     }
   };
 
-  // Create educational but non-revealing aria-label
-  const wordDescription = `${word} - Listen to the word and decide if it starts with the A sound. ${currentWord ? 'Your turn to choose.' : 'Wait for your turn.'}`;
+  // Create educational but non-revealing aria-label or use custom one
+  const defaultWordDescription = `${word} - Listen to the word and decide if it starts with the A sound. ${currentWord ? 'Your turn to choose.' : 'Wait for your turn.'}`;
+  const finalAriaLabel = ariaLabel || `${defaultWordDescription}. ${currentWord ? 'Click to interact.' : 'Wait for your turn.'}`;
 
   return (
     <div className="relative h-[35vh] w-[19vw] moveicon" style={{ transform: 'translateZ(0)' }}>
@@ -53,6 +58,7 @@ export function Coach2({
 
       {!iconDone && (
         <button
+          ref={ref}
           onClick={iconClicked ? undefined : onWordClick}
           onKeyDown={handleKeyDown}
         style={{ 
@@ -62,9 +68,9 @@ export function Coach2({
             ${!currentWord ? 'opacity(50%) brightness(50%)' : ''}
           `.trim().replace(/\s+/g, ' ')
         }}
-          className="focus-coach absolute top-[20%] left-[28%] h-[45%] w-[45%] transition-all duration-500 z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
-          aria-label={`${wordDescription}. ${currentWord ? 'Click to interact.' : 'Wait for your turn.'}`}
-          tabIndex={currentWord ? 1 : -1}
+          className="focus-coach absolute top-[20%] left-[28%] h-[45%] w-[45%] transition-all duration-500 z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
+          aria-label={finalAriaLabel}
+          tabIndex={currentWord ? tabIndex : -1}
           disabled={iconClicked || !currentWord}
         >
           <img
@@ -91,13 +97,13 @@ export function Coach2({
         <button
           onClick={onWordClick}
           onKeyDown={handleClickKeyDown}
-          className="focus-hand absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/90 bg-transparent border-none p-0 focus-visible:animate-pulse"
+          className="focus-hand absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
           aria-label={`Click animation - select ${word}`}
-          tabIndex={1}
+          tabIndex={tabIndex + 1}
         >
           <img src={images.click} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>
       )}
     </div>
   );
-} 
+}); 

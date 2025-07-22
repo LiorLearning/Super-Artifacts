@@ -18,9 +18,9 @@ export default function CaptionToggle({ enabled, onToggle }: CaptionToggleProps)
     <button
       onClick={onToggle}
       onKeyDown={handleKeyDown}
-      className="control-button caption-toggle bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-black focus:scale-105"
+      className="control-button caption-toggle bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
       aria-label={enabled ? "Hide captions" : "Show captions"}
-      tabIndex={5}
+      tabIndex={2}
     >
       <Subtitles 
         size={24} 

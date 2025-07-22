@@ -20,6 +20,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
   const hasGameStartedRef = useRef(false);
+  const successAnnouncementRef = useRef<HTMLDivElement>(null);
   const word = gameStateRef.current.state1.words[0];
   const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
@@ -122,6 +123,11 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     setIconAnimation(true);
     sounds.click();
     
+    // Focus the hidden success announcement element for clean VoiceOver announcement
+    setTimeout(() => {
+      successAnnouncementRef.current?.focus();
+    }, 100);
+    
     const timeout1 = timingManager.setTimeout(() => {
       setIconAnimation(false);
       sounds.icondrop();
@@ -165,52 +171,37 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   };
 
       return (
-      <div className="mx-auto overflow-hidden relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
-      {/* Screen-specific heading structure */}
-      <h2 className="sr-only">Step 1: Learn the A Sound</h2>
-      <h3 className="sr-only">Interactive Word: Apple</h3>
-      
-      {/* Live region for step progress and feedback */}
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
-        Step 1 of 3 in learning phase: Click on the apple to hear it and learn the A sound
-      </div>
-      <div aria-live="assertive" aria-atomic="true" className="sr-only">
-        {success && 'Great job! You correctly identified that apple starts with the A sound.'}
-        {iconClicked && !success && 'Word selected. Listen and learn!'}
-      </div>
+      <>
+        {/* Hidden success announcement element - outside main landmarks */}
+        <div 
+          ref={successAnnouncementRef}
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Apple successfully dropped at the station, good job."
+          role="status"
+        ></div>
 
-      {/* Game State Context */}
-      <div id="step-context" className="sr-only">
-        This is the learning phase where you will discover words that start with the A sound.
-        Click on the apple image to interact with it.
+        <div className="mx-auto overflow-hidden relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
+      
+      {/* Immediate and success feedback */}
+      <div aria-live="assertive" aria-atomic="true" className="sr-only">
+        {iconClicked && !success && 'Apple successfully dropped at the station, good job.'}
+        {success && 'Great job! You correctly identified that apple starts with the A sound.'}
       </div>
 
       {showNext && <NextButton onClick={() => {
         sounds.click();
         goToStep('first', setGameStateRef, 2);
-      }} />}
+      }} tabIndex={6} />}
 
       {success && <SuccessAnimation />}
 
       <Background highlightStation={highlightStation} />
 
-      {/* Word Interaction Group */}
-      <div 
-        role="group"
-        aria-labelledby="word-interaction-heading"
-        aria-describedby="step-context word-interaction-instructions"
+      <div
+        className="absolute bottom-0 flex flex-row justify-center items-center -space-x-[2vw] "
+        style={getTrainStyles()}
       >
-        <h4 id="word-interaction-heading" className="sr-only">Word Interaction: Apple</h4>
-        <div id="word-interaction-instructions" className="sr-only">
-          Click on the apple image in the train car to hear the word and learn that it starts with the A sound.
-        </div>
-
-        <div
-          className="absolute bottom-0 flex flex-row justify-center items-center -space-x-[2vw] "
-          style={getTrainStyles()}
-          role="group"
-          aria-label="Train with word to learn"
-        >
 
           <div className="relative h-[35vh] w-[20vw]" style={{ transform: 'translateZ(0)' }}>
             <img src={images.coach} alt="Train coach car carrying the apple word icon" className="h-full w-full" />
@@ -223,10 +214,9 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 }}
                 onKeyDown={handleIconKeyDown}
                 style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
-                className="focus-coach absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
-                aria-label="Apple - starts with A sound. Click to select this word."
-                aria-describedby="apple-instructions apple-status"
-                tabIndex={1}
+                className="focus-coach absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
+                aria-label="A train has arrived at the station, bringing an apple in its coach. Apple starts with an A sound. Click the apple to select this word and drop it at the station."
+                tabIndex={4}
                 disabled={iconClicked}
               >
                 <img
@@ -237,15 +227,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 />
               </button>
             )}
-            
-            {/* Additional context for the apple interaction */}
-            <div id="apple-instructions" className="sr-only">
-              This apple represents a word that starts with the A sound. 
-              Clicking it will help you learn to identify words that begin with this sound.
-            </div>
-            <div id="apple-status" className="sr-only">
-              {iconClicked ? 'Apple selected - listen to learn!' : 'Ready to click and learn about the A sound'}
-            </div>
+
 
             {iconDone && (
               <div className="absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 opacity-0">
@@ -263,9 +245,9 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 type="button"
                 onClick={handleIconClick}
                 onKeyDown={handleClickIconKeyDown}
-                className="focus-hand absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/90 bg-transparent border-none p-0 focus-visible:animate-pulse"
+                className="focus-hand absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
                 aria-label="Click to interact with the apple"
-                tabIndex={2}
+                tabIndex={5}
               >
                 <img src={images.click} alt="" className="h-full w-full pointer-events-none" role="presentation" />
               </button>
@@ -277,13 +259,6 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
           <img src={images.train} alt="Train engine pulling the coach cars" className="h-[45vh] w-auto mb-[10vh]" />
         </div>
-      </div>
-
-      {/* Learning Progress Information */}
-      <div role="status" aria-live="polite" className="sr-only">
-        {start && 'Starting to learn about the A sound with the word apple'}
-        {end && 'Completed learning about apple. Ready to move to the next step.'}
-      </div>
 
       {iconAnimation && (
         <div className="fixed inset-0 w-full h-full bg-black bg-opacity-50 z-20 pointer-events-none">
@@ -344,6 +319,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
           }
         }
       `}</style>
-    </div>
+        </div>
+      </>
   );
 }

@@ -431,7 +431,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         goToScreen('third', setGameStateRef)
         sounds.click();
       }
-      } />}
+      } tabIndex={6} />}
 
       {showSkip && (
         <button
@@ -444,12 +444,12 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
               }
             }
           }}
-          className="focus-skip absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] focus:outline-none focus:ring-6 focus:ring-black focus:ring-offset-2 focus:ring-offset-white/90 focus:scale-[1.05] bg-transparent border-none p-0 focus-visible:animate-pulse"
+          className="focus-skip absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] bg-transparent border-none p-0 focus-visible:animate-pulse"
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
           aria-label="Skip this word if you think it doesn't start with the A sound"
-          tabIndex={2}
+          tabIndex={5}
           disabled={buttonClick.skip}
         >
           <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
@@ -526,6 +526,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
                 iconDone={iconDone[wordKey]}
                 clickAnimation={false}
                 iconClicked={buttonClick.icon}
+                tabIndex={currentWord === originalIndex ? 4 : -1}
               />
               {originalIndex !== 0 && <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />}
             </div>
