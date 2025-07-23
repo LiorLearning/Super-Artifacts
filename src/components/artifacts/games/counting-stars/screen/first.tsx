@@ -110,7 +110,7 @@ import correctImage from '../counting-stars-assets/image/correct.png';
 
 
 
-export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseProps) {
+export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDemoMode, setOnSkipDemo }: BaseProps) {
   // Use imported debug helper function
   const debugSendAdminMessage = createDebugSendAdminMessage(sendAdminMessage);
 
@@ -220,7 +220,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseP
     setCaptionMessage(message);
   };
 
-  // Demo mode hook
+  // Demo mode integration
   const demo = useDemoMode({
     sendAdminMessage,
     narration,
@@ -245,16 +245,27 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseP
     savedPatterns,
     setSavedPatterns,
     showPatternStartingStar,
-    // Add transition effect parameters
     setPatternFading,
     setNewlyAddedPatternIndex,
     setPanelGlowing,
-    // Add recount arrows parameter
     setRecountArrows,
-    // Add captions state
     setShowCaption,
     setCaptionMessage
   });
+
+  // Communicate demo mode state to parent component
+  useEffect(() => {
+    if (setIsDemoMode) {
+      setIsDemoMode(demo.isDemoMode);
+    }
+  }, [demo.isDemoMode, setIsDemoMode]);
+
+  // Communicate skip demo function to parent component
+  useEffect(() => {
+    if (setOnSkipDemo && demo.skipDemo) {
+      setOnSkipDemo(() => demo.skipDemo);
+    }
+  }, [demo.skipDemo, setOnSkipDemo]);
   
 
 
@@ -374,7 +385,11 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseP
       setTimeout(() => {
         setAnimatingArrow(null);
         setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
-        setIsPatternCompleted(true); // Mark pattern as completed
+        
+        // CRITICAL: Don't set pattern completion if skip is in progress
+        if (!demo.skipInProgress) {
+          setIsPatternCompleted(true); // Mark pattern as completed
+        }
         
         // Play pattern completion sound
         sounds.complete();
@@ -860,6 +875,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseP
       setShowBlackFilm(true);
       setShowThumbsUp(true);
       setShowConfetti(true); // Show confetti immediately with the correct image
+      console.log('CONFETTI: Setting showConfetti to true');
       
       // Play correct feedback narration during confetti, then go to intro when narration ends with captions
       const message = narration.FinalCorrectFeedback.content;
@@ -889,6 +905,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseP
 
   // Handle confetti completion (module completion)
   const handleConfettiComplete = () => {
+    console.log('CONFETTI: Animation completed');
     // Reset all animation states (transition handled by narration callback)
     setShowThumbsUp(false);
     setShowConfetti(false);
@@ -920,6 +937,11 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseP
       }, 3000);
     }
   }, [showThumbsUp, correctImagePhase]);
+
+  // Debug confetti state
+  useEffect(() => {
+    console.log('CONFETTI: showConfetti changed to:', showConfetti);
+  }, [showConfetti]);
 
 
 
@@ -1035,7 +1057,42 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled }: BaseP
         debugSendAdminMessage={debugSendAdminMessage}
       />
       
-      <style>{``}</style>
+      <style>{`
+        @keyframes correctImageAppear {
+          0% {
+            transform: translate(-50%, -50%) scale(1.5);
+            opacity: 0;
+          }
+          50% {
+            transform: translate(-50%, -50%) scale(1.8);
+            opacity: 0.8;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1.3);
+            opacity: 1;
+          }
+        }
+        
+        @keyframes correctImageBounce {
+          0%, 100% {
+            transform: translate(-50%, -50%) scale(1.3);
+          }
+          50% {
+            transform: translate(-50%, -50%) scale(1.4);
+          }
+        }
+        
+        @keyframes correctImageDisappear {
+          0% {
+            transform: translate(-50%, -50%) scale(1.3);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(1.5);
+            opacity: 0;
+          }
+        }
+      `}</style>
       
       {/* Black film overlay for final celebration */}
       {showBlackFilm && (

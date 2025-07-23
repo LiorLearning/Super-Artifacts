@@ -38,46 +38,45 @@ const movingStars = [
 ];
 
 // Moving Stars Component
-const MovingStars = () => {
+function MovingStars() {
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-5">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {movingStars.map((star, index) => (
         <div
           key={index}
-          className="absolute w-1 h-1 bg-white rounded-full"
+          className="absolute w-1 h-1 bg-white rounded-full opacity-60"
           style={{
+            top: star.top,
+            left: '-10px',
             width: `${star.size}px`,
             height: `${star.size}px`,
-            top: star.top,
-            left: '100%',
-            boxShadow: `0 0 ${star.size * 5}px rgba(255, 255, 255, 1), 0 0 ${star.size * 10}px rgba(255, 255, 255, 0.6), 0 0 ${star.size * 15}px rgba(255, 255, 255, 0.3)`,
-            animation: `moveStarLeftward ${star.duration}s linear infinite`,
+            animation: `moveRight ${star.duration}s linear infinite`,
             animationDelay: `${star.delay}s`,
           }}
         />
       ))}
       
       <style jsx>{`
-        @keyframes moveStarLeftward {
+        @keyframes moveRight {
           from {
             transform: translateX(0);
             opacity: 0;
           }
           10% {
-            opacity: 1;
+            opacity: 0.6;
           }
           90% {
-            opacity: 1;
+            opacity: 0.6;
           }
           to {
-            transform: translateX(-110vw);
+            transform: translateX(calc(100vw + 20px));
             opacity: 0;
           }
         }
       `}</style>
     </div>
   );
-};
+}
 
 interface IntroScreenProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
@@ -92,6 +91,14 @@ export default function IntroScreen({ sendAdminMessage, captionsEnabled }: Intro
 
   const handleStartGame = () => {
     setGameState({ screen: 'second' });
+  };
+
+  // Handle keyboard navigation for start button
+  const handleStartKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleStartGame();
+    }
   };
 
   // Add intro narration with captions
@@ -158,6 +165,19 @@ export default function IntroScreen({ sendAdminMessage, captionsEnabled }: Intro
         .glowing-button {
           animation: subtleGlow 2s ease-in-out infinite;
         }
+        
+        /* Focus styles for keyboard navigation */
+        button[tabindex]:focus {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
+        
+        button[tabindex]:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
       `}</style>
 
       {/* Background with slow zoom effect */}
@@ -201,6 +221,9 @@ export default function IntroScreen({ sendAdminMessage, captionsEnabled }: Intro
         <div className="floating-wrapper">
           <button 
             onClick={handleStartGame}
+            onKeyDown={handleStartKeyDown}
+            tabIndex={1}
+            aria-label="Start game. Press Enter or Space to begin your star adventure."
             className="cursor-pointer transition-all duration-300 ease-in-out glowing-button"
             style={{
               transform: `translate(${START_BUTTON_X_OFFSET}px, ${START_BUTTON_Y_OFFSET}px) scale(${START_BUTTON_SCALE})`,

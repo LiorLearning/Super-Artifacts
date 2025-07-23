@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { sounds } from '../utils/sound';
 import { 
   getOffsetStarPosition,
@@ -87,8 +87,32 @@ export const useDemoMode = ({
   const [demoSequence, setDemoSequence] = useState<number[]>([]);
   const [demoPointerClicking, setDemoPointerClicking] = useState(false);
 
+  // Add ref to track and cancel counting animation
+  const countingAnimationRef = useRef<{ cancelled: boolean }>({ cancelled: false });
+  
+  // Add ref to prevent pattern completion when skipping
+  const skipInProgressRef = useRef<boolean>(false);
+  
+  // Add ref to track all scheduled timeouts for cancellation
+  const scheduledTimeoutsRef = useRef<(NodeJS.Timeout | number)[]>([]);
+
   // Use imported debug helper function
   const debugSendAdminMessage = createDebugSendAdminMessage(sendAdminMessage);
+
+  // Helper function to schedule timeouts and track them for cancellation
+  const scheduleTimeout = (callback: () => void, delay: number): NodeJS.Timeout | number => {
+    const timeoutId = setTimeout(callback, delay);
+    scheduledTimeoutsRef.current.push(timeoutId);
+    return timeoutId;
+  };
+
+  // Helper function to clear all scheduled timeouts
+  const clearAllScheduledTimeouts = () => {
+    scheduledTimeoutsRef.current.forEach(timeoutId => {
+      clearTimeout(timeoutId);
+    });
+    scheduledTimeoutsRef.current = [];
+  };
 
   const startDemoAnimation = () => {
     console.log('DEMO: startDemoAnimation called', { containerRect: !!containerRect });
@@ -96,6 +120,9 @@ export const useDemoMode = ({
       console.error('DEMO: No containerRect available');
       return;
     }
+    
+    // Reset counting animation cancelled flag
+    countingAnimationRef.current.cancelled = false;
     
     // Play demo start narration with captions
     console.log('DEMO: Calling sendAdminMessage for DemoStart narration');
@@ -163,7 +190,7 @@ export const useDemoMode = ({
     });
     
     // Wait for pointer movement, then simulate click
-    setTimeout(() => {
+    scheduleTimeout(() => {
       console.log(`DEMO: About to simulate click on star ${starIndex}`);
       triggerPointerClick(); // Add click animation
       sounds.click(); // Play click sound
@@ -211,7 +238,7 @@ export const useDemoMode = ({
         };
         setArrows([newArrow]);
         setAnimatingArrow(newArrow.id);
-        setTimeout(() => setAnimatingArrow(null), ARROW_ANIMATION_DURATION);
+        scheduleTimeout(() => setAnimatingArrow(null), ARROW_ANIMATION_DURATION);
       }
     } else {
       // Subsequent stars
@@ -257,7 +284,7 @@ export const useDemoMode = ({
         sounds.path(); // Play path sound when drawing closing arrow
         setNextStar(null);
         
-        setTimeout(() => {
+        scheduleTimeout(() => {
           console.log('DEMO: Setting pattern completed!');
           setAnimatingArrow(null);
           setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
@@ -297,13 +324,13 @@ export const useDemoMode = ({
         setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([newArrow]));
         setAnimatingArrow(newArrow.id);
         sounds.path(); // Play path sound when drawing arrow
-        setTimeout(() => setAnimatingArrow(null), 800);
+        scheduleTimeout(() => setAnimatingArrow(null), 800);
       }
     }
     
     // Continue to next step (only if not the last star)
     if (newSelectedStars.length < TOTAL_STARS) {
-      setTimeout(() => {
+      scheduleTimeout(() => {
         setDemoStep(stepIndex + 1);
         animateDemoStep(sequence, stepIndex + 1, newSelectedStars);
       }, 2000); // Increased from 1200ms to 2000ms to allow narration to complete
@@ -458,6 +485,106 @@ export const useDemoMode = ({
     setTimeout(() => setDemoPointerClicking(false), 200);
   };
 
+  // Skip demo function - instantly transition to "first pattern saved" state
+  const skipDemo = () => {
+    if (!isDemoMode) return;
+    
+    console.log('DEMO: Skipping demo...');
+    
+    // CRITICAL: Clear all scheduled timeouts to stop animations immediately
+    clearAllScheduledTimeouts();
+    
+    // CRITICAL: Set skip flag to prevent pattern completion logic
+    skipInProgressRef.current = true;
+    
+    // CRITICAL: Cancel any running counting animation
+    countingAnimationRef.current.cancelled = true;
+    
+    // CRITICAL: Reset ALL demo state variables to stop animation completely
+    setDemoStep(0);
+    setDemoSequence([]);
+    setDemoPointerVisible(false);
+    setDemoPointerClicking(false);
+    setDemoPointerPosition({ x: 0, y: 0 });
+    
+    // IMPORTANT: Exit demo mode FIRST to prevent any demo continuations
+    setIsDemoMode(false);
+    
+    // Set up the demo pattern completion state
+    const demoSequence = [0, 1, 2, 3, 4, 5, 6, 7]; // Simple sequential order used in demo
+    setSelectedStars(demoSequence);
+    
+    // Set up completed pattern arrows (all completed, no active ones)
+    if (containerRect) {
+      const completedArrows: ArrowSegment[] = [];
+      
+      // Create arrows for the demo sequence
+      for (let i = 0; i < demoSequence.length; i++) {
+        const fromStar = demoSequence[i];
+        const toStar = demoSequence[(i + 1) % demoSequence.length]; // Connect last to first
+        
+        const path = calculateArrowPathPx(
+          getOffsetStarPosition(STAR_POSITIONS[fromStar]),
+          getOffsetStarPosition(STAR_POSITIONS[toStar]),
+          containerRect
+        );
+        
+        completedArrows.push({
+          id: `skip-arrow-${fromStar}-${toStar}`,
+          fromStar,
+          toStar,
+          isActive: false,
+          isCompleted: true,
+          path,
+        });
+      }
+      
+      setArrows(completedArrows);
+    }
+    
+    // Set star pattern state without triggering pattern completion
+    setFirstStar(demoSequence[0]);
+    setNextStar(null);
+    setAnimatingArrow(null);
+    
+    // Ensure no question/validation states are active
+    setShowQuestionPanel(false);
+    setSelectedAnswer(null);
+    setShowValidation(false);
+    setCountingAnimationActive(false);
+    setCurrentCountingIndex(0);
+    setCountingStarZoomIndex(null);
+    setPointerVisible(false);
+    
+    // CRITICAL: Do NOT set isPatternCompleted(true) - bypass the question flow entirely
+    
+    // Save the demo pattern directly (this is the core of savePatternAndReset logic)
+    const newSavedPatterns = [...savedPatterns, demoSequence];
+    setSavedPatterns(newSavedPatterns);
+    
+    // Start pattern fade animation immediately
+    setPatternFading(true);
+    
+    // Play step complete sound and trigger visual effects
+    sounds.stepComplete();
+    const newPatternIndex = newSavedPatterns.length - 1;
+    setNewlyAddedPatternIndex(newPatternIndex);
+    setPanelGlowing(true);
+    
+    // Play the demo-specific "first pattern saved" narration
+    const narrationText = "Great work! First pattern saved. Now you can try on your own!";
+    
+    // Play narration and wait for it to complete before resetting with captions
+    const progressMessage = narrationText;
+    setShowCaption(true);
+    sendAdminMessage(narration.ProgressUpdate.role, progressMessage, () => {
+      setShowCaption(false);
+      // Narration completed - now proceed with demo reset
+      proceedWithDemoReset();
+    });
+    setCaptionMessage(progressMessage);
+  };
+
   const handleDemoOk = () => {
     // Hide demo pointer and show validation
     setDemoPointerVisible(false);
@@ -542,6 +669,9 @@ export const useDemoMode = ({
       // Exit demo mode
       setIsDemoMode(false);
       
+      // CRITICAL: Reset skip flag so normal pattern completion works
+      skipInProgressRef.current = false;
+      
       // Start normal gameplay
       setTimeout(() => {
         showPatternStartingStar();
@@ -573,6 +703,18 @@ export const useDemoMode = ({
     
     // Start with the first star immediately (no pre-recorded sentence)
     const animateNextStar = (index: number) => {
+      if (countingAnimationRef.current.cancelled) {
+        console.log('DEMO: Counting animation cancelled.');
+        setCountingAnimationActive(false);
+        setCountingStarZoomIndex(null);
+        setPointerVisible(false);
+        setRecountArrows([]);
+        if (onComplete) {
+          onComplete();
+        }
+        return;
+      }
+
       if (index >= selectedStars.length) {
         // Animation complete
         setCountingAnimationActive(false);
@@ -647,9 +789,9 @@ export const useDemoMode = ({
       sendAdminMessage(narration[narrationKey].role, message, () => {
         setShowCaption(false);
         // Narration completed, now proceed to next star
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCountingStarZoomIndex(null);
-          setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
+          scheduleTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
         }, 300); // Small delay after narration completes
       });
       setCaptionMessage(message);
@@ -685,6 +827,8 @@ export const useDemoMode = ({
     demoSequence,
     demoStep,
     moveDemoPointerToAnswer8,
-    setIsDemoMode
+    setIsDemoMode,
+    skipDemo,
+    skipInProgress: skipInProgressRef.current
   };
 }; 

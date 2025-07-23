@@ -19,6 +19,10 @@ export default function Game({sendAdminMessage}: GameProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const [captionsEnabled, setCaptionsEnabled] = useState(false);
   const [isBgmMuted, setIsBgmMuted] = useState(() => sounds.isMuted());
+  
+  // Add state to track demo mode from child screen
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [onSkipDemo, setOnSkipDemo] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     if (bottomRef.current) {
@@ -57,6 +61,31 @@ export default function Game({sendAdminMessage}: GameProps) {
             bottom: 'var(--control-buttons-bottom, auto)'
           }}
         >
+        {/* Skip Demo Button - only show during demo mode */}
+        {isDemoMode && onSkipDemo && (
+          <button
+            onClick={() => {
+              onSkipDemo();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSkipDemo();
+              }
+            }}
+            className="control-button skip-demo-button rounded-lg p-[1vh] shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none border-2 min-w-[40px] min-h-[40px] flex items-center justify-center bg-orange-600 border-orange-600 text-white"
+            aria-label="Skip demo"
+            tabIndex={1}
+          >
+            <div 
+              className="font-bold text-[1.5vh] leading-none text-center"
+              style={{ fontFamily: 'monospace' }}
+            >
+              SKIP
+            </div>
+          </button>
+        )}
+        
         {/* Captions Toggle Button */}
         <button
           onClick={toggleCaptions}
@@ -72,7 +101,7 @@ export default function Game({sendAdminMessage}: GameProps) {
               : 'bg-white border-gray-300'
           }`}
           aria-label={captionsEnabled ? "Turn off captions" : "Turn on captions"}
-          tabIndex={1}
+          tabIndex={isDemoMode && onSkipDemo ? 2 : 1}
         >
           <div 
             className={`font-bold text-[2vh] leading-none ${
@@ -99,7 +128,7 @@ export default function Game({sendAdminMessage}: GameProps) {
               : 'bg-white border-gray-300'
           }`}
           aria-label={isBgmMuted ? "Unmute BGM" : "Mute BGM"}
-          tabIndex={1}
+          tabIndex={isDemoMode && onSkipDemo ? 3 : 2}
         >
           <svg
             width="20"
@@ -132,7 +161,7 @@ export default function Game({sendAdminMessage}: GameProps) {
 
       {/* Game screens */}
       {screen === 'first' && <IntroScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
-      {screen === 'second' && <FirstScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
+      {screen === 'second' && <FirstScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} setIsDemoMode={setIsDemoMode} setOnSkipDemo={setOnSkipDemo} />}
       {screen === 'third' && <SecondScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
 
       

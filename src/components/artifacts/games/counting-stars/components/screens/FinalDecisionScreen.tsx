@@ -21,6 +21,45 @@ export default function FinalDecisionScreen({
     return null;
   }
 
+  // Handle keyboard navigation for voice button
+  const handleVoiceKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      sounds.click();
+      onReplayQuestion();
+    }
+  };
+
+  // Handle keyboard navigation for YES button
+  const handleYesKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onFinalDecision('yes');
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      // Focus the NO button
+      const noButton = document.querySelector('[data-final-decision="no"]') as HTMLElement;
+      if (noButton) {
+        noButton.focus();
+      }
+    }
+  };
+
+  // Handle keyboard navigation for NO button
+  const handleNoKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onFinalDecision('no');
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      // Focus the YES button
+      const yesButton = document.querySelector('[data-final-decision="yes"]') as HTMLElement;
+      if (yesButton) {
+        yesButton.focus();
+      }
+    }
+  };
+
   return (
     <>
       {/* Black film overlay for focus */}
@@ -120,6 +159,9 @@ export default function FinalDecisionScreen({
               sounds.click();
               onReplayQuestion();
             }}
+            onKeyDown={handleVoiceKeyDown}
+            tabIndex={22}
+            aria-label="Hear question again. Press Enter or Space to replay the question."
             style={{
               width: '48px',
               height: '48px',
@@ -182,7 +224,11 @@ export default function FinalDecisionScreen({
           }}
         >
           <button
+            data-final-decision="yes"
             onClick={() => onFinalDecision('yes')}
+            onKeyDown={handleYesKeyDown}
+            tabIndex={23}
+            aria-label="Yes, we got the same number each time. Press Enter or Space to select. Use right arrow to navigate to No button."
             style={{
               padding: '16px 48px',
               fontSize: '28px',
@@ -216,7 +262,11 @@ export default function FinalDecisionScreen({
           </button>
           
           <button
+            data-final-decision="no"
             onClick={() => onFinalDecision('no')}
+            onKeyDown={handleNoKeyDown}
+            tabIndex={24}
+            aria-label="No, we did not get the same number each time. Press Enter or Space to select. Use left arrow to navigate to Yes button."
             style={{
               padding: '16px 48px',
               fontSize: '28px',
@@ -270,6 +320,19 @@ export default function FinalDecisionScreen({
             transform: translateX(0);
             opacity: 1;
           }
+        }
+        
+        /* Focus styles for keyboard navigation */
+        button[tabindex]:focus {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 12px !important;
+        }
+        
+        button[tabindex]:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 12px !important;
         }
       `}</style>
     </>

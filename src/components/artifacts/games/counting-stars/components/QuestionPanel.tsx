@@ -51,7 +51,7 @@ const OK_BUTTON_WIDTH = 126; // scaled from 140
 const OK_BUTTON_HEIGHT = 63; // scaled from 70
 const OK_BUTTON_BORDER_RADIUS = 31.5; // scaled from 35
 const OK_BUTTON_SCALE = 0.9; // scaled from 1
-const OK_BUTTON_IMAGE_SCALE = 3.0; // increased from 2.7 to ensure OK button background coverage
+const OK_BUTTON_IMAGE_SCALE = 3.0;
 
 export default function QuestionPanel({ 
   visible, 
@@ -100,6 +100,73 @@ export default function QuestionPanel({
     onOk();
   }, [okButtonClicked, disabled, selected, onOk]);
 
+  // Handle keyboard navigation for number buttons
+  const handleNumberKeyDown = (e: React.KeyboardEvent, currentNumber: number) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const isDisabled = attemptedWrongAnswers.includes(currentNumber) || isDemoMode;
+      if (!isDisabled) {
+        onSelect(selected === currentNumber ? null : currentNumber);
+      }
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      
+      // Define navigation grid: 2 rows of 5 buttons each
+      const currentIndex = numbers.indexOf(currentNumber);
+      const currentRow = Math.floor(currentIndex / 5);
+      const currentCol = currentIndex % 5;
+      
+      let nextIndex = currentIndex;
+      
+      switch (e.key) {
+        case 'ArrowUp':
+          if (currentRow > 0) {
+            nextIndex = currentIndex - 5; // Move to same column in row above
+          }
+          break;
+        case 'ArrowDown':
+          if (currentRow < 1) {
+            nextIndex = currentIndex + 5; // Move to same column in row below
+          }
+          break;
+        case 'ArrowLeft':
+          if (currentCol > 0) {
+            nextIndex = currentIndex - 1; // Move to previous column in same row
+          }
+          break;
+        case 'ArrowRight':
+          if (currentCol < 4) {
+            nextIndex = currentIndex + 1; // Move to next column in same row
+          }
+          break;
+      }
+      
+      if (nextIndex !== currentIndex) {
+        const nextButton = document.querySelector(`[data-number-button="${nextIndex}"]`) as HTMLElement;
+        if (nextButton) {
+          nextButton.focus();
+        }
+      }
+    }
+  };
+
+  // Handle keyboard navigation for OK button
+  const handleOkKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!(disabled || selected === null || okButtonClicked)) {
+        handleOkClick();
+      }
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      // Focus the last number button (9)
+      const lastButton = document.querySelector('[data-number-button="9"]') as HTMLElement;
+      if (lastButton) {
+        lastButton.focus();
+      }
+    }
+  };
+
   // Add CSS animation for OK button floating and glow when selected
   React.useEffect(() => {
     if (!document.getElementById('okButtonFloatGlowStyle')) {
@@ -122,6 +189,19 @@ export default function QuestionPanel({
           50% {
             filter: drop-shadow(0 0 15px rgba(117, 0, 185, 1.0)) drop-shadow(0 0 30px rgba(197, 60, 231, 0.8));
           }
+        }
+        
+        /* Focus styles for keyboard navigation */
+        button[tabindex]:focus {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 50% !important;
+        }
+        
+        button[tabindex]:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 50% !important;
         }
       `;
       document.head.appendChild(style);
@@ -219,7 +299,7 @@ export default function QuestionPanel({
 
   // Split numbers into two rows of 5 each
   const firstRow = numbers.slice(0, 5); // [0, 1, 2, 3, 4]
-  const secondRow = numbers.slice(5, 10); // [5, 6, 7, 8, 9]
+  const secondRow = numbers.slice(5, 10);
 
   return (
     <div
@@ -318,9 +398,23 @@ export default function QuestionPanel({
             >
               {firstRow.map((n) => {
                 const isDisabled = attemptedWrongAnswers.includes(n) || isDemoMode;
+                const isSelected = selected === n;
+                
+                // Create accessible aria-label
+                let ariaLabel = `Number ${n}`;
+                if (isSelected) {
+                  ariaLabel += '. Selected. Press Enter or Space to deselect.';
+                } else if (isDisabled) {
+                  ariaLabel += '. Disabled - wrong answer.';
+                } else {
+                  ariaLabel += '. Press Enter or Space to select.';
+                }
+                ariaLabel += ' Use arrow keys to navigate between numbers.';
+                
                 return (
                   <button
                     key={n}
+                    data-number-button={n}
                     onClick={() => {
                       if (!isDisabled) {
                         // Toggle selection: if already selected, deselect; otherwise select
@@ -332,9 +426,10 @@ export default function QuestionPanel({
                     onMouseLeave={() => setPushedButton(null)}
                     onTouchStart={() => !isDisabled && setPushedButton(n)}
                     onTouchEnd={() => setPushedButton(null)}
+                    onKeyDown={(e) => handleNumberKeyDown(e, n)}
                     style={getButtonStyle(n)}
-                    tabIndex={visible ? 0 : -1}
-                    aria-label={selected === n ? `Deselect ${n}` : `Select ${n}`}
+                    tabIndex={visible ? n + 11 : -1}
+                    aria-label={ariaLabel}
                     disabled={isDisabled}
                   >
                     {n}
@@ -352,9 +447,23 @@ export default function QuestionPanel({
             >
               {secondRow.map((n) => {
                 const isDisabled = attemptedWrongAnswers.includes(n) || isDemoMode;
+                const isSelected = selected === n;
+                
+                // Create accessible aria-label
+                let ariaLabel = `Number ${n}`;
+                if (isSelected) {
+                  ariaLabel += '. Selected. Press Enter or Space to deselect.';
+                } else if (isDisabled) {
+                  ariaLabel += '. Disabled - wrong answer.';
+                } else {
+                  ariaLabel += '. Press Enter or Space to select.';
+                }
+                ariaLabel += ' Use arrow keys to navigate between numbers.';
+                
                 return (
                   <button
                     key={n}
+                    data-number-button={n}
                     onClick={() => {
                       if (!isDisabled) {
                         // Toggle selection: if already selected, deselect; otherwise select
@@ -366,9 +475,10 @@ export default function QuestionPanel({
                     onMouseLeave={() => setPushedButton(null)}
                     onTouchStart={() => !isDisabled && setPushedButton(n)}
                     onTouchEnd={() => setPushedButton(null)}
+                    onKeyDown={(e) => handleNumberKeyDown(e, n)}
                     style={getButtonStyle(n)}
-                    tabIndex={visible ? 0 : -1}
-                    aria-label={selected === n ? `Deselect ${n}` : `Select ${n}`}
+                    tabIndex={visible ? n + 11 : -1}
+                    aria-label={ariaLabel}
                     disabled={isDisabled}
                   >
                     {n}
@@ -386,6 +496,7 @@ export default function QuestionPanel({
             onMouseLeave={() => setPushedOkButton(false)}
             onTouchStart={() => !(disabled || selected === null || okButtonClicked) && setPushedOkButton(true)}
             onTouchEnd={() => setPushedOkButton(false)}
+            onKeyDown={handleOkKeyDown}
             disabled={disabled || selected === null || okButtonClicked} // Don't disable during demo mode
             style={{
               width: OK_BUTTON_WIDTH * OK_BUTTON_SCALE,
@@ -409,9 +520,13 @@ export default function QuestionPanel({
               // Add floating animation and glow when option is selected (including during demo)
               animation: selected !== null && !(disabled || selected === null || okButtonClicked) && !pushedOkButton
                 ? 'okButtonFloat 2s ease-in-out infinite, okButtonGlow 2s ease-in-out infinite' 
-                : 'none',
+                : 'none'
             }}
-            tabIndex={visible ? 0 : -1}
+            tabIndex={visible ? 21 : -1}
+            aria-label={disabled || selected === null || okButtonClicked 
+              ? 'OK button disabled - no number selected' 
+              : 'OK button. Press Enter or Space to submit answer. Use left arrow to return to number buttons.'
+            }
           >
             <img
               src={okActiveImage.src}

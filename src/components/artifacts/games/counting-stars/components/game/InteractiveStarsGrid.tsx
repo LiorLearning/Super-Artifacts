@@ -10,6 +10,23 @@ import { getOffsetStarPosition, getStarCenterPx } from '../../utils';
 import starImage from '../../counting-stars-assets/image/star.png';
 import { InteractiveStarsGridProps } from '../../types';
 
+// Define logical tab order for keyboard navigation
+// Based on visual layout: top to bottom, left to right
+// Order: 2,1,7,8,3,6,5,4 (1-based) = [1,0,6,7,2,5,4,3] (0-based indices)
+const TAB_ORDER = [1, 0, 6, 7, 2, 5, 4, 3]; // Star indices (0-based) in tab order
+
+// Define arrow key navigation mapping
+const ARROW_NAVIGATION = {
+  0: { up: null, down: 6, left: null, right: 1 }, // Star 1
+  1: { up: null, down: 7, left: 0, right: 6 },    // Star 2
+  2: { up: 6, down: 7, left: null, right: 8 },    // Star 3
+  3: { up: 8, down: 4, left: 5, right: null },    // Star 4
+  4: { up: 3, down: null, left: 8, right: null }, // Star 5
+  5: { up: 7, down: 3, left: 6, right: 8 },       // Star 6
+  6: { up: 1, down: 2, left: 7, right: 5 },       // Star 7
+  7: { up: 2, down: 5, left: 1, right: 3 },       // Star 8 (center)
+};
+
 export default function InteractiveStarsGrid({
   selectedStars,
   showFinalDecision,
@@ -28,6 +45,8 @@ export default function InteractiveStarsGrid({
   patternFading,
   onStarClick
 }: InteractiveStarsGridProps) {
+  // Calculate base tabIndex for stars based on control buttons present
+  const starTabIndexOffset = isDemoMode ? 4 : 3; // Skip(1) + CC(2) + Mute(3) OR CC(1) + Mute(2)
   return (
     <>
       {/* Stars with click handlers and state */}
@@ -87,6 +106,61 @@ export default function InteractiveStarsGrid({
           starBackground = 'radial-gradient(circle, rgba(180,180,180,0.25) 0%, rgba(180,180,180,0.12) 60%, rgba(180,180,180,0) 100%)';
         }
         
+        // Create accessible aria-label
+        let ariaLabel = `Star ${i + 1}`;
+        if (isClickable) {
+          if (selectedStars.length === 0) {
+            ariaLabel += '. Starting star. Press Enter or Space to select.';
+          } else {
+            ariaLabel += '. Next star in pattern. Press Enter or Space to select.';
+          }
+        } else if (isActive) {
+          ariaLabel += '. Selected star.';
+        } else if (isPatternStar) {
+          ariaLabel += '. Completed pattern star.';
+        } else {
+          ariaLabel += '. Not available for selection.';
+        }
+        
+        // Add arrow key navigation instructions
+        ariaLabel += ' Use arrow keys to navigate between stars.';
+        
+        // Handle keyboard navigation for this star
+        const handleKeyDown = (e: React.KeyboardEvent, starIndex: number) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (isClickable) {
+              onStarClick(starIndex);
+            }
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            const navigation = ARROW_NAVIGATION[starIndex as keyof typeof ARROW_NAVIGATION];
+            let nextStarIndex: number | null = null;
+            
+            switch (e.key) {
+              case 'ArrowUp':
+                nextStarIndex = navigation.up;
+                break;
+              case 'ArrowDown':
+                nextStarIndex = navigation.down;
+                break;
+              case 'ArrowLeft':
+                nextStarIndex = navigation.left;
+                break;
+              case 'ArrowRight':
+                nextStarIndex = navigation.right;
+                break;
+            }
+            
+            if (nextStarIndex !== null) {
+              const nextStarElement = document.querySelector(`[data-star-index="${nextStarIndex}"]`) as HTMLElement;
+              if (nextStarElement) {
+                nextStarElement.focus();
+              }
+            }
+          }
+        };
+        
         return (
           <React.Fragment key={i}>
             {/* Glow behind the star */}
@@ -127,6 +201,11 @@ export default function InteractiveStarsGrid({
             <img
               src={starImage.src}
               alt={`Star ${i + 1}`}
+              data-star-index={i}
+              tabIndex={TAB_ORDER.indexOf(i) + starTabIndexOffset}
+              role="button"
+              aria-label={ariaLabel}
+              onKeyDown={(e) => handleKeyDown(e, i)}
               style={{
                 position: 'absolute',
                 top,
@@ -249,19 +328,19 @@ export default function InteractiveStarsGrid({
         
         @keyframes starGlow {
           0% {
-            filter: brightness(1);
+            filter: drop-shadow(0 0 20px rgba(255,215,0,0.8));
           }
           100% {
-            filter: brightness(1.3) saturate(1.2);
+            filter: drop-shadow(0 0 30px rgba(255,215,0,1)) drop-shadow(0 0 40px rgba(255,215,0,0.6));
           }
         }
         
         @keyframes starGlitter {
           0%, 100% {
-            filter: brightness(1);
+            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.3));
           }
           50% {
-            filter: brightness(1.2) saturate(1.1);
+            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.3)) drop-shadow(0 0 10px rgba(255,255,255,0.3));
           }
         }
         
@@ -272,6 +351,19 @@ export default function InteractiveStarsGrid({
           50% {
             transform: translate(-50%, -50%) rotate(var(--rotation)) scale(1.1);
           }
+        }
+        
+        /* Focus styles for keyboard navigation */
+        img[tabindex]:focus {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 50% !important;
+        }
+        
+        img[tabindex]:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 50% !important;
         }
       `}</style>
     </>
