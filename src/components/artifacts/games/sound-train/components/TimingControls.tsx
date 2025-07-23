@@ -7,6 +7,7 @@ interface TimingControlsProps {
   onPlay: () => void;
   onNext: () => void;
   canGoNext: boolean;
+  tabIndex?: number;
 }
 
 export default function TimingControls({ 
@@ -14,7 +15,8 @@ export default function TimingControls({
   onPause, 
   onPlay, 
   onNext, 
-  canGoNext 
+  canGoNext,
+  tabIndex = 7
 }: TimingControlsProps) {
 
   const handlePausePlayClick = () => {
@@ -41,20 +43,13 @@ export default function TimingControls({
 
   return (
     <div className="timing-controls-group flex gap-2">
-      {/* Status Information - Screen Reader Only */}
-      <div id="timing-status" className="sr-only" aria-live="polite">
-        Game is currently {isPaused ? 'paused' : 'playing'}
-        {canGoNext && '. You can skip to the next step.'}
-      </div>
-
-      {/* Pause/Play Button - styled exactly like mute/caption buttons */}
+      {/* Pause/Play Button */}
       <button
         onClick={handlePausePlayClick}
         onKeyDown={handlePausePlayKeyDown}
-        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
-        aria-label={isPaused ? "Resume game audio and animations" : "Pause game audio and animations"}
-        aria-describedby="timing-status"
-        tabIndex={4}
+        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105 focus-visible:animate-pulse"
+        aria-label={isPaused ? "Resume game" : "Pause game"}
+        tabIndex={tabIndex}
       >
         {isPaused ? (
           <Play size={24} className="text-green-600" />
@@ -63,16 +58,16 @@ export default function TimingControls({
         )}
       </button>
 
-      {/* Skip/Next Button - only show when paused - styled like other buttons */}
+      {/* Skip/Next Button - only show when paused */}
       {isPaused && canGoNext && (
         <button
           onClick={onNext}
           onKeyDown={handleNextKeyDown}
-          className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
-          aria-label="Go to next step"
-          tabIndex={5}
+          className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105 focus-visible:animate-pulse"
+          aria-label="Skip to next step"
+          tabIndex={tabIndex + 1}
         >
-          <SkipForward size={24} className="text-green-600" />
+          <SkipForward size={24} className="text-blue-600" />
         </button>
       )}
     </div>

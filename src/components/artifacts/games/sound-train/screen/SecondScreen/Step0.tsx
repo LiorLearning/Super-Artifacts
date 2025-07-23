@@ -164,6 +164,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const [light, setLight] = useState(true); // Default to green light
   const [highlighSkip, setHighlighSkip] = useState(false);
   const [incorrectFeedback, setIncorrectFeedback] = useState('');
+  const [isWordReady, setIsWordReady] = useState(true); // Track if current word is ready for interaction
   
   const [buttonClick, setButtonClick] = useState({
     icon: false,
@@ -239,10 +240,10 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       setHighlightIcon(prev => ({ ...prev, [wordKey]: false }));
 
       const correctFeedbacks = [
-        "That's Correct!",
+        "That's correct!",
         "Perfect pick!",
-        "That’s a match!",
-        "That’s the one!"
+        "Great job!",
+        "Well done!"
       ];
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
       sendAdminMessage('agent', ` ${word} <break time=\"1.0s\" /> ${randomFeedback} `);
@@ -322,8 +323,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       const correctFeedbacks = [
         "That's Correct!",
         "Perfect pick!",
-        "That’s a match!",
-        "That’s the one!"
+        "Great job",
+        "Well done!"
       ];
       
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
@@ -381,6 +382,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
   const proceedToNextWord = (wordIndex: number) => {
    
     setButtonClick(prev => ({ ...prev, icon: false, skip: false }));
+    setIsWordReady(false); // Disable interaction during transition
     setCurrentWord(wordIndex + 1);
     sounds.trainwhistle();
     if (wordIndex >= 29) {
@@ -403,10 +405,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         }, 100);
       }, 3000);
     } else {
-      // Focus the next word when it becomes active
+      // Re-enable interaction and focus the next word when it becomes active
       setTimeout(() => {
+        setIsWordReady(true); // Word is now ready for interaction
         currentWordRef.current?.focus();
-      }, 3500); // After train movement and setup
+      }, 2000); // Reduced from 2500ms to match even faster train movement
     }
   };
 
@@ -452,7 +455,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     }
 
     return {
-      transition: 'transform 3000ms ease-in-out',
+      transition: `transform ${currentWord === 0 ? 3000 : 1500}ms ease-in-out`,
       transform: transform,
     };
   };
@@ -543,22 +546,26 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       {showSkip && (
         <button
-          onClick={() => buttonClick.skip ? undefined : handleSkipClick(currentWord)}
+          onClick={() => (buttonClick.skip || !isWordReady) ? undefined : handleSkipClick(currentWord)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              if (!buttonClick.skip) {
+              if (!buttonClick.skip && isWordReady) {
                 handleSkipClick(currentWord);
               }
             }
           }}
-          className="focus-skip absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] bg-transparent border-none p-0 focus-visible:animate-pulse"
+          className={`focus-skip absolute z-20 bottom-[4vh] rounded-lg translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 bg-transparent border-none p-0 focus-visible:animate-pulse focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 ${
+            buttonClick.skip || !isWordReady 
+              ? 'opacity-50 cursor-not-allowed shadow-[0vh_0.25vh_0_0_#e4a150]' 
+              : 'opacity-100 cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] hover:scale-[1.05] shadow-[0vh_0.5vh_0_0_#e4a150]'
+          }`}
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
           aria-label="Skip button. Press enter to skip this word if it does not start with an A sound."
           tabIndex={7}
-          disabled={buttonClick.skip}
+          disabled={buttonClick.skip || !isWordReady}
         >
           <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>

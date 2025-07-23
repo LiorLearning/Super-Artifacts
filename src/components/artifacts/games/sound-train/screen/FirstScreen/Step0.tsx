@@ -22,7 +22,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   const nextButtonRef = useRef<HTMLButtonElement>(null);
   const word = gameStateRef.current.state1.words[0];
   const [showNext, setShowNext] = useState(false);
-  const [start, setStart] = useState(true);
+  const [start, setStart] = useState(false);
   const [end, setEnd] = useState(false);
   const [highlightIcon, setHighlightIcon] = useState(false);
   const [startTrain, setStartTrain] = useState(false);
@@ -38,6 +38,11 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
+      // Start the game automatically with a delay to ensure proper mounting
+      setTimeout(() => {
+        handleStart();
+      }, 500);
+
       // Clear any existing timeouts when component unmounts
       return () => {
         timeoutRefs.current.forEach(timeoutId => {
@@ -48,14 +53,15 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   }, []);
 
   function handleStart() {
+    console.log('🚂 Starting train animation sequence');
     sounds.bgm();
-    sounds.click();
 
     sounds.Step0();
     // Step0 only uses sound, no narration text needed for captions
     
-    setStart(false);
+    setStart(true);
     setStartTrain(true);
+    console.log('🚂 Train set to start moving to center');
 
     // Clear any existing timeouts
     timeoutRefs.current.forEach(timeoutId => {
@@ -65,14 +71,17 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
 
     //time to come train to center
     const timeout1 = timingManager.setTimeout(() => {
+      console.log('🍎 Highlighting apple icon');
       setHighlightIcon(true);
       
       const timeout2 = timingManager.setTimeout(() => {
+        console.log('🍎 Starting apple drop animation');
         setHighlightIcon(false);
         setIconAnimation(true);
         setIconDone(true);
 
         const timeout3 = timingManager.setTimeout(() => {
+          console.log('🍎 Apple animation complete, highlighting station');
           setIconAnimation(false);
           setHighlightStation(true);
           sounds.icondrop();
@@ -80,8 +89,10 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
           const timeout4 = timingManager.setTimeout(() => {
             setHighlightStation(false);
             setEnd(true);
+            console.log('🚂 Train moving to end position');
             
             const timeout5 = timingManager.setTimeout(() => {
+              console.log('✨ Showing next button with master');
               setShowNext(true);
               
               // Focus Next button when it becomes visible
@@ -104,13 +115,6 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
     
     timeoutRefs.current.push(timeout1);
   }
-
-  const handleStartKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleStart();
-    }
-  };
 
   const handleNextKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -139,25 +143,9 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   return (
     <div 
       className="mx-auto overflow-hidden relative h-full select-none focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80"
-      tabIndex={4}
+      tabIndex={1}
       aria-label="Animation showing a train arriving at the station and dropping an apple. The train will drop all objects that begin with an 'A' sound, like apple"
     >
-
-
-      {start && <div className="fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center gap-[2vh]">
-
-        <img src={images.soundtrain_logo} alt="Sound Train educational game logo" className="top-[15vh] left-1/2 z-10 h-[20vh]" />
-
-        <button
-          onClick={handleStart}
-          onKeyDown={handleStartKeyDown}
-          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 hover:scale-[1.05] shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05]"
-          aria-label="Start the Sound Train game"
-          tabIndex={4}
-        >
-          <img src={images.start} alt="" className="h-full w-full pointer-events-none" role="presentation" />
-        </button>
-      </div>}
 
       {iconAnimation && (
         <div className="fixed inset-0 w-full h-full bg-black bg-opacity-50 z-20 pointer-events-none">
@@ -183,7 +171,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
           onKeyDown={handleNextKeyDown}
           className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
           aria-label="Continue to next step"
-          tabIndex={5}
+          tabIndex={11}
         >
           <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>

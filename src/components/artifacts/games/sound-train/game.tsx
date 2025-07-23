@@ -9,10 +9,10 @@ import SecondScreen from './screen/SecondScreen/second';
 import ThirdScreen from './screen/ThirdScreen/third';
 import FourthScreen from './screen/FourthScreen/fourth';
 import { sounds } from './utils/sound';
-import { Volume2, VolumeX } from 'lucide-react';
 import CaptionToggle from './components/CaptionToggle';
 import CaptionDisplay from './components/CaptionDisplay';
 import TimingControls from './components/TimingControls';
+import AudioControls from './components/AudioControls';
 import { useTimingManager } from './utils/timing';
 
 
@@ -69,13 +69,6 @@ export default function Game({sendAdminMessage}: GameProps) {
     } else {
       sounds.stopBgm();
       setIsMuted(true);
-    }
-  };
-
-  const handleMuteKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      toggleMute();
     }
   };
 
@@ -145,29 +138,18 @@ export default function Game({sendAdminMessage}: GameProps) {
           <div role="complementary" aria-label="Game controls and accessibility options" className="game-controls-region">
             <div role="group" aria-label="Audio and Display Controls" className="control-buttons-group">
           
-          {/* Mute/Unmute Button */}
-          <button
-            onClick={toggleMute}
-            onKeyDown={handleMuteKeyDown}
-            className="control-button mute-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105"
-            aria-label={isMuted ? "Unmute game audio" : "Mute game audio"}
-            aria-describedby="audio-status"
+          {/* Unified Audio Controls */}
+          <AudioControls 
             tabIndex={2}
-          >
-            {isMuted ? (
-              <VolumeX size={24} className="text-gray-700" />
-            ) : (
-              <Volume2 size={24} className="text-gray-700" />
-            )}
-          </button>
-          <div id="audio-status" className="sr-only">
-            Audio is currently {isMuted ? 'muted' : 'playing'}
-          </div>
+            onToggleMute={toggleMute}
+            isMuted={isMuted}
+          />
 
           {/* Caption Toggle Button */}
           <CaptionToggle 
             enabled={captionsEnabled}
             onToggle={toggleCaptions}
+            tabIndex={6}
           />
 
           {/* Caption Display */}
@@ -183,6 +165,7 @@ export default function Game({sendAdminMessage}: GameProps) {
             onPlay={handlePlay}
             onNext={handleNext}
             canGoNext={canGoNext}
+            tabIndex={7}
           />
             </div>
           </div>

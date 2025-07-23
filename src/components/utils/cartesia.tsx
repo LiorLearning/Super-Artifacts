@@ -207,6 +207,13 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
       state.sourceNodes = [];
     }
     
+    // Apply instructional volume from global audio controls
+    if (state.gainNode) {
+      const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
+      const volume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
+      state.gainNode.gain.value = volume;
+    }
+    
     // Ensure audio context is running
     if (state.audioContext.state === 'suspended') {
       await state.audioContext.resume();
@@ -215,6 +222,11 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
 
   const playAudioBuffer = (state: AudioState, audioBuffer: AudioBuffer) => {
     if (!state.audioContext || !state.gainNode) return;
+
+    // Update volume before playing each buffer to ensure it's current
+    const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
+    const volume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
+    state.gainNode.gain.value = volume;
 
     const source = state.audioContext.createBufferSource();
     source.buffer = audioBuffer;

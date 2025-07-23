@@ -54,17 +54,178 @@ const soundVolumes: { [key: string]: number } = {
   book_wrong: 1,
 };
 
+// Enhanced global audio control system
 let bgmAudio: HTMLAudioElement;
+let musicVolume = 0.2; // Default music volume
+let instructionalVolume = 1.0; // Default instructional volume
+let isMuted = false;
 
+// Store references to currently playing instructional audio
+let activeInstructionalAudio: HTMLAudioElement[] = [];
+
+// Global audio control interface that can be accessed from anywhere
 if (typeof window !== 'undefined') {
   bgmAudio = new Audio(soundFiles.bgm);
   bgmAudio.loop = true;
-  bgmAudio.volume = soundVolumes.bgm;
+  bgmAudio.volume = musicVolume;
+  
+  // Create or update global audio controls on window object for universal access
+  if (!(window as any).globalAudioControls) {
+    console.log('🎵 Creating globalAudioControls from sound.tsx');
+    (window as any).globalAudioControls = {
+      musicVolume: musicVolume,
+      instructionalVolume: instructionalVolume,
+      mutedState: isMuted,
+      setMusicVolume: (volume: number) => {
+        musicVolume = Math.max(0, Math.min(1, volume));
+        (window as any).globalAudioControls.musicVolume = musicVolume;
+        if (bgmAudio) {
+          bgmAudio.volume = (window as any).globalAudioControls.mutedState ? 0 : musicVolume;
+        }
+      },
+      setInstructionalVolume: (volume: number) => {
+        instructionalVolume = Math.max(0, Math.min(1, volume));
+        (window as any).globalAudioControls.instructionalVolume = instructionalVolume;
+        
+        // Update volume of all currently playing instructional audio
+        const finalVolume = (window as any).globalAudioControls.mutedState ? 0 : instructionalVolume;
+        activeInstructionalAudio.forEach(audio => {
+          if (audio && !audio.ended && !audio.paused) {
+            audio.volume = finalVolume;
+            console.log('🎵 Updated active audio volume to:', finalVolume);
+          }
+        });
+        
+        // Clean up ended audio references
+        activeInstructionalAudio = activeInstructionalAudio.filter(audio => 
+          audio && !audio.ended
+        );
+      },
+      getMusicVolume: () => (window as any).globalAudioControls.musicVolume,
+      getInstructionalVolume: () => (window as any).globalAudioControls.instructionalVolume,
+      setMuted: (muted: boolean) => {
+        isMuted = muted;
+        (window as any).globalAudioControls.mutedState = muted;
+        if (bgmAudio) {
+          bgmAudio.volume = muted ? 0 : (window as any).globalAudioControls.musicVolume;
+        }
+        
+        // Update volume of all currently playing instructional audio
+        const finalVolume = muted ? 0 : (window as any).globalAudioControls.instructionalVolume;
+        activeInstructionalAudio.forEach(audio => {
+          if (audio && !audio.ended && !audio.paused) {
+            audio.volume = finalVolume;
+            console.log('🎵 Updated active audio mute state, volume:', finalVolume);
+          }
+        });
+        
+        // Clean up ended audio references
+        activeInstructionalAudio = activeInstructionalAudio.filter(audio => 
+          audio && !audio.ended
+        );
+      },
+      isMuted: () => (window as any).globalAudioControls.mutedState,
+    };
+  } else {
+    console.log('🎵 globalAudioControls already exists, syncing values');
+    // Sync existing values
+    musicVolume = (window as any).globalAudioControls.musicVolume || musicVolume;
+    instructionalVolume = (window as any).globalAudioControls.instructionalVolume || instructionalVolume;
+    isMuted = (window as any).globalAudioControls.mutedState || isMuted;
+  }
 }
+
+// Helper function to register and play instructional audio with real-time volume control
+const playInstructionalAudio = (audioFile: string, label: string) => {
+  if (typeof window !== 'undefined') {
+    const audio = new Audio(audioFile);
+    const currentVolume = getInstructionalVolume();
+    audio.volume = currentVolume;
+    
+    // Register this audio for real-time volume updates
+    activeInstructionalAudio.push(audio);
+    
+    console.log(`🎵 Playing ${label} with instructional volume:`, currentVolume);
+    
+    // Clean up when audio ends
+    audio.addEventListener('ended', () => {
+      const index = activeInstructionalAudio.indexOf(audio);
+      if (index > -1) {
+        activeInstructionalAudio.splice(index, 1);
+        console.log(`🎵 ${label} finished, removed from active audio list`);
+      }
+    });
+    
+    audio.play().catch(e => console.log('Audio play failed:', e));
+    return audio;
+  }
+  return null;
+};
+
+// Helper function to get current instructional volume
+const getInstructionalVolume = () => {
+  if (typeof window !== 'undefined' && (window as any).globalAudioControls) {
+    const muted = (window as any).globalAudioControls.isMuted();
+    const volume = (window as any).globalAudioControls.getInstructionalVolume();
+    console.log('🎵 getInstructionalVolume: muted =', muted, ', volume =', volume, ', final =', muted ? 0 : volume);
+    return muted ? 0 : volume;
+  }
+  console.log('🎵 getInstructionalVolume: No global controls, using fallback =', isMuted ? 0 : instructionalVolume);
+  return isMuted ? 0 : instructionalVolume;
+};
+
+// Helper function to get current music volume
+const getMusicVolume = () => {
+  if (typeof window !== 'undefined' && (window as any).globalAudioControls) {
+    return (window as any).globalAudioControls.isMuted() ? 0 : (window as any).globalAudioControls.getMusicVolume();
+  }
+  return isMuted ? 0 : musicVolume;
+};
+
+// Enhanced audio controls (maintaining backward compatibility)
+export const audioControls = {
+  setMusicVolume: (volume: number) => {
+    musicVolume = Math.max(0, Math.min(1, volume));
+    if (typeof window !== 'undefined') {
+      if ((window as any).globalAudioControls) {
+        (window as any).globalAudioControls.setMusicVolume(volume);
+      }
+      if (bgmAudio) {
+        bgmAudio.volume = isMuted ? 0 : musicVolume;
+      }
+    }
+  },
+  setInstructionalVolume: (volume: number) => {
+    instructionalVolume = Math.max(0, Math.min(1, volume));
+    if (typeof window !== 'undefined' && (window as any).globalAudioControls) {
+      (window as any).globalAudioControls.setInstructionalVolume(volume);
+    }
+  },
+  getMusicVolume: () => getMusicVolume(),
+  getInstructionalVolume: () => getInstructionalVolume(),
+  setMuted: (muted: boolean) => {
+    isMuted = muted;
+    if (typeof window !== 'undefined') {
+      if ((window as any).globalAudioControls) {
+        (window as any).globalAudioControls.setMuted(muted);
+      }
+      if (bgmAudio) {
+        bgmAudio.volume = muted ? 0 : musicVolume;
+      }
+    }
+  },
+  isMuted: () => {
+    if (typeof window !== 'undefined' && (window as any).globalAudioControls) {
+      return (window as any).globalAudioControls.isMuted();
+    }
+    return isMuted;
+  },
+};
 
 export const sounds = {
   bgm: () => {
     if (typeof window !== 'undefined') {
+      bgmAudio.volume = getMusicVolume();
       const playPromise = bgmAudio.play();
       if (playPromise !== undefined) {
         playPromise.catch(e => console.log('Audio play failed:', e));
@@ -78,164 +239,84 @@ export const sounds = {
     }
   },
   actor_wrong: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.actor_wrong);
-      audio.volume = soundVolumes.actor_wrong;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.actor_wrong, 'actor_wrong');
   },
   actor: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.actor);
-      audio.volume = soundVolumes.actor;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.actor, 'actor');
   },
   alligator_wrong: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.alligator_wrong);
-      audio.volume = soundVolumes.alligator_wrong;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.alligator_wrong, 'alligator_wrong');
   },
   alligator: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.alligator);
-      audio.volume = soundVolumes.alligator;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.alligator, 'alligator');
   },
   apple_wrong: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.apple_wrong);
-      audio.volume = soundVolumes.apple_wrong;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.apple_wrong, 'apple_wrong');
   },
   apple: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.apple);
-      audio.volume = soundVolumes.apple;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.apple, 'apple');
   },
   astronaut_wrong: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.astronaut_wrong);
-      audio.volume = soundVolumes.astronaut_wrong;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.astronaut_wrong, 'astronaut_wrong');
   },
   astronaut: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.astronaut);
-      audio.volume = soundVolumes.astronaut;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.astronaut, 'astronaut');
   },
   book: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.book);
-      audio.volume = soundVolumes.book;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.book, 'book');
   },
   click: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.click);
-      audio.volume = soundVolumes.click;
+      audio.volume = audioControls.isMuted() ? 0 : soundVolumes.click;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   icondrop: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.icondrop);
-      audio.volume = soundVolumes.icondrop;
+      audio.volume = audioControls.isMuted() ? 0 : soundVolumes.icondrop;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   nextstep: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.nextstep);
-      audio.volume = soundVolumes.nextstep;
+      audio.volume = audioControls.isMuted() ? 0 : soundVolumes.nextstep;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   Step0: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.Step0);
-      audio.volume = soundVolumes.Step0;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.Step0, 'Step0');
   },
   Step1: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.Step1);
-      audio.volume = soundVolumes.Step1;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.Step1, 'Step1');
   },
   Step2: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.Step2);
-      audio.volume = soundVolumes.Step2;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.Step2, 'Step2');
   },
   Step3: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.Step3);
-      audio.volume = soundVolumes.Step3;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.Step3, 'Step3');
   },
   Step4: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.Step4);
-      audio.volume = soundVolumes.Step4;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.Step4, 'Step4');
   },
   Step6: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.Step6);
-      audio.volume = soundVolumes.Step6;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.Step6, 'Step6');
   },
   sun_wrong: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.sun_wrong);
-      audio.volume = soundVolumes.sun_wrong;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.sun_wrong, 'sun_wrong');
   },
   sun: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.sun);
-      audio.volume = soundVolumes.sun;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.sun, 'sun');
   },
   trainwhistle: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.trainwhistle);
-      audio.volume = soundVolumes.trainwhistle;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.trainwhistle, 'trainwhistle');
   },
   wrongclicked: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.wrongclicked);
-      audio.volume = soundVolumes.wrongclicked;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.wrongclicked, 'wrongclicked');
   },
   book_wrong: () => {
-    if (typeof window !== 'undefined') {
-      const audio = new Audio(soundFiles.book_wrong);
-      audio.volume = soundVolumes.book_wrong;
-      audio.play().catch(e => console.log('Audio play failed:', e));
-    }
+    playInstructionalAudio(soundFiles.book_wrong, 'book_wrong');
   }
-}
+};

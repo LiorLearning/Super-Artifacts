@@ -30,8 +30,14 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
   // Get or create audio state for a message
   const getAudioState = (messageId: string): AudioState => {
     if (!audioStatesRef.current[messageId]) {
+      const audio = new Audio();
+      // Set initial volume from global audio controls
+      const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
+      const volume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
+      audio.volume = volume;
+      
       audioStatesRef.current[messageId] = {
-        audio: new Audio(),
+        audio,
         controller: null,
         mediaSource: null,
         queue: [],
@@ -187,6 +193,11 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
         pump();
       });
 
+      // Update volume just before playing to ensure it's current
+      const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
+      const volume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
+      state.audio.volume = volume;
+      
       await state.audio.play();
     } catch (error) {
       if (error instanceof Error && error.name !== 'AbortError') {

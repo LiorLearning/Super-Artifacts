@@ -302,7 +302,15 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
     // Create a BufferSource
     const bufferSource = audioCtx.createBufferSource();
     bufferSource.buffer = buffer;
-    bufferSource.connect(audioCtx.destination);
+    
+    // Create gain node for volume control
+    const gainNode = audioCtx.createGain();
+    const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
+    const volume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
+    gainNode.gain.value = volume;
+    
+    bufferSource.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
 
     // When the buffer ends, play the next one in the queue
     bufferSource.onended = () => {
