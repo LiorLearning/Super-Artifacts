@@ -33,7 +33,12 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
   
   const [start, setStart] = useState(false);
   const [isNarrationPlaying, setIsNarrationPlaying] = useState(false);
-  const [showComplete, setShowComplete] = useState(false);
+  const [clickableWords, setClickableWords] = useState({
+    word1: false,
+    word2: false,
+    word3: false,
+    word4: false,
+  });
 
   useEffect(() => {
     if (!hasGameStartedRef.current) {
@@ -60,13 +65,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               setTimeout(() => {
                 setSuccess(true);
                 sounds.nextstep();
-                setTimeout(() => {
-                  setShowComplete(true);
-                  setTimeout(() => {
-                    setShowComplete(false);
-                  }, 10000)
-                }, 3000);
-              }, 2000); // Wait 3 seconds after last word before completion
+              }, 2000); // Wait 2 seconds after last word before completion
             }
           }, i * 3000); // 3-second gap between words
         }
@@ -102,6 +101,11 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       setIsNarrationPlaying(true);
       sendAdminMessage('agent', wordName, () => {
         setIsNarrationPlaying(false);
+        // Make the word clickable after audio finishes
+        setClickableWords(prev => ({
+          ...prev,
+          [wordKey]: true
+        }));
       });
       
       // Remove highlight after exactly 1 second
@@ -114,17 +118,35 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
     }, 500); // Small delay before highlighting
   };
 
+  const handleWordClick = (wordIndex: number) => {
+    const wordNames = ['astronaut', 'alligator', 'apple', 'actor'];
+    const wordKeys = ['word1', 'word2', 'word3', 'word4'];
+    const wordKey = wordKeys[wordIndex] as keyof typeof clickableWords;
+    
+    if (!clickableWords[wordKey]) return;
+    
+    sounds.click();
+    
+    // Highlight the word during audio
+    setHighlightImage(prev => ({
+      ...prev,
+      [wordKey]: true
+    }));
+    
+    // Play narration
+    setIsNarrationPlaying(true);
+    sendAdminMessage('agent', wordNames[wordIndex], () => {
+      setIsNarrationPlaying(false);
+      // Remove highlight after audio
+      setHighlightImage(prev => ({
+        ...prev,
+        [wordKey]: false
+      }));
+    });
+  };
+
   return (
     <div className="mx-auto overflow-hidden relative h-full select-none">
-
-
-      {showComplete && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-3vh]">
-
-        <img src={images.master} alt="master" className="h-[25vh] w-auto " />
-
-        <div className="text-[#d9c189] text-[4vh] font-balsamiq pt-[10vh]">Level 2 Completed !</div>
-      </div>}
-
 
       <img src={images.cloud} alt="cloud" className="absolute top-[10vh]  left-[5%] z-10 h-[20vh]" />
       <img src={images.cloud} alt="cloud" className="absolute top-[25vh]  left-[15%] z-10 h-[20vh]" />
@@ -149,42 +171,82 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       <div className="absolute top-1/2 left-1/2 z-20 flex flex-col items-center justify-center"
         style={{ transform: 'translate(-50%, -50%)', width: '25vw', height: '50vh' }}>
         <div className="grid grid-cols-2 grid-rows-2 gap-[1.8vw] w-full h-full mt-[0.5vh]">
-            <img 
-              src={images.astronaut} 
-              alt="astronaut" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+            <button
+              type="button"
+              aria-label="astronaut - click to hear word"
+              className="w-[12vw] h-[22vh] transition-opacity duration-500 focus:outline-none focus-visible:ring-pink-100 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer"
+              onClick={() => handleWordClick(0)}
               style={{ 
                 opacity: showImage.word1 ? 1 : 0,
                 animation: highlightImage.word1 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
-            <img 
-              src={images.alligator} 
-              alt="alligator" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+              tabIndex={clickableWords.word1 ? 0 : -1}
+            >
+              <img 
+                src={images.astronaut} 
+                alt="astronaut" 
+                className="w-full h-full"
+                draggable={false}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="alligator - click to hear word"
+              className="w-[12vw] h-[22vh] transition-opacity duration-500 focus:outline-none focus-visible:ring-pink-100 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer"
+              onClick={() => handleWordClick(1)}
               style={{ 
                 opacity: showImage.word2 ? 1 : 0,
                 animation: highlightImage.word2 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
-            <img 
-              src={images.apple} 
-              alt="apple" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+              tabIndex={clickableWords.word2 ? 0 : -1}
+            >
+              <img 
+                src={images.alligator} 
+                alt="alligator" 
+                className="w-full h-full"
+                draggable={false}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="apple - click to hear word"
+              className="w-[12vw] h-[22vh] transition-opacity duration-500 focus:outline-none focus-visible:ring-pink-100 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer"
+              onClick={() => handleWordClick(2)}
               style={{ 
                 opacity: showImage.word3 ? 1 : 0,
                 animation: highlightImage.word3 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
-            <img 
-              src={images.actor} 
-              alt="actor" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+              tabIndex={clickableWords.word3 ? 0 : -1}
+            >
+              <img 
+                src={images.apple} 
+                alt="apple" 
+                className="w-full h-full"
+                draggable={false}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="actor - click to hear word"
+              className="w-[12vw] h-[22vh] transition-opacity duration-500 focus:outline-none focus-visible:ring-pink-100 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer"
+              onClick={() => handleWordClick(3)}
               style={{ 
                 opacity: showImage.word4 ? 1 : 0,
                 animation: highlightImage.word4 ? 'highlight 1s ease-in-out infinite' : 'none'
               }}
-            />
+              tabIndex={clickableWords.word4 ? 0 : -1}
+            >
+              <img 
+                src={images.actor} 
+                alt="actor" 
+                className="w-full h-full"
+                draggable={false}
+                aria-hidden="true"
+              />
+            </button>
         </div>
       </div>
 
