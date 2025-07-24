@@ -1,0 +1,48 @@
+---
+globs: **/screen/*.tsx,**/games/**/*.tsx
+description: Responsive layout detection and zoom handling for game components
+---
+
+# Responsive Layout Detection and Zoom Handling
+
+## Zoom Detection Thresholds
+Use these specific thresholds to avoid false positives from high-DPI displays:
+
+- **Visual Viewport Zoom**: `>= 2.0x` (not 1.25x)
+- **Extreme Zoom Detection**: viewport `< 600x400` AND DPR `>= 2.0x` 
+- **Avoid**: DPR alone or loose viewport thresholds that trigger on normal laptops
+
+```typescript
+const isGenuineAccessibilityZoom = () => {
+  const visualViewport = (window as any).visualViewport;
+  if (visualViewport) {
+    const zoomLevel = window.innerWidth / visualViewport.width;
+    if (zoomLevel >= 2.0) return true;
+  }
+  
+  const isExtremeZoom = viewportWidth < 600 && viewportHeight < 400;
+  const hasHighDPR = window.devicePixelRatio >= 2.0;
+  
+  return isExtremeZoom && hasHighDPR;
+};
+```
+
+## Layout Strategies
+
+### Accessibility Zoom Mode (400%+)
+- Use `position: absolute` with `top: 20px, left: 20px`
+- Set fixed dimensions: `width: ${baseWidth}px, height: ${baseHeight}px`
+- Apply grey background to all elements to prevent white showing through
+
+### Responsive Mode (Normal Usage)
+- Use absolute positioning with centering transforms
+- Apply `translate(-50%, -50%) scale(${scale})` for perfect centering
+- Use adaptive padding: `Math.max(20, Math.min(40, viewportWidth * 0.02))`
+- Enforce minimum scale: `Math.max(scale, 0.6)` for readability
+
+## Event Listeners
+Always include these for comprehensive zoom detection:
+- `window.addEventListener('resize', detectLayout)`
+- `visualViewport.addEventListener('resize', detectLayout)`
+- `wheel` event with `ctrlKey || metaKey` check
+- `keydown` event for keyboard zoom (`+`, `-`, `0`)

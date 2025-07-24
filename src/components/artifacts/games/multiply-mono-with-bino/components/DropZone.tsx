@@ -3,7 +3,7 @@ import { TileType } from '../game-state';
 import DraggableTile from './DraggableTile';
 
 interface DropZoneProps {
-  onDrop: (tileType: TileType, tileId: string) => void;
+  onDrop: (tileType: TileType, tileId: string, ...args: any[]) => void;
   acceptedTypes?: TileType[];
   isOccupied?: boolean;
   occupiedTile?: TileType;
@@ -32,11 +32,11 @@ const ItemTypes = {
 const getTileColor = (tileType: TileType) => {
   switch (tileType) {
     case '+x': return 'bg-yellow-400 border-yellow-600 text-yellow-900';
-    case '-x': return 'bg-blue-500 border-blue-700 text-white';
+    case '-x': return 'bg-blue-700 border-blue-900 text-white';
     case '+x²': return 'bg-yellow-300 border-yellow-500 text-yellow-900';
-    case '-x²': return 'bg-blue-600 border-blue-800 text-white';
+    case '-x²': return 'bg-blue-700 border-blue-900 text-white';
     case '+1': return 'bg-yellow-200 border-yellow-400 text-yellow-900';
-    case '-1': return 'bg-blue-400 border-blue-600 text-white';
+    case '-1': return 'bg-blue-700 border-blue-900 text-white';
     default: return 'bg-gray-400 border-gray-600 text-gray-900';
   }
 };
@@ -107,8 +107,8 @@ export default function DropZone({
 
   return (
     isOccupied && occupiedTile ? (
-      <div data-row={row} data-col={col}>
-        <DraggableTile tileType={occupiedTile} id={`placed_${occupiedTile}_pos_${position || 0}`} className="min-w-[4rem] min-h-[3rem] flex items-center justify-center px-4 py-2 font-bold text-lg text-center" />
+      <div data-row={row} data-col={col} className={className}>
+        <DraggableTile tileType={occupiedTile} id={`placed_${occupiedTile}_pos_${position || 0}`} className={`min-w-[4rem] min-h-[3rem] flex items-center justify-center px-4 py-2 font-bold text-lg text-center ${className.includes('ring-pink') ? 'ring-2 ring-pink-300' : ''}`} />
       </div>
     ) : (
       <div
@@ -117,7 +117,7 @@ export default function DropZone({
         data-row={row}
         data-col={col}
       >
-        <span className="text-gray-400 text-sm">{label || '?'}</span>
+        <span className="text-gray-800 text-sm" style={{ color: '#1f2937' }}>{label || '?'}</span>
       </div>
     )
   );

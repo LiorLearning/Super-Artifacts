@@ -20,7 +20,7 @@ const getTileColor = (tileType: TileType) => {
     case '-x':
     case '-x²':
     case '-1':
-      return 'bg-blue-500 border-blue-700 text-white';
+      return 'bg-blue-700 border-blue-900 text-white';
     default:
       return 'bg-gray-400 border-gray-600 text-gray-900';
   }

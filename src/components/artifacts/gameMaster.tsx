@@ -298,8 +298,8 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
       )}
 
       {/* Main Game Area */}
-      <div className="flex-1 border-r-border flex flex-col h-full overflow-auto p-2">
-        <div className="flex-1 h-full w-full overflow-y-auto border-2 border-gray-300 rounded-lg" ref={componentRef}>
+      <div className="flex-1 border-r-border flex flex-col h-full overflow-auto p-[1vh]">
+        <div className="flex-1 h-full w-full overflow-y-auto border-[0.3vh] border-gray-300 rounded-lg" ref={componentRef}>
           {!isConnected || loading ? (
             <GameLoader />
           ) : (

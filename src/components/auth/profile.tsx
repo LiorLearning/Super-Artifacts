@@ -2,6 +2,7 @@
 
 import { useUser } from '@auth0/nextjs-auth0/client';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
@@ -61,16 +62,12 @@ export default function Profile() {
               Roles: {userRoles.join(', ')}
             </p>
           )}
-          <a 
+          <Link 
             href="/api/auth/logout"
             className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 cursor-pointer"
-            onClick={(e) => {
-              e.preventDefault();
-              window.location.href = '/api/auth/logout';
-            }}
           >
             Logout
-          </a>
+          </Link>
         </div>
       )}
     </div>

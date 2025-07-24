@@ -1,0 +1,624 @@
+import { useState, useEffect } from 'react';
+import { sounds } from '../utils/sound';
+import { 
+  getOffsetStarPosition,
+  getStarCenterPx,
+  calculateArrowPathPx,
+  createDebugSendAdminMessage,
+  delay
+} from '../utils';
+import { STAR_POSITIONS, TOTAL_STARS, ARROW_ANIMATION_DURATION, type FixedPattern } from '../constants';
+import type { ArrowSegment } from '../types';
+
+interface UseDemoModeProps {
+  sendAdminMessage: any;
+  narration: any;
+  containerRect: DOMRect | null;
+  selectedStars: number[];
+  setSelectedStars: (stars: number[]) => void;
+  arrows: ArrowSegment[];
+  setArrows: (arrows: ArrowSegment[] | ((prev: ArrowSegment[]) => ArrowSegment[])) => void;
+  setAnimatingArrow: (id: string | null) => void;
+  setFirstStar: (star: number | null) => void;
+  setNextStar: (star: number | null) => void;
+  setIsPatternCompleted: (completed: boolean) => void;
+  setShowQuestionPanel: (show: boolean) => void;
+  setSelectedAnswer: (answer: number | null) => void;
+  setShowValidation: (show: boolean) => void;
+  setCountingAnimationActive: (active: boolean) => void;
+  setCurrentCountingIndex: (index: number) => void;
+  setCountingStarZoomIndex: (index: number | null) => void;
+  setPointerVisible: (visible: boolean) => void;
+  setPointerPosition: (pos: { x: number; y: number }) => void;
+  currentPattern: FixedPattern;
+  savedPatterns: number[][];
+  setSavedPatterns: (patterns: number[][] | ((prev: number[][]) => number[][])) => void;
+  showPatternStartingStar: () => void;
+  // Add transition effect parameters
+  setPatternFading: (fading: boolean) => void;
+  setNewlyAddedPatternIndex: (index: number | null) => void;
+  setPanelGlowing: (glowing: boolean) => void;
+  // Add recount arrows parameter
+  setRecountArrows: (arrows: ArrowSegment[] | ((prev: ArrowSegment[]) => ArrowSegment[])) => void;
+}
+
+export const useDemoMode = ({
+  sendAdminMessage,
+  narration,
+  containerRect,
+  selectedStars,
+  setSelectedStars,
+  arrows,
+  setArrows,
+  setAnimatingArrow,
+  setFirstStar,
+  setNextStar,
+  setIsPatternCompleted,
+  setShowQuestionPanel,
+  setSelectedAnswer,
+  setShowValidation,
+  setCountingAnimationActive,
+  setCurrentCountingIndex,
+  setCountingStarZoomIndex,
+  setPointerVisible,
+  setPointerPosition,
+  currentPattern,
+  savedPatterns,
+  setSavedPatterns,
+  showPatternStartingStar,
+  // Add transition effect parameters
+  setPatternFading,
+  setNewlyAddedPatternIndex,
+  setPanelGlowing,
+  // Add recount arrows parameter
+  setRecountArrows
+}: UseDemoModeProps) => {
+  // Demo mode state variables
+  const [isDemoMode, setIsDemoMode] = useState(true);
+  const [demoStep, setDemoStep] = useState(0);
+  const [demoPointerVisible, setDemoPointerVisible] = useState(false);
+  const [demoPointerPosition, setDemoPointerPosition] = useState({ x: 0, y: 0 });
+  const [demoSequence, setDemoSequence] = useState<number[]>([]);
+  const [demoPointerClicking, setDemoPointerClicking] = useState(false);
+
+  // Use imported debug helper function
+  const debugSendAdminMessage = createDebugSendAdminMessage(sendAdminMessage);
+
+  const startDemoAnimation = () => {
+    console.log('DEMO: startDemoAnimation called', { containerRect: !!containerRect });
+    if (!containerRect) {
+      console.error('DEMO: No containerRect available');
+      return;
+    }
+    
+    // Play demo start narration
+    console.log('DEMO: Calling sendAdminMessage for DemoStart narration');
+    debugSendAdminMessage(narration.DemoStart.role, narration.DemoStart.content, () => {
+      console.log('DEMO: DemoStart narration onComplete callback triggered');
+      // Use a simple demo sequence that's completely different from user patterns
+      // Demo uses simple sequential order: 0,1,2,3,4,5,6,7 for clarity
+      const sequence = [0, 1, 2, 3, 4, 5, 6, 7]; // Simple left-to-right, top-to-bottom order
+      console.log('DEMO: Generated sequence:', sequence);
+      
+      // Reset all demo state
+      setDemoSequence(sequence);
+      setDemoStep(0);
+      setDemoPointerVisible(true);
+      setSelectedStars([]);
+      setArrows([]);
+      setFirstStar(null);
+      setNextStar(null);
+      setIsPatternCompleted(false);
+      
+      console.log('DEMO: Starting with first star:', sequence[0]);
+      
+      // Play pattern creation narration
+      console.log('DEMO: Calling sendAdminMessage for DemoPatternCreation narration');
+      debugSendAdminMessage(narration.DemoPatternCreation.role, narration.DemoPatternCreation.content, () => {
+        console.log('DEMO: DemoPatternCreation narration onComplete callback triggered');
+        // Start with first star
+        animateDemoStep(sequence, 0, []);
+      });
+    });
+  };
+
+  const animateDemoStep = (sequence: number[], stepIndex: number, currentSelectedStars: number[]) => {
+    console.log(`DEMO: animateDemoStep called - step ${stepIndex}, star ${sequence[stepIndex]}, selected: [${currentSelectedStars.join(',')}]`);
+    
+    if (!containerRect || stepIndex >= sequence.length) {
+      console.error('DEMO: Invalid step or no containerRect', { containerRect: !!containerRect, stepIndex, sequenceLength: sequence.length });
+      return;
+    }
+    
+    const starIndex = sequence[stepIndex];
+    const starPos = getOffsetStarPosition(STAR_POSITIONS[starIndex]);
+    const px = getStarCenterPx(starPos, containerRect);
+    
+    console.log(`DEMO: Moving pointer to star ${starIndex} at position (${px.x}, ${px.y})`);
+    
+    // Calculate pointer position
+    const POINTER_WIDTH = 80;
+    const POINTER_HEIGHT = 80;
+    const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
+    const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
+    
+    // Move pointer to star
+    setDemoPointerPosition({
+      x: px.x - TIP_OFFSET_X,
+      y: px.y - TIP_OFFSET_Y
+    });
+    
+    // Wait for pointer movement, then simulate click
+    setTimeout(() => {
+      console.log(`DEMO: About to simulate click on star ${starIndex}`);
+      triggerPointerClick(); // Add click animation
+      sounds.click(); // Play click sound
+      simulateDemoClick(starIndex, sequence, stepIndex, currentSelectedStars);
+    }, 1200); // Increased from 800ms to 1200ms to allow more time for narration
+  };
+
+  const simulateDemoClick = (starIndex: number, sequence: number[], stepIndex: number, currentSelectedStars: number[]) => {
+    // Simulate the star click logic
+    let newSelectedStars: number[];
+    
+    console.log(`Demo click: star ${starIndex}, step ${stepIndex}/${sequence.length - 1}, sequence:`, sequence);
+    
+    if (stepIndex === 0) {
+      // First star
+      setFirstStar(starIndex);
+      newSelectedStars = [starIndex];
+      setSelectedStars(newSelectedStars);
+      
+      // Play individual star count narration
+      sendAdminMessage(narration.DemoStarClickOne.role, narration.DemoStarClickOne.content);
+      
+      if (sequence.length > 1) {
+        const next = sequence[1];
+        setNextStar(next);
+        
+        // Draw arrow
+        const path = calculateArrowPathPx(
+          getOffsetStarPosition(STAR_POSITIONS[starIndex]),
+          getOffsetStarPosition(STAR_POSITIONS[next]),
+          containerRect
+        );
+        const newArrow: ArrowSegment = {
+          id: `arrow-${starIndex}-${next}`,
+          fromStar: starIndex,
+          toStar: next,
+          isActive: true,
+          isCompleted: false,
+          path,
+        };
+        setArrows([newArrow]);
+        setAnimatingArrow(newArrow.id);
+        setTimeout(() => setAnimatingArrow(null), ARROW_ANIMATION_DURATION);
+      }
+    } else {
+      // Subsequent stars
+      newSelectedStars = [...currentSelectedStars, starIndex];
+      setSelectedStars(newSelectedStars);
+      
+      // Play individual star count narration based on count
+      const starCount = newSelectedStars.length;
+      const narrationKey = `DemoStarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content);
+      
+      // Check if this is the last star (8 total stars)
+      if (newSelectedStars.length === TOTAL_STARS) {
+        const firstStarIndex = sequence[0]; // Use sequence directly instead of React state
+        console.log('DEMO: Last star reached! Closing loop...', { 
+          starIndex, 
+          firstStarIndex, 
+          newSelectedStars: newSelectedStars.length,
+          sequence: sequence
+        });
+        
+        // Last star - close the loop
+        const path = calculateArrowPathPx(
+          getOffsetStarPosition(STAR_POSITIONS[starIndex]),
+          getOffsetStarPosition(STAR_POSITIONS[firstStarIndex]),
+          containerRect
+        );
+        const closingArrow: ArrowSegment = {
+          id: `arrow-${starIndex}-${firstStarIndex}`,
+          fromStar: starIndex,
+          toStar: firstStarIndex,
+          isActive: true,
+          isCompleted: false,
+          path,
+        };
+        setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([closingArrow]));
+        setAnimatingArrow(closingArrow.id);
+        sounds.path(); // Play path sound when drawing closing arrow
+        setNextStar(null);
+        
+        setTimeout(() => {
+          console.log('DEMO: Setting pattern completed!');
+          setAnimatingArrow(null);
+          setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
+          setIsPatternCompleted(true);
+          setDemoPointerVisible(false);
+          
+          // Play pattern completion sound
+          sounds.complete();
+          
+          // Add demo-specific pattern completion narration and wait for it to complete
+          sendAdminMessage(narration.DemoPatternComplete.role, narration.DemoPatternComplete.content);
+        }, 800);
+        return; // Don't continue to next step for last star
+      } else {
+        // More stars to go
+        const next = sequence[stepIndex + 1];
+        setNextStar(next);
+        
+        const path = calculateArrowPathPx(
+          getOffsetStarPosition(STAR_POSITIONS[starIndex]),
+          getOffsetStarPosition(STAR_POSITIONS[next]),
+          containerRect
+        );
+        const newArrow: ArrowSegment = {
+          id: `arrow-${starIndex}-${next}`,
+          fromStar: starIndex,
+          toStar: next,
+          isActive: true,
+          isCompleted: false,
+          path,
+        };
+        setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([newArrow]));
+        setAnimatingArrow(newArrow.id);
+        sounds.path(); // Play path sound when drawing arrow
+        setTimeout(() => setAnimatingArrow(null), 800);
+      }
+    }
+    
+    // Continue to next step (only if not the last star)
+    if (newSelectedStars.length < TOTAL_STARS) {
+      setTimeout(() => {
+        setDemoStep(stepIndex + 1);
+        animateDemoStep(sequence, stepIndex + 1, newSelectedStars);
+      }, 2000); // Increased from 1200ms to 2000ms to allow narration to complete
+    }
+  };
+
+  const moveDemoPointerToAnswer8 = () => {
+    console.log('DEMO: Moving pointer to answer 8...');
+    
+    // Wait a bit for the question panel to fully render
+    setTimeout(() => {
+      // Find the "8" button in the DOM
+      const button8 = Array.from(document.querySelectorAll('button')).find(btn => 
+        btn.textContent?.trim() === '8' && btn.getAttribute('aria-label')?.includes('Select 8')
+      ) as HTMLButtonElement;
+      
+      if (button8) {
+        const rect = button8.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        console.log('DEMO: Found button 8 at position:', { centerX, centerY, rect });
+        
+        // Position demo pointer at button 8
+        const POINTER_WIDTH = 80;
+        const POINTER_HEIGHT = 80;
+        const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
+        const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
+        
+        setDemoPointerVisible(true);
+        setDemoPointerPosition({
+          x: centerX - TIP_OFFSET_X,
+          y: centerY - TIP_OFFSET_Y
+        });
+        
+        console.log('DEMO: Pointer positioned at:', { x: centerX - TIP_OFFSET_X, y: centerY - TIP_OFFSET_Y });
+        
+        // After pointer movement, simulate clicking the "8" button
+        setTimeout(() => {
+          console.log('DEMO: Clicking button 8');
+          triggerPointerClick(); // Add click animation
+          sounds.click(); // Play click sound
+          setSelectedAnswer(8);
+          
+          // Play correct answer narration
+          sendAdminMessage(narration.DemoCorrectAnswer.role, narration.DemoCorrectAnswer.content, () => {
+            // Reduced delay for OK button press
+            setTimeout(() => {
+              // Play OK button prompt narration before moving pointer
+              sendAdminMessage(narration.DemoOkButtonPrompt.role, narration.DemoOkButtonPrompt.content, () => {
+                moveDemoPointerToOkButton();
+              });
+            }, 800); // Reduced from 2500ms to 800ms
+          });
+        }, 1000);
+      } else {
+        console.error('DEMO: Could not find button 8 in DOM');
+        // Fallback to just selecting the answer without pointer movement
+        triggerPointerClick(); // Add click animation even in fallback
+        sounds.click(); // Play click sound
+        setSelectedAnswer(8);
+        
+        // Play correct answer narration
+        sendAdminMessage(narration.DemoCorrectAnswer.role, narration.DemoCorrectAnswer.content, () => {
+          setTimeout(() => {
+            // Play OK button prompt narration before moving pointer
+            sendAdminMessage(narration.DemoOkButtonPrompt.role, narration.DemoOkButtonPrompt.content, () => {
+              moveDemoPointerToOkButton();
+            });
+          }, 800); // Reduced to match the main path timing
+        });
+      }
+    }, 200); // Wait for panel to render
+  };
+
+  const moveDemoPointerToOkButton = () => {
+    console.log('DEMO: Moving pointer to OK button...');
+    
+    // Wait a bit for the selection to take effect
+    setTimeout(() => {
+      // Find the OK button in the DOM
+      const okButton = Array.from(document.querySelectorAll('button')).find(btn => {
+        const img = btn.querySelector('img');
+        return img && img.alt === 'OK';
+      }) as HTMLButtonElement;
+      
+      if (okButton) {
+        const rect = okButton.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        console.log('DEMO: Found OK button at position:', { centerX, centerY, rect });
+        
+        const POINTER_WIDTH = 80;
+        const POINTER_HEIGHT = 80;
+        const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
+        const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
+        
+        setDemoPointerPosition({
+          x: centerX - TIP_OFFSET_X,
+          y: centerY - TIP_OFFSET_Y
+        });
+        
+        console.log('DEMO: Pointer positioned at OK button:', { x: centerX - TIP_OFFSET_X, y: centerY - TIP_OFFSET_Y });
+        
+        // After pointer movement, simulate clicking OK with visual press effect
+        setTimeout(() => {
+          console.log('DEMO: Pressing OK button');
+          triggerPointerClick(); // Add click animation
+          
+          // Simulate mousedown to show button press effect
+          const mouseDownEvent = new MouseEvent('mousedown', { bubbles: true });
+          okButton.dispatchEvent(mouseDownEvent);
+          
+          // Wait a bit to show the pressed state, then release and click
+          setTimeout(() => {
+            console.log('DEMO: Releasing and clicking OK button');
+            const mouseUpEvent = new MouseEvent('mouseup', { bubbles: true });
+            okButton.dispatchEvent(mouseUpEvent);
+            
+            // Actually trigger the demo OK handler
+            sounds.click(); // Play click sound
+            handleDemoOk();
+          }, 300); // Show pressed state for 300ms
+        }, 800);
+      } else {
+        console.error('DEMO: Could not find OK button in DOM');
+        // Fallback to just clicking OK without pointer movement
+        sounds.click(); // Play click sound
+        handleDemoOk();
+      }
+    }, 200); // Wait for selection to take effect
+  };
+
+  // Helper function to trigger pointer click animation
+  const triggerPointerClick = () => {
+    setDemoPointerClicking(true);
+    setTimeout(() => setDemoPointerClicking(false), 200);
+  };
+
+  const handleDemoOk = () => {
+    // Hide demo pointer and show validation
+    setDemoPointerVisible(false);
+    setShowValidation(true);
+    
+    setTimeout(() => {
+      setShowValidation(false);
+      
+      // Play recounting start narration, then count, then end demo
+      sendAdminMessage(narration.DemoRecountingStart.role, narration.DemoRecountingStart.content, () => {
+        // Start counting animation and wait for it to complete
+        startDemoCountingAnimation(() => {
+          // Counting animation completed, now play demo end narration
+          sendAdminMessage(narration.DemoEnd.role, narration.DemoEnd.content, () => {
+            // Apply transition effects like normal mode
+            setIsPatternCompleted(false);
+            setShowQuestionPanel(false);
+            setSelectedAnswer(null);
+            setShowValidation(false);
+            
+            // Save the demo pattern with transition effects
+            const newSavedPatterns = [...savedPatterns, selectedStars];
+            setSavedPatterns(newSavedPatterns);
+            
+            // Start pattern fade animation immediately
+            setPatternFading(true);
+            
+            // Play step complete sound and trigger visual effects
+            sounds.stepComplete();
+            const newPatternIndex = newSavedPatterns.length - 1;
+            setNewlyAddedPatternIndex(newPatternIndex);
+            setPanelGlowing(true);
+            
+            // Play step completion narration
+            let narrationText = "Great work! First pattern saved. Now you can try on your own!";
+            
+            // Play narration and wait for it to complete before resetting
+            sendAdminMessage(narration.ProgressUpdate.role, narrationText, () => {
+              // Narration completed - now proceed with demo reset
+              proceedWithDemoReset();
+            });
+            
+            // Trigger visual effects cleanup (independent of narration)
+            triggerDemoVisualEffectsCleanup();
+          });
+        });
+      });
+    }, 1500);
+  };
+
+  // Helper function to handle demo reset after narration completes
+  const proceedWithDemoReset = () => {
+    // Clear pattern fade state
+    setPatternFading(false);
+    
+    setTimeout(() => {
+      // Reset for normal gameplay
+      setSelectedStars([]);
+      setArrows([]);
+      setAnimatingArrow(null);
+      setNextStar(null);
+      setFirstStar(null);
+      setIsPatternCompleted(false);
+      setShowQuestionPanel(false);
+      setSelectedAnswer(null);
+      setShowValidation(false);
+      setCountingAnimationActive(false);
+      setCurrentCountingIndex(0);
+      setCountingStarZoomIndex(null);
+      setPointerVisible(false);
+      
+      // Exit demo mode
+      setIsDemoMode(false);
+      
+      // Start normal gameplay
+      setTimeout(() => {
+        showPatternStartingStar();
+      }, 1000);
+    }, 500); // Small delay to let fade complete
+  };
+
+  // Trigger visual effects cleanup for demo (called alongside proceedWithDemoReset)
+  const triggerDemoVisualEffectsCleanup = () => {
+    // Clear visual effects after animations complete
+    setTimeout(() => {
+      setPanelGlowing(false);
+    }, 1000); // Panel glow duration
+    
+    setTimeout(() => {
+      setNewlyAddedPatternIndex(null);
+    }, 3000); // Pulse animation duration
+  };
+
+  // Function to start the sequential star counting animation with individual demo recount narrations
+  const startDemoCountingAnimation = (onComplete?: () => void) => {
+    setCountingAnimationActive(true);
+    setCurrentCountingIndex(0);
+    setCountingStarZoomIndex(null);
+    setPointerVisible(true);
+    
+    // Clear recount arrows at the start
+    setRecountArrows([]);
+    
+    // Start with the first star immediately (no pre-recorded sentence)
+    const animateNextStar = (index: number) => {
+      if (index >= selectedStars.length) {
+        // Animation complete
+        setCountingAnimationActive(false);
+        setCountingStarZoomIndex(null);
+        setPointerVisible(false);
+        
+        // Clear recount arrows when animation completes
+        setRecountArrows([]);
+        
+        // Call completion callback if provided
+        if (onComplete) {
+          onComplete();
+        }
+        return;
+      }
+      
+      const starIndex = selectedStars[index];
+      setCurrentCountingIndex(index + 1); // Moon counter shows 1-8, not 0-7
+      setCountingStarZoomIndex(starIndex);
+      
+      // Calculate pointer position for current star
+      if (containerRect) {
+        const starPos = getOffsetStarPosition(STAR_POSITIONS[starIndex]);
+        const px = getStarCenterPx(starPos, containerRect);
+        
+        // Calibration constants - adjust these to match your pointer image
+        const POINTER_WIDTH = 80;
+        const POINTER_HEIGHT = 80; // Estimate based on aspect ratio
+        const TIP_OFFSET_X = POINTER_WIDTH * 0.4; // Where the tip is horizontally (80% from left)
+        const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4; // Where the tip is vertically (90% from top)
+        
+        setPointerPosition({ 
+          x: px.x - TIP_OFFSET_X, // Position so tip points to star center
+          y: px.y - TIP_OFFSET_Y  // Position so tip points to star center
+        });
+      }
+      
+      // Create arrow from previous star to current star (if not the first star)
+      if (index > 0) {
+        const fromStarIndex = selectedStars[index - 1];
+        const toStarIndex = selectedStars[index];
+        
+        if (containerRect) {
+          const path = calculateArrowPathPx(
+            getOffsetStarPosition(STAR_POSITIONS[fromStarIndex]),
+            getOffsetStarPosition(STAR_POSITIONS[toStarIndex]),
+            containerRect
+          );
+          
+          const newArrow: ArrowSegment = {
+            id: `demo-hook-recount-arrow-${fromStarIndex}-${toStarIndex}`,
+            fromStar: fromStarIndex,
+            toStar: toStarIndex,
+            isActive: false,
+            isCompleted: true,
+            path,
+          };
+          
+          setRecountArrows(prev => [...prev, newArrow]);
+        }
+      }
+      
+      // Note: No closing arrow for recount - we don't connect last star back to first star
+      
+      // Play individual recount narration immediately when star is highlighted
+      const starCount = index + 1;
+      const narrationKey = `DemoRecount${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+      
+      // Use callback to ensure each counting narration completes before the next
+      sendAdminMessage(narration[narrationKey].role, narration[narrationKey].content, () => {
+        // Narration completed, now proceed to next star
+        setTimeout(() => {
+          setCountingStarZoomIndex(null);
+          setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
+        }, 300); // Small delay after narration completes
+      });
+    };
+    
+    animateNextStar(0);
+  };
+
+  // Start demo animation when component is ready
+  useEffect(() => {
+    if (isDemoMode && containerRect && selectedStars.length === 0 && !demoPointerVisible) {
+      console.log('DEMO: Starting demo animation...');
+      setTimeout(() => {
+        startDemoAnimation();
+      }, 1500); // Give some time for everything to load
+    }
+  }, [isDemoMode, containerRect, selectedStars.length, demoPointerVisible]);
+
+  return {
+    isDemoMode,
+    demoPointerVisible,
+    demoPointerPosition,
+    demoPointerClicking,
+    demoSequence,
+    demoStep,
+    moveDemoPointerToAnswer8,
+    setIsDemoMode
+  };
+}; 
