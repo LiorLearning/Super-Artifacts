@@ -24,6 +24,14 @@ export const soundFiles = {
   trainwhistle: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/trainwhistle.mp3',
   wrongclicked: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/wrongclicked.mp3',
   book_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/book_wrong.mp3',
+  apple_wrong2: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/apple_wrong.mp3',
+  astronaut_wrong2: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/astronaut_wrong.mp3',
+  alligator_wrong2: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/alligator_wrong.mp3',
+  actor_wrong2: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/actor_wrong.mp3',
+  sun_wrong2: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/sun_wrong.mp3',
+  book_wrong2: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/book_wrong.mp3',
+  apple_wrong3: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/apple_wrong.mp3',
+  astronaut_wrong3: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/astronaut_wrong.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {
@@ -52,6 +60,13 @@ const soundVolumes: { [key: string]: number } = {
   trainwhistle: 1,
   wrongclicked: 1,
   book_wrong: 1,
+  apple_wrong2: 1,
+  astronaut_wrong2: 1,
+  alligator_wrong2: 1,
+  actor_wrong2: 1,
+  sun_wrong2: 1,
+  book_wrong2: 1,
+  apple_wrong3: 1,
 };
 
 let bgmAudio: HTMLAudioElement;
@@ -99,7 +114,7 @@ export const sounds = {
   actor_wrong: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.actor_wrong);
-      audio.volume = soundVolumes.actor_wrong;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -113,7 +128,7 @@ export const sounds = {
   alligator_wrong: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.alligator_wrong);
-      audio.volume = soundVolumes.alligator_wrong;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -127,7 +142,7 @@ export const sounds = {
   apple_wrong: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.apple_wrong);
-      audio.volume = soundVolumes.apple_wrong;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -141,7 +156,7 @@ export const sounds = {
   astronaut_wrong: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.astronaut_wrong);
-      audio.volume = soundVolumes.astronaut_wrong;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -162,21 +177,21 @@ export const sounds = {
   click: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.click);
-      audio.volume = soundVolumes.click;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   icondrop: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.icondrop);
-      audio.volume = soundVolumes.icondrop;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   nextstep: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.nextstep);
-      audio.volume = soundVolumes.nextstep;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -225,7 +240,7 @@ export const sounds = {
   sun_wrong: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.sun_wrong);
-      audio.volume = soundVolumes.sun_wrong;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -239,21 +254,63 @@ export const sounds = {
   trainwhistle: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.trainwhistle);
-      audio.volume = soundVolumes.trainwhistle;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   wrongclicked: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.wrongclicked);
-      audio.volume = soundVolumes.wrongclicked;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   book_wrong: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.book_wrong);
-      audio.volume = soundVolumes.book_wrong;
+      audio.volume = instructionalVolume;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  apple_wrong2: () => {
+    if (typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.apple_wrong2);
+      audio.volume = instructionalVolume;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  astronaut_wrong2: () => { 
+    if(typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.astronaut_wrong2);
+      audio.volume = instructionalVolume;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  alligator_wrong2: () => {
+    if(typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.alligator_wrong2);
+      audio.volume = instructionalVolume;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  actor_wrong2: () => {
+    if(typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.actor_wrong2);
+      audio.volume = instructionalVolume;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  sun_wrong2: () => {
+    if(typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.sun_wrong2);
+      audio.volume = instructionalVolume;
+      audio.play().catch(e => console.log('Audio play failed:', e));
+    }
+  },
+  book_wrong2: () => {
+    if(typeof window !== 'undefined') {
+      const audio = new Audio(soundFiles.book_wrong2);
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   }
