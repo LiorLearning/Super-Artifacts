@@ -160,11 +160,7 @@ export default function Game({sendAdminMessage}: GameProps) {
           />
             </div>
 
-            {/* Caption Display */}
-            <CaptionDisplay 
-              isVisible={captionsEnabled}
-              currentText={currentCaption}
-            />
+
           </div>
 
           {/* Game Content Container with Scroll Support */}
