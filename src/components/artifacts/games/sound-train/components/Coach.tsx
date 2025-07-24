@@ -29,7 +29,7 @@ export function Coach2({
 }: Coach2Props) {
   return (
     <div className="relative h-[35vh] w-[19vw] moveicon" style={{ transform: 'translateZ(0)' }}>
-      <img src={images.coach} alt="coach" className="h-full w-full" />
+      <img src={images.coach} alt="coach" className="h-full w-full" draggable={false} />
 
       <button
         type="button"
@@ -59,7 +59,7 @@ export function Coach2({
           aria-hidden="true"
         />
       </button>
-      {clickAnimation && <img src={images.click}  onClick={onWordClick} alt="click" className="absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer" />}
+      {clickAnimation && <img src={images.click}  onClick={onWordClick} alt="click" className="absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer" draggable={false} />}
     </div>
   );
 } 

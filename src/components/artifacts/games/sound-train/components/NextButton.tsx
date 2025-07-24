@@ -9,7 +9,7 @@ export default function NextButton({
 }: NextButtonProps) {
   return (
       <div className="fixed inset-0 bg-white/90 z-50 flex flex-col items-center justify-center right-0 w-full">
-        <img src={images.master} alt="master" className="h-[25vh] w-auto" />
+        <img src={images.master} alt="master" className="h-[25vh] w-auto" draggable={false} />
         <button
           type="button"
           aria-label="next"
