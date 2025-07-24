@@ -102,6 +102,9 @@ import {
 // Asset imports
 import correctImage from '../counting-stars-assets/image/correct.png';
 
+// Accessibility imports
+import { AccessibilityAnnouncer } from '../components/accessibility/AccessibilityAnnouncer';
+
 
 
 
@@ -262,10 +265,12 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
 
   // Communicate skip demo function to parent component
   useEffect(() => {
-    if (setOnSkipDemo && demo.skipDemo) {
+    if (setOnSkipDemo && demo.skipDemo && demo.firstDemoClickMade) {
       setOnSkipDemo(() => demo.skipDemo);
+    } else if (setOnSkipDemo && !demo.firstDemoClickMade) {
+      setOnSkipDemo(null); // Disable skip button until first click
     }
-  }, [demo.skipDemo, setOnSkipDemo]);
+  }, [demo.skipDemo, demo.firstDemoClickMade, setOnSkipDemo]);
   
 
 
@@ -1144,6 +1149,22 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
 
       {/* Caption Display */}
       {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+      
+      {/* Accessibility Announcer - Pure observer layer for screen readers */}
+      <AccessibilityAnnouncer
+        selectedStars={selectedStars}
+        nextStar={nextStar}
+        isPatternCompleted={isPatternCompleted}
+        countingAnimationActive={countingAnimationActive}
+        currentCountingIndex={currentCountingIndex}
+        showQuestionPanel={showQuestionPanel}
+        showFinalDecision={showFinalDecision}
+        savedPatterns={savedPatterns}
+        suggestedStartStar={suggestedStartStar}
+        startPointerVisible={startPointerVisible}
+        selectedAnswer={selectedAnswer}
+        showValidation={showValidation}
+      />
     </div>
   );
 }

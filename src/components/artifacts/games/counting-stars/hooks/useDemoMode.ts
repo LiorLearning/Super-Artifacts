@@ -86,6 +86,7 @@ export const useDemoMode = ({
   const [demoPointerPosition, setDemoPointerPosition] = useState({ x: 0, y: 0 });
   const [demoSequence, setDemoSequence] = useState<number[]>([]);
   const [demoPointerClicking, setDemoPointerClicking] = useState(false);
+  const [firstDemoClickMade, setFirstDemoClickMade] = useState(false);
 
   // Add ref to track and cancel counting animation
   const countingAnimationRef = useRef<{ cancelled: boolean }>({ cancelled: false });
@@ -140,6 +141,7 @@ export const useDemoMode = ({
       setDemoSequence(sequence);
       setDemoStep(0);
       setDemoPointerVisible(true);
+      setFirstDemoClickMade(false); // Reset first click tracking
       setSelectedStars([]);
       setArrows([]);
       setFirstStar(null);
@@ -205,7 +207,8 @@ export const useDemoMode = ({
     console.log(`Demo click: star ${starIndex}, step ${stepIndex}/${sequence.length - 1}, sequence:`, sequence);
     
     if (stepIndex === 0) {
-      // First star
+      // First star - enable skip demo button
+      setFirstDemoClickMade(true);
       setFirstStar(starIndex);
       newSelectedStars = [starIndex];
       setSelectedStars(newSelectedStars);
@@ -506,6 +509,7 @@ export const useDemoMode = ({
     setDemoPointerVisible(false);
     setDemoPointerClicking(false);
     setDemoPointerPosition({ x: 0, y: 0 });
+    setFirstDemoClickMade(false); // Reset first click tracking
     
     // IMPORTANT: Exit demo mode FIRST to prevent any demo continuations
     setIsDemoMode(false);
@@ -668,6 +672,7 @@ export const useDemoMode = ({
       
       // Exit demo mode
       setIsDemoMode(false);
+      setFirstDemoClickMade(false); // Reset first click tracking
       
       // CRITICAL: Reset skip flag so normal pattern completion works
       skipInProgressRef.current = false;
@@ -829,6 +834,7 @@ export const useDemoMode = ({
     moveDemoPointerToAnswer8,
     setIsDemoMode,
     skipDemo,
-    skipInProgress: skipInProgressRef.current
+    skipInProgress: skipInProgressRef.current,
+    firstDemoClickMade
   };
 }; 

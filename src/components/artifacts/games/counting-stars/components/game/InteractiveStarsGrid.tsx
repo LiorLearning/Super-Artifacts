@@ -7,6 +7,7 @@ import {
   STAR_SHADOW_SPREAD 
 } from '../../constants';
 import { getOffsetStarPosition, getStarCenterPx } from '../../utils';
+import { createDetailedStarAriaLabel } from '../../utils/accessibility';
 import starImage from '../../counting-stars-assets/image/star.png';
 import { InteractiveStarsGridProps } from '../../types';
 
@@ -106,24 +107,21 @@ export default function InteractiveStarsGrid({
           starBackground = 'radial-gradient(circle, rgba(180,180,180,0.25) 0%, rgba(180,180,180,0.12) 60%, rgba(180,180,180,0) 100%)';
         }
         
-        // Create accessible aria-label
-        let ariaLabel = `Star ${i + 1}`;
-        if (isClickable) {
-          if (selectedStars.length === 0) {
-            ariaLabel += '. Starting star. Press Enter or Space to select.';
-          } else {
-            ariaLabel += '. Next star in pattern. Press Enter or Space to select.';
-          }
-        } else if (isActive) {
-          ariaLabel += '. Selected star.';
-        } else if (isPatternStar) {
-          ariaLabel += '. Completed pattern star.';
-        } else {
-          ariaLabel += '. Not available for selection.';
-        }
+        // Create detailed accessible aria-label using accessibility utilities
+        const gameState = {
+          selectedStars,
+          nextStar,
+          isPatternCompleted,
+          countingAnimationActive,
+          currentCountingIndex,
+          showQuestionPanel: false, // Not directly available in this component
+          showFinalDecision,
+          savedPatterns,
+          suggestedStartStar,
+          startPointerVisible
+        };
         
-        // Add arrow key navigation instructions
-        ariaLabel += ' Use arrow keys to navigate between stars.';
+        const ariaLabel = createDetailedStarAriaLabel(i, gameState);
         
         // Handle keyboard navigation for this star
         const handleKeyDown = (e: React.KeyboardEvent, starIndex: number) => {

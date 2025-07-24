@@ -400,16 +400,15 @@ export default function QuestionPanel({
                 const isDisabled = attemptedWrongAnswers.includes(n) || isDemoMode;
                 const isSelected = selected === n;
                 
-                // Create accessible aria-label
-                let ariaLabel = `Number ${n}`;
+                // Create concise accessible aria-label
+                let ariaLabel = `Answer ${n}`;
                 if (isSelected) {
-                  ariaLabel += '. Selected. Press Enter or Space to deselect.';
+                  ariaLabel += '. Selected. Press Enter to deselect';
                 } else if (isDisabled) {
-                  ariaLabel += '. Disabled - wrong answer.';
+                  ariaLabel += '. Incorrect answer';
                 } else {
-                  ariaLabel += '. Press Enter or Space to select.';
+                  ariaLabel += '. Press Enter to select';
                 }
-                ariaLabel += ' Use arrow keys to navigate between numbers.';
                 
                 return (
                   <button
@@ -449,16 +448,15 @@ export default function QuestionPanel({
                 const isDisabled = attemptedWrongAnswers.includes(n) || isDemoMode;
                 const isSelected = selected === n;
                 
-                // Create accessible aria-label
-                let ariaLabel = `Number ${n}`;
+                // Create concise accessible aria-label
+                let ariaLabel = `Answer ${n}`;
                 if (isSelected) {
-                  ariaLabel += '. Selected. Press Enter or Space to deselect.';
+                  ariaLabel += '. Selected. Press Enter to deselect';
                 } else if (isDisabled) {
-                  ariaLabel += '. Disabled - wrong answer.';
+                  ariaLabel += '. Incorrect answer';
                 } else {
-                  ariaLabel += '. Press Enter or Space to select.';
+                  ariaLabel += '. Press Enter to select';
                 }
-                ariaLabel += ' Use arrow keys to navigate between numbers.';
                 
                 return (
                   <button
@@ -524,8 +522,8 @@ export default function QuestionPanel({
             }}
             tabIndex={visible ? 21 : -1}
             aria-label={disabled || selected === null || okButtonClicked 
-              ? 'OK button disabled - no number selected' 
-              : 'OK button. Press Enter or Space to submit answer. Use left arrow to return to number buttons.'
+              ? 'Submit disabled. Select answer first' 
+              : `Submit answer ${selected}. Press Enter to confirm`
             }
           >
             <img
