@@ -7,7 +7,6 @@ import { preloadAssets } from './utils/preloader';
 import FirstScreen from './screen/FirstScreen/first';
 import SecondScreen from './screen/SecondScreen/second';
 import ThirdScreen from './screen/ThirdScreen/third';
-import FourthScreen from './screen/FourthScreen/fourth';
 import { sounds } from './utils/sound';
 import { Volume2, VolumeX } from 'lucide-react';
 
@@ -78,7 +77,6 @@ export default function Game({sendAdminMessage}: GameProps) {
       {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage}/>}
       {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage}/>}
-      {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessage}/>}
       {/* Select font */}
       <style jsx global>{`
           @import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
