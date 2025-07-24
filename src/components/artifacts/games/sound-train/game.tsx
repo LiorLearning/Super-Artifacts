@@ -8,7 +8,7 @@ import FirstScreen from './screen/FirstScreen/first';
 import SecondScreen from './screen/SecondScreen/second';
 import ThirdScreen from './screen/ThirdScreen/third';
 import { sounds } from './utils/sound';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX, Captions } from 'lucide-react';
 
 
 interface GameProps {
@@ -27,6 +27,8 @@ export default function Game({sendAdminMessage}: GameProps) {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(false);
+
   useEffect(() => {
     // Start preloading assets
     function onComplete() {
@@ -52,14 +54,18 @@ export default function Game({sendAdminMessage}: GameProps) {
     }
   };
 
+  const toggleCaptions = () => {
+    setCaptionsEnabled(!captionsEnabled);
+    console.log(`Captions ${!captionsEnabled ? 'enabled' : 'disabled'}`);
+  };
+
   return (
     <div className="mx-auto h-full game">
       <div ref={bottomRef} style={{ height: 0 }} />
-
        {/* Mute/Unmute Button */}
        <button
         onClick={toggleMute}
-        className="absolute top-[2vh] right-[3vh] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-200 hover:scale-105"
+        className="absolute top-[2vh] right-[10vh] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-300 hover:scale-105 focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[0.5vh]"
         aria-label={isMuted ? "Unmute" : "Mute"}
       >
         {isMuted ? (
@@ -68,6 +74,16 @@ export default function Game({sendAdminMessage}: GameProps) {
           <Volume2  className="text-gray-700 h-[3vh] w-[3vh]" />
         )}
       </button>
+
+       {/* Caption Button */}
+       <button
+        onClick={toggleCaptions}
+        className="absolute top-[2vh] right-[2vh] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-300 hover:scale-105 focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[0.5vh]"
+        aria-label={captionsEnabled ? "Disable Captions" : "Enable Captions"}
+      >
+        <Captions className={`h-[3vh] w-[3vh] ${captionsEnabled ? 'text-blue-600' : 'text-gray-700'}`} />
+      </button>
+
 
 
       <DevHelper />

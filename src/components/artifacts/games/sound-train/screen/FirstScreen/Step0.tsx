@@ -99,9 +99,20 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
 
         <img src={images.soundtrain_logo} alt="soundtrain_logo" className="top-[15vh] left-1/2 z-10 h-[20vh]" />
 
-        <img src={images.start} alt="start" className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 hover:scale-[1.05] shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:shadow-[1.1vh_1.1vh_0_0_#08746c]"
+        <button
+          type="button"
+          aria-label="start"
           onClick={handleStart}
-        />
+          className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 hover:scale-[1.05] shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[1vh] border-none bg-transparent p-0 m-0"
+        >
+          <img
+            src={images.start}
+            alt="start"
+            className="h-full w-auto"
+            draggable={false}
+            aria-hidden="true"
+          />
+        </button>
       </div>}
 
       {iconAnimation && (

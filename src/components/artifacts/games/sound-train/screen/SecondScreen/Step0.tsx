@@ -229,9 +229,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       const correctFeedbacks = [
         "That's Correct!",
         "Perfect pick!",
-        "That’s a match!",
         "That’s the one!"
-      ];
+      ];  
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
       sendAdminMessage('agent', ` ${word} <break time=\"1.0s\" /> ${randomFeedback} `);
 
@@ -283,7 +282,6 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       const correctFeedbacks = [
         "That's Correct!",
         "Perfect pick!",
-        "That’s a match!",
         "That’s the one!"
       ];
       
@@ -403,12 +401,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       }
       } />}
 
-      {showSkip && <img src={images.skip} alt="skip"
-        className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
-        onClick={() => buttonClick.skip ? undefined : handleSkipClick(currentWord)}
-        style={{
-          animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
-        }} />}
+
 
       {Object.values(iconAnimation).some(value => value) && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
@@ -442,6 +435,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           />
         </div>
       )}
+
+
 
       <Background highlightStation={highlightStation} light={light} />
 
@@ -490,6 +485,29 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
         <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
+
+      {showSkip && (
+        <button
+          type="button"
+          aria-label="skip"
+          className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
+          onClick={() => {
+            if (!buttonClick.skip) handleSkipClick(currentWord);
+          }}
+          style={{
+            animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
+          }}
+          tabIndex={showSkip ? 0 : -1}
+        >
+          <img
+            src={images.skip}
+            alt=""
+            className="h-full w-full"
+            draggable={false}
+            aria-hidden="true"
+          />
+        </button>
+      )}
       
       {showSuccess && <SuccessAnimation />}
 

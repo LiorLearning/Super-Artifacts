@@ -109,23 +109,33 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     <div className="mx-auto overflow-hidden relative h-full select-none">
 
 
-      {showNext && <div className="fixed inset-0 bg-white/95 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-4vh]">
+      {showNext && <NextButton onClick={() => {
+        sounds.click();
+        goToScreen('second', setGameStateRef)
+      }} />}
 
-        <img src={images.master} alt="master" className="h-[25vh] w-auto " />
-        <img src={images.next} alt="next" className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c]"
+      {showSkip && (
+        <button
+          type="button"
+          aria-label="skip"
+          className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
           onClick={() => {
-            sounds.click();
-            goToScreen('second', setGameStateRef)
+            if (!iconClicked) handleSkipClick(currentWord);
           }}
-        />  
-      </div>}
-
-      {showSkip && <img src={images.skip} alt="skip"
-        className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
-        onClick={() => iconClicked ? undefined : handleSkipClick(currentWord)}
-        style={{
-          animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
-        }} />}
+          style={{
+            animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
+          }}
+          tabIndex={showSkip ? 0 : -1}
+        >
+          <img
+            src={images.skip}
+            alt=""
+            className="h-full w-full"
+            draggable={false}
+            aria-hidden="true"
+          />
+        </button>
+      )}
 
       <Background />
 

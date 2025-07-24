@@ -118,15 +118,25 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
         <div className="relative h-[35vh] w-[20vw]" style={{ transform: 'translateZ(0)' }}>
           <img src={images.coach} alt="coach" className="h-full w-full" />
 
-          <img
-            src={images.apple}
-            alt="apple"
-            style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none'}}
-            className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 ${iconDone ? 'opacity-0' : 'hover:cursor-pointer'} `}
+          <button
+            type="button"
+            aria-label="apple"
+            disabled={!highlightIcon || iconDone}
             onClick={() => {
-              !highlightIcon  ? undefined : handleIconClick();
+              if (highlightIcon && !iconDone) handleIconClick();
             }}
-          />
+            className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 p-0 m-0 border-none bg-transparent focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[0.7vh] focus:rounded-[1vh] ${iconDone ? 'opacity-0 pointer-events-none' : 'hover:cursor-pointer'}`}
+            style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
+            tabIndex={highlightIcon && !iconDone ? 0 : -1}
+          >
+            <img
+              src={images.apple}
+              alt="apple"
+              className="h-full w-full"
+              draggable={false}
+              aria-hidden="true"
+            />
+          </button>
 
           {highlightIcon && <img src={images.click}  onClick={handleIconClick} alt="click" className="absolute top-[35%] left-[40%] h-[35%] w-[35%] z-40 hover:cursor-pointer" />}
 
