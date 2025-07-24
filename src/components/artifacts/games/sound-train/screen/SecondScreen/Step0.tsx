@@ -557,8 +557,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           }}
           className={`focus-skip absolute z-20 bottom-[4vh] rounded-lg translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 bg-transparent border-none p-0 focus-visible:animate-pulse focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 ${
             buttonClick.skip || !isWordReady 
-              ? 'opacity-50 cursor-not-allowed shadow-[0vh_0.25vh_0_0_#e4a150]' 
-              : 'opacity-100 cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150] hover:scale-[1.05] shadow-[0vh_0.5vh_0_0_#e4a150]'
+              ? 'opacity-50 cursor-not-allowed shadow-[0vh_0.25vh_0_0_#acd6ff]' 
+              : 'opacity-100 cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#acd6ff] hover:scale-[1.05] shadow-[0vh_0.5vh_0_0_#acd6ff]'
           }`}
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'

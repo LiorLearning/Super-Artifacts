@@ -39,9 +39,6 @@ export default function Game({sendAdminMessage}: GameProps) {
   // Initialize timing manager
   const timingManager = useTimingManager(timingSettings);
 
-
-
-
   useEffect(() => {
     // Start preloading assets
     function onComplete() {

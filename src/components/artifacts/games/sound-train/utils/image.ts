@@ -3,7 +3,7 @@ const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/sound-train';
 export const images = {
   // Train components
   train: `${BASE_URL}/train.png`,
-  coach: `${BASE_URL}/coach.png`,
+  coach: `${BASE_URL}/coach2.png`,
   joint: `${BASE_URL}/joint.png`,
   platform: `${BASE_URL}/platform.png`,
   platform2: `${BASE_URL}/platform2.png`,
@@ -28,7 +28,7 @@ export const images = {
   // UI elements
   callout: `${BASE_URL}/callout.png`,
   cross: `${BASE_URL}/cross.png`,
-  skip: `${BASE_URL}/skip.png`,
+  skip: `${BASE_URL}/skip2.png`,
   complete: `${BASE_URL}/complete.jpg`,
   soundtrain_logo: `${BASE_URL}/soundtrain_logo.png`,
   block: `${BASE_URL}/block.png`,
@@ -44,7 +44,7 @@ export const images = {
   astronaut: `${BASE_URL}/astronaut.png`,
   alligator: `${BASE_URL}/alligator.png`,
   actor: `${BASE_URL}/actor.png`,
-  actor2: 'https://mathkraft-games.s3.us-east-1.amazonaws.com/actor3.png',
+  actor2: `${BASE_URL}/actor2.png`, 
 
   // Distractor words (don't start with short 'a')
   book: `${BASE_URL}/book.png`,

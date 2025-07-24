@@ -53,7 +53,7 @@ export const Coach2 = forwardRef<HTMLButtonElement, Coach2Props>(function Coach2
   const finalAriaLabel = ariaLabel || `${defaultWordDescription}. ${currentWord ? 'Click to interact.' : 'Wait for your turn.'}`;
 
   return (
-    <div className="relative h-[35vh] w-[19vw] moveicon" style={{ transform: 'translateZ(0)' }}>
+    <div className="relative h-[36vh] w-[19.5vw] moveicon" style={{ transform: 'translateZ(0)' }}>
       <img src={images.coach} alt={`Train coach carrying the word "${word}" - ${currentWord ? 'ready for interaction' : 'waiting for turn'}`} className="h-full w-full" />
 
       {!iconDone && (

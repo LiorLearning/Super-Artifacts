@@ -186,7 +186,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
         className="absolute bottom-0 flex flex-row justify-center items-center -space-x-[2vw] "
         style={getTrainStyles()}>
 
-        <div className="relative h-[35vh] w-[20vw]" style={{ transform: 'translateZ(0)' }}>
+        <div className="relative h-[36vh] w-[19.5vw]" style={{ transform: 'translateZ(0)' }}>
           <img src={images.coach} alt="Train coach car carrying the apple word icon" className="h-full w-full" />
 
           <img
