@@ -538,7 +538,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
           }}
           className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
           aria-label="Continue to next step"
-          tabIndex={8}
+          tabIndex={10}
         >
           <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>
@@ -564,7 +564,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
           aria-label="Skip button. Press enter to skip this word if it does not start with an A sound."
-          tabIndex={7}
+          tabIndex={9}
           disabled={buttonClick.skip || !isWordReady}
         >
           <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
@@ -588,7 +588,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
                   'astronaut': images.astronaut,
                   'alligator': images.alligator,
                   'book': images.book,
-                  'actor': images.actor,
+                  'actor': images.actor2,
                   'sun': images.sun,
                   'apple': images.apple
                 };
@@ -621,7 +621,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
             'astronaut': { src: images.astronaut, alt: 'astronaut' },
             'alligator': { src: images.alligator, alt: 'alligator' },
             'book': { src: images.book, alt: 'book' },
-            'actor': { src: images.actor, alt: 'actor' },
+            'actor': { src: images.actor2, alt: 'actor' },
             'sun': { src: images.sun, alt: 'sun' },
             'apple': { src: images.apple, alt: 'apple' }
           };
@@ -642,7 +642,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
                 iconDone={iconDone[wordKey]}
                 clickAnimation={false}
                 iconClicked={buttonClick.icon}
-                tabIndex={currentWord === originalIndex ? 6 : -1}
+                tabIndex={currentWord === originalIndex ? 8 : -1}
                 ariaLabel={`${word}. Listen carefully and decide: does this word start with an A sound? Click the word if yes, or press tab to skip if no.`}
               />
               {originalIndex !== 0 && <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />}

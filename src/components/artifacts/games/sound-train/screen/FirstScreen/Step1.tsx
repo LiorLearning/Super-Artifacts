@@ -70,9 +70,8 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
       sounds.trainwhistle();
 
       const timeout2 = timingManager.setTimeout(() => {
-        console.log('Timing manager timeout - Playing apple sound and sending message');
+        console.log('Timing manager timeout - Playing apple sound');
         sounds.apple();
-        sendAdminMessage(narration.Screen1Step1Message1.role, narration.Screen1Step1Message1.content);
         
         const timeout3 = timingManager.setTimeout(() => {
           console.log('Timing manager timeout - Setting highlight icon to true');
@@ -198,7 +197,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
       {showNext && <NextButton ref={nextButtonRef} onClick={() => {
         sounds.click();
         goToStep('first', setGameStateRef, 2);
-      }} tabIndex={6} />}
+      }} tabIndex={10} />}
 
       {success && <SuccessAnimation />}
 
@@ -222,7 +221,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
                 className="focus-coach absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
                 aria-label="A train has arrived at the station, bringing an apple in its coach. Apple starts with an A sound. Click the apple to select this word and drop it at the station."
-                tabIndex={4}
+                tabIndex={8}
                 disabled={iconClicked}
               >
                 <img
@@ -253,7 +252,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 onKeyDown={handleClickIconKeyDown}
                 className="focus-hand absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
                 aria-label="Click to interact with the apple"
-                tabIndex={5}
+                tabIndex={9}
               >
                 <img src={images.click} alt="" className="h-full w-full pointer-events-none" role="presentation" />
               </button>

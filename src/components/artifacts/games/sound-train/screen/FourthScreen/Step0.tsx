@@ -212,7 +212,7 @@ export default function Screen4Step0({ sendAdminMessage }: Screen4Step0Props) {
               }}
             />
             <img 
-              src={images.actor} 
+              src={images.actor2} 
               alt="Actor - word that starts with A sound, mastered in Sound Train game" 
               className="w-[12vw] h-[22vh] transition-opacity duration-500" 
               style={{ 

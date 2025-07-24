@@ -65,7 +65,7 @@ export default function TimingControls({
           onKeyDown={handleNextKeyDown}
           className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105 focus-visible:animate-pulse"
           aria-label="Skip to next step"
-          tabIndex={tabIndex + 1}
+          tabIndex={tabIndex + 3}
         >
           <SkipForward size={24} className="text-blue-600" />
         </button>

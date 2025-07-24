@@ -108,7 +108,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
   };
 
   const handleSliderKeyDown = (e: KeyboardEvent<HTMLInputElement>, type: 'music' | 'instructional') => {
-    const step = 0.1;
+    const step = 0.1; // 10% in decimal form
     let newValue = type === 'music' ? musicVolume : instructionalVolume;
 
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
@@ -195,13 +195,14 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
                 id="music-volume"
                 type="range"
                 min="0"
-                max="1"
-                step="0.1"
-                value={musicVolume}
-                onChange={(e) => setMusicVolume(parseFloat(e.target.value))}
+                max="100"
+                step="10"
+                value={Math.round(musicVolume * 100)}
+                onChange={(e) => setMusicVolume(parseInt(e.target.value) / 100)}
                 onKeyDown={(e) => handleSliderKeyDown(e, 'music')}
                 className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 slider"
-                aria-label={`Music volume ${Math.round(musicVolume * 100)} percent`}
+                aria-label="Background music volume control"
+                aria-valuetext={`Background music, current volume is ${Math.round(musicVolume * 100)}%, press arrow keys to change`}
                 tabIndex={showControls ? tabIndex + 2 : -1}
               />
               <span 
@@ -229,13 +230,14 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
                 id="instructional-volume"
                 type="range"
                 min="0"
-                max="1"
-                step="0.1"
-                value={instructionalVolume}
-                onChange={(e) => setInstructionalVolume(parseFloat(e.target.value))}
+                max="100"
+                step="10"
+                value={Math.round(instructionalVolume * 100)}
+                onChange={(e) => setInstructionalVolume(parseInt(e.target.value) / 100)}
                 onKeyDown={(e) => handleSliderKeyDown(e, 'instructional')}
                 className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 slider"
-                aria-label={`Voice and sound effects volume ${Math.round(instructionalVolume * 100)} percent`}
+                aria-label="Instructional audio volume control"
+                aria-valuetext={`Instructional audio, current volume is ${Math.round(instructionalVolume * 100)}%, press arrow keys to change`}
                 tabIndex={showControls ? tabIndex + 3 : -1}
               />
               <span 
@@ -272,7 +274,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
           transform: scale(1.1);
         }
 
-        .slider::-webkit-slider-thumb:focus {
+        .slider::-webkit-slider-thumb:focus-visible {
           outline: none;
           box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.3);
         }

@@ -68,13 +68,11 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     sounds.Step3();
 
     const timeout1 = timingManager.setTimeout(() => {
-      console.log('Step3 - Playing book sound and sending message');
+      console.log('Step3 - Playing book sound');
       sounds.book();
-      sendAdminMessage(narration.Screen1Step3Message1.role, narration.Screen1Step3Message1.content);
       
       const timeout2 = timingManager.setTimeout(() => {
-        console.log('Step3 - Sending second message');
-        sendAdminMessage(narration.Screen1Step3Message2.role, narration.Screen1Step3Message2.content);
+        console.log('Step3 - Setting up skip highlighting');
         
         const timeout3 = timingManager.setTimeout(() => {
           console.log('Step3 - Setting highlight skip to true');
@@ -134,10 +132,9 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         timeoutRefs.current.push(timeout2);
 
         sounds.sun();
-        sendAdminMessage(narration.Screen1Step3Message3.role, narration.Screen1Step3Message3.content);
         
         const timeout3 = timingManager.setTimeout(() => {
-          sendAdminMessage(narration.Screen1Step3Message4.role, narration.Screen1Step3Message4.content);
+          console.log('Step3 - Setting up skip highlighting for sun');
           
           const timeout4 = timingManager.setTimeout(() => {
             setHighlighSkip(true);
@@ -262,7 +259,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           onKeyDown={handleNextKeyDown}
           className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
           aria-label="Continue to next step"
-          tabIndex={7}
+          tabIndex={11}
         >
           <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
         </button>
@@ -277,7 +274,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
           aria-label="Skip button. Press enter to skip this word."
-          tabIndex={6}
+          tabIndex={10}
           disabled={iconClicked}
         >
           <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
@@ -299,7 +296,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           iconAlt="Sun - does not start with A sound"
           onWordClick={() => handleWordClick(1)}
           currentWord={currentWord === 1}
-          tabIndex={5}
+          tabIndex={9}
           ariaLabel="Second object is a sun. Sun does not begin with A sound so we will skip this. Press tab to navigate to skip button."
         />
 
@@ -312,7 +309,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           iconAlt="Book - does not start with A sound"
           onWordClick={() => handleWordClick(0)}
           currentWord={currentWord === 0}
-          tabIndex={4}
+          tabIndex={8}
           ariaLabel="Train has arrived carrying two objects. First object is a book. Book does not begin with A sound so we will skip this. Press tab to navigate to skip button."
         />
 

@@ -152,12 +152,6 @@ export default function Game({sendAdminMessage}: GameProps) {
             tabIndex={6}
           />
 
-          {/* Caption Display */}
-          <CaptionDisplay 
-            isVisible={captionsEnabled}
-            currentText={currentCaption}
-          />
-
           {/* Timing Controls */}
           <TimingControls 
             isPaused={timingSettings.isPaused}
@@ -168,6 +162,12 @@ export default function Game({sendAdminMessage}: GameProps) {
             tabIndex={7}
           />
             </div>
+
+            {/* Caption Display */}
+            <CaptionDisplay 
+              isVisible={captionsEnabled}
+              currentText={currentCaption}
+            />
           </div>
 
           {/* Game Content Container with Scroll Support */}
@@ -422,8 +422,13 @@ export default function Game({sendAdminMessage}: GameProps) {
             }
           }
 
-          /* Enhanced focus indicators for game elements */
+          /* Completely suppress browser default focus outlines */
           *:focus {
+            outline: none !important;
+          }
+
+          /* Enhanced focus indicators for game elements - only during keyboard navigation */
+          *:focus-visible {
             outline: none;
             box-shadow: 0 0 0 4px #ec4899; /* pink-400 */
             border-radius: 4px;

@@ -44,6 +44,7 @@ export const images = {
   astronaut: `${BASE_URL}/astronaut.png`,
   alligator: `${BASE_URL}/alligator.png`,
   actor: `${BASE_URL}/actor.png`,
+  actor2: 'https://mathkraft-games.s3.us-east-1.amazonaws.com/actor3.png',
 
   // Distractor words (don't start with short 'a')
   book: `${BASE_URL}/book.png`,

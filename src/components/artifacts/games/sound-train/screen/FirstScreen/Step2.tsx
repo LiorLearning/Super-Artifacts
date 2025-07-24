@@ -84,9 +84,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       sounds.Step2();
       
       const timeout2 = timingManager.setTimeout(() => {
-        console.log('Step2 - Playing astronaut sound and sending message');
+        console.log('Step2 - Playing astronaut sound');
         sounds.astronaut();
-        sendAdminMessage(narration.Screen1Step2Message1.role, narration.Screen1Step2Message1.content);
         
         const timeout3 = timingManager.setTimeout(() => {
           console.log('Step2 - Setting highlight icon word1 to true');
@@ -176,10 +175,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           const nextMessageIndex = wordIndex + 2; // 2 for second word, 3 for third word
           if (nextMessageIndex === 2) {
             sounds.alligator();
-            sendAdminMessage(narration.Screen1Step2Message2.role, narration.Screen1Step2Message2.content);
           } else if (nextMessageIndex === 3) {
             sounds.actor();
-            sendAdminMessage(narration.Screen1Step2Message3.role, narration.Screen1Step2Message3.content);
           }
           
           const timeout7 = timingManager.setTimeout(() => {
@@ -279,12 +276,12 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       {showNext && <NextButton ref={nextButtonRef} onClick={() => {
         goToStep('first', setGameStateRef, 3);
         sounds.click();
-      }} tabIndex={7} />}
+      }} tabIndex={11} />}
 
       {(iconAnimation.word1 || iconAnimation.word2 || iconAnimation.word3) && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-20 pointer-events-none">
           <img
-            src={iconAnimation.word1 ? images.astronaut : iconAnimation.word2 ? images.alligator : images.actor}
+            src={iconAnimation.word1 ? images.astronaut : iconAnimation.word2 ? images.alligator : images.actor2}
             alt="icon"
             style={{ animation: 'moveicon 3s ease-in-out 1' }}
             className="absolute bottom-[23.5vh] left-[42vw] h-[15.75vh] w-[9vw] z-40"
@@ -305,7 +302,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         <Coach2
           ref={word3Ref}
           word={words[3]}
-          iconSrc={images.actor}
+          iconSrc={images.actor2}
           iconAlt="actor"
           onWordClick={() => handleWordClick(2)}
           highlightIcon={highlightIcon.word3}
@@ -313,7 +310,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           iconDone={iconDone.word3}
           iconClicked={iconClicked}
           clickAnimation={highlightIcon.word3}
-          tabIndex={6}
+          tabIndex={10}
           ariaLabel="3rd coach is carrying an actor. Since Actor starts with an A, click to drop it at the station."
         />
 
@@ -332,7 +329,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           iconDone={iconDone.word2}
           iconClicked={iconClicked}
           clickAnimation={highlightIcon.word2}
-          tabIndex={5}
+          tabIndex={9}
           ariaLabel="2nd coach is carrying an alligator. Since Alligator starts with an A, click to drop it at the station."
         />
 
@@ -350,7 +347,7 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           iconDone={iconDone.word1}
           iconClicked={iconClicked}
           clickAnimation={highlightIcon.word1}
-          tabIndex={4}
+          tabIndex={8}
           ariaLabel="A train has arrived with three coaches. 1st coach is carrying an astronaut. Since Astronaut starts with an A, click to drop it at the station."
         />
 

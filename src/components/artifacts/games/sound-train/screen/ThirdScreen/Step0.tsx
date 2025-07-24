@@ -283,7 +283,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               onKeyDown={(e) => handleKeyDown(e, 0)}
               className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
               aria-label="Astronaut icon, starts with A"
-              tabIndex={showImage.word1 ? 6 : -1}
+              tabIndex={showImage.word1 ? 8 : -1}
               disabled={!showImage.word1}
               style={{ 
                 opacity: showImage.word1 ? 1 : 0,
@@ -303,7 +303,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               onKeyDown={(e) => handleKeyDown(e, 1)}
               className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
               aria-label="Alligator icon, starts with A"
-              tabIndex={showImage.word2 ? 7 : -1}
+              tabIndex={showImage.word2 ? 9 : -1}
               disabled={!showImage.word2}
               style={{ 
                 opacity: showImage.word2 ? 1 : 0,
@@ -323,7 +323,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               onKeyDown={(e) => handleKeyDown(e, 2)}
               className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
               aria-label="Apple icon, starts with A"
-              tabIndex={showImage.word3 ? 8 : -1}
+              tabIndex={showImage.word3 ? 10 : -1}
               disabled={!showImage.word3}
               style={{ 
                 opacity: showImage.word3 ? 1 : 0,
@@ -343,7 +343,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               onKeyDown={(e) => handleKeyDown(e, 3)}
               className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
               aria-label="Actor icon, starts with A"
-              tabIndex={showImage.word4 ? 9 : -1}
+              tabIndex={showImage.word4 ? 11 : -1}
               disabled={!showImage.word4}
               style={{ 
                 opacity: showImage.word4 ? 1 : 0,
@@ -351,7 +351,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               }}
             >
               <img 
-                src={images.actor} 
+                src={images.actor2} 
                 alt="" 
                 className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
                 role="presentation"
