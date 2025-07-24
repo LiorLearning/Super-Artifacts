@@ -1,8 +1,7 @@
 ---
-globs: src/components/artifacts/games/multiply-mono-with-bino/**/*.tsx
 description: Layout patterns and structure for multiply monomial with binomial game components
+alwaysApply: false
 ---
-
 # Math Game Layout Patterns
 
 ## Component Structure Reference

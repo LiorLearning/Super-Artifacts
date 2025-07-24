@@ -55,16 +55,35 @@ const soundVolumes: { [key: string]: number } = {
 };
 
 let bgmAudio: HTMLAudioElement;
+let bgmVolume = 0.2;
+let instructionalVolume = 1;
 
 if (typeof window !== 'undefined') {
   bgmAudio = new Audio(soundFiles.bgm);
   bgmAudio.loop = true;
-  bgmAudio.volume = soundVolumes.bgm;
+  bgmAudio.volume = bgmVolume;
 }
+
+export function setBgmVolume(vol: number) {
+  bgmVolume = vol;
+  if (typeof window !== 'undefined' && bgmAudio) {
+    bgmAudio.volume = bgmVolume;
+  }
+}
+
+export function setInstructionalVolume(vol: number) {
+  instructionalVolume = vol;
+}
+
+const instructionalKeys = [
+  'Step0', 'Step1', 'Step2', 'Step3', 'Step4', 'Step6',
+  'actor', 'alligator', 'apple', 'astronaut', 'sun', 'book'
+];
 
 export const sounds = {
   bgm: () => {
     if (typeof window !== 'undefined') {
+      bgmAudio.volume = bgmVolume;
       const playPromise = bgmAudio.play();
       if (playPromise !== undefined) {
         playPromise.catch(e => console.log('Audio play failed:', e));
@@ -87,7 +106,7 @@ export const sounds = {
   actor: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.actor);
-      audio.volume = soundVolumes.actor;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -101,7 +120,7 @@ export const sounds = {
   alligator: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.alligator);
-      audio.volume = soundVolumes.alligator;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -115,7 +134,7 @@ export const sounds = {
   apple: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.apple);
-      audio.volume = soundVolumes.apple;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -129,14 +148,14 @@ export const sounds = {
   astronaut: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.astronaut);
-      audio.volume = soundVolumes.astronaut;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   book: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.book);
-      audio.volume = soundVolumes.book;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -164,42 +183,42 @@ export const sounds = {
   Step0: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.Step0);
-      audio.volume = soundVolumes.Step0;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   Step1: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.Step1);
-      audio.volume = soundVolumes.Step1;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   Step2: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.Step2);
-      audio.volume = soundVolumes.Step2;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   Step3: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.Step3);
-      audio.volume = soundVolumes.Step3;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   Step4: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.Step4);
-      audio.volume = soundVolumes.Step4;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
   Step6: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.Step6);
-      audio.volume = soundVolumes.Step6;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
@@ -213,7 +232,7 @@ export const sounds = {
   sun: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.sun);
-      audio.volume = soundVolumes.sun;
+      audio.volume = instructionalVolume;
       audio.play().catch(e => console.log('Audio play failed:', e));
     }
   },
