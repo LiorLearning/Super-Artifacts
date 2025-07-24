@@ -59,13 +59,13 @@ export default function Game({sendAdminMessage}: GameProps) {
        {/* Mute/Unmute Button */}
        <button
         onClick={toggleMute}
-        className="absolute top-4 right-4 z-50 bg-white/80 hover:bg-white/90 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105"
+        className="absolute top-[2vh] right-[3vh] z-50 bg-white/80 hover:bg-white/90 rounded-full p-[1.5vh] shadow-lg transition-all duration-200 hover:scale-105"
         aria-label={isMuted ? "Unmute" : "Mute"}
       >
         {isMuted ? (
-          <VolumeX size={24} className="text-gray-700" />
+          <VolumeX  className="text-gray-700 h-[3vh] w-[3vh]" />
         ) : (
-          <Volume2 size={24} className="text-gray-700" />
+          <Volume2  className="text-gray-700 h-[3vh] w-[3vh]" />
         )}
       </button>
 

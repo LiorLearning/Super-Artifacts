@@ -95,7 +95,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
     <div className="mx-auto overflow-hidden  relative h-full select-none">
 
 
-      {start && <div className="fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center gap-[2vh]">
+      {start && <div className="fixed inset-0 bg-white/90 z-50 flex flex-col items-center justify-center gap-[2vh]">
 
         <img src={images.soundtrain_logo} alt="soundtrain_logo" className="top-[15vh] left-1/2 z-10 h-[20vh]" />
 
@@ -116,16 +116,10 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
       )}
 
 
-      {showNext && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-4vh]">
-
-        <img  src={images.master} alt="master" className="h-[25vh] w-auto "/>
-        <img src={images.startlevel1} alt="next" className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#275d7f] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#275d7f]"
-          onClick={() => {
-            sounds.click();
-            goToStep('first', setGameStateRef, 1)
-          }}
-        />
-      </div>}
+      {showNext && <NextButton onClick={() => {
+        sounds.click();
+        goToStep('first', setGameStateRef, 1)
+      }} />}
 
 
 

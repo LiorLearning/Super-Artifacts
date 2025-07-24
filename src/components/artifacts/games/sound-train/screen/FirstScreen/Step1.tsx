@@ -26,7 +26,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const [highlightIcon, setHighlightIcon] = useState(false);
   const [iconDone, setIconDone] = useState(false);
   const [iconAnimation, setIconAnimation] = useState(false);
-  const [iconClicked, setIconClicked] = useState(false);
+  const [ , set ] = useState(false);
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
@@ -67,7 +67,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   };
 
   const handleIconClick = () => {
-    setIconClicked(true);
+    set (true);
     setIconAnimation(true);
     sounds.click();
     setTimeout(() => {
@@ -93,7 +93,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     <div className="mx-auto overflow-hidden  w-full relative h-full bg-gradient-to-r from-[#488f1c] to-[#22ca65] select-none">
 
       {iconAnimation && (
-        <div className="fixed inset-0 w-full h-full bg-black bg-opacity-50 z-20 pointer-events-none">
+        <div className="fixed inset-0 w-full h-full bg-black/50 z-20 pointer-events-none">
           <img
             src={images.apple}
             alt="apple"
@@ -124,7 +124,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
             style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none'}}
             className={`absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 ${iconDone ? 'opacity-0' : 'hover:cursor-pointer'} `}
             onClick={() => {
-              iconClicked ? undefined : handleIconClick();
+              !highlightIcon  ? undefined : handleIconClick();
             }}
           />
 
