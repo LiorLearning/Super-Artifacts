@@ -5,6 +5,7 @@ import { images } from '../../utils/image';
 import { sounds } from '../../utils/sound';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import { useTimingManager } from '../../utils/timing';
+import CaptionDisplay from '../../components/CaptionDisplay';
 
 interface Screen3Step0Props extends BaseProps {
 
@@ -24,6 +25,10 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
     word3: false,
     word4: false,
   });
+
+  const captionsEnabled = gameStateRef.current.captionsEnabled;
+  const [showCaption, setShowCaption] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   const [highlightImage, setHighlightImage] = useState({
     word1: false,
@@ -70,7 +75,16 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
 
     // Use timing manager for pause/play functionality
     console.log('ThirdScreen/Step0 - About to create timing manager timeout');
+
+
+    setShowCaption(true);
+    setMessage("Gret job Conductor! Let's see all the words we found that start with /æ/.")
     sounds.Step6();
+
+    setTimeout(() => {
+      setShowCaption(false);
+      setMessage(null);
+    }, 5000)
 
     const timeout1 = timingManager.setTimeout(() => {
       console.log('ThirdScreen/Step0 - Setting start to true');
@@ -176,9 +190,15 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
       // Use the narration system to get the proper message
       const narrationMessage = narration[narrationKey];
       if (narrationMessage) {
+        setShowCaption(true);
+        setMessage(narrationMessage.content);
         sendAdminMessage(narrationMessage.role, narrationMessage.content, () => {
           setIsNarrationPlaying(false);
         });
+        setTimeout(() => {
+          setShowCaption(false);
+          setMessage(null);
+        }, 1500)
       } else {
         // Fallback to word name if narration not found
         sendAdminMessage('agent', wordName, () => {
@@ -221,8 +241,14 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
     // Play narration
     const narrationMessage = narration[narrationKey];
     if (narrationMessage) {
+      
+      setShowCaption(true);
+      setMessage(narrationMessage.content);
       sendAdminMessage(narrationMessage.role, narrationMessage.content);
-    } else {
+      setTimeout(() => {
+        setShowCaption(false);
+        setMessage(null);
+      }, 1500)    } else {
       sendAdminMessage('agent', wordName);
     }
     
@@ -271,6 +297,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
         </div>
       </div>
 
+      {(showCaption && captionsEnabled) && <CaptionDisplay message={message} />}
       <img src={images.block} alt="Display platform for completed word review" className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] w-auto h-[60vh]" />
 
 

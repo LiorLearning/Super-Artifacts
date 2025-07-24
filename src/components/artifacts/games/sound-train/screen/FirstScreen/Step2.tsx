@@ -9,6 +9,7 @@ import { Coach2 } from '../../components/Coach';
 import { sounds } from '../../utils/sound';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import { useTimingManager } from '../../utils/timing';
+import CaptionDisplay from '../../components/CaptionDisplay';
 
 interface Screen1Step2Props extends BaseProps {
 
@@ -63,6 +64,10 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     console.log('Step2 - Has active callbacks:', timingManager.hasActiveCallbacks());
   }, [isPaused, speed]);
 
+  const captionsEnabled = gameStateRef.current.captionsEnabled;
+  const [showCaption, setShowCaption] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
   useEffect(() => {
     console.log('Step2 COMPONENT MOUNTED');
     
@@ -80,12 +85,26 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
     const timeout1 = timingManager.setTimeout(() => {
       console.log('Step2 - Setting start to true');
       setStart(true);
+
+      setShowCaption(true);
+      setMessage("Let's find more words that start with the /æ/ sound.")
       sounds.trainwhistle();
       sounds.Step2();
+      setTimeout(() => {
+        setMessage(null);
+        setShowCaption(false);
+      }, 2500);
       
       const timeout2 = timingManager.setTimeout(() => {
         console.log('Step2 - Playing astronaut sound');
+
+        setShowCaption(true);
+        setMessage("Astronaut, it starts with the /æ/. Repeat after me, Astronaut.")
         sounds.astronaut();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 5000)
         
         const timeout3 = timingManager.setTimeout(() => {
           console.log('Step2 - Setting highlight icon word1 to true');
@@ -174,9 +193,22 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
         const timeout6 = timingManager.setTimeout(() => {
           const nextMessageIndex = wordIndex + 2; // 2 for second word, 3 for third word
           if (nextMessageIndex === 2) {
+
+            setShowCaption(true)
+            setMessage("Alligator, it starts with the /æ/. Repeat after me, Alligator.")
             sounds.alligator();
+            setTimeout(() => {
+              setMessage(null);
+              setShowCaption(false);
+            }, 5000)
           } else if (nextMessageIndex === 3) {
+            setShowCaption(true)
+            setMessage("Actor, it starts with the /æ/. Repeat after me, Actor.")
             sounds.actor();
+            setTimeout(() => {
+              setMessage(null);
+              setShowCaption(false);
+            }, 6000)
           }
           
           const timeout7 = timingManager.setTimeout(() => {
@@ -291,6 +323,8 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
       )}
 
       <Background highlightStation={highlightStation} />
+
+      {showCaption && captionsEnabled && <CaptionDisplay message={message} />}
 
 
       {/* Train */}

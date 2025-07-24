@@ -8,6 +8,7 @@ import { images } from '../../utils/image';
 import NextButton from '../../components/NextButton';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import { sounds } from '../../utils/sound';
+import CaptionDisplay from '../../components/CaptionDisplay';
 
 interface Screen2Step0Props extends BaseProps {
 
@@ -176,13 +177,24 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
     return (currentWord / 30) * 100;
   };
 
+  const captionsEnabled = gameStateRef.current.captionsEnabled;
+  const [showCaption, setShowCaption] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
   useEffect(() => {
     if (!hasGameStartedRef.current) {
       hasGameStartedRef.current = true;
 
       setTimeout(() => {
 
+        setShowCaption(true);
+        setMessage("Okay, Conductor, pick the words that start with /æ/ and skip the rest. Best of luck!");
         sounds.Step4();
+
+        setTimeout(() => {
+          setShowCaption(false);
+          setMessage(null);
+        }, 6000)
 
         setTimeout(() => {
 
@@ -246,7 +258,16 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         "Well done!"
       ];
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
+      
+      setShowCaption(true);
+      setMessage("A"+word.slice(1) + " " + randomFeedback);
+      
       sendAdminMessage('agent', ` ${word} <break time=\"1.0s\" /> ${randomFeedback} `);
+      
+      setTimeout(() => {
+        setShowCaption(false);
+        setMessage(null);
+      }, 3000);
 
       // Transition announcement before next word (if not last word)
       if (wordIndex < 29) {
@@ -279,9 +300,20 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       }, 100);
 
       if (word == 'book') {
+        setMessage("Book doesn't start with the /æ/, so we won't drop it. Let's tap the skip button.")
         sounds.book_wrong();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 8000)
       } else if (word == 'sun') {
+        setShowCaption(true);
+        setMessage("Sun doesn't start with the /æ/, so we won't drop it. Let's tap the skip button.");
         sounds.sun_wrong();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 6000)
       }
 
       setButtonClick(prev => ({ ...prev, skip: true }));
@@ -328,7 +360,13 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       ];
       
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
+      setShowCaption(true);
+      setMessage(randomFeedback);
       sendAdminMessage('agent', ` ${randomFeedback} `);
+      setTimeout(() => {
+        setShowCaption(false);
+        setMessage(null);
+      }, 1000);
 
       // Transition announcement before next word (if not last word)
       if (wordIndex < 29) {
@@ -356,13 +394,38 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       }, 100);
 
       if (word == 'apple') {
+        setShowCaption(true);
+        setMessage("Oops! Apple starts with /æ/. Let's click and drop it.");
         sounds.apple_wrong();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 5000)
       } else if (word == 'astronaut') {
+
+        setShowCaption(true);
+        setMessage("Oops! Astronaut starts with /æ/. Let's click and drop it.");
         sounds.astronaut_wrong();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 5000)
       } else if (word == 'alligator') {
+        setShowCaption(true);
+        setMessage("Oops! Alligator starts with /æ/. Let's click and drop it.");
         sounds.alligator_wrong();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 5000)
       } else if (word == 'actor') {
+        setShowCaption(true);
+        setMessage("Oops! Actor starts with /æ/. Let's click and drop it.");
         sounds.actor_wrong();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 5000)
       }
 
       setButtonClick(prev => ({ ...prev, icon: true }));
@@ -519,6 +582,8 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         </div>
 
       <div className="mx-auto overflow-hidden relative h-full select-none">
+
+      {(showCaption && captionsEnabled) && <CaptionDisplay message={message} />}
 
       {showNext && <div className="fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center right-0 w-full space-y-[-4vh]">
 

@@ -1,12 +1,12 @@
 
 export const soundFiles = {
-  actor_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/actor_wrong.mp3',
+  actor_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/actor_wrong2.mp3',
   actor: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/actor.mp3',
-  alligator_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/alligator_wrong.mp3',
+  alligator_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/alligator_wrong2.mp3',
   alligator: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/alligator.mp3',
-  apple_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/apple_wrong.mp3',
+  apple_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/apple_wrong2.mp3',
   apple: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/apple.mp3',
-  astronaut_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/astronaut_wrong.mp3',
+  astronaut_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/astronaut_wrong2.mp3',
   astronaut: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/astronaut.mp3',
   bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/bgm.mp3',
   book: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/book.mp3',
@@ -19,11 +19,11 @@ export const soundFiles = {
   Step3: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step3.mp3',
   Step4: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step4.mp3',
   Step6: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/Step6.mp3',
-  sun_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/sun_wrong.mp3',
+  sun_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/sun_wrong2.mp3',
   sun: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/sun.mp3',
   trainwhistle: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/trainwhistle.mp3',
   wrongclicked: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/wrongclicked.mp3',
-  book_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/book_wrong.mp3',
+  book_wrong: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/sound-train/book_wrong2.mp3',
 };
 
 const soundVolumes: { [key: string]: number } = {

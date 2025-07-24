@@ -10,6 +10,7 @@ import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import { Coach2 } from '../../components/Coach';
 import { sounds } from '../../utils/sound';
 import { useTimingManager } from '../../utils/timing';
+import CaptionDisplay from '../../components/CaptionDisplay';
 
 interface Screen1Step3Props extends BaseProps {
 
@@ -43,6 +44,10 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   const timingManager = useTimingManager(timingSettings);
   const timeoutRefs = useRef<string[]>([]);
 
+  const captionsEnabled = gameStateRef.current.captionsEnabled;
+  const [showCaption, setShowCaption] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
   // Add useEffect to monitor timing settings changes
   useEffect(() => {
     console.log('Step3 - Timing settings changed:', timingSettings);
@@ -65,11 +70,27 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     console.log('Step3 - About to create timing manager timeout');
     setStart(true);
     sounds.trainwhistle();
+
+    setShowCaption(true);
+    setMessage("Good going! Now let's checkout some words that don't start with /æ/ sound.")
     sounds.Step3();
+
+    setTimeout(() => {
+      setMessage(null);
+      setShowCaption(false);
+    }, 7000)
+
 
     const timeout1 = timingManager.setTimeout(() => {
       console.log('Step3 - Playing book sound');
-      sounds.book();
+
+      setShowCaption(true)
+      setMessage("Book doesn't start with the /æ/, so we won't drop it. Let's tap the skip button.")
+      sounds.book_wrong();
+      setTimeout(() => {
+        setMessage(null);
+        setShowCaption(false);
+      }, 8000)
       
       const timeout2 = timingManager.setTimeout(() => {
         console.log('Step3 - Setting up skip highlighting');
@@ -131,7 +152,13 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         
         timeoutRefs.current.push(timeout2);
 
-        sounds.sun();
+        setShowCaption(true);
+        setMessage("Sun doesn't start with the /æ/, so we won't drop it. Let's tap the skip button.");
+        sounds.sun_wrong();
+        setTimeout(() => {
+          setMessage(null);
+          setShowCaption(false);
+        }, 6000)
         
         const timeout3 = timingManager.setTimeout(() => {
           console.log('Step3 - Setting up skip highlighting for sun');
@@ -319,6 +346,8 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       </div>
 
       {showSuccess && <SuccessAnimation />}
+
+      {showCaption && captionsEnabled && <CaptionDisplay message={message} />}
 
 
       <style jsx>{`

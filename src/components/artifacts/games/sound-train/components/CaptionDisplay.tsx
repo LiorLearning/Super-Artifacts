@@ -1,65 +1,44 @@
-import { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 interface CaptionDisplayProps {
-  isVisible: boolean;
-  currentText: string;
-  onTextChange?: (text: string) => void;
+  message: string | null;
+  duration?: number;
+  isZoomMode?: boolean;
 }
 
-export default function CaptionDisplay({ isVisible, currentText, onTextChange }: CaptionDisplayProps) {
-  const [displayText, setDisplayText] = useState('');
-  const [isAnimating, setIsAnimating] = useState(false);
+export default function CaptionDisplay({ message, duration = 5000, isZoomMode = false }: CaptionDisplayProps) {
+  const [isVisible, setIsVisible] = useState(false);
+  const [currentMessage, setCurrentMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (currentText && isVisible) {
-      setIsAnimating(true);
-      setDisplayText(currentText);
+    if (message && message !== currentMessage) {
+      setCurrentMessage(message);
+      setIsVisible(true);
       
-      // Auto-hide after 8 seconds if no new text comes
-      const hideTimer = setTimeout(() => {
-        setIsAnimating(false);
-        setTimeout(() => setDisplayText(''), 300);
-      }, 8000);
+      // Auto-hide after duration
+      const timer = setTimeout(() => {
+        setIsVisible(false);
+      }, duration);
 
-      return () => clearTimeout(hideTimer);
-    } else if (!isVisible) {
-      // Clear display when captions are disabled
-      setIsAnimating(false);
-      setDisplayText('');
+      return () => clearTimeout(timer);
     }
-  }, [currentText, isVisible]);
+  }, [message, duration, currentMessage]);
 
-  // Clean SSML markup for display
-  const cleanText = (text: string) => {
-    if (!text) return '';
-    
-    return text
-      // Remove phoneme tags and keep just the content
-      .replace(/<phoneme[^>]*>(.*?)<\/phoneme>/g, '$1')
-      // Remove break tags (self-closing)
-      .replace(/<break[^>]*\/>/g, '')
-      // Remove any other SSML tags
-      .replace(/<[^>]*>/g, '')
-      // Clean up extra whitespace
-      .replace(/\s+/g, ' ')
-      .trim();
-  };
-
-  if (!isVisible || !displayText) {
+  if (!isVisible || !currentMessage) {
     return null;
   }
 
   return (
-    <div className="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 max-w-4xl w-full px-4">
-      <div 
-        className={`
-          caption-display bg-black/80 text-white px-6 py-4 rounded-lg shadow-2xl
-          transition-all duration-300 ease-in-out
-          ${isAnimating ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}
-        `}
-      >
-        <p className="text-lg font-medium text-center leading-relaxed font-balsamiq">
-          {cleanText(displayText)}
+    <div 
+      className={`fixed z-50 ${
+        isZoomMode 
+          ? 'bottom-[-12px] left-1/2 transform -translate-x-1/2' 
+          : 'bottom-8 left-1/2 transform -translate-x-1/2'
+      }`}
+    >
+      <div className="bg-black bg-opacity-80 text-white px-6 py-3 rounded-lg shadow-lg max-w-md text-center">
+        <p className="text-sm sm:text-base font-medium leading-relaxed" style={{ fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
+          {currentMessage}
         </p>
       </div>
     </div>

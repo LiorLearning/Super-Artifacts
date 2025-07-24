@@ -9,6 +9,7 @@ import { sounds } from '../../utils/sound';
 import NextButton from '../../components/NextButton';
 import SuccessAnimation from '@/components/artifacts/utils/success-animate';
 import { useTimingManager } from '../../utils/timing';
+import CaptionDisplay from '../../components/CaptionDisplay';
 
 interface Screen1Step1Props extends BaseProps {
 
@@ -41,6 +42,11 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
   const timingManager = useTimingManager(timingSettings);
   const timeoutRefs = useRef<string[]>([]);
 
+
+  const captionsEnabled = gameStateRef.current.captionsEnabled;
+  const [showCaption, setShowCaption] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
   // Add useEffect to monitor timing settings changes
   useEffect(() => {
     console.log('Step1 - Timing settings changed:', timingSettings);
@@ -66,12 +72,25 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
     const timeout1 = timingManager.setTimeout(() => {
       console.log('Timing manager timeout - Setting start to true');
       setStart(true);
+
+      setShowCaption(true);
+      setMessage("Let's start with our first Sound Train!")
       sounds.Step1();
       sounds.trainwhistle();
+      setTimeout(() => {
+        setShowCaption(false);
+        setMessage(null);
+      }, 1500)
 
       const timeout2 = timingManager.setTimeout(() => {
         console.log('Timing manager timeout - Playing apple sound');
+        setShowCaption(true);
+        setMessage("Apple, it starts with the /æ/. Repeat after me, Apple")
         sounds.apple();
+        setTimeout(() => {
+          setShowCaption(false);
+          setMessage(null);
+        }, 5000)
         
         const timeout3 = timingManager.setTimeout(() => {
           console.log('Timing manager timeout - Setting highlight icon to true');
@@ -275,6 +294,8 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
           />
         </div>
       )}
+
+      {(showCaption && captionsEnabled) && <CaptionDisplay message={message} />}
 
       <style jsx>{`
         @keyframes highlight {
