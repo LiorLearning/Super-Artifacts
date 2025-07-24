@@ -233,6 +233,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       ];  
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
       sendAdminMessage('agent', ` ${word} <break time=\"1.0s\" /> ${randomFeedback} `);
+      
+      setShowSkip(false);
+      setTimeout(() => {
+        setShowSkip(true);
+      }, 6000);
 
       setTimeout(() => {
         proceedToNextWord(wordIndex);
@@ -265,6 +270,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
   const handleSkipClick = (wordIndex: number) => {
     sounds.click();
+
     setButtonClick(prev => ({ ...prev, skip: true }));
    
     const wordKey = `word${wordIndex + 1}` as keyof typeof iconDone;
@@ -287,6 +293,12 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       
       const randomFeedback = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
       sendAdminMessage('agent', ` ${randomFeedback} `);
+
+
+      setShowSkip(false);
+      setTimeout(() => {
+        setShowSkip(true);
+      }, 6000);
 
       setTimeout(() => {
         proceedToNextWord(wordIndex);
@@ -486,11 +498,10 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
         <img src={images.train} alt="train" className="h-[45vh] w-auto mb-[10vh]" />
       </div>
 
-      {showSkip && (
-        <button
+      <button
           type="button"
           aria-label="skip"
-          className="absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]"
+          className={`${showSkip ? 'opacity-100' : 'opacity-0'} absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#e4a150] translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 focus:outline-none focus-visible:ring-pink-400 focus-visible:ring-[0.7vh] focus:rounded-[1vh] hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#e4a150]`}
           onClick={() => {
             if (!buttonClick.skip) handleSkipClick(currentWord);
           }}
@@ -507,7 +518,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
             aria-hidden="true"
           />
         </button>
-      )}
+             
       
       {showSuccess && <SuccessAnimation />}
 
