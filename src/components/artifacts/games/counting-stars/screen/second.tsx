@@ -27,8 +27,10 @@ export default function SecondScreen({ sendAdminMessage, captionsEnabled }: Base
   }, [sendAdminMessage]);
 
   return (
-    <div 
+    <main 
       className="mx-auto space-y-4 p-4 flex justify-center items-center min-h-screen"
+      role="main"
+      aria-label="Game Completion Screen"
       style={{
         backgroundImage: `url(${backgroundImage.src})`,
         backgroundSize: 'cover',
@@ -42,7 +44,7 @@ export default function SecondScreen({ sendAdminMessage, captionsEnabled }: Base
 
       {/* Caption Display */}
       {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
-    </div>
+    </main>
   );
 }
   

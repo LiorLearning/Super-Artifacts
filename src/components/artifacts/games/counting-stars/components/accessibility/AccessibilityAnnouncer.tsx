@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { AssertiveLiveRegion, PoliteLiveRegion } from './LiveRegion';
+import { AssertiveLiveRegion, AlertRegion } from './LiveRegion';
 import {
   GameStateSnapshot,
   getCountingAnnouncementText,
@@ -7,7 +7,13 @@ import {
   getQuestionModeAnnouncement,
   getSavedPatternAnnouncement,
   getFinalDecisionAnnouncement,
-  getPatternProgressDescription
+  getPatternProgressDescription,
+  getArrowDrawingAnnouncement,
+  getCountingStartAnnouncement,
+  getCountingEndAnnouncement,
+  getNewPatternStartAnnouncement,
+  getAnswerValidationAnnouncement,
+  getPatternSaveProgressAnnouncement
 } from '../../utils/accessibility';
 
 export interface AccessibilityAnnouncerProps {
@@ -24,6 +30,10 @@ export interface AccessibilityAnnouncerProps {
   startPointerVisible: boolean;
   selectedAnswer: number | null;
   showValidation: boolean;
+  // New props for tracking animations
+  animatingArrow: string | null;
+  arrows: any[];
+  firstStar: number | null;
 }
 
 /**
@@ -44,21 +54,27 @@ export function AccessibilityAnnouncer({
   suggestedStartStar,
   startPointerVisible,
   selectedAnswer,
-  showValidation
+  showValidation,
+  animatingArrow,
+  arrows,
+  firstStar
 }: AccessibilityAnnouncerProps) {
-  // State for managing announcements
+  // State for managing different types of announcements
   const [urgentAnnouncement, setUrgentAnnouncement] = useState('');
-  const [informationalAnnouncement, setInformationalAnnouncement] = useState('');
+  const [criticalAlert, setCriticalAlert] = useState('');
   
   // Refs to track previous values to detect changes
   const prevSelectedStarsLength = useRef(selectedStars.length);
   const prevCountingIndex = useRef(currentCountingIndex);
+  const prevCountingAnimationActive = useRef(countingAnimationActive);
   const prevShowQuestionPanel = useRef(showQuestionPanel);
   const prevShowFinalDecision = useRef(showFinalDecision);
   const prevSavedPatternsLength = useRef(savedPatterns.length);
   const prevIsPatternCompleted = useRef(isPatternCompleted);
   const prevSelectedAnswer = useRef(selectedAnswer);
   const prevShowValidation = useRef(showValidation);
+  const prevAnimatingArrow = useRef(animatingArrow);
+  const prevStartPointerVisible = useRef(startPointerVisible);
 
   // Watch for star selection changes
   useEffect(() => {
@@ -66,99 +82,133 @@ export function AccessibilityAnnouncer({
     const prevLength = prevSelectedStarsLength.current;
     
     if (currentLength > prevLength && currentLength > 0) {
-      // New star was selected
-      const progressDesc = getPatternProgressDescription({
-        selectedStars,
-        nextStar,
-        isPatternCompleted,
-        countingAnimationActive,
-        currentCountingIndex,
-        showQuestionPanel,
-        showFinalDecision,
-        savedPatterns,
-        suggestedStartStar,
-        startPointerVisible
-      });
-      
       if (currentLength === 1) {
-        setInformationalAnnouncement(`Star 1 selected`);
+        setUrgentAnnouncement(`Star 1 selected`);
       } else if (currentLength === 8) {
-        setInformationalAnnouncement(`Star 8 selected. Pattern complete`);
+        setUrgentAnnouncement(`Star 8 selected`);
       } else {
-        setInformationalAnnouncement(`Star ${currentLength} selected`);
+        setUrgentAnnouncement(`Star ${currentLength} selected`);
       }
     }
     
     prevSelectedStarsLength.current = currentLength;
   }, [selectedStars.length]);
 
-  // Watch for pattern completion
+  // Watch for pattern completion - use critical alert
   useEffect(() => {
     if (isPatternCompleted && !prevIsPatternCompleted.current && selectedStars.length === 8) {
-      setUrgentAnnouncement(getPatternCompletionAnnouncement(selectedStars.length));
+      const announcement = getPatternCompletionAnnouncement(selectedStars.length);
+      console.log('🔊 CRITICAL ALERT: Pattern completed -', announcement);
+      setCriticalAlert(announcement);
     }
     prevIsPatternCompleted.current = isPatternCompleted;
   }, [isPatternCompleted, selectedStars.length]);
 
-  // Watch for counting animation changes
+  // Watch for arrow drawing animations
+  useEffect(() => {
+    if (animatingArrow && animatingArrow !== prevAnimatingArrow.current) {
+      // Parse arrow ID to get from/to stars
+      const match = animatingArrow.match(/arrow-(\d+)-(\d+)/);
+      if (match) {
+        const fromStar = parseInt(match[1]);
+        const toStar = parseInt(match[2]);
+        setUrgentAnnouncement(getArrowDrawingAnnouncement(fromStar, toStar));
+      }
+    }
+    prevAnimatingArrow.current = animatingArrow;
+  }, [animatingArrow]);
+
+  // Watch for counting animation start/end
+  useEffect(() => {
+    const wasActive = prevCountingAnimationActive.current;
+    const isActive = countingAnimationActive;
+    
+    if (isActive && !wasActive) {
+      // Counting started
+      setCriticalAlert(getCountingStartAnnouncement());
+    } else if (!isActive && wasActive) {
+      // Counting ended
+      setCriticalAlert(getCountingEndAnnouncement(selectedStars.length));
+    }
+    
+    prevCountingAnimationActive.current = isActive;
+  }, [countingAnimationActive, selectedStars.length]);
+
+  // Watch for counting animation progress
   useEffect(() => {
     if (countingAnimationActive && currentCountingIndex > 0) {
       const prevIndex = prevCountingIndex.current;
       
       if (currentCountingIndex !== prevIndex) {
         const announcement = getCountingAnnouncementText(currentCountingIndex);
-        setInformationalAnnouncement(announcement);
+        setUrgentAnnouncement(announcement);
       }
     }
     
     prevCountingIndex.current = currentCountingIndex;
   }, [countingAnimationActive, currentCountingIndex]);
 
-  // Watch for question panel appearance
+  // Watch for question panel appearance - use critical alert
   useEffect(() => {
     if (showQuestionPanel && !prevShowQuestionPanel.current) {
-      setUrgentAnnouncement(getQuestionModeAnnouncement());
+      const announcement = getQuestionModeAnnouncement();
+      console.log('🔊 CRITICAL ALERT: Question panel appeared -', announcement);
+      setCriticalAlert(announcement);
     }
     prevShowQuestionPanel.current = showQuestionPanel;
   }, [showQuestionPanel]);
 
-  // Watch for final decision mode
+  // Watch for final decision mode - use critical alert
   useEffect(() => {
     if (showFinalDecision && !prevShowFinalDecision.current) {
-      setUrgentAnnouncement(getFinalDecisionAnnouncement());
+      setCriticalAlert(getFinalDecisionAnnouncement());
     }
     prevShowFinalDecision.current = showFinalDecision;
   }, [showFinalDecision]);
 
-  // Watch for saved patterns
+  // Watch for saved patterns with enhanced progress - use critical alert
   useEffect(() => {
     const currentSavedLength = savedPatterns.length;
     const prevSavedLength = prevSavedPatternsLength.current;
     
     if (currentSavedLength > prevSavedLength) {
-      const announcement = getSavedPatternAnnouncement(currentSavedLength);
-      setUrgentAnnouncement(announcement);
+      const progressAnnouncement = getPatternSaveProgressAnnouncement(currentSavedLength, 3);
+      setCriticalAlert(progressAnnouncement);
     }
     
     prevSavedPatternsLength.current = currentSavedLength;
   }, [savedPatterns.length]);
 
+  // Watch for new pattern starting - use critical alert
+  useEffect(() => {
+    const wasVisible = prevStartPointerVisible.current;
+    const isVisible = startPointerVisible;
+    
+    if (isVisible && !wasVisible && selectedStars.length === 0) {
+      // New pattern starting
+      const patternNumber = savedPatterns.length + 1;
+      setCriticalAlert(getNewPatternStartAnnouncement(patternNumber));
+    }
+    
+    prevStartPointerVisible.current = isVisible;
+  }, [startPointerVisible, selectedStars.length, savedPatterns.length]);
+
   // Watch for answer selection in question panel
   useEffect(() => {
     if (showQuestionPanel && selectedAnswer !== null && selectedAnswer !== prevSelectedAnswer.current) {
-      setInformationalAnnouncement(`${selectedAnswer} selected`);
+      const announcement = `${selectedAnswer} selected`;
+      console.log('🔊 CRITICAL ALERT: Answer selected -', announcement);
+      setCriticalAlert(announcement);
     }
     prevSelectedAnswer.current = selectedAnswer;
   }, [selectedAnswer, showQuestionPanel]);
 
-  // Watch for answer validation
+  // Watch for answer validation - use critical alert
   useEffect(() => {
     if (showValidation && !prevShowValidation.current && selectedAnswer !== null) {
       const isCorrect = selectedAnswer === 8;
-      const announcement = isCorrect 
-        ? `Correct! ${selectedAnswer}`
-        : `Incorrect. Try again`;
-      setUrgentAnnouncement(announcement);
+      const announcement = getAnswerValidationAnnouncement(selectedAnswer, isCorrect);
+      setCriticalAlert(announcement);
     }
     prevShowValidation.current = showValidation;
   }, [showValidation, selectedAnswer]);
@@ -172,27 +222,27 @@ export function AccessibilityAnnouncer({
   }, [urgentAnnouncement]);
 
   useEffect(() => {
-    if (informationalAnnouncement) {
-      const timer = setTimeout(() => setInformationalAnnouncement(''), 2000);
+    if (criticalAlert) {
+      const timer = setTimeout(() => setCriticalAlert(''), 4000);
       return () => clearTimeout(timer);
     }
-  }, [informationalAnnouncement]);
+  }, [criticalAlert]);
 
   return (
     <>
+      {/* Critical alerts that should interrupt everything */}
+      {criticalAlert && (
+        <AlertRegion 
+          message={criticalAlert}
+          id="counting-stars-critical-alerts"
+        />
+      )}
+      
       {/* Urgent announcements that interrupt current speech */}
       {urgentAnnouncement && (
         <AssertiveLiveRegion 
           message={urgentAnnouncement}
           id="counting-stars-urgent-announcements"
-        />
-      )}
-      
-      {/* Informational announcements that wait for current speech to finish */}
-      {informationalAnnouncement && (
-        <PoliteLiveRegion 
-          message={informationalAnnouncement}
-          id="counting-stars-info-announcements"
         />
       )}
     </>

@@ -66,7 +66,7 @@ export default function GamePointer({
             top: `${demoPointerPosition.y}px`,
             width: '72px', // scaled from 80px
             height: 'auto',
-            zIndex: 50,
+            zIndex: 100,
             pointerEvents: 'none',
             transition: demoPointerClicking ? 'all 0.1s ease-out' : 'all 0.8s ease-in-out',
             transform: demoPointerClicking ? 'rotate(-15deg) scale(0.85) translateY(2.7px)' : 'rotate(-15deg)', // scaled 3px to 2.7px

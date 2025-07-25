@@ -16,14 +16,14 @@ export interface GameStateSnapshot {
 
 // Position descriptions for each star (0-based indexing)
 const STAR_POSITION_DESCRIPTIONS = [
-  'top-left corner',      // Star 1 (index 0)
-  'top-right corner',     // Star 2 (index 1) 
-  'middle-left side',     // Star 3 (index 2)
-  'bottom-right corner',  // Star 4 (index 3)
-  'bottom-left corner',   // Star 5 (index 4)
-  'middle-right side',    // Star 6 (index 5)
-  'center-left position', // Star 7 (index 6)
-  'center position'       // Star 8 (index 7)
+  'top-left',      // Star 1 (index 0)
+  'top-right',     // Star 2 (index 1) 
+  'middle-left',   // Star 3 (index 2)
+  'bottom-right',  // Star 4 (index 3)
+  'bottom-left',   // Star 5 (index 4)
+  'middle-right',  // Star 6 (index 5)
+  'center-left',   // Star 7 (index 6)
+  'center'         // Star 8 (index 7)
 ];
 
 export function getStarPositionDescription(starIndex: number): string {
@@ -121,11 +121,11 @@ export function getCountingAnnouncementText(
 }
 
 export function getPatternCompletionAnnouncement(starCount: number): string {
-  return `Pattern complete. ${starCount} stars`;
+  return `All ${starCount} stars connected. Question panel will appear.`;
 }
 
 export function getQuestionModeAnnouncement(): string {
-  return 'Question time. How many stars?';
+  return 'Question panel appeared. How many stars? Numbers 0 through 9 in two rows. Select answer then press OK.';
 }
 
 export function getSavedPatternAnnouncement(
@@ -133,12 +133,45 @@ export function getSavedPatternAnnouncement(
   totalPatterns: number = 3
 ): string {
   if (patternNumber === totalPatterns) {
-    return `Pattern ${patternNumber} saved. All complete`;
+    return `Pattern ${patternNumber} saved. All patterns complete.`;
   }
   
-  return `Pattern ${patternNumber} saved`;
+  const remaining = totalPatterns - patternNumber;
+  return `Pattern ${patternNumber} saved. ${remaining} more needed.`;
 }
 
 export function getFinalDecisionAnnouncement(): string {
-  return 'All patterns complete. Same number each time?';
+  return 'All patterns complete. Did we get the same number each time? Press Yes or No.';
+}
+
+// New announcement functions for missing events
+
+export function getArrowDrawingAnnouncement(fromStar: number, toStar: number): string {
+  return `Arrow from ${getStarPositionDescription(fromStar)} to ${getStarPositionDescription(toStar)}.`;
+}
+
+export function getCountingStartAnnouncement(): string {
+  return 'Recounting stars in your pattern.';
+}
+
+export function getCountingEndAnnouncement(totalCount: number): string {
+  return `Recount complete. ${totalCount} stars total.`;
+}
+
+export function getNewPatternStartAnnouncement(patternNumber: number): string {
+  return `Starting pattern ${patternNumber}. Click the glowing star.`;
+}
+
+export function getAnswerValidationAnnouncement(answer: number, isCorrect: boolean): string {
+  if (isCorrect) {
+    return `Correct! Answer ${answer}.`;
+  }
+  return `Incorrect. Answer was ${answer}.`;
+}
+
+export function getPatternSaveProgressAnnouncement(saved: number, total: number): string {
+  if (saved === total) {
+    return `All ${total} patterns saved. Ready for final question.`;
+  }
+  return `${saved} of ${total} patterns saved.`;
 } 

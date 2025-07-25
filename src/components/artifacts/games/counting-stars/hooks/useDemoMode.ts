@@ -345,10 +345,16 @@ export const useDemoMode = ({
     
     // Wait a bit for the question panel to fully render
     setTimeout(() => {
-      // Find the "8" button in the DOM
-      const button8 = Array.from(document.querySelectorAll('button')).find(btn => 
-        btn.textContent?.trim() === '8' && btn.getAttribute('aria-label')?.includes('Select 8')
-      ) as HTMLButtonElement;
+      // Find the "8" button in the DOM with multiple fallback strategies
+      const button8 = Array.from(document.querySelectorAll('button')).find(btn => {
+        const text = btn.textContent?.trim();
+        const ariaLabel = btn.getAttribute('aria-label');
+        const dataAttr = btn.getAttribute('data-number-button');
+        
+        return (text === '8' && ariaLabel?.includes('Answer 8')) ||
+               (text === '8' && dataAttr === '8') ||
+               (text === '8' && btn.closest('[style*="zIndex: 1"]')); // Question panel button
+      }) as HTMLButtonElement;
       
       if (button8) {
         const rect = button8.getBoundingClientRect();
@@ -369,7 +375,12 @@ export const useDemoMode = ({
           y: centerY - TIP_OFFSET_Y
         });
         
-        console.log('DEMO: Pointer positioned at:', { x: centerX - TIP_OFFSET_X, y: centerY - TIP_OFFSET_Y });
+        console.log('DEMO: Pointer positioned at button 8:', { 
+          x: centerX - TIP_OFFSET_X, 
+          y: centerY - TIP_OFFSET_Y,
+          visible: true,
+          buttonRect: rect
+        });
         
         // After pointer movement, simulate clicking the "8" button
         setTimeout(() => {

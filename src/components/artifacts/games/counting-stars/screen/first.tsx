@@ -953,9 +953,11 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
 
 
   return (
-    <div
+    <main
       ref={containerRef}
       className="mx-auto space-y-4 p-4 flex justify-center items-center min-h-screen relative"
+      role="main"
+      aria-label="Counting Stars Game - Main Playing Area"
       style={{
         overflow: 'hidden',
       }}
@@ -1164,7 +1166,10 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
         startPointerVisible={startPointerVisible}
         selectedAnswer={selectedAnswer}
         showValidation={showValidation}
+        animatingArrow={animatingArrow}
+        arrows={countingAnimationActive ? recountArrows : arrows}
+        firstStar={firstStar}
       />
-    </div>
+    </main>
   );
 }

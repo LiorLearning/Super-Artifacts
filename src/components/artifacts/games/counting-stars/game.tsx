@@ -51,16 +51,18 @@ export default function Game({sendAdminMessage}: GameProps) {
 
   return (
     <div className="mx-auto game">
-              {/* Control Buttons Container */}
-        <div 
-          className="absolute z-50 flex gap-2"
-          style={{
-            top: 'var(--control-buttons-top, 5vh)',
-            right: 'var(--control-buttons-right, 3vw)',
-            left: 'var(--control-buttons-left, auto)',
-            bottom: 'var(--control-buttons-bottom, auto)'
-          }}
-        >
+      {/* Control Buttons Container */}
+      <nav 
+        className="absolute z-50 flex gap-2"
+        role="navigation"
+        aria-label="Game Controls"
+        style={{
+          top: 'var(--control-buttons-top, 5vh)',
+          right: 'var(--control-buttons-right, 3vw)',
+          left: 'var(--control-buttons-left, auto)',
+          bottom: 'var(--control-buttons-bottom, auto)'
+        }}
+      >
         {/* Skip Demo Button - only show during demo mode */}
         {isDemoMode && onSkipDemo && (
           <button
@@ -157,12 +159,14 @@ export default function Game({sendAdminMessage}: GameProps) {
             )}
           </svg>
         </button>
-      </div>
+      </nav>
 
       {/* Game screens */}
-      {screen === 'first' && <IntroScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
-      {screen === 'second' && <FirstScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} setIsDemoMode={setIsDemoMode} setOnSkipDemo={setOnSkipDemo} />}
-      {screen === 'third' && <SecondScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
+      <section aria-label="Game Content">
+        {screen === 'first' && <IntroScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
+        {screen === 'second' && <FirstScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} setIsDemoMode={setIsDemoMode} setOnSkipDemo={setOnSkipDemo} />}
+        {screen === 'third' && <SecondScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
+      </section>
 
       
       {/* Apply Work Sans font family to the entire game */}
