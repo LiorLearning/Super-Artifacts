@@ -315,8 +315,11 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
           <img
             src={iconAnimation.word1 ? images.astronaut : iconAnimation.word2 ? images.alligator : images.actor2}
             alt="icon"
-            style={{ animation: 'moveicon 3s ease-in-out 1' }}
-            className="absolute bottom-[23.5vh] left-[42vw] h-[15.75vh] w-[9vw] z-40"
+            style={{ 
+              animation: 'moveicon 3s ease-in-out 1',
+              filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))'
+            }}
+            className="absolute bottom-[23.5vh] left-[42vw] h-[19vh] w-[11vw] z-40"
 
           />
         </div>
@@ -396,19 +399,19 @@ export default function Screen1Step2({ sendAdminMessage }: Screen1Step2Props) {
 
       <style jsx>{`
         .highlight {
-          filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);
+          filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 20px yellow);
           animation: highlight 1.5s ease-in-out infinite;
         }
 
         @keyframes highlight {
           0% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
           50% {
-            filter: drop-shadow(0 0 10px white) drop-shadow(0 0 15px white) drop-shadow(0 0 20px white);
+            filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 15px yellow) drop-shadow(0 0 20px yellow);
           }
           100% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
         }
 

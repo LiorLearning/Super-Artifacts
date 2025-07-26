@@ -610,7 +610,9 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
       </div>}
 
       {showSkip && (
-        <button
+        <img 
+          src={images.skip} 
+          alt="Skip button. Press enter to skip this word if it does not start with an A sound."
           onClick={() => (buttonClick.skip || !isWordReady) ? undefined : handleSkipClick(currentWord)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -620,20 +622,17 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
               }
             }
           }}
-          className={`focus-skip absolute z-20 bottom-[4vh] rounded-lg translate-x-[42vw] h-[6vh] w-[8vw] transition duration-300 bg-transparent border-none p-0 focus-visible:animate-pulse focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 ${
+          className={`focus-skip absolute z-20 bottom-[4vh] translate-x-[39.7vw] scale-[1.15] h-[12vh] w-auto transition duration-300 focus-visible:animate-pulse focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 ${
             buttonClick.skip || !isWordReady 
-              ? 'opacity-50 cursor-not-allowed shadow-[0vh_0.25vh_0_0_#acd6ff]' 
-              : 'opacity-100 cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#acd6ff] hover:scale-[1.05] shadow-[0vh_0.5vh_0_0_#acd6ff]'
+              ? 'opacity-50 cursor-not-allowed' 
+              : 'opacity-100 cursor-pointer hover:scale-[1.05] hover:drop-shadow-[4px_4px_0_rgb(139,0,0)]'
           }`}
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
           }}
-          aria-label="Skip button. Press enter to skip this word if it does not start with an A sound."
-          tabIndex={9}
-          disabled={buttonClick.skip || !isWordReady}
-        >
-          <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
-        </button>
+          tabIndex={buttonClick.skip || !isWordReady ? -1 : 9}
+          role="button"
+        />
       )}
 
       {Object.values(iconAnimation).some(value => value) && (
@@ -663,8 +662,11 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
               return images.apple;
             })()}
             alt="icon"
-            style={{ animation: 'moveicon 3s ease-in-out 1' }}
-            className="absolute bottom-[23.5vh] left-[42vw] h-[15.75vh] w-[9vw] z-40"
+            style={{ 
+              animation: 'moveicon 3s ease-in-out 1',
+              filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))'
+            }}
+            className="absolute bottom-[23.5vh] left-[42vw] h-[19vh] w-[11vw] z-40"
           />
         </div>
       )}
@@ -725,19 +727,19 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
 
       <style jsx>{`
         .highlight {
-          filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);
+          filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 20px yellow);
           animation: highlight 1.5s ease-in-out infinite;
         }
 
         @keyframes highlight {
           0% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
           50% {
-            filter: drop-shadow(0 0 10px white) drop-shadow(0 0 15px white) drop-shadow(0 0 20px white);
+            filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 15px yellow) drop-shadow(0 0 20px yellow);
           }
           100% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
         }
 

@@ -227,7 +227,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
         style={getTrainStyles()}
       >
 
-          <div className="relative h-[36vh] w-[19.5vw]" style={{ transform: 'translateZ(0)' }}>
+          <div className="relative h-[34vh] w-[18.5vw]" style={{ transform: 'translateZ(0)' }}>
             <img src={images.coach} alt="Train coach car carrying the apple word icon" className="h-full w-full" />
 
             {!iconDone && (
@@ -238,7 +238,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 }}
                 onKeyDown={handleIconKeyDown}
                 style={{ animation: highlightIcon ? 'highlight 1.5s ease-in-out infinite' : 'none' }}
-                className="focus-coach  absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
+                className="focus-coach  absolute top-[15%] left-[23%] h-[55%] w-[55%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse active:scale-90 active:translate-x-1 active:translate-y-1 disabled:active:scale-100 disabled:active:translate-x-0 disabled:active:translate-y-0"
                 aria-label="A train has arrived at the station, bringing an apple in its coach. Apple starts with an A sound. Click the apple to select this word and drop it at the station."
                 tabIndex={8}
                 disabled={iconClicked}
@@ -247,6 +247,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                   src={images.apple}
                   alt=""
                   className="h-full w-full pointer-events-none"
+                  style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                   role="presentation"
                 />
               </button>
@@ -254,13 +255,14 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
 
 
             {iconDone && (
-              <div className="absolute top-[20%] left-[28%] h-[45%] w-[45%] z-40 opacity-0">
-                <img
-                  src={images.apple}
-                  alt=""
-                  className="h-full w-full"
-                  role="presentation"
-                />
+              <div className="absolute top-[15%] left-[23%] h-[55%] w-[55%] z-40 opacity-0">
+                                  <img
+                    src={images.apple}
+                    alt=""
+                    className="h-full w-full"
+                    style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
+                    role="presentation"
+                  />
               </div>
             )}
 
@@ -269,7 +271,7 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
                 type="button"
                 onClick={handleIconClick}
                 onKeyDown={handleClickIconKeyDown}
-                className="focus-hand absolute top-[50%] left-[45%] h-[40%] w-[40%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse"
+                                                                     className="focus-hand absolute top-[45%] left-[40%] h-[50%] w-[50%] z-40 hover:cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse active:scale-90 active:translate-x-1 active:translate-y-1 disabled:active:scale-100 disabled:active:translate-x-0 disabled:active:translate-y-0"
                 aria-label="Click to interact with the apple"
                 tabIndex={9}
               >
@@ -289,8 +291,11 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
           <img
             src={images.apple}
             alt="Apple being delivered to train station"
-            style={{ animation: 'moveicon 3s ease-in-out 1' }}
-            className="absolute bottom-[23.5vh] left-[42vw] h-[15.75vh] w-[9vw] z-40"
+            style={{ 
+              animation: 'moveicon 3s ease-in-out 1',
+              filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))'
+            }}
+            className="absolute bottom-[23.5vh] left-[42vw] h-[19vh] w-[11vw] z-40"
           />
         </div>
       )}
@@ -300,13 +305,13 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
       <style jsx>{`
         @keyframes highlight {
           0% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
           50% {
-            filter: drop-shadow(0 0 10px white) drop-shadow(0 0 15px white) drop-shadow(0 0 20px white);
+            filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 15px yellow) drop-shadow(0 0 20px yellow);
           }
           100% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
         }
 

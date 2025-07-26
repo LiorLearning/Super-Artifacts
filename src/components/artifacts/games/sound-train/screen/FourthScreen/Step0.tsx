@@ -187,37 +187,41 @@ export default function Screen4Step0({ sendAdminMessage }: Screen4Step0Props) {
             <img 
               src={images.astronaut} 
               alt="Astronaut - word that starts with A sound, mastered in Sound Train game" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+              className="w-[15vw] h-[26vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word1 ? 1 : 0,
-                animation: highlightImage.word1 ? 'highlight 1s ease-in-out infinite' : 'none'
+                animation: highlightImage.word1 ? 'highlight 1s ease-in-out infinite' : 'none',
+                filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))'
               }}
             />
             <img 
               src={images.alligator} 
               alt="Alligator - word that starts with A sound, mastered in Sound Train game" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+              className="w-[15vw] h-[26vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word2 ? 1 : 0,
-                animation: highlightImage.word2 ? 'highlight 1s ease-in-out infinite' : 'none'
+                animation: highlightImage.word2 ? 'highlight 1s ease-in-out infinite' : 'none',
+                filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))'
               }}
             />
             <img 
               src={images.apple} 
               alt="Apple - word that starts with A sound, mastered in Sound Train game" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+              className="w-[15vw] h-[26vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word3 ? 1 : 0,
-                animation: highlightImage.word3 ? 'highlight 1s ease-in-out infinite' : 'none'
+                animation: highlightImage.word3 ? 'highlight 1s ease-in-out infinite' : 'none',
+                filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))'
               }}
             />
             <img 
               src={images.actor2} 
               alt="Actor - word that starts with A sound, mastered in Sound Train game" 
-              className="w-[12vw] h-[22vh] transition-opacity duration-500" 
+              className="w-[15vw] h-[26vh] transition-opacity duration-500" 
               style={{ 
                 opacity: showImage.word4 ? 1 : 0,
-                animation: highlightImage.word4 ? 'highlight 1s ease-in-out infinite' : 'none'
+                animation: highlightImage.word4 ? 'highlight 1s ease-in-out infinite' : 'none',
+                filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))'
               }}
             />
         </div>
@@ -228,13 +232,13 @@ export default function Screen4Step0({ sendAdminMessage }: Screen4Step0Props) {
 
         @keyframes highlight {
           0% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
           50% {
-            filter: drop-shadow(0 0 10px white) drop-shadow(0 0 15px white) drop-shadow(0 0 20px white);
+            filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 15px yellow) drop-shadow(0 0 20px yellow);
           }
           100% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
         }
 

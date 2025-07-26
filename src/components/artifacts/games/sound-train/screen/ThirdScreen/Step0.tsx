@@ -308,7 +308,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               ref={astronautRef}
               onClick={() => handleIconClick(0)}
               onKeyDown={(e) => handleKeyDown(e, 0)}
-              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default transition-transform duration-150 active:scale-90 active:translate-x-1 active:translate-y-1 disabled:active:scale-100 disabled:active:translate-x-0 disabled:active:translate-y-0"
               aria-label="Astronaut icon, starts with A"
               tabIndex={showImage.word1 ? 8 : -1}
               disabled={!showImage.word1}
@@ -320,7 +320,8 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.astronaut} 
                 alt="" 
-                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />
             </button>
@@ -328,7 +329,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               ref={alligatorRef}
               onClick={() => handleIconClick(1)}
               onKeyDown={(e) => handleKeyDown(e, 1)}
-              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default transition-transform duration-150 active:scale-90 active:translate-x-1 active:translate-y-1 disabled:active:scale-100 disabled:active:translate-x-0 disabled:active:translate-y-0"
               aria-label="Alligator icon, starts with A"
               tabIndex={showImage.word2 ? 9 : -1}
               disabled={!showImage.word2}
@@ -340,7 +341,8 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.alligator} 
                 alt="" 
-                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />
             </button>
@@ -348,7 +350,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               ref={appleRef}
               onClick={() => handleIconClick(2)}
               onKeyDown={(e) => handleKeyDown(e, 2)}
-              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default transition-transform duration-150 active:scale-90 active:translate-x-1 active:translate-y-1 disabled:active:scale-100 disabled:active:translate-x-0 disabled:active:translate-y-0"
               aria-label="Apple icon, starts with A"
               tabIndex={showImage.word3 ? 10 : -1}
               disabled={!showImage.word3}
@@ -360,7 +362,8 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.apple} 
                 alt="" 
-                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />
             </button>
@@ -368,7 +371,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               ref={actorRef}
               onClick={() => handleIconClick(3)}
               onKeyDown={(e) => handleKeyDown(e, 3)}
-              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default"
+              className="focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 bg-transparent border-none p-0 focus-visible:animate-pulse hover:cursor-pointer disabled:cursor-default transition-transform duration-150 active:scale-90 active:translate-x-1 active:translate-y-1 disabled:active:scale-100 disabled:active:translate-x-0 disabled:active:translate-y-0"
               aria-label="Actor icon, starts with A"
               tabIndex={showImage.word4 ? 11 : -1}
               disabled={!showImage.word4}
@@ -380,7 +383,8 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.actor2} 
                 alt="" 
-                className="w-[12vw] h-[22vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />
             </button>
@@ -394,13 +398,13 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
 
         @keyframes highlight {
           0% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
           50% {
-            filter: drop-shadow(0 0 10px white) drop-shadow(0 0 15px white) drop-shadow(0 0 20px white);
+            filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 15px yellow) drop-shadow(0 0 20px yellow);
           }
           100% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
         }
 

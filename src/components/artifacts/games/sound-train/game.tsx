@@ -437,14 +437,14 @@ export default function Game({sendAdminMessage}: GameProps) {
           @keyframes focus-pulse {
             0%, 100% {
               box-shadow: 
-                0 0 0 2px white,
+                0 0 0 2px yellow,
                 0 0 0 6px currentColor,
                 0 0 20px currentColor;
               transform: scale(1);
             }
             50% {
               box-shadow: 
-                0 0 0 2px white,
+                0 0 0 2px yellow,
                 0 0 0 8px currentColor,
                 0 0 30px currentColor;
               transform: scale(1.02);

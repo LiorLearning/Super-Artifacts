@@ -206,7 +206,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     timeoutRefs.current.push(timeout1);
   };
 
-  const handleSkipKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+  const handleSkipKeyDown = (e: KeyboardEvent<HTMLImageElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (!iconClicked) {
@@ -293,19 +293,20 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       </div>}
 
       {!end && (
-        <button
+        <img 
+          src={images.skip} 
+          alt="Skip button. Press enter to skip this word."
           onClick={() => iconClicked ? undefined : handleSkipClick(currentWord)}
           onKeyDown={handleSkipKeyDown}
-          className="focus-skip absolute z-20 bottom-[4vh] rounded-lg shadow-[0vh_0.5vh_0_0_#acd6ff] translate-x-[41.5vw] h-[6vh] w-[8vw] transition duration-300 hover:cursor-pointer hover:shadow-[0.5vh_0.7vh_0_0_#acd6ff] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] bg-transparent border-none p-0 focus-visible:animate-pulse"
+          className="focus-skip absolute z-20 bottom-[4vh] translate-x-[39.7vw] scale-[1.15] h-[12vh] w-auto transition duration-300 hover:cursor-pointer hover:drop-shadow-[4px_4px_0_rgb(139,0,0)] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
           style={{
-            animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none'
+            animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none',
+            opacity: iconClicked ? 0.5 : 1,
+            pointerEvents: iconClicked ? 'none' : 'auto'
           }}
-          aria-label="Skip button. Press enter to skip this word."
-          tabIndex={10}
-          disabled={iconClicked}
-        >
-          <img src={images.skip} alt="" className="h-full w-full pointer-events-none" role="presentation" />
-        </button>
+          tabIndex={iconClicked ? -1 : 10}
+          role="button"
+        />
       )}
 
       <Background />
@@ -352,19 +353,19 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
 
       <style jsx>{`
         .highlight {
-          filter: drop-shadow(0 0 10px white) drop-shadow(0 0 20px white);
+          filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 20px yellow);
           animation: highlight 1.5s ease-in-out infinite;
         }
 
         @keyframes highlight {
           0% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
           50% {
-            filter: drop-shadow(0 0 10px white) drop-shadow(0 0 15px white) drop-shadow(0 0 20px white);
+            filter: drop-shadow(0 0 10px yellow) drop-shadow(0 0 15px yellow) drop-shadow(0 0 20px yellow);
           }
           100% {
-            filter: drop-shadow(0 0 5px white) drop-shadow(0 0 7px white);
+            filter: drop-shadow(0 0 5px yellow) drop-shadow(0 0 7px yellow);
           }
         }
 
