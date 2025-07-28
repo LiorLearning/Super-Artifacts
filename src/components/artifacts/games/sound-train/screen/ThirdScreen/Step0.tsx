@@ -11,8 +11,7 @@ interface Screen3Step0Props extends BaseProps {
 
 }
 
-export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
-
+export default function Screen3Step0({ sendAdminMessage, updateZoomParams }: Screen3Step0Props) {
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
@@ -60,6 +59,15 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
     console.log('ThirdScreen/Step0 - Timing settings changed:', timingSettings);
     console.log('ThirdScreen/Step0 - Has active callbacks:', timingManager.hasActiveCallbacks());
   }, [isPaused, speed]);
+
+  // Set custom zoom parameters for ThirdScreen Step0
+  useEffect(() => {
+    if (updateZoomParams) {
+      // Custom zoom focus for ThirdScreen Step0 - focus on the central icon grid
+      updateZoomParams(0, 0); // translateX: 0% (centered), translateY: -10% (slightly up to center on icons)
+      console.log('🎯 ThirdScreen Step0 - Set custom zoom parameters: translateX: 0%, translateY: -10%');
+    }
+  }, [updateZoomParams]);
 
   useEffect(() => {
     console.log('ThirdScreen/Step0 COMPONENT MOUNTED');

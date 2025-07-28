@@ -7,7 +7,6 @@ import { preloadAssets } from './utils/preloader';
 import FirstScreen from './screen/FirstScreen/first';
 import SecondScreen from './screen/SecondScreen/second';
 import ThirdScreen from './screen/ThirdScreen/third';
-import FourthScreen from './screen/FourthScreen/fourth';
 import { sounds } from './utils/sound';
 import CaptionToggle from './components/CaptionToggle';
 import TimingControls from './components/TimingControls';
@@ -36,9 +35,16 @@ export default function Game({sendAdminMessage}: GameProps) {
   const [currentCaption, setCurrentCaption] = useState('');
   const [canGoNext, setCanGoNext] = useState(false);
   const [isZoomMode, setIsZoomMode] = useState(false);
+  const [zoomParams, setZoomParams] = useState({ translateX: 5, translateY: -18 });
 
   // Initialize timing manager
   const timingManager = useTimingManager(timingSettings);
+
+  // Function to update zoom parameters from child components
+  const updateZoomParams = useCallback((translateX: number, translateY: number) => {
+    setZoomParams({ translateX, translateY });
+    console.log(`🎯 Zoom parameters updated: translateX: ${translateX}%, translateY: ${translateY}%`);
+  }, []);
 
   // Zoom detection and viewport management
   useEffect(() => {
@@ -74,7 +80,7 @@ export default function Game({sendAdminMessage}: GameProps) {
       console.log(`🔍 Game Zoom Level: ${zoomLevel.toFixed(2)}x (viewport: ${viewportWidth}x${viewportHeight})`);
 
       // Apply gradual zoom transformation to game content
-      if (gameContentRef.current && (screen === 'first' || screen === 'second')) {
+      if (gameContentRef.current && (screen === 'first' || screen === 'second' || screen === 'third')) {
         const container = gameContentRef.current;
         
         if (zoomLevel > 1.1) { // Start applying zoom effects at 110%
@@ -84,8 +90,8 @@ export default function Game({sendAdminMessage}: GameProps) {
           const scale = 1.0 + (normalizedZoom * 0.75); // 1.0 to 2.0
           
           // Translation: progressively focus on train area
-          const translateX = normalizedZoom * 5; // 0% to -40%
-          const translateY = normalizedZoom * -18; // 0% to -20%
+          const translateX = normalizedZoom * zoomParams.translateX; // Dynamic translateX
+          const translateY = normalizedZoom * zoomParams.translateY; // Dynamic translateY
           
           console.log(`🎯 Applying gradual zoom - Scale: ${scale.toFixed(2)}, Translate: ${translateX.toFixed(1)}%, ${translateY.toFixed(1)}%`);
           
@@ -127,8 +133,8 @@ export default function Game({sendAdminMessage}: GameProps) {
       }
     };
 
-    // Only apply zoom for first and second screens
-    if (screen === 'first' || screen === 'second') {
+    // Only apply zoom for first, second, and third screens
+    if (screen === 'first' || screen === 'second' || screen === 'third') {
       // Initial detection
       detectZoom();
 
@@ -177,7 +183,7 @@ export default function Game({sendAdminMessage}: GameProps) {
         }
       };
     }
-  }, [isZoomMode, screen]);
+  }, [isZoomMode, screen, zoomParams]);
 
   useEffect(() => {
     // Start preloading assets
@@ -315,10 +321,9 @@ export default function Game({sendAdminMessage}: GameProps) {
 
             {/* Game screens */}
             {isLoading && <LoadingAssets/>}
-            {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessageWithCaptions}/>}
-            {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessageWithCaptions}/>}
-            {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessageWithCaptions}/>}
-            {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessageWithCaptions}/>}
+            {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessageWithCaptions} updateZoomParams={updateZoomParams}/>}
+            {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessageWithCaptions} updateZoomParams={updateZoomParams}/>}
+            {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessageWithCaptions} updateZoomParams={updateZoomParams}/>}
           </div>
         </div>
       </div>
