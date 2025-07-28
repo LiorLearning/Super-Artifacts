@@ -320,7 +320,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.astronaut} 
                 alt="" 
-                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[20vh] transition-opacity duration-500 pointer-events-none" 
                 style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />
@@ -341,7 +341,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.alligator} 
                 alt="" 
-                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[24vh] transition-opacity duration-500 pointer-events-none" 
                 style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />
@@ -362,7 +362,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.apple} 
                 alt="" 
-                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[24vh] transition-opacity duration-500 pointer-events-none" 
                 style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />
@@ -383,7 +383,7 @@ export default function Screen3Step0({ sendAdminMessage }: Screen3Step0Props) {
               <img 
                 src={images.actor2} 
                 alt="" 
-                className="w-[15vw] h-[26vh] transition-opacity duration-500 pointer-events-none" 
+                className="w-[15vw] h-[18vh] transition-opacity duration-500 pointer-events-none" 
                 style={{ filter: 'drop-shadow(4px 4px 0px rgba(0,0,0,0.5))' }}
                 role="presentation"
               />

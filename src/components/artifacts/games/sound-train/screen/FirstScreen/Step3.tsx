@@ -201,7 +201,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
         
         timeoutRefs.current.push(timeout5);
       }
-    }, 3000, `step3-skip-transition-${wordIndex}`);
+    }, 100, `step3-skip-transition-${wordIndex}`);
     
     timeoutRefs.current.push(timeout1);
   };
@@ -298,7 +298,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           alt="Skip button. Press enter to skip this word."
           onClick={() => iconClicked ? undefined : handleSkipClick(currentWord)}
           onKeyDown={handleSkipKeyDown}
-          className="focus-skip absolute z-20 bottom-[4vh] translate-x-[39.7vw] scale-[1.15] h-[12vh] w-auto transition duration-300 hover:cursor-pointer hover:drop-shadow-[4px_4px_0_rgb(139,0,0)] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
+          className="focus-skip absolute z-20 bottom-[2vh] translate-x-[41vw] scale-[1.15] h-[12vh] w-auto transition duration-300 hover:cursor-pointer hover:drop-shadow-[4px_4px_0_rgb(139,0,0)] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
           style={{
             animation: highlighSkip ? 'highlight 1.5s ease-in-out infinite' : 'none',
             opacity: iconClicked ? 0.5 : 1,

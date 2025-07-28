@@ -622,7 +622,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
               }
             }
           }}
-          className={`focus-skip absolute z-20 bottom-[4vh] translate-x-[39.7vw] scale-[1.15] h-[12vh] w-auto transition duration-300 focus-visible:animate-pulse focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 ${
+          className={`focus-skip absolute z-20 bottom-[1.5vh] translate-x-[40.5vw] scale-[1.15] h-[12vh] w-auto transition duration-300 focus-visible:animate-pulse focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 ${
             buttonClick.skip || !isWordReady 
               ? 'opacity-50 cursor-not-allowed' 
               : 'opacity-100 cursor-pointer hover:scale-[1.05] hover:drop-shadow-[4px_4px_0_rgb(139,0,0)]'
@@ -712,7 +712,7 @@ export default function Screen2Step0({ sendAdminMessage }: Screen2Step0Props) {
                 tabIndex={currentWord === originalIndex ? 8 : -1}
                 ariaLabel={`${word}. Listen carefully and decide: does this word start with an A sound? Click the word if yes, or press tab to skip if no.`}
               />
-              {originalIndex !== 0 && <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw] z-10 -mb-[20.7vh]" />}
+              {originalIndex !== 0 && <img src={images.joint} alt="joint" className="h-[3vh] w-[6vw]  z-10 -mb-[23vh]" />}
             </div>
           );
         })}
