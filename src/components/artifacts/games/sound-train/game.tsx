@@ -10,7 +10,6 @@ import ThirdScreen from './screen/ThirdScreen/third';
 import FourthScreen from './screen/FourthScreen/fourth';
 import { sounds } from './utils/sound';
 import CaptionToggle from './components/CaptionToggle';
-import CaptionDisplay from './components/CaptionDisplay';
 import TimingControls from './components/TimingControls';
 import AudioControls from './components/AudioControls';
 import { useTimingManager } from './utils/timing';
@@ -30,14 +29,155 @@ export default function Game({sendAdminMessage}: GameProps) {
   const { captionsEnabled, timingSettings } = gameStateRef.current;
   
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const gameContentRef = useRef<HTMLDivElement>(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [currentCaption, setCurrentCaption] = useState('');
   const [canGoNext, setCanGoNext] = useState(false);
+  const [isZoomMode, setIsZoomMode] = useState(false);
 
   // Initialize timing manager
   const timingManager = useTimingManager(timingSettings);
+
+  // Zoom detection and viewport management
+  useEffect(() => {
+    const detectZoom = () => {
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      
+      // Calculate actual zoom level
+      let zoomLevel = 1.0;
+      
+      // Method 1: Visual viewport API (most reliable for pinch zoom)
+      if (window.visualViewport) {
+        zoomLevel = Math.max(zoomLevel, window.innerWidth / window.visualViewport.width);
+      }
+      
+      // Method 2: Viewport size detection (for browser zoom)
+      // Assume base viewport is around 1024x768
+      const baseWidth = 1024;
+      const baseHeight = 768;
+      const widthZoom = baseWidth / viewportWidth;
+      const heightZoom = baseHeight / viewportHeight;
+      zoomLevel = Math.max(zoomLevel, Math.max(widthZoom, heightZoom));
+      
+      // Method 3: Device pixel ratio consideration
+      if (window.devicePixelRatio > 1 && viewportWidth < 800) {
+        const dprZoom = window.devicePixelRatio * (800 / viewportWidth);
+        zoomLevel = Math.max(zoomLevel, dprZoom);
+      }
+
+      // Clamp zoom level between 1.0 and 4.0 for reasonable bounds
+      zoomLevel = Math.max(1.0, Math.min(4.0, zoomLevel));
+      
+      console.log(`🔍 Game Zoom Level: ${zoomLevel.toFixed(2)}x (viewport: ${viewportWidth}x${viewportHeight})`);
+
+      // Apply gradual zoom transformation to game content
+      if (gameContentRef.current && (screen === 'first' || screen === 'second')) {
+        const container = gameContentRef.current;
+        
+        if (zoomLevel > 1.1) { // Start applying zoom effects at 110%
+          // Calculate progressive scale and translation based on zoom level
+          // Scale: 1.0 at 110% zoom -> 2.0 at 400% zoom
+          const normalizedZoom = (zoomLevel - 1.1) / (4.0 - 1.1); // 0 to 1
+          const scale = 1.0 + (normalizedZoom * 0.75); // 1.0 to 2.0
+          
+          // Translation: progressively focus on train area
+          const translateX = normalizedZoom * 5; // 0% to -40%
+          const translateY = normalizedZoom * -18; // 0% to -20%
+          
+          console.log(`🎯 Applying gradual zoom - Scale: ${scale.toFixed(2)}, Translate: ${translateX.toFixed(1)}%, ${translateY.toFixed(1)}%`);
+          
+          // Apply smooth transformation
+          container.style.setProperty('transform', `scale(${scale}) translate(${translateX}%, ${translateY}%)`, 'important');
+          container.style.setProperty('transform-origin', 'center center', 'important');
+          container.style.setProperty('transition', 'transform 0.3s ease-out', 'important');
+          container.style.setProperty('width', '100vw', 'important');
+          container.style.setProperty('height', '100vh', 'important');
+          container.style.setProperty('overflow', 'hidden', 'important');
+          
+          if (!isZoomMode) {
+            setIsZoomMode(true);
+            console.log('🎯 Entered gradual zoom mode (Game level)');
+          }
+        } else {
+          // NORMAL MODE: Reset to original view with smooth transition
+          container.style.setProperty('transform', 'scale(1) translate(0%, 0%)', 'important');
+          container.style.setProperty('transform-origin', 'center center', 'important');
+          container.style.setProperty('transition', 'transform 0.3s ease-out', 'important');
+          
+          // Remove constraints after transition
+          setTimeout(() => {
+            if (container) {
+              container.style.removeProperty('transform');
+              container.style.removeProperty('transform-origin');
+              container.style.removeProperty('transition');
+              container.style.removeProperty('width');
+              container.style.removeProperty('height');
+              container.style.removeProperty('overflow');
+            }
+          }, 300);
+          
+          if (isZoomMode) {
+            setIsZoomMode(false);
+            console.log('🎯 Exited gradual zoom mode (Game level)');
+          }
+        }
+      }
+    };
+
+    // Only apply zoom for first and second screens
+    if (screen === 'first' || screen === 'second') {
+      // Initial detection
+      detectZoom();
+
+      // Event listeners for zoom detection
+      const handleResize = () => {
+        console.log('📐 Game Resize event detected');
+        detectZoom();
+      };
+
+      const handleVisualViewportResize = () => {
+        console.log('📐 Game Visual viewport resize detected');
+        detectZoom();
+      };
+
+      const handleWheel = (e: WheelEvent) => {
+        if (e.ctrlKey || e.metaKey) {
+          console.log('🖱️ Game Zoom wheel detected');
+          setTimeout(detectZoom, 50); // Faster response for wheel zoom
+        }
+      };
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0')) {
+          console.log('⌨️ Game Zoom keyboard shortcut detected');
+          setTimeout(detectZoom, 50); // Faster response for keyboard zoom
+        }
+      };
+
+      // Add event listeners
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('wheel', handleWheel, { passive: true });
+      window.addEventListener('keydown', handleKeyDown as any);
+      
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleVisualViewportResize);
+      }
+
+      // Cleanup
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('wheel', handleWheel);
+        window.removeEventListener('keydown', handleKeyDown as any);
+        
+        if (window.visualViewport) {
+          window.visualViewport.removeEventListener('resize', handleVisualViewportResize);
+        }
+      };
+    }
+  }, [isZoomMode, screen]);
 
   useEffect(() => {
     // Start preloading assets
@@ -127,7 +267,7 @@ export default function Game({sendAdminMessage}: GameProps) {
 
       <div ref={bottomRef} style={{ height: 0 }} />
 
-      {/* Zoom-Aware Game Container */}
+      {/* Game Container */}
       <div className="game-viewport-container">
         <div className="game-viewport">
           
@@ -160,11 +300,10 @@ export default function Game({sendAdminMessage}: GameProps) {
           />
             </div>
 
-
           </div>
 
-          {/* Game Content Container with Scroll Support */}
-          <div className="game-content-wrapper">
+          {/* Game Content Container */}
+          <div className="game-content-wrapper" ref={gameContentRef}>
             
             {/* Game Status Information - Screen Reader Only */}
             <div className="sr-only" aria-live="polite">
@@ -221,46 +360,50 @@ export default function Game({sendAdminMessage}: GameProps) {
             display: contents;
           }
 
-          /* Game Root Container */
+          /* Game Root Container - Fixed viewport dimensions */
           .game-root {
-            width: 100%;
+            width: 100vw;
             height: 100vh;
-            min-height: 600px;
-            position: relative;
+            position: fixed;
+            top: 0;
+            left: 0;
             overflow: hidden;
-          }
-
-          /* Zoom-Aware Viewport Container */
-          .game-viewport-container {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            overflow: auto;
-            -webkit-overflow-scrolling: touch;
-          }
-
-          /* Main Game Viewport */
-          .game-viewport {
-            min-width: 1024px;
-            min-height: 600px;
-            width: 100%;
-            height: 100%;
-            position: relative;
             background: transparent;
           }
 
-          /* Game Controls Region */
+          /* Viewport Container - Fixed dimensions */
+          .game-viewport-container {
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+          }
+
+          /* Main Game Viewport - Fixed dimensions */
+          .game-viewport {
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: transparent;
+            overflow: hidden;
+          }
+
+          /* Game Controls Region - Fixed viewport positioning */
           .game-controls-region {
-            position: absolute;
-            top: 16px;
-            right: 16px;
+            position: fixed;
+            top: 1.6vh;
+            right: 1.6vw;
             z-index: 100;
           }
 
           .control-buttons-group {
             display: flex;
             flex-direction: row;
-            gap: 12px;
+            gap: 1.2vw;
             align-items: flex-start;
           }
 
@@ -270,149 +413,14 @@ export default function Game({sendAdminMessage}: GameProps) {
             z-index: 101;
           }
 
-          /* Game Content Wrapper */
+          /* Game Content Wrapper - Fixed dimensions */
           .game-content-wrapper {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            overflow: visible;
-          }
-
-          /* Responsive improvements for high zoom / narrow viewports */
-          @media screen and (max-width: 640px) {
-            .game-root {
-              min-height: 480px;
-            }
-            
-            .game-viewport {
-              min-width: 640px;
-              min-height: 480px;
-            }
-            
-            .control-buttons-group {
-              flex-direction: column;
-              gap: 8px;
-            }
-            
-            .game-controls-region {
-              padding: 8px;
-            }
-          }
-
-          /* Very High Zoom (equivalent to 400%+ zoom) */
-          @media screen and (max-width: 480px) {
-            .game-viewport-container {
-              overflow: auto;
-              -webkit-overflow-scrolling: touch;
-              scroll-behavior: smooth;
-            }
-            
-            .game-viewport {
-              width: 800px;
-              height: 600px;
-              min-width: 800px;
-              min-height: 600px;
-              transform-origin: top left;
-              position: relative;
-            }
-            
-            .control-buttons-group {
-              flex-direction: column;
-              align-items: flex-end;
-            }
-            
-            /* Ensure content is accessible via scroll */
-            .game-content-wrapper {
-              overflow: visible;
-            }
-          }
-
-          /* Ultra High Zoom (equivalent to 500%+ zoom) */
-          @media screen and (max-width: 320px) {
-            .game-viewport {
-              width: 1000px;
-              height: 750px;
-              min-width: 1000px;
-              min-height: 750px;
-            }
-            
-            .game-controls-region {
-              padding: 4px;
-            }
-            
-            .control-button {
-              min-width: 48px;
-              min-height: 48px;
-            }
-          }
-
-          /* Original responsive breakpoint - now modified */
-          @media screen and (max-width: 480px), screen and (max-height: 480px) {
-            /* At high zoom or very narrow viewports, adjust control button spacing */
-            .game .absolute.top-4.right-4 {
-              top: 8px;
-              right: 8px;
-              padding: 8px;
-            }
-            .game .absolute.top-4.right-20 {
-              top: 8px;
-              right: 60px;
-            }
-            .game .absolute.top-4.right-36 {
-              top: 8px;
-              right: 100px;
-              flex-direction: column;
-              gap: 4px;
-            }
-            
-            /* Ensure caption display is readable at high zoom */
-            .caption-display {
-              max-width: 95vw;
-              font-size: clamp(14px, 4vw, 18px);
-              padding: 8px 16px;
-              bottom: 8px;
-            }
-            
-            /* Adjust game buttons for better touch targets at high zoom */
-            .game button {
-              min-width: 44px;
-              min-height: 44px;
-            }
-          }
-
-          /* Very high zoom / accessibility mode */
-          @media screen and (max-width: 320px) {
-            /* Stack controls vertically when extremely narrow */
-            .game .absolute.top-4 {
-              position: fixed;
-              top: 4px;
-              right: 4px;
-              z-index: 60;
-            }
-            
-            .game .absolute.top-4.right-20 {
-              top: 60px;
-              right: 4px;
-            }
-            
-            .game .absolute.top-4.right-36 {
-              top: 116px;
-              right: 4px;
-              flex-direction: column;
-            }
-            
-            /* Ensure text remains readable */
-            .font-balsamiq {
-              font-size: clamp(16px, 5vw, 24px);
-              line-height: 1.4;
-            }
-            
-            /* Maintain minimum touch target size */
-            button, .clickable {
-              min-width: 44px;
-              min-height: 44px;
-              touch-action: manipulation;
-            }
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow: hidden;
           }
 
           /* Completely suppress browser default focus outlines */
@@ -423,8 +431,8 @@ export default function Game({sendAdminMessage}: GameProps) {
           /* Enhanced focus indicators for game elements - only during keyboard navigation */
           *:focus-visible {
             outline: none;
-            box-shadow: 0 0 0 4px #ec4899; /* pink-400 */
-            border-radius: 4px;
+            box-shadow: 0 0 0 0.4vw #ec4899; /* pink-400 */
+            border-radius: 0.4vw;
           }
 
           /* Special enhanced focus for train coach and hand icon elements */
@@ -437,16 +445,16 @@ export default function Game({sendAdminMessage}: GameProps) {
           @keyframes focus-pulse {
             0%, 100% {
               box-shadow: 
-                0 0 0 2px yellow,
-                0 0 0 6px currentColor,
-                0 0 20px currentColor;
+                0 0 0 0.2vw yellow,
+                0 0 0 0.6vw currentColor,
+                0 0 2vw currentColor;
               transform: scale(1);
             }
             50% {
               box-shadow: 
-                0 0 0 2px yellow,
-                0 0 0 8px currentColor,
-                0 0 30px currentColor;
+                0 0 0 0.2vw yellow,
+                0 0 0 0.8vw currentColor,
+                0 0 3vw currentColor;
               transform: scale(1.02);
             }
           }
@@ -476,51 +484,11 @@ export default function Game({sendAdminMessage}: GameProps) {
             .game button:focus-visible {
               animation: none;
               box-shadow: 
-                0 0 0 2px white,
-                0 0 0 8px #ec4899,
-                0 0 20px #ec4899;
+                0 0 0 0.2vw white,
+                0 0 0 0.8vw #ec4899,
+                0 0 2vw #ec4899;
               transform: scale(1.05);
             }
-          }
-          
-          /* Zoom Quality Preservation */
-          .game-viewport * {
-            backface-visibility: hidden;
-            transform-style: preserve-3d;
-          }
-
-          /* Smooth scrolling for zoom navigation */
-          .game-viewport-container {
-            scroll-behavior: smooth;
-          }
-
-          /* Ensure text remains readable at all zoom levels */
-          .font-balsamiq {
-            font-size: clamp(16px, 4vh, 32px);
-            line-height: 1.4;
-          }
-
-          /* Touch-friendly minimum sizes for high zoom */
-          button, .clickable {
-            min-width: 44px;
-            min-height: 44px;
-            touch-action: manipulation;
-          }
-
-          /* Enhanced image quality at zoom */
-          img {
-            image-rendering: -webkit-optimize-contrast;
-            image-rendering: crisp-edges;
-            image-rendering: optimize-contrast;
-          }
-
-          /* Prevent blurry transforms */
-          .game-viewport-container,
-          .game-viewport,
-          .game-content-wrapper {
-            will-change: transform;
-            transform-style: preserve-3d;
-            backface-visibility: hidden;
           }
 
           /* High contrast mode support */

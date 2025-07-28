@@ -223,9 +223,8 @@ export default function Screen1Step1({ sendAdminMessage }: Screen1Step1Props) {
       <Background highlightStation={highlightStation} />
 
       <div
-        className="absolute bottom-0 flex flex-row justify-center items-center -space-x-[2vw] "
-        style={getTrainStyles()}
-      >
+        className="absolute bottom-0 flex flex-row justify-center items-center -space-x-[2vw]"
+        style={getTrainStyles()}>
 
           <div className="relative h-[34vh] w-[18.5vw]" style={{ transform: 'translateZ(0)' }}>
             <img src={images.coach} alt="Train coach car carrying the apple word icon" className="h-full w-full" />
