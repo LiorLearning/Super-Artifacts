@@ -249,10 +249,6 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
             </div>
           </div>
 
-          {/* Instructions */}
-          <div className="mt-3 text-xs text-gray-500 border-t pt-2">
-            Use arrow keys to adjust sliders
-          </div>
         </div>
       )}
 

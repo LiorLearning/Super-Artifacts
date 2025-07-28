@@ -8,7 +8,7 @@ import FirstScreen from './screen/FirstScreen/first';
 import SecondScreen from './screen/SecondScreen/second';
 import ThirdScreen from './screen/ThirdScreen/third';
 import { sounds } from './utils/sound';
-import CaptionToggle from './components/CaptionToggle';
+import CaptionControls from './components/CaptionControls';
 import TimingControls from './components/TimingControls';
 import AudioControls from './components/AudioControls';
 import { useTimingManager } from './utils/timing';
@@ -288,8 +288,8 @@ export default function Game({sendAdminMessage}: GameProps) {
             isMuted={isMuted}
           />
 
-          {/* Caption Toggle Button */}
-          <CaptionToggle 
+          {/* Caption Controls */}
+          <CaptionControls 
             enabled={captionsEnabled}
             onToggle={toggleCaptions}
             tabIndex={6}
