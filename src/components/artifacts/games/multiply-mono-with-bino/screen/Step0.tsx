@@ -9,142 +9,11 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
-  const [isZoomMode, setIsZoomMode] = useState<boolean>(false); // Track zoom status
 
   const hasGameStartedRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Enhanced zoom detection with proper top-left anchoring
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const detectZoom = () => {
-      // Multiple zoom detection methods with detailed logging
-      let zoomLevel = 1;
-      let detectionMethod = 'none';
-      
-      // Method 1: Visual Viewport API (most reliable)
-      const visualViewport = (window as any).visualViewport;
-      if (visualViewport) {
-        zoomLevel = window.innerWidth / visualViewport.width;
-        detectionMethod = 'visualViewport';
-        console.log('Visual Viewport - innerWidth:', window.innerWidth, 'visualViewport.width:', visualViewport.width);
-      }
-      
-      // Method 2: Device Pixel Ratio fallback
-      if (zoomLevel === 1) {
-        zoomLevel = window.devicePixelRatio || 1;
-        detectionMethod = 'devicePixelRatio';
-      }
-      
-      // Method 3: Force detection for testing - window size comparison
-      const screenWidth = window.screen.width;
-      const windowWidth = window.outerWidth;
-      if (screenWidth && windowWidth && screenWidth > windowWidth * 2) {
-        zoomLevel = screenWidth / windowWidth;
-        detectionMethod = 'screenComparison';
-      }
-      
-      console.log(`Zoom Detection - Level: ${zoomLevel}, Method: ${detectionMethod}, DPR: ${window.devicePixelRatio}`);
-      console.log(`Window: ${window.innerWidth}x${window.innerHeight}, Screen: ${window.screen.width}x${window.screen.height}`);
-      
-      // Increased threshold to 1.5 to be less aggressive
-      return zoomLevel > 1.5;
-    };
-
-    const updateLayout = () => {
-      const isZoomed = detectZoom();
-      // Increased threshold to 1.7 to be less aggressive
-      const forceZoomMode = window.devicePixelRatio > 1.7;
-      
-      if (isZoomed || forceZoomMode) {
-        // ZOOM MODE: Override for top-left anchoring
-        container.style.position = 'absolute';
-        container.style.top = '20px';
-        container.style.left = '20px';
-        container.style.width = '1200px';
-        container.style.height = '600px';
-        container.style.transformOrigin = 'top left';
-        container.style.removeProperty('transform');
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.overflow = 'auto';
-          parent.style.width = '100vw';
-          parent.style.height = '100vh';
-          parent.classList.remove('flex', 'items-center', 'justify-center');
-          parent.classList.add('block');
-        }
-        
-        setIsZoomMode(true);
-      } else {
-        // NORMAL MODE: Use responsive scaling to fit viewport
-        const baseWidth = 1200;
-        const baseHeight = 600;
-        const scaleX = (window.innerWidth - 40) / baseWidth; // 40px margin
-        const scaleY = (window.innerHeight - 40) / baseHeight; // 40px margin
-        const scale = Math.min(scaleX, scaleY, 1);
-        
-        container.style.removeProperty('position');
-        container.style.removeProperty('top');
-        container.style.removeProperty('left');
-        container.style.width = `${baseWidth}px`;
-        container.style.height = `${baseHeight}px`;
-        container.style.transformOrigin = 'center center';
-        container.style.transform = `scale(${scale})`;
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.removeProperty('overflow');
-          parent.style.removeProperty('width');
-          parent.style.removeProperty('height');
-          parent.classList.remove('block');
-          parent.classList.add('flex', 'items-center', 'justify-center');
-        }
-        
-        setIsZoomMode(false);
-      }
-    };
-
-    // Initial layout
-    updateLayout();
-    
-    // Listen for various zoom triggers
-    window.addEventListener('resize', updateLayout);
-    
-    // Visual Viewport changes (zoom)
-    const visualViewport = (window as any).visualViewport;
-    if (visualViewport) {
-      visualViewport.addEventListener('resize', updateLayout);
-    }
-    
-    // Ctrl/Cmd + Wheel zoom detection
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        setTimeout(updateLayout, 100);
-      }
-    };
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    
-    // Keyboard zoom detection
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0')) {
-        setTimeout(updateLayout, 100);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    
-    return () => {
-      window.removeEventListener('resize', updateLayout);
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('keydown', handleKeyDown);
-      if (visualViewport) {
-        visualViewport.removeEventListener('resize', updateLayout);
-      }
-    };
-  }, []);
-
+  
   const handleContinue = () => {
     sounds.click();
     goToStep('first', setGameStateRef, 1);
@@ -175,10 +44,6 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
       role="main"
       aria-label="Lesson introduction section"
     >
-      <div
-        ref={containerRef}
-        className="w-[1200px] h-[600px] flex flex-col items-center justify-center origin-center"
-      >
         <div className="w-full flex flex-col items-center space-y-6">
           <h1 
             className="text-3xl font-bold text-center whitespace-nowrap focus:outline-none rounded-lg p-2" 
@@ -237,7 +102,7 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
             Let&apos;s Start!
           </button>
         </div>
-      </div>
+
       
       <style jsx>{`
         /* Accessible focus styles - do NOT remove default outlines */
