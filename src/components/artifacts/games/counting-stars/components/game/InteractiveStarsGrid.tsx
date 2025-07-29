@@ -44,6 +44,7 @@ export default function InteractiveStarsGrid({
   currentCountingIndex,
   containerRect,
   patternFading,
+  inputDisabled,
   onStarClick
 }: InteractiveStarsGridProps) {
   // Calculate base tabIndex for stars based on control buttons present
@@ -203,7 +204,18 @@ export default function InteractiveStarsGrid({
               tabIndex={TAB_ORDER.indexOf(i) + starTabIndexOffset}
               role="button"
               aria-label={ariaLabel}
-              onKeyDown={(e) => handleKeyDown(e, i)}
+                             onClick={() => {
+                 if (!inputDisabled && !isDemoMode && !countingAnimationActive) {
+                   onStarClick(i);
+                 }
+               }}
+               onKeyDown={(e) => {
+                 if (!inputDisabled && !isDemoMode && !countingAnimationActive && (e.key === 'Enter' || e.key === ' ')) {
+                   e.preventDefault();
+                   onStarClick(i);
+                 }
+               }}
+               aria-disabled={inputDisabled || isDemoMode || countingAnimationActive}
               style={{
                 position: 'absolute',
                 top,
@@ -249,10 +261,10 @@ export default function InteractiveStarsGrid({
                               ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
                               : '')
                           : 'drop-shadow(0 4px 0px rgba(0,0,0,0.3))',
-                cursor: isClickable ? 'pointer' : 'default',
+                cursor: (!inputDisabled && !isDemoMode && !countingAnimationActive && isClickable) ? 'pointer' : 'default',
                 transition: patternFading ? 'all 2s ease-out' : 'all 0.3s ease-in-out',
                 opacity: patternFading && isActive
-                  ? 0.1 // Fade out selected stars during pattern reset
+                  ? 0.1
                   : countingAnimationActive
                     ? glowLevel === 2 
                       ? 1 
@@ -274,13 +286,12 @@ export default function InteractiveStarsGrid({
                     ? 'starGlow 0.6s ease-in-out infinite alternate'
                     : isSuggestedStart
                       ? 'starGlow 1s ease-in-out infinite alternate'
-                      : isPatternStar 
-                        ? 'starGlow 2s ease-in-out infinite' 
-                        : isActive 
-                          ? 'starGlitter 3s ease-in-out infinite' 
-                          : 'none',
+                    : isPatternStar 
+                      ? 'starGlow 2s ease-in-out infinite' 
+                      : isActive 
+                        ? 'starGlitter 3s ease-in-out infinite' 
+                        : 'none',
               }}
-              onClick={() => onStarClick(i)}
             />
             <span
               style={{
@@ -366,4 +377,4 @@ export default function InteractiveStarsGrid({
       `}</style>
     </>
   );
-} 
+}

@@ -1,6 +1,6 @@
 import { useGameState, useNarrations } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import QuestionPanel from '../components/QuestionPanel';
 import SavedPatternsPanel from '../components/SavedPatternsPanel';
 import { sounds } from '../utils/sound';
@@ -72,6 +72,16 @@ import {
   SHOOTING_STAR_MAX_INTERVAL,
   SHOOTING_STAR_FIRST_DELAY_MIN,
   SHOOTING_STAR_FIRST_DELAY_MAX,
+  COUNTING_STAR_PAUSE,
+  COUNTING_BETWEEN_STARS,
+  COUNTING_ARROW_DELAY,
+  DEMO_COUNTING_STAR_PAUSE,
+  DEMO_COUNTING_BETWEEN_STARS,
+  DEMO_COUNTING_ARROW_DELAY,
+  DEMO_START_DELAY,
+  DEMO_POINTER_MOVE_DURATION,
+  DEMO_PATTERN_TO_QUESTION_DELAY,
+  DEMO_QUESTION_TO_ANSWER_DELAY,
   FIXED_PATTERNS,
   getPatternForIteration,
   getNextStarInPattern,
@@ -102,8 +112,8 @@ import {
 // Asset imports
 import correctImage from '../counting-stars-assets/image/correct.png';
 
-// Accessibility imports
-import { AccessibilityAnnouncer } from '../components/accessibility/AccessibilityAnnouncer';
+  // Accessibility imports
+  import { AccessibilityAnnouncer } from '../components/accessibility/AccessibilityAnnouncer';
 
 
 
@@ -130,7 +140,10 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
   const [showValidation, setShowValidation] = useState(false); // Show validation colors
   const [savedPatterns, setSavedPatterns] = useState<number[][]>([]); // Save previous patterns locally
   
-  // New state for final decision mode
+  // Input control state - prevents rushing through counting
+  const [inputDisabled, setInputDisabled] = useState(false);
+  
+  // New state for final decision mode  
   const [showFinalDecision, setShowFinalDecision] = useState(false);
   const [animatingPatterns, setAnimatingPatterns] = useState(false);
   
@@ -297,42 +310,36 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
 
 
 
-  const handleStarClick = (starIndex: number) => {
-    // Prevent clicks during demo mode
-    if (demo.isDemoMode) return;
+  const handleStarClick = useCallback((starIndex: number) => {
+    // Prevent input during counting sequences or demo mode
+    if (inputDisabled || demo.isDemoMode || countingAnimationActive) return;
     
-    sounds.click(); // Play click sound
-    
-    // Prevent new patterns if we already have 3 or are in final decision mode
-    if (savedPatterns.length >= 3 || showFinalDecision) return;
-    
-    // Hide the starting pointer when any star is clicked
-    setStartPointerVisible(false);
-    setSuggestedStartStar(null);
+    sounds.click();
     
     // If no stars selected, this is the first pick
     if (selectedStars.length === 0) {
-      // Reset any previous pattern states when starting fresh
-      setIsPatternCompleted(false);
-      setShowQuestionPanel(false);
-      setSelectedAnswer(null);
-      setShowValidation(false);
-      
       setFirstStar(starIndex);
       setSelectedStars([starIndex]);
       
-          // Play first star click narration with captions
-    const message = narration.StarClickOne.content;
-    setShowCaption(true);
-    sendAdminMessage(narration.StarClickOne.role, message, () => {
-      setShowCaption(false);
-    });
-    setCaptionMessage(message);
+      // Disable input during first star narration + buffer
+      setInputDisabled(true);
+      
+      // Play first star click narration with captions
+      const message = narration.StarClickOne.content;
+      setShowCaption(true);
+      sendAdminMessage(narration.StarClickOne.role, message, () => {
+        setShowCaption(false);
+        // Re-enable input after narration + buffer
+        setTimeout(() => {
+          setInputDisabled(false);
+        }, 10); // 10ms buffer to encourage not rushing
+      });
+      setCaptionMessage(message);
       
       // Get next star from current pattern
       const next = getNextStarInPattern(currentPattern, [starIndex]);
       setNextStar(next);
-      if (next !== null) {
+      if (next !== null && containerRect) {
         // Draw arrow from first to next
         const path = calculateArrowPathPx(
           getOffsetStarPosition(STAR_POSITIONS[starIndex]),
@@ -350,90 +357,114 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
         setArrows([newArrow]);
         setAnimatingArrow(newArrow.id);
         sounds.path(); // Play path sound when drawing arrow
-        setTimeout(() => setAnimatingArrow(null), 800);
+        setTimeout(() => setAnimatingArrow(null), ARROW_ANIMATION_DURATION);
+        
+        // Move starting pointer to next star position (only during pattern creation, not counting)
+        if (startPointerVisible && !countingAnimationActive) {
+          const starPos = getOffsetStarPosition(STAR_POSITIONS[next]);
+          const px = getStarCenterPx(starPos, containerRect);
+          const tipOffsetX = POINTER_WIDTH * POINTER_TIP_OFFSET_X;
+          const tipOffsetY = POINTER_HEIGHT * POINTER_TIP_OFFSET_Y;
+          setStartPointerPosition({ 
+            x: px.x - tipOffsetX,
+            y: px.y - tipOffsetY
+          });
+        }
       }
       return;
     }
-    // Only allow clicking the star that follows the current pattern
+    
+    // Check if this star is valid for the current pattern
     if (!isValidStarForPattern(currentPattern, selectedStars, starIndex)) return;
+    
+    // Disable input during counting sequence
+    setInputDisabled(true);
+    
+    // Update selected stars
     const newSelectedStars = [...selectedStars, starIndex];
     setSelectedStars(newSelectedStars);
     
     // Play star click narration based on count with captions
     const starCount = newSelectedStars.length;
-    const narrationKey = `StarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+    const narrationKey = `StarClick${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : starCount === 8 ? 'Eight' : 'Eight'}` as keyof typeof narration;
     const message = narration[narrationKey].content;
     setShowCaption(true);
     sendAdminMessage(narration[narrationKey].role, message, () => {
       setShowCaption(false);
+      
+      // If this is the last star, mark pattern as completed after the narration completes
+      if (newSelectedStars.length === TOTAL_STARS) {
+        setTimeout(() => {
+          setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
+          
+          // CRITICAL: Don't set pattern completion if skip is in progress
+          if (!demo.skipInProgress) {
+            setIsPatternCompleted(true); // Mark pattern as completed
+          }
+          
+          // Play pattern completion sound
+          sounds.complete();
+          
+          // Play pattern completion narration and wait for it to complete with captions
+          const patternMessage = narration.PatternComplete.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.PatternComplete.role, patternMessage, () => {
+            setShowCaption(false);
+          });
+          setCaptionMessage(patternMessage);
+        }, 300);
+      } else {
+        // Re-enable input after narration + buffer for non-final stars
+        setTimeout(() => {
+          setInputDisabled(false);
+        }, 10); // 10ms buffer to encourage deliberate pacing
+      }
     });
     setCaptionMessage(message);
-    // If this is the last unconnected star, close the loop
-    if (newSelectedStars.length === TOTAL_STARS && firstStar !== null) {
-      const path = calculateArrowPathPx(
-        getOffsetStarPosition(STAR_POSITIONS[starIndex]),
-        getOffsetStarPosition(STAR_POSITIONS[firstStar]),
-        containerRect
-      );
-      const closingArrow: ArrowSegment = {
-        id: `arrow-${starIndex}-${firstStar}`,
-        fromStar: starIndex,
-        toStar: firstStar,
-        isActive: true,
-        isCompleted: false,
-        path,
-      };
-      setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([closingArrow]));
-      setAnimatingArrow(closingArrow.id);
-      sounds.path(); // Play path sound when drawing closing arrow
+
+    // Early return for final star - pattern completion is now handled in the narration callback above
+    if (newSelectedStars.length === TOTAL_STARS) {
       setNextStar(null);
-      setTimeout(() => {
-        setAnimatingArrow(null);
-        setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
-        
-        // CRITICAL: Don't set pattern completion if skip is in progress
-        if (!demo.skipInProgress) {
-          setIsPatternCompleted(true); // Mark pattern as completed
-        }
-        
-        // Play pattern completion sound
-        sounds.complete();
-        
-        // Play pattern completion narration and wait for it to complete with captions
-        const message = narration.PatternComplete.content;
-        setShowCaption(true);
-        sendAdminMessage(narration.PatternComplete.role, message, () => {
-          setShowCaption(false);
-        });
-        setCaptionMessage(message);
-      }, 800);
       return;
     }
+    
     // Otherwise, get next star from current pattern
     const next = getNextStarInPattern(currentPattern, newSelectedStars);
     setNextStar(next);
     if (next !== null) {
-      const path = calculateArrowPathPx(
-        getOffsetStarPosition(STAR_POSITIONS[starIndex]),
-        getOffsetStarPosition(STAR_POSITIONS[next]),
-        containerRect
-      );
-      const newArrow: ArrowSegment = {
-        id: `arrow-${starIndex}-${next}`,
-        fromStar: starIndex,
-        toStar: next,
-        isActive: true,
-        isCompleted: false,
-        path,
-      };
-      setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([newArrow]));
-      setAnimatingArrow(newArrow.id);
-      sounds.path(); // Play path sound when drawing arrow
-      setTimeout(() => setAnimatingArrow(null), 800);
+      if (containerRect) {
+        const path = calculateArrowPathPx(
+          getOffsetStarPosition(STAR_POSITIONS[starIndex]),
+          getOffsetStarPosition(STAR_POSITIONS[next]),
+          containerRect
+        );
+        const newArrow: ArrowSegment = {
+          id: `arrow-${starIndex}-${next}`,
+          fromStar: starIndex,
+          toStar: next,
+          isActive: true,
+          isCompleted: false,
+          path,
+        };
+        setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([newArrow]));
+        setAnimatingArrow(newArrow.id);
+        sounds.path(); // Play path sound when drawing arrow
+        setTimeout(() => setAnimatingArrow(null), ARROW_ANIMATION_DURATION);
+        
+        // Move starting pointer to next star position (only during pattern creation, not counting)
+        if (startPointerVisible && !countingAnimationActive) {
+          const starPos = getOffsetStarPosition(STAR_POSITIONS[next]);
+          const px = getStarCenterPx(starPos, containerRect);
+          const tipOffsetX = POINTER_WIDTH * POINTER_TIP_OFFSET_X;
+          const tipOffsetY = POINTER_HEIGHT * POINTER_TIP_OFFSET_Y;
+          setStartPointerPosition({ 
+            x: px.x - tipOffsetX,
+            y: px.y - tipOffsetY
+          });
+        }
+      }
     }
-  };
-
-
+  }, [selectedStars, currentPattern, containerRect, narration, sendAdminMessage, setShowCaption, setCaptionMessage, firstStar, inputDisabled, demo.isDemoMode, demo.skipInProgress, countingAnimationActive]);
 
   // Function to start the sequential star counting animation with individual demo recount narrations
   const startDemoCountingAnimation = (onComplete?: () => void) => {
@@ -441,6 +472,9 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
     setCurrentCountingIndex(0);
     setCountingStarZoomIndex(null);
     setPointerVisible(true);
+    
+    // Hide starting pointer during counting animation to avoid conflicts
+    setStartPointerVisible(false);
     
     // Clear recount arrows at the start
     setRecountArrows([]);
@@ -452,6 +486,11 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
         setCountingAnimationActive(false);
         setCountingStarZoomIndex(null);
         setPointerVisible(false);
+        
+        // Restore starting pointer if pattern is not yet complete (demo mode)
+        if (selectedStars.length < TOTAL_STARS && selectedStars.length > 0 && !demo.isDemoMode) {
+          setStartPointerVisible(true);
+        }
         
         // Clear recount arrows when animation completes
         setRecountArrows([]);
@@ -521,8 +560,8 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
         // Narration completed, now proceed to next star
         setTimeout(() => {
           setCountingStarZoomIndex(null);
-          setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
-        }, 300); // Small delay after narration completes
+          setTimeout(() => animateNextStar(index + 1), COUNTING_BETWEEN_STARS); // Brief pause between stars
+        }, COUNTING_STAR_PAUSE); // Small delay after narration completes
       });
       setCaptionMessage(message);
     };
@@ -537,6 +576,9 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
     setCountingStarZoomIndex(null);
     setPointerVisible(true);
     
+    // Hide starting pointer during counting animation to avoid conflicts
+    setStartPointerVisible(false);
+    
     // Clear recount arrows at the start
     setRecountArrows([]);
     
@@ -547,6 +589,11 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
         setCountingAnimationActive(false);
         setCountingStarZoomIndex(null);
         setPointerVisible(false);
+        
+        // Restore starting pointer if pattern is not yet complete
+        if (selectedStars.length < TOTAL_STARS && selectedStars.length > 0) {
+          setStartPointerVisible(true);
+        }
         
         // Clear recount arrows when animation completes
         setRecountArrows([]);
@@ -601,7 +648,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
           // Add a delay to make the progressive drawing more visible
           setTimeout(() => {
             setRecountArrows(prev => [...prev, newArrow]);
-          }, index * 200); // 200ms delay between each arrow
+          }, index * COUNTING_ARROW_DELAY); // Faster delay between each arrow
         }
       }
       
@@ -619,8 +666,8 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
         // Narration completed, now proceed to next star
         setTimeout(() => {
           setCountingStarZoomIndex(null);
-          setTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
-        }, 300); // Small delay after narration completes
+          setTimeout(() => animateNextStar(index + 1), COUNTING_BETWEEN_STARS); // Brief pause between stars
+        }, COUNTING_STAR_PAUSE); // Small delay after narration completes
       });
       setCaptionMessage(message);
     };
@@ -645,6 +692,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
     setPointerVisible(false);
     setSuggestedStartStar(null);
     setStartPointerVisible(false);
+    setInputDisabled(false); // Reset input state when pattern resets
     
     // Clear recount arrows
     setRecountArrows([]);
@@ -765,7 +813,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
     if (isPatternCompleted && savedPatterns.length < 3 && selectedStars.length === TOTAL_STARS) {
       if (demo.isDemoMode && !hasTriggeredDemoQuestionRef.current) {
         hasTriggeredDemoQuestionRef.current = true;
-        // For demo mode, wait longer for pattern completion narration to finish, then show question panel
+        // For demo mode, streamlined timing for better flow
         setTimeout(() => {
           setShowQuestionPanel(true);
           
@@ -774,13 +822,13 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
           setShowCaption(true);
           sendAdminMessage(narration.DemoQuestionPhase.role, message, () => {
             setShowCaption(false);
-            // Move demo pointer to the "8" button after panel appears and narration completes
+            // Move demo pointer to the "8" button immediately after narration
             setTimeout(() => {
               demo.moveDemoPointerToAnswer8();
-            }, 1500); // Increased delay to ensure panel is fully rendered
+            }, DEMO_QUESTION_TO_ANSWER_DELAY); // Much faster transition to answer selection
           });
           setCaptionMessage(message);
-        }, 3000); // Increased from 1200ms to 3000ms to wait for "You've connected all the stars!" narration
+        }, DEMO_PATTERN_TO_QUESTION_DELAY); // Dramatically reduced delay for smooth demo flow
       } else if (!demo.isDemoMode) {
         // For normal mode, wait for pattern completion narration to finish
         setTimeout(() => {
@@ -875,7 +923,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
       // YES: Play correct sound, show black film, correct image, and confetti immediately, play narration during confetti
       sounds.correct(); // Play correct answer sound
       setYesButtonPressed(true);
-      setTimeout(() => setYesButtonPressed(false), 200); // Reset button press effect
+      setTimeout(() => setYesButtonPressed(false), DEMO_CLICK_DELAY); // Reset button press effect - faster
       
       setShowBlackFilm(true);
       setShowThumbsUp(true);
@@ -894,7 +942,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
     } else {
       // NO: Play narration without confetti
       setNoButtonPressed(true);
-      setTimeout(() => setNoButtonPressed(false), 200); // Reset button press effect
+      setTimeout(() => setNoButtonPressed(false), DEMO_CLICK_DELAY); // Reset button press effect - faster
       
       // Play incorrect feedback narration, then go to intro when narration ends with captions
       const message = narration.FinalIncorrectFeedback.content;
@@ -1011,6 +1059,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
           currentCountingIndex={currentCountingIndex}
           containerRect={containerRect}
           patternFading={patternFading}
+          inputDisabled={inputDisabled}
           onStarClick={handleStarClick}
         />
       {/* Game surface with surface and Shelby astronaut */}

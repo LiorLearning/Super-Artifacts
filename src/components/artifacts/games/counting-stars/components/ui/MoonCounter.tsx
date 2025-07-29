@@ -58,26 +58,13 @@ export default function MoonCounter({ count }: MoonCounterProps) {
         <div
           style={{
             position: 'absolute',
-            width: '25%',
-            height: '25%',
+            width: '18%',
+            height: '18%',
             borderRadius: '50%',
             background: 'radial-gradient(circle, rgba(180,180,180,0.8) 0%, rgba(210,210,210,0.3) 100%)',
-            top: '20%',
-            right: '25%',
+            top: '8%',
+            right: '12%',
             boxShadow: 'inset 2px 2px 4px rgba(0,0,0,0.5)',
-            zIndex: 1,
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            width: '15%',
-            height: '15%',
-            borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(170,170,170,0.7) 0%, rgba(200,200,200,0.3) 100%)',
-            bottom: '25%',
-            left: '30%',
-            boxShadow: 'inset 1px 1px 3px rgba(0,0,0,0.4)',
             zIndex: 1,
           }}
         />
@@ -87,15 +74,28 @@ export default function MoonCounter({ count }: MoonCounterProps) {
             width: '12%',
             height: '12%',
             borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(170,170,170,0.7) 0%, rgba(200,200,200,0.3) 100%)',
+            bottom: '15%',
+            left: '15%',
+            boxShadow: 'inset 1px 1px 3px rgba(0,0,0,0.4)',
+            zIndex: 1,
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            width: '10%',
+            height: '10%',
+            borderRadius: '50%',
             background: 'radial-gradient(circle, rgba(160,160,160,0.6) 0%, rgba(190,190,190,0.3) 100%)',
-            top: '60%',
-            right: '40%',
+            top: '75%',
+            right: '20%',
             boxShadow: 'inset 1px 1px 2px rgba(0,0,0,0.3)',
             zIndex: 1,
           }}
         />
         
-        {/* Count display */}
+
         <span
           style={{
             background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -105,17 +105,15 @@ export default function MoonCounter({ count }: MoonCounterProps) {
             fontSize: '4.5vw',
             fontWeight: '800',
             textShadow: 
-              '0 2px 4px rgba(0,0,0,0.3), ' +
-              '0 4px 8px rgba(102,126,234,0.4), ' +
-              '0 8px 16px rgba(118,75,162,0.3)',
+              '0 1px 2px rgba(0,0,0,0.2)',
             fontFamily: 'var(--font-work-sans), sans-serif',
             zIndex: 3,
             transform: 'rotate(15deg)',
             minWidth: '1.5em',
             textAlign: 'center',
             filter: isGlittering 
-              ? 'drop-shadow(0 0 25px rgba(102,126,234,0.8)) drop-shadow(0 0 40px rgba(118,75,162,0.6)) brightness(1.2)'
-              : 'drop-shadow(0 0 15px rgba(102,126,234,0.5)) drop-shadow(0 0 25px rgba(118,75,162,0.4))',
+              ? 'drop-shadow(0 0 8px rgba(102,126,234,0.4)) brightness(1.1)'
+              : 'drop-shadow(0 0 4px rgba(102,126,234,0.3))',
             transition: 'all 0.3s ease',
             animation: isGlittering ? 'countGlitter 1s ease-out' : 'none',
             position: 'relative',

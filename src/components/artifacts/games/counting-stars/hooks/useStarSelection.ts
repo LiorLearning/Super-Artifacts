@@ -80,52 +80,40 @@ export const useStarSelection = ({
     // Only allow clicking the star that follows the current pattern
     if (!isValidStarForPattern(currentPattern, selectedStars, starIndex)) return;
     
+    // Update selected stars
     const newSelectedStars = [...selectedStars, starIndex];
     setSelectedStars(newSelectedStars);
     
     // Play star click narration based on count with captions
     const starCount = newSelectedStars.length;
-    const narrationKey = `StarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
+    const narrationKey = `StarClick${starCount === 1 ? 'One' : starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : starCount === 8 ? 'Eight' : 'Eight'}` as keyof typeof narration;
     const message = narration[narrationKey].content;
     setShowCaption(true);
     sendAdminMessage(narration[narrationKey].role, message, () => {
       setShowCaption(false);
+      
+      // If this is the last star, mark pattern as completed after the narration completes
+      if (newSelectedStars.length === TOTAL_STARS) {
+        setTimeout(() => {
+          setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
+          setIsPatternCompleted(true);
+          sounds.complete();
+          
+          // Play pattern completion narration
+          const patternMessage = narration.PatternComplete.content;
+          setShowCaption(true);
+          sendAdminMessage(narration.PatternComplete.role, patternMessage, () => {
+            setShowCaption(false);
+          });
+          setCaptionMessage(patternMessage);
+        }, 300);
+      }
     });
     setCaptionMessage(message);
 
-    // If this is the last unconnected star, close the loop
-    if (newSelectedStars.length === TOTAL_STARS && firstStar !== null && containerRect) {
-      const path = calculateArrowPathPx(
-        getOffsetStarPosition(STAR_POSITIONS[starIndex]),
-        getOffsetStarPosition(STAR_POSITIONS[firstStar]),
-        containerRect
-      );
-      const closingArrow: ArrowSegment = {
-        id: `arrow-${starIndex}-${firstStar}`,
-        fromStar: starIndex,
-        toStar: firstStar,
-        isActive: true,
-        isCompleted: false,
-        path,
-      };
-      setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([closingArrow]));
-      setAnimatingArrow(closingArrow.id);
-      sounds.path();
+    // Early return for final star - pattern completion is now handled in the narration callback above
+    if (newSelectedStars.length === TOTAL_STARS) {
       setNextStar(null);
-      setTimeout(() => {
-        setAnimatingArrow(null);
-        setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
-        setIsPatternCompleted(true);
-        sounds.complete();
-        
-        // Play pattern completion narration
-        const message = narration.PatternComplete.content;
-        setShowCaption(true);
-        sendAdminMessage(narration.PatternComplete.role, message, () => {
-          setShowCaption(false);
-        });
-        setCaptionMessage(message);
-      }, 800);
       return;
     }
 

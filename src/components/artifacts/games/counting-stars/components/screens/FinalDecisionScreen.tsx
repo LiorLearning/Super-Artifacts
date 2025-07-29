@@ -150,7 +150,7 @@ export default function FinalDecisionScreen({
               margin: 0,
             }}
           >
-            Did we get the same number each time?
+            Did we get the same number every time?
           </h2>
           
           {/* Voice button to replay question */}

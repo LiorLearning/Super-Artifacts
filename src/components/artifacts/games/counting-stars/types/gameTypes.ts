@@ -52,3 +52,23 @@ export interface DemoState {
   demoPointerPosition: PointerPosition;
   demoPointerClicking: boolean;
 } 
+
+export interface InteractiveStarsGridProps {
+  selectedStars: number[];
+  showFinalDecision: boolean;
+  savedPatterns: number[][];
+  isDemoMode: boolean;
+  startPointerVisible: boolean;
+  suggestedStartStar: number | null;
+  nextStar: number | null;
+  isPatternCompleted: boolean;
+  countingStarZoomIndex: number | null;
+  demoSequence: number[];
+  demoStep: number;
+  countingAnimationActive: boolean;
+  currentCountingIndex: number;
+  containerRect: DOMRect | null;
+  patternFading: boolean;
+  inputDisabled: boolean;
+  onStarClick: (starIndex: number) => void;
+} 
