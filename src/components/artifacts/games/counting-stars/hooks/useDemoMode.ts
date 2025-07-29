@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { sounds } from '../utils/sound';
 import { 
   getOffsetStarPosition,
   getStarCenterPx,
@@ -8,7 +7,22 @@ import {
   delay
 } from '../utils';
 import { STAR_POSITIONS, TOTAL_STARS, ARROW_ANIMATION_DURATION, type FixedPattern } from '../constants';
+import { 
+  COUNTING_STAR_PAUSE, 
+  COUNTING_BETWEEN_STARS,
+  DEMO_COUNTING_STAR_PAUSE,
+  DEMO_COUNTING_BETWEEN_STARS,
+  DEMO_START_DELAY,
+  DEMO_STEP_DELAY,
+  DEMO_POINTER_MOVEMENT_DELAY,
+  DEMO_CLICK_DELAY,
+  DEMO_OK_BUTTON_DELAY,
+  DEMO_POINTER_MOVE_DURATION,
+  DEMO_PATTERN_TO_QUESTION_DELAY,
+  DEMO_QUESTION_TO_ANSWER_DELAY
+} from '../constants/animationSettings';
 import type { ArrowSegment } from '../types';
+import { sounds } from '../utils/sound';
 
 interface UseDemoModeProps {
   sendAdminMessage: any;
@@ -185,19 +199,19 @@ export const useDemoMode = ({
     const TIP_OFFSET_X = POINTER_WIDTH * 0.4;
     const TIP_OFFSET_Y = POINTER_HEIGHT * 0.4;
     
-    // Move pointer to star
+    // Move pointer to star instantly for ultra-fast demo mode
     setDemoPointerPosition({
       x: px.x - TIP_OFFSET_X,
       y: px.y - TIP_OFFSET_Y
     });
     
-    // Wait for pointer movement, then simulate click
+    // Wait for pointer movement to complete, then simulate click
     scheduleTimeout(() => {
       console.log(`DEMO: About to simulate click on star ${starIndex}`);
       triggerPointerClick(); // Add click animation
       sounds.click(); // Play click sound
       simulateDemoClick(starIndex, sequence, stepIndex, currentSelectedStars);
-    }, 1200); // Increased from 800ms to 1200ms to allow more time for narration
+    }, DEMO_CLICK_DELAY); // Synchronized with pointer movement duration for smooth demo flow
   };
 
   const simulateDemoClick = (starIndex: number, sequence: number[], stepIndex: number, currentSelectedStars: number[]) => {
@@ -258,38 +272,19 @@ export const useDemoMode = ({
       });
       setCaptionMessage(message);
       
-      // Check if this is the last star (8 total stars)
-      if (newSelectedStars.length === TOTAL_STARS) {
-        const firstStarIndex = sequence[0]; // Use sequence directly instead of React state
-        console.log('DEMO: Last star reached! Closing loop...', { 
+      // Check if this is the last star (all stars selected)
+      if (newSelectedStars.length === 8) {
+        console.log('DEMO: Last star reached! Pattern completed without closing loop...', { 
           starIndex, 
-          firstStarIndex, 
           newSelectedStars: newSelectedStars.length,
           sequence: sequence
         });
         
-        // Last star - close the loop
-        const path = calculateArrowPathPx(
-          getOffsetStarPosition(STAR_POSITIONS[starIndex]),
-          getOffsetStarPosition(STAR_POSITIONS[firstStarIndex]),
-          containerRect
-        );
-        const closingArrow: ArrowSegment = {
-          id: `arrow-${starIndex}-${firstStarIndex}`,
-          fromStar: starIndex,
-          toStar: firstStarIndex,
-          isActive: true,
-          isCompleted: false,
-          path,
-        };
-        setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })).concat([closingArrow]));
-        setAnimatingArrow(closingArrow.id);
-        sounds.path(); // Play path sound when drawing closing arrow
+        // Last star - mark pattern as completed without closing the loop
         setNextStar(null);
         
         scheduleTimeout(() => {
           console.log('DEMO: Setting pattern completed!');
-          setAnimatingArrow(null);
           setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
           setIsPatternCompleted(true);
           setDemoPointerVisible(false);
@@ -304,7 +299,7 @@ export const useDemoMode = ({
             setShowCaption(false);
           });
           setCaptionMessage(message);
-        }, 800);
+        }, 300);
         return; // Don't continue to next step for last star
       } else {
         // More stars to go
@@ -336,7 +331,7 @@ export const useDemoMode = ({
       scheduleTimeout(() => {
         setDemoStep(stepIndex + 1);
         animateDemoStep(sequence, stepIndex + 1, newSelectedStars);
-      }, 2000); // Increased from 1200ms to 2000ms to allow narration to complete
+      }, DEMO_STEP_DELAY); // Increased from 1200ms to 2000ms to allow narration to complete
     }
   };
 
@@ -382,7 +377,7 @@ export const useDemoMode = ({
           buttonRect: rect
         });
         
-        // After pointer movement, simulate clicking the "8" button
+        // After pointer movement completes, simulate clicking the "8" button
         setTimeout(() => {
           console.log('DEMO: Clicking button 8');
           triggerPointerClick(); // Add click animation
@@ -394,7 +389,7 @@ export const useDemoMode = ({
           setShowCaption(true);
           sendAdminMessage(narration.DemoCorrectAnswer.role, message, () => {
             setShowCaption(false);
-            // Reduced delay for OK button press
+            // Immediate transition to OK button for smooth flow
             setTimeout(() => {
               // Play OK button prompt narration before moving pointer with captions
               const promptMessage = narration.DemoOkButtonPrompt.content;
@@ -403,10 +398,10 @@ export const useDemoMode = ({
                 setShowCaption(false);
                 moveDemoPointerToOkButton();
               });
-            }, 800); // Reduced from 2500ms to 800ms
+            }, DEMO_OK_BUTTON_DELAY); // Minimized delay for smooth demo flow
           });
           setCaptionMessage(message);
-        }, 1000);
+        }, DEMO_POINTER_MOVE_DURATION + 50); // Wait for pointer movement + small buffer
       } else {
         console.error('DEMO: Could not find button 8 in DOM');
         // Fallback to just selecting the answer without pointer movement
@@ -427,11 +422,11 @@ export const useDemoMode = ({
               setShowCaption(false);
               moveDemoPointerToOkButton();
             });
-          }, 800); // Reduced to match the main path timing
+          }, DEMO_OK_BUTTON_DELAY); // Minimized delay for smooth demo flow
         });
         setCaptionMessage(message);
       }
-    }, 200); // Wait for panel to render
+    }, DEMO_START_DELAY); // Wait for panel to render
   };
 
   const moveDemoPointerToOkButton = () => {
@@ -483,20 +478,20 @@ export const useDemoMode = ({
             sounds.click(); // Play click sound
             handleDemoOk();
           }, 300); // Show pressed state for 300ms
-        }, 800);
+        }, DEMO_POINTER_MOVE_DURATION + 50); // Wait for pointer movement + small buffer
       } else {
         console.error('DEMO: Could not find OK button in DOM');
         // Fallback to just clicking OK without pointer movement
         sounds.click(); // Play click sound
         handleDemoOk();
       }
-    }, 200); // Wait for selection to take effect
+    }, DEMO_START_DELAY); // Wait for selection to take effect
   };
 
   // Helper function to trigger pointer click animation
   const triggerPointerClick = () => {
     setDemoPointerClicking(true);
-    setTimeout(() => setDemoPointerClicking(false), 200);
+          setTimeout(() => setDemoPointerClicking(false), DEMO_CLICK_DELAY);
   };
 
   // Skip demo function - instantly transition to "first pattern saved" state
@@ -807,8 +802,8 @@ export const useDemoMode = ({
         // Narration completed, now proceed to next star
         scheduleTimeout(() => {
           setCountingStarZoomIndex(null);
-          scheduleTimeout(() => animateNextStar(index + 1), 200); // Brief pause between stars
-        }, 300); // Small delay after narration completes
+          scheduleTimeout(() => animateNextStar(index + 1), DEMO_COUNTING_BETWEEN_STARS); // Brief pause between stars
+        }, DEMO_COUNTING_STAR_PAUSE); // Small delay after narration completes - demo speed
       });
       setCaptionMessage(message);
     };
@@ -826,7 +821,7 @@ export const useDemoMode = ({
       console.log('DEMO: Starting demo animation...');
       setTimeout(() => {
         startDemoAnimation();
-      }, 1500); // Give some time for everything to load
+      }, DEMO_START_DELAY); // Give some time for everything to load
     }
   }, [isDemoMode, containerRect, selectedStars.length, demoPointerVisible]);
 

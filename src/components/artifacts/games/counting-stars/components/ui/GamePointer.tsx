@@ -68,7 +68,9 @@ export default function GamePointer({
             height: 'auto',
             zIndex: 100,
             pointerEvents: 'none',
-            transition: demoPointerClicking ? 'all 0.1s ease-out' : 'all 0.8s ease-in-out',
+            transition: demoPointerClicking 
+              ? 'all 0.1s ease-out' 
+              : 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)', // Smooth and fast movement optimized for demo mode
             transform: demoPointerClicking ? 'rotate(-15deg) scale(0.85) translateY(2.7px)' : 'rotate(-15deg)', // scaled 3px to 2.7px
             filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3)) drop-shadow(0 0 20px rgba(255,215,0,0.6))',
             animation: demoPointerClicking ? 'none' : 'pointerBounce 0.4s ease-in-out infinite alternate',

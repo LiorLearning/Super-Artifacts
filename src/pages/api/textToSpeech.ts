@@ -5,6 +5,7 @@ import { ElevenLabsClient } from 'elevenlabs';
 import MathMLConverter from '@/lib/speech/mathml';
 import { removeEmojis } from '@/lib/speech/remove_emoji';
 import { removeImages } from '@/lib/speech/remove_image';
+import { addSentencePauses } from '@/lib/speech/add_sentence_pauses';
 
 const mathml = new MathMLConverter();
 
@@ -19,6 +20,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let refinedText = removeImages(text);
   refinedText = removeEmojis(refinedText);
   refinedText = mathml.convert_to_speech(refinedText);
+  refinedText = addSentencePauses(refinedText); // Add sentence pauses for better flow
   
   if (!refinedText || !voiceId) {
     return res.status(400).json({ error: 'Missing required parameters' });
@@ -33,7 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       model_id: 'eleven_turbo_v2_5',
       language_code: 'en',
       voice_settings: {
-        speed: 0.95,
+        speed: 0.8,  // Slowed down from 0.95 to 0.8 for better comprehension
         similarity_boost: 0.75,
         stability: 0.6,
         style: 0.3,

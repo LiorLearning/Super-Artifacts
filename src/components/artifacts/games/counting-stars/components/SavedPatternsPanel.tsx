@@ -105,9 +105,10 @@ export function SavedPattern({
 
   // Generate arrows for this pattern with proper centering
   const arrows: ArrowSegment[] = [];
-  for (let i = 0; i < pattern.length; i++) {
+  // Generate arrows between consecutive stars (no closing loop)
+  for (let i = 0; i < pattern.length - 1; i++) {
     const fromIndex = pattern[i];
-    const toIndex = pattern[(i + 1) % pattern.length]; // Connect to next, wrapping to first for closing
+    const toIndex = pattern[i + 1]; // Connect to next star only, no wrapping
     arrows.push({
       id: `saved-arrow-${index}-${i}`,
       fromStar: fromIndex,

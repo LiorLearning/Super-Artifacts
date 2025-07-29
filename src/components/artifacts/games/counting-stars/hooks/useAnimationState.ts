@@ -1,8 +1,9 @@
-import { useState, useCallback } from 'react';
-import { getOffsetStarPosition, getStarCenterPx } from '../utils/starCalculations';
+import { useCallback, useState } from 'react';
+import { ArrowSegment } from '../types';
+import { STAR_POSITIONS, TOTAL_STARS, POINTER_WIDTH, POINTER_HEIGHT, POINTER_TIP_OFFSET_X, POINTER_TIP_OFFSET_Y } from '../constants';
+import { COUNTING_ARROW_DELAY } from '../constants/animationSettings';
 import { calculateArrowPathPx } from '../utils/arrowUtils';
-import { STAR_POSITIONS, POINTER_WIDTH, POINTER_HEIGHT, POINTER_TIP_OFFSET_X, POINTER_TIP_OFFSET_Y } from '../constants';
-import type { ArrowSegment } from '../types';
+import { getOffsetStarPosition, getStarCenterPx } from '../utils/starCalculations';
 
 interface UseAnimationStateProps {
   containerRect: DOMRect | null;
@@ -103,7 +104,7 @@ export const useAnimationState = ({
         
         setTimeout(() => {
           setRecountArrows(prev => [...prev, newArrow]);
-        }, index * 200);
+        }, index * COUNTING_ARROW_DELAY);
       }
       
       // Play individual recount narration
