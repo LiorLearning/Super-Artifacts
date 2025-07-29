@@ -34,7 +34,6 @@ export default function Game({sendAdminMessage}: GameProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [currentCaption, setCurrentCaption] = useState('');
   const [canGoNext, setCanGoNext] = useState(false);
-  const [isZoomMode, setIsZoomMode] = useState(false);
   const [zoomParams, setZoomParams] = useState({ translateX: 5, translateY: -18 });
 
   // Initialize timing manager
@@ -46,9 +45,8 @@ export default function Game({sendAdminMessage}: GameProps) {
     console.log(`🎯 Zoom parameters updated: translateX: ${translateX}%, translateY: ${translateY}%`);
   }, []);
 
-  // Zoom detection and viewport management
-  useEffect(() => {
-    const detectZoom = () => {
+  // Zoom detection function (moved outside useEffect to be reusable)
+  const detectZoom = useCallback(() => {
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       
@@ -89,11 +87,16 @@ export default function Game({sendAdminMessage}: GameProps) {
           const normalizedZoom = (zoomLevel - 1.1) / (4.0 - 1.1); // 0 to 1
           const scale = 1.0 + (normalizedZoom * 0.75); // 1.0 to 2.0
           
-          // Translation: progressively focus on train area
-          const translateX = normalizedZoom * zoomParams.translateX; // Dynamic translateX
-          const translateY = normalizedZoom * zoomParams.translateY; // Dynamic translateY
+          // Check if Next button overlay is currently visible (check for both bg-black/80 and bg-black/90)
+          const nextButtonOverlay = container.querySelector('[class*="fixed"][class*="inset-0"][class*="bg-black/80"], [class*="fixed"][class*="inset-0"][class*="bg-black/90"]');
+          const isNextButtonVisible = nextButtonOverlay && window.getComputedStyle(nextButtonOverlay).display !== 'none';
           
-          console.log(`🎯 Applying gradual zoom - Scale: ${scale.toFixed(2)}, Translate: ${translateX.toFixed(1)}%, ${translateY.toFixed(1)}%`);
+          // Translation: Use no translation for Next button overlay, custom translation for game content
+          const translateX = isNextButtonVisible ? 0 : normalizedZoom * zoomParams.translateX;
+          const translateY = isNextButtonVisible ? 0 : normalizedZoom * zoomParams.translateY;
+          
+          console.log(`🎯 Applying gradual zoom - Scale: ${scale.toFixed(2)}, Translate: ${translateX.toFixed(1)}%, ${translateY.toFixed(1)}%, NextButton: ${isNextButtonVisible}`);
+          console.log(`🔍 Overlay found: ${!!nextButtonOverlay}, Display: ${nextButtonOverlay ? window.getComputedStyle(nextButtonOverlay).display : 'none'}, ZoomParams: ${zoomParams.translateX}, ${zoomParams.translateY}`);
           
           // Apply smooth transformation
           container.style.setProperty('transform', `scale(${scale}) translate(${translateX}%, ${translateY}%)`, 'important');
@@ -103,10 +106,6 @@ export default function Game({sendAdminMessage}: GameProps) {
           container.style.setProperty('height', '100vh', 'important');
           container.style.setProperty('overflow', 'hidden', 'important');
           
-          if (!isZoomMode) {
-            setIsZoomMode(true);
-            console.log('🎯 Entered gradual zoom mode (Game level)');
-          }
         } else {
           // NORMAL MODE: Reset to original view with smooth transition
           container.style.setProperty('transform', 'scale(1) translate(0%, 0%)', 'important');
@@ -125,14 +124,12 @@ export default function Game({sendAdminMessage}: GameProps) {
             }
           }, 300);
           
-          if (isZoomMode) {
-            setIsZoomMode(false);
-            console.log('🎯 Exited gradual zoom mode (Game level)');
-          }
         }
       }
-    };
+  }, [zoomParams, screen]);
 
+  // Zoom detection and viewport management
+  useEffect(() => {
     // Only apply zoom for first, second, and third screens
     if (screen === 'first' || screen === 'second' || screen === 'third') {
       // Initial detection
@@ -183,7 +180,60 @@ export default function Game({sendAdminMessage}: GameProps) {
         }
       };
     }
-  }, [isZoomMode, screen, zoomParams]);
+  }, [screen, zoomParams]);
+
+  // Separate useEffect to watch for DOM changes (like Next button appearing)
+  useEffect(() => {
+    if (gameContentRef.current && (screen === 'first' || screen === 'second' || screen === 'third')) {
+      console.log('🔍 Setting up DOM observer for Next button detection');
+      
+      const observer = new MutationObserver((mutations) => {
+        let shouldRedetect = false;
+        
+        mutations.forEach((mutation) => {
+          // Check if any added or removed nodes might be the Next button overlay
+          if (mutation.type === 'childList') {
+            const addedNodes = Array.from(mutation.addedNodes);
+            const removedNodes = Array.from(mutation.removedNodes);
+            
+            const hasOverlayChange = [...addedNodes, ...removedNodes].some(node => {
+              if (node.nodeType === Node.ELEMENT_NODE) {
+                const element = node as Element;
+                return element.classList.contains('fixed') && 
+                       element.classList.contains('inset-0') &&
+                       (element.className.includes('bg-black/80') || element.className.includes('bg-black/90'));
+              }
+              return false;
+            });
+            
+            if (hasOverlayChange) {
+              console.log('🎯 Next button overlay change detected');
+              shouldRedetect = true;
+            }
+          }
+        });
+        
+        if (shouldRedetect) {
+          // Small delay to ensure DOM is fully updated
+          setTimeout(() => {
+            console.log('🔄 Re-detecting zoom due to Next button change');
+            detectZoom();
+          }, 100);
+        }
+      });
+      
+      // Observe the entire game content for changes
+      observer.observe(gameContentRef.current, {
+        childList: true,
+        subtree: true
+      });
+      
+      return () => {
+        console.log('🔍 Cleaning up DOM observer');
+        observer.disconnect();
+      };
+    }
+  }, [screen]);
 
   useEffect(() => {
     // Start preloading assets
@@ -195,8 +245,14 @@ export default function Game({sendAdminMessage}: GameProps) {
   }, []);
 
   useEffect(() => {
-    if (bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+
+    
+    // Also trigger zoom detection when steps change (with delay to ensure DOM is updated)
+    if (screen === 'first' || screen === 'second' || screen === 'third') {
+      setTimeout(() => {
+        console.log('🔄 Step/Screen changed - re-detecting zoom for new content');
+        detectZoom();
+      }, 300);
     }
   }, [step1, step2, step3, step4, screen]);
 

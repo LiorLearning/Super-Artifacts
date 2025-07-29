@@ -1,8 +1,7 @@
 ---
 description: keyboard navigation accessibility
-globs: *.tsx,*.ts
+alwaysApply: false
 ---
-
 # Keyboard Navigation & Accessibility Guidelines
 
 ## Tab Order Principles
