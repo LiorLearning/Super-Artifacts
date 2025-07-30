@@ -1,91 +1,57 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
+import { useEffect, useState, useRef } from 'react';
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
-import { goToStep } from '../utils/helper';
-import DraggableTile from '../components/DraggableTile';
-import DropZone from '../components/DropZone';
+import { goToStep, resetGame } from '../utils/helper';
 import { TileType } from '../game-state';
-import { useDrop } from 'react-dnd';
-import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
 
-// TrashCan component for discarding tiles
-function TrashCan({ onDrop, onKeyboardActivation, isReadyForDeletion }: { 
-  onDrop: (tileType: TileType, tileId: string) => void;
-  onKeyboardActivation: () => void;
-  isReadyForDeletion: boolean;
-}) {
-  const [{ isOver, canDrop }, drop] = useDrop(() => ({
-    accept: 'tile',
-    drop: (item: any) => {
-      onDrop(item.tileType, item.id);
-    },
-    collect: (monitor) => ({
-      isOver: !!monitor.isOver(),
-      canDrop: !!monitor.canDrop(),
-    }),
-  }));
-
-  const isActive = isOver || isReadyForDeletion;
-
-  return (
-    <div
-      ref={drop as any}
-      className={`w-[97%] h-16 mt-6 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out ${
-        isActive ? 'bg-red-500' : 'bg-gray-200'
-      }`}
-      style={{ cursor: 'pointer', boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgb(229, 231, 235, 0.4)` }}
-      tabIndex={13}
-      aria-label={`Trash can - ${isReadyForDeletion ? 'Ready to delete selected tile. Enter to confirm.' : 'Drop tiles here to remove them'}`}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onKeyboardActivation();
-        }
-      }}
-    >
-      <Trash2 className={`w-8 h-8 ${isActive ? 'text-white' : 'text-gray-700'}`} />
-      <style jsx>{`
-        div[tabindex="13"]:focus {
-          outline: none !important;
-          border: 2px solid white !important;
-          box-shadow: 0 0 0 2px #003366 !important;
-          border-radius: 16px !important;
-        }
-        .selected-tile {
-          transform: scale(1.05);
-          box-shadow: 0 0 0 3px #10b981 !important;
-          border-radius: 8px;
-        }
-      `}</style>
-    </div>
-  );
+// Helper function to multiply two tiles
+function multiplyTiles(factor1: TileType, factor2: TileType): TileType {
+  // Extract signs and values
+  const getSign = (tile: TileType) => tile.startsWith('+') ? 1 : -1;
+  const getValue = (tile: TileType) => {
+    if (tile.includes('x²')) return 'x²';
+    if (tile.includes('x')) return 'x';
+    return '1';
+  };
+  
+  const sign1 = getSign(factor1);
+  const sign2 = getSign(factor2);
+  const value1 = getValue(factor1);
+  const value2 = getValue(factor2);
+  
+  const resultSign = sign1 * sign2;
+  let resultValue = '';
+  
+  // Multiply values
+  if (value1 === 'x²' && value2 === 'x²') resultValue = 'x⁴';
+  else if (value1 === 'x²' && value2 === 'x') resultValue = 'x³';
+  else if (value1 === 'x' && value2 === 'x²') resultValue = 'x³';
+  else if (value1 === 'x' && value2 === 'x') resultValue = 'x²';
+  else if (value1 === 'x²' && value2 === '1') resultValue = 'x²';
+  else if (value1 === '1' && value2 === 'x²') resultValue = 'x²';
+  else if (value1 === 'x' && value2 === '1') resultValue = 'x';
+  else if (value1 === '1' && value2 === 'x') resultValue = 'x';
+  else if (value1 === '1' && value2 === '1') resultValue = '1';
+  
+  return (resultSign > 0 ? '+' : '-') + resultValue as TileType;
 }
 
-export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) {
+// Helper function to get tile colors - uniform completed state styling
+const getTileColor = (tileType: TileType) => {
+  // All tiles use the same green styling for completed state
+  return 'bg-green-100 border-green-400 text-green-900';
+};
+
+export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
-  const [factor2Tiles, setFactor2Tiles] = useState<{type: TileType, position: number}[]>([]);
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
-  // Keyboard drag and drop state
-  const [keyboardMode, setKeyboardMode] = useState(false);
-  const [selectedTile, setSelectedTile] = useState<TileType | null>(null);
-  const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
-  
-  // Trash can deletion state
-  const [tileForDeletion, setTileForDeletion] = useState<{type: TileType, position: number} | null>(null);
-  
-  // Tile bank positioning state
-  const [tileBankAbove, setTileBankAbove] = useState(false);
-  const gridContainerRef = useRef<HTMLDivElement>(null);
-  const tileBankRef = useRef<HTMLDivElement>(null);
-  
-  // Pre-filled factor1 tiles from Step 1
-  const factor1Tiles = ['+x', '+x', '+x'] as TileType[];
+  // Enhanced state for keyboard navigation - matching Step 2
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -96,188 +62,22 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
       height: '0.3rem'     // Thickness of horizontal line
     },
     vertical: {
-      x: '5.35rem',         // Left position
+      x: '5.35rem',        // Left position
       y: '0rem',           // Top position
       width: '0.3rem',     // Thickness of vertical line
       height: 'calc(23rem)' // Height of vertical line - aligned with last factor cell
     }
   };
-  
-  const availableTiles = [
-    { id: 'pos-x', type: '+x' as TileType },
-    { id: 'neg-x', type: '-x' as TileType },
-    { id: 'pos-x2', type: '+x²' as TileType },
-    { id: 'neg-x2', type: '-x²' as TileType },
-    { id: 'pos-1', type: '+1' as TileType },
-    { id: 'neg-1', type: '-1' as TileType }
-  ];
 
-  const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme'>(null);
-  const [incorrectAttempts, setIncorrectAttempts] = useState(0);
-  const [showMeUsed, setShowMeUsed] = useState(false);
-
-  // Correct answer for this step: 2x-1 (any order)
-  const correctTiles: TileType[] = ['+x', '+x', '-1'];
-
-  const hasGameStartedRef = useRef(false);
-  const keyboardContainerRef = useRef<HTMLDivElement>(null);
+  const hasGameStartedRef = useRef(false);  
   const containerRef = useRef<HTMLDivElement>(null);
-  const feedbackRef = useRef<HTMLDivElement>(null);
 
 
-
-  // When feedback appears, move focus to it so VoiceOver announces the alert.
-  useEffect(() => {
-    if (feedback && feedbackRef.current) {
-      // Delay to ensure the element is mounted
-      setTimeout(() => feedbackRef.current?.focus(), 100);
-    }
-  }, [feedback]);
-
-  const handleTryAgain = () => {
-    // Clear all tiles and return focus to no selection
-    setFactor2Tiles([]);
-    setGameStateRef(prevState => ({
-      ...prevState,
-      state1: {
-        ...prevState.state1,
-        factor2Tiles: []
-      }
-    }));
-    setFeedback(null);
-  };
-
-  const handleTileSelect = (tileType: TileType, tileId: string) => {
-    console.log('Step2 handleTileSelect called:', { tileType, tileId });
-    setSelectedTile(tileType);
-    setSelectedTileId(tileId);
-    setKeyboardMode(true);
-    setTileForDeletion(null); // Clear any previous deletion selection
-    sounds.drop(); // Audio feedback for selection
-    console.log('Step2 state after selection:', { 
-      selectedTile: tileType, 
-      selectedTileId: tileId, 
-      keyboardMode: true 
-    });
-  };
-
-  const handleZonePlacement = (position: number) => {
-    if (selectedTile && selectedTileId) {
-      handleKeyboardTilePlacement(selectedTile, position);
-      setSelectedTile(null);
-      setSelectedTileId(null);
-      setKeyboardMode(false);
-    }
-  };
-
-  const handleTrashCanActivation = () => {
-    if (tileForDeletion) {
-      handleRemoveTile(tileForDeletion.position);
-      setTileForDeletion(null);
-    }
-  };
-
-  // Collision detection function
-  const checkTileBankCollision = useCallback(() => {
-    if (!gridContainerRef.current) return;
-    
-    const gridRect = gridContainerRef.current.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    
-    // Calculate available space on the right side of the grid
-    const availableRightSpace = viewportWidth - gridRect.right;
-    const tileBankMinWidth = 280; // Minimum width needed for tile bank
-    
-    // Check if there's not enough space for the tile bank on the right
-    const collision = availableRightSpace < tileBankMinWidth;
-    
-    setTileBankAbove(collision);
-  }, []);
-
-  // Check collision on mount, resize, and zoom
-  useEffect(() => {
-    const handleResize = () => {
-      checkTileBankCollision();
-    };
-    
-    const handleZoom = () => {
-      // Small delay to allow zoom to complete
-      setTimeout(checkTileBankCollision, 100);
-    };
-
-    // Initial check
-    checkTileBankCollision();
-    
-    // Listen for resize events
-    window.addEventListener('resize', handleResize);
-    
-    // Listen for zoom events (wheel + ctrl/cmd)
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        handleZoom();
-      }
-    };
-    
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    
-    // Also check on any DOM changes that might affect layout
-    const observer = new ResizeObserver(handleResize);
-    if (gridContainerRef.current) {
-      observer.observe(gridContainerRef.current);
-    }
-    
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('wheel', handleWheel);
-      observer.disconnect();
-    };
-  }, [checkTileBankCollision]);
-
-
-
-  const handleKeyboardTilePlacement = (tileType: TileType, position: number) => {
-    sounds.drop();
-    
-    setFactor2Tiles(prevTiles => {
-      // Remove any existing tile at this position
-      const filteredTiles = prevTiles.filter(t => t.position !== position);
-      // Add new tile
-      const newTiles = [...filteredTiles, { type: tileType, position }];
-      
-      setGameStateRef(prevState => ({
-        ...prevState,
-        state1: {
-          ...prevState.state1,
-          factor2Tiles: newTiles.sort((a, b) => a.position - b.position).map(t => t.type)
-        }
-      }));
-      
-      return newTiles;
-    });
-  };
-
-  const handleRemoveTile = (position: number) => {
-    sounds.drop();
-    
-    setFactor2Tiles(prevTiles => {
-      const newTiles = prevTiles.filter(t => t.position !== position);
-      
-      setGameStateRef(prevState => ({
-        ...prevState,
-        state1: {
-          ...prevState.state1,
-          factor2Tiles: newTiles.sort((a, b) => a.position - b.position).map(t => t.type)
-        }
-      }));
-      
-      return newTiles;
-    });
-  };
 
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      const message = "Now let's create Factor 2. Use Tab to navigate and Enter to select tiles.";
+      const message = "Now for the final question. Use Tab to navigate and Enter to select your answer.";
       setShowCaption(true);
       sendAdminMessage('agent', message, () => {
         setShowCaption(false);
@@ -285,703 +85,293 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
       setCaptionMessage(message);
     }
   }, []);
+  
+  // Pre-filled factors from previous steps
+  const factor1Tiles = ['+x', '+x', '+x'] as TileType[];
+  const factor2Tiles = ['+x', '+x', '-1'] as TileType[];
+  
+  // Pre-filled grid with correct answers
+  const correctGrid = factor2Tiles.map((factor2, row) => 
+    factor1Tiles.map((factor1, col) => multiplyTiles(factor2, factor1))
+  );
+  
+  const [gridTiles, setGridTiles] = useState<(TileType | null)[][]>(correctGrid);
 
-  const handleDrop = (tileType: TileType, tileId: string, position: number) => {
-    // Play drop sound
-    sounds.drop();
-    
-    setFactor2Tiles(prevTiles => {
-      // Remove any existing tile at this position
-      const filteredTiles = prevTiles.filter(t => t.position !== position);
-      // Add new tile at the specified position
-      const newTiles = [...filteredTiles, { type: tileType, position }];
-      
-      setGameStateRef(prevState => ({
-        ...prevState,
-        state1: {
-          ...prevState.state1,
-          factor2Tiles: newTiles.sort((a, b) => a.position - b.position).map(t => t.type)
-        }
-      }));
-      
-      return newTiles;
-    });
-  };
+  const [step4Feedback, setStep4Feedback] = useState<null | 'correct' | 'incorrect' | 'showme'>(null);
+  const [step4Attempts, setStep4Attempts] = useState(0);
+  const [showMeUsed, setShowMeUsed] = useState(false);
+  const [showSuccessPanel, setShowSuccessPanel] = useState(false);
+  
+  // Ref for Step 4 auto-scroll
+  const step4Ref = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
 
-  const handleCheck = () => {
-    // Always allow checking, regardless of how many tiles are placed
-    if (factor2Tiles.length === 3) {
-      // Check if we have exactly 2 '+x' tiles and 1 '-1' tile (any order)
-      const xCount = factor2Tiles.filter(t => t.type === '+x').length;
-      const negXCount = factor2Tiles.filter(t => t.type === '-x').length;
-      const negOneCount = factor2Tiles.filter(t => t.type === '-1').length;
-      
-      if (xCount === 2 && negOneCount === 1) {
-        sounds.correct();
-        setFeedback('correct');
-        setIncorrectAttempts(0);
-        return;
-      } else if (negXCount === 2 && negOneCount === 1) {
-        // Student placed -2x - 1 instead of 2x - 1
-        sounds.wrong();
-        setFeedback('sign-error');
-        setIncorrectAttempts(attempts => attempts + 1);
-        return;
-      } else {
-        sounds.wrong();
-        setFeedback('incorrect');
-        setIncorrectAttempts(attempts => attempts + 1);
-        return;
-      }
-    } else {
-      // Handle cases where fewer than 3 tiles are placed
-      sounds.wrong();
-      setFeedback('incorrect');
-      setIncorrectAttempts(attempts => attempts + 1);
+  const options = [
+    { id: 'A', label: 'A)', value: 'x² - 3x' },
+    { id: 'B', label: 'B)', value: '6x² - 3x' },
+    { id: 'C', label: 'C)', value: '-x + 3x' }
+  ];
+
+  // Auto-scroll to Step 4 when component loads
+  useEffect(() => {
+    if (step4Ref.current) {
+      // Small delay to ensure the element is rendered
+      setTimeout(() => {
+        step4Ref.current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start',
+          inline: 'nearest'
+        });
+      }, 100);
     }
-  };
+  }, []);
 
-  const handleProceed = () => {
-    setFeedback(null);
-    setIncorrectAttempts(0);
-    setShowMeUsed(false);
-    goToStep('first', setGameStateRef, 3);
-  };
-
-  const handleShowMe = () => {
-    setShowMeUsed(true);
-    setFeedback('showme');
-    setFactor2Tiles(correctTiles.map((type, i) => ({type, position: i})));
+  // Initialize game state with correct grid
+  useEffect(() => {
     setGameStateRef(prevState => ({
       ...prevState,
       state1: {
         ...prevState.state1,
-        factor2Tiles: correctTiles
+        gridPlacements: correctGrid.flat().map((tile, index) => ({
+          id: `grid-${Math.floor(index / 3)}-${index % 3}`,
+          type: tile,
+          position: { row: Math.floor(index / 3), col: index % 3 }
+        }))
       }
     }));
-  };
+  }, []);
 
-  // Add a handler to remove a tile from factor2Tiles when dropped on trash
-  const handleTrashDrop = (tileType: TileType, tileId: string) => {
-    // Play drop sound for trash drop
-    sounds.drop();
-    
-    // Extract position from tileId if it's from a placed tile
-    const positionMatch = tileId.match(/placed_(.+)_pos_(\d+)/);
-    if (positionMatch) {
-      const position = parseInt(positionMatch[2]);
-      setFactor2Tiles(prev => {
-        const filtered = prev.filter(t => t.position !== position);
-        // Reassign positions to maintain 0, 1, 2 order
-        return filtered.map((tile, index) => ({...tile, position: index}));
-      });
-      setGameStateRef(prevState => ({
-        ...prevState,
-        state1: {
-          ...prevState.state1,
-          factor2Tiles: prevState.state1.factor2Tiles.filter((t: TileType, i: number) => i !== position)
+  // Handle Escape key to clear selection
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+      e.preventDefault();
+        if (selectedAnswer && !step4Feedback) {
+          setSelectedAnswer(null);
         }
-      }));
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [selectedAnswer, step4Feedback]);
+
+  // Auto-focus feedback when it appears
+  useEffect(() => {
+    if (step4Feedback && feedbackRef.current) {
+      feedbackRef.current.focus();
+    }
+  }, [step4Feedback]);
+
+  const handleStep4Submit = (answerToSubmit?: string) => {
+    const answerToCheck = answerToSubmit || selectedAnswer;
+    if (!answerToCheck) return;
+    
+    // If an answer is provided directly, update the selected answer state
+    if (answerToSubmit) {
+      setSelectedAnswer(answerToSubmit);
+    }
+    
+    if (answerToCheck === 'B') {
+      sounds.correct();
+
+      const message = "That's Correct! The product is 6x squared minus 3x.";
+      const captionMessage = "That's Correct! The product is 6x² - 3x.";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(captionMessage);
+
+      setStep4Feedback('correct');
+      setStep4Attempts(0);
+    } else {
+      sounds.wrong();
+      setStep4Feedback('incorrect');
+      setStep4Attempts(attempts => attempts + 1);
     }
   };
 
+  const handleStep4ShowMe = () => {
+    setShowMeUsed(true);
+    setStep4Feedback('showme');
+    setSelectedAnswer('B');
+  };
+
+  const handleStep4Complete = () => {
+    const message = "Great job, you've successfully completed multiplication using the area model!";
+    setShowCaption(true);
+    sendAdminMessage('agent', message, () => {
+      setShowCaption(false);
+    });
+    setCaptionMessage(message);
+    setShowSuccessPanel(true);
+  };
+
+  const handleFinalContinue = () => {
+    // Reset the game to step 0 instead of going to next step
+    resetGame(setGameStateRef);
+  };
+
+  const handleTryAgain = () => {
+    setSelectedAnswer(null);
+    setStep4Feedback(null);
+  };
+
   return (
-    <DndProvider backend={HTML5Backend}>
       <div 
         className="w-full min-h-full flex items-center justify-center" 
         style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
+        aria-label="Final Question: Multiplying Monomials and Binomials"
       >
         <div
           ref={containerRef}
           className="w-full flex flex-col items-center justify-center">
-          <div 
-            ref={keyboardContainerRef}
-            className="w-full flex flex-col items-center justify-center px-4 py-12" 
-            style={{ outline: 'none' }}>
-
-            {/* Header with Step 1 styling */}
-            <div className="w-full flex flex-col items-center mb-6">
-              <h1 
-                className="text-3xl mb-4 text-center" 
+          <div className="w-full flex flex-col items-center justify-center px-4 py-12">
+        
+        {/* Header with consistent styling */}
+        <div className="w-full flex flex-col items-center mb-6">
+          <h1 
+            className="text-3xl mb-4 text-center" 
                 style={{ color: '#4338CA', fontWeight: 700 }}
-                tabIndex={2}
-                aria-label="Create Factor 2: 2x minus 1"
+                tabIndex={1}
+                aria-label="Final Question"
               >
-                Create Factor 2: 2x-1
-              </h1>
-              <div 
-                className="text-lg font-normal text-center" 
+                Final Question
+          </h1>
+          <div 
+            className="text-lg font-normal text-center" 
                 style={{ color: '#374151' }}
-                tabIndex={3}
-                aria-label="Create Factor 2 by placing tiles that add up to 2x minus 1 in the left column."
+                tabIndex={2}
+                aria-label="What is the product of 3x times (2x minus 1)?"
               >
-                Create Factor 2 by placing tiles that add up to 2x-1 in the left column.
-              </div>
-            </div>
+                What is the product of 3x × (2x - 1)?
+          </div>
+        </div>
 
-            {/* Dynamic Tile Bank - Positioned above grid when collision detected */}
-            {tileBankAbove && (
-              <div className="w-full flex justify-center mb-6 transition-all duration-300 ease-in-out">
-                <div 
-                  ref={tileBankRef}
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
-                  style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
-                >
-                  <h2 
-                    id="tile-bank-title-top"
-                    className="text-lg font-semibold mb-4" 
-                    style={{ color: '#4338CA', fontWeight: 600 }}
-                  >
-                    Tile Bank
-                  </h2>
-
-                  <div className="flex flex-wrap gap-3 justify-center max-w-lg">
-                    {availableTiles.map((tile, index) => {
-                      const isSelected = keyboardMode && selectedTileId === tile.id;
-                      const tileDescription = tile.type === '+x' ? 'plus x' : 
-                                             tile.type === '-x' ? 'minus x' : 
-                                             tile.type === '+x²' ? 'plus x squared' : 
-                                             tile.type === '-x²' ? 'minus x squared' : 
-                                             tile.type === '+1' ? 'plus one' : 'minus one';
-                      const positionNames = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
-                      return (
-                        <div
-                          key={tile.id}
-                          className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                          aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
-                          tabIndex={7 + index}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              if (isSelected) {
-                                // If already selected, place it in the first available drop zone
-                                const firstEmptyPosition = [0, 1, 2].find(pos => 
-                                  !factor2Tiles.find(t => t.position === pos)
-                                );
-                                if (firstEmptyPosition !== undefined) {
-                                  handleZonePlacement(firstEmptyPosition);
-                                }
-                              } else {
-                                handleTileSelect(tile.type, tile.id);
-                              }
-                            }
-                          }}
-                        >
-                          <DraggableTile 
-                            tileType={tile.type} 
-                            id={tile.id}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                  
-                  <div className="mt-4 w-full flex justify-center">
-                    <TrashCan 
-                      onDrop={handleTrashDrop} 
-                      onKeyboardActivation={handleTrashCanActivation} 
-                      isReadyForDeletion={!!tileForDeletion} 
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Centered Grid Layout */}
-            <div className="w-full flex justify-center items-center relative">
-              <div 
-                ref={gridContainerRef}
-                className="bg-white rounded-2xl p-12 px-14 shadow-lg transition-all duration-300 ease-in-out" 
-                style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
+            {/* Reference Grid - smaller, cleaner */}
+            <div className="w-full flex justify-center items-center mb-8">
+          <div 
+                className="bg-white rounded-2xl p-8 shadow-lg" 
+            style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
               >
-                <div className="flex flex-col items-center relative">
-                  <div className="flex items-start relative">
-                    {/* Grid Layout - 4x4 for 3x3 factors + product */}
-                    <div className="relative">
-                      {/* Factor 1 Label - above the top row */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: '5.5rem',
-                          top: '-2.5rem',
-                          width: 'calc(15rem + 3rem)',
-                          textAlign: 'center',
-                          zIndex: 3,
-                          color: '#4338CA',
-                          fontWeight: 600,
-                        }}
-                        className="text-lg font-semibold"
-                      >
-                        Factor 1
-                      </div>
-                      
-                      {/* Factor 2 Label - to the left of the left column */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: '-6rem',
-                          top: '13.5rem',
-                          width: '8rem',
-                          textAlign: 'center',
-                          transform: 'rotate(-90deg)',
-                          transformOrigin: 'center',
-                          zIndex: 3,
-                          color: '#4338CA',
-                          fontWeight: 600,
-                        }}
-                        className="text-lg font-semibold"
-                      >
-                        Factor 2
-                      </div>
-                      
-                      {/* Product Label - below the grid */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: '5.5rem',
-                          top: 'calc(22rem + 1rem)',
-                          width: 'calc(15rem + 3rem)',
-                          textAlign: 'center',
-                          zIndex: 3,
-                          color: '#4338CA',
-                          fontWeight: 600,
-                        }}
-                        className="text-lg font-semibold"
-                      >
-                        Product
-                      </div>
-                      
-                      {/* Factor 1 background highlight - for 3 cells (now disabled/grayed) */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: '5.5rem',
-                          top: '-0.5rem',
-                          width: 'calc(15rem + 3rem)',
-                          height: '6rem',
-                          background: 'linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%)', // gray instead of purple
-                          borderRadius: '0.75rem',
-                          opacity: 0.3,
-                          zIndex: 0,
-                        }}
-                        aria-hidden="true"
-                      />
-                      {/* Factor 2 background highlight - for 3 cells (now active) */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: '-0.5rem',
-                          top: '5.5rem',
-                          width: '6rem',
-                          height: 'calc(15rem + 2rem)',
-                          background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)', // yellow highlight for active
-                          borderRadius: '0.75rem',
-                          opacity: 0.4,
-                          zIndex: 0,
-                        }}
-                        aria-hidden="true"
-                      />
-                      {/* Horizontal separator line - properly sized for 3x3 grid */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: gridLineConfig.horizontal.x,
-                          top: gridLineConfig.horizontal.y,
-                          width: gridLineConfig.horizontal.width,
-                          height: gridLineConfig.horizontal.height,
-                          background: '#4338CA',
-                          borderRadius: '0.3rem',
-                          zIndex: 1,
-                        }}
-                        aria-hidden="true"
-                      />
-                      {/* Vertical separator line - properly sized for 3x3 grid, better spaced from Factor 2 */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: gridLineConfig.vertical.x,
-                          top: gridLineConfig.vertical.y,
-                          width: gridLineConfig.vertical.width,
-                          height: gridLineConfig.vertical.height,
-                          background: '#4338CA',
-                          borderRadius: '0.3rem',
-                          zIndex: 1,
-                        }}
-                        aria-hidden="true"
-                      />
-                      <div
-                        className="grid bg-transparent"
-                        style={{
-                          gridTemplateColumns: 'repeat(4, 5rem)',
-                          gridTemplateRows: 'repeat(4, 5rem)',
-                          gap: '1rem',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          position: 'relative',
-                          zIndex: 2,
-                        }}
-                        role="grid"
-                        aria-label="Product grid"
-                      >
-                        {/* Top-left empty cell */}
-                        <div 
-                          role="gridcell" 
-                          aria-label="Empty corner cell"
-                          aria-hidden="true"
-                        />
-                        {/* Top row: Factor 1 - now pre-filled and disabled */}
-                        {[0,1,2].map(index => (
-                          <div
-                            key={index}
-                            className="border-2 border-green-400 rounded-lg shadow-sm bg-green-50 min-w-[4rem] min-h-[3rem] px-4 py-2 font-bold text-lg text-center flex items-center justify-center text-green-800"
-                            role="gridcell"
-                            aria-label={`Factor 1 position ${index + 1} of 3. Contains ${factor1Tiles[index]}. Already completed`}
-                            aria-disabled="true"
-                          >
-                            {factor1Tiles[index]}
-                          </div>
-                        ))}
-                        {/* Next 3 rows: Factor 2 drop zone + 3x3 grid */}
-                        {[0,1,2].map(rowIdx => {
-                          const tileAtPosition = factor2Tiles.find(t => t.position === rowIdx);
-                          const isReadyForPlacement = keyboardMode && selectedTile && !tileAtPosition;
-                          const isMarkedForDeletion = tileForDeletion && tileForDeletion.position === rowIdx;
-                          
-                          // Debug logging
-                          if (rowIdx === 0) {
-                            console.log('Step2 drop zone calculation:', { 
-                              keyboardMode, 
-                              selectedTile, 
-                              tileAtPosition: !!tileAtPosition, 
-                              isReadyForPlacement,
-                              rowIdx 
-                            });
-                          }
-                          
-                          // Create intuitive aria-labels for students
-                          let ariaLabel = '';
-                          const positionNames = ['First', 'Second', 'Third'];
-                          
-                          if (tileAtPosition) {
-                            let tileDesc = '';
-                            if (tileAtPosition.type === '+x') tileDesc = 'plus x';
-                            else if (tileAtPosition.type === '-x') tileDesc = 'minus x';
-                            else if (tileAtPosition.type === '+x²') tileDesc = 'plus x squared';
-                            else if (tileAtPosition.type === '-x²') tileDesc = 'minus x squared';
-                            else if (tileAtPosition.type === '+1') tileDesc = 'plus one';
-                            else if (tileAtPosition.type === '-1') tileDesc = 'minus one';
-                            ariaLabel = `${positionNames[rowIdx]} slot in the left column, currently contains ${tileDesc}. Press Delete to remove`;
-                          } else {
-                            ariaLabel = `${positionNames[rowIdx]} slot in the left column, currently empty. Pick tile from tile bank on the right to place here`;
-                            if (isReadyForPlacement) {
-                              let selectedDesc = '';
-                              if (selectedTile === '+x') selectedDesc = 'plus x';
-                              else if (selectedTile === '-x') selectedDesc = 'minus x';
-                              else if (selectedTile === '+x²') selectedDesc = 'plus x squared';
-                              else if (selectedTile === '-x²') selectedDesc = 'minus x squared';
-                              else if (selectedTile === '+1') selectedDesc = 'plus one';
-                              else if (selectedTile === '-1') selectedDesc = 'minus one';
-                              ariaLabel = `${positionNames[rowIdx]} slot in the left column, ready for ${selectedDesc}. Press Enter to place`;
-                            }
-                          }
-                          
-                          if (isMarkedForDeletion) {
-                            ariaLabel += '. Ready to delete - press Enter to confirm';
-                          }
-                          
-                          return (
-                            <React.Fragment key={`row-${rowIdx}`}>
-                              {/* Factor 2 drop zones - now active */}
-                              <div
-                                role="gridcell"
-                                aria-label={ariaLabel}
-                                tabIndex={4 + rowIdx}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Delete' || e.key === 'Backspace') {
-                                    e.preventDefault();
-                                    if (tileAtPosition) {
-                                      handleRemoveTile(rowIdx);
-                                    }
-                                  } else if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    if (isReadyForPlacement) {
-                                      handleZonePlacement(rowIdx);
-                                    } else if (tileAtPosition && !tileForDeletion) {
-                                      // Select tile for trash can deletion
-                                      setTileForDeletion({type: tileAtPosition.type, position: rowIdx});
-                                    }
-                                  }
-                                }}
-                              >
-                              <DropZone
-                                onDrop={(tileType, tileId) => handleDrop(tileType, tileId, rowIdx)}
-                                acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
-                                isOccupied={!!tileAtPosition}
-                                occupiedTile={tileAtPosition?.type}
-                                position={rowIdx}
-                                className={`shadow-sm ${isReadyForPlacement ? 'ring-4 ring-green-700 ring-opacity-90 bg-green-50' : ''} ${isMarkedForDeletion ? 'ring-4 ring-red-500 ring-opacity-75 bg-red-50' : ''}`}
-                                label={undefined}
-                              />
-                            </div>
-                            {/* Product grid cells - now 3x3 instead of 4x4 */}
-                            {[0,1,2].map(colIdx => (
-                              <div
-                                key={`grid-${rowIdx}-${colIdx}`}
-                                className="border-2 border-gray-300 bg-gray-50 opacity-40 rounded-lg shadow-sm min-w-[4rem] min-h-[3rem] px-4 py-2 font-bold text-lg text-center flex items-center justify-center"
-                                role="gridcell"
-                                aria-label={`Product cell row ${rowIdx + 1}, column ${colIdx + 1}. Not active in this step`}
-                                aria-disabled="true"
-                              />
-                            ))}
-                          </React.Fragment>
-                        );
-                      })}
-                      </div>
-                    </div>
+            <div className="flex flex-col items-center">
+                  <div className="text-sm font-semibold mb-3" style={{ color: '#4338CA' }}>
+                    Completed Product Grid
                   </div>
-                </div>
-              </div>
-              {/* Tile Bank - positioned to the right (only when not above) */}
-              {!tileBankAbove && (
-                <div ref={tileBankRef} className="flex flex-col items-center absolute right-0 transition-all duration-300 ease-in-out">
-                <div 
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
-                  style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
-                >
-                  <h2 
-                    id="tile-bank-title"
-                    className="text-lg font-semibold mb-4" 
-                    style={{ color: '#4338CA', fontWeight: 600 }}
-                  >
-                    Tile Bank
-                  </h2>
                   <div 
-                    className="flex flex-col gap-2"
+                    className="grid grid-cols-4 gap-2 text-sm"
+                    tabIndex={3}
+                    aria-label="Product grid showing 3x times (2x minus 1)"
                   >
-                    <div className="flex gap-3">
-                      {availableTiles.slice(0,2).map((tile, index) => {
-                        const isSelected = keyboardMode && selectedTileId === tile.id;
-                        const tileDescription = tile.type === '+x' ? 'plus x' : 
-                                               tile.type === '-x' ? 'minus x' : 
-                                               tile.type === '+x²' ? 'plus x squared' : 
-                                               tile.type === '-x²' ? 'minus x squared' : 
-                                               tile.type === '+1' ? 'plus one' : 'minus one';
-                        const positionNames = ['First', 'Second'];
-                        return (
-                          <div
-                            key={tile.id}
-                            className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
-                            tabIndex={7 + index}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                if (isSelected) {
-                                  // If already selected, place it in the first available drop zone
-                                  const firstEmptyPosition = [0, 1, 2].find(pos => 
-                                    !factor2Tiles.find(t => t.position === pos)
-                                  );
-                                  if (firstEmptyPosition !== undefined) {
-                                    handleZonePlacement(firstEmptyPosition);
-                                  }
-                                } else {
-                                  handleTileSelect(tile.type, tile.id);
-                                }
-                              }
-                            }}
-                          >
-                            <DraggableTile 
-                              tileType={tile.type} 
-                              id={tile.id}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="flex gap-3">
-                      {availableTiles.slice(2,4).map((tile, index) => {
-                        const isSelected = keyboardMode && selectedTileId === tile.id;
-                        const tileDescription = tile.type === '+x' ? 'plus x' : 
-                                               tile.type === '-x' ? 'minus x' : 
-                                               tile.type === '+x²' ? 'plus x squared' : 
-                                               tile.type === '-x²' ? 'minus x squared' : 
-                                               tile.type === '+1' ? 'plus one' : 'minus one';
-                        const positionNames = ['Third', 'Fourth'];
-                        return (
-                          <div
-                            key={tile.id}
-                            className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
-                            tabIndex={9 + index}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                if (isSelected) {
-                                  // If already selected, place it in the first available drop zone
-                                  const firstEmptyPosition = [0, 1, 2].find(pos => 
-                                    !factor2Tiles.find(t => t.position === pos)
-                                  );
-                                  if (firstEmptyPosition !== undefined) {
-                                    handleZonePlacement(firstEmptyPosition);
-                                  }
-                                } else {
-                                  handleTileSelect(tile.type, tile.id);
-                                }
-                              }
-                            }}
-                          >
-                            <DraggableTile 
-                              tileType={tile.type} 
-                              id={tile.id}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="flex gap-3">
-                      {availableTiles.slice(4,6).map((tile, index) => {
-                        const isSelected = keyboardMode && selectedTileId === tile.id;
-                        const tileDescription = tile.type === '+x' ? 'plus x' : 
-                                               tile.type === '-x' ? 'minus x' : 
-                                               tile.type === '+x²' ? 'plus x squared' : 
-                                               tile.type === '-x²' ? 'minus x squared' : 
-                                               tile.type === '+1' ? 'plus one' : 'minus one';
-                        const positionNames = ['Fifth', 'Sixth'];
-                        return (
-                          <div
-                            key={tile.id}
-                            className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
-                            tabIndex={11 + index}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                if (isSelected) {
-                                  // If already selected, place it in the first available drop zone
-                                  const firstEmptyPosition = [0, 1, 2].find(pos => 
-                                    !factor2Tiles.find(t => t.position === pos)
-                                  );
-                                  if (firstEmptyPosition !== undefined) {
-                                    handleZonePlacement(firstEmptyPosition);
-                                  }
-                                } else {
-                                  handleTileSelect(tile.type, tile.id);
-                                }
-                              }
-                            }}
-                          >
-                            <DraggableTile 
-                              tileType={tile.type} 
-                              id={tile.id}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
+                    {/* Header row */}
+                    <div></div>
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    
+                    {/* First factor row */}
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    
+                    {/* Second factor row */}
+                    <div className="text-center font-semibold text-blue-600">+x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">+x²</div>
+                    
+                    {/* Third factor row */}
+                    <div className="text-center font-semibold text-blue-600">-1</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">-x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">-x</div>
+                    <div className="border rounded px-2 py-1 bg-green-50 text-center">-x</div>
                   </div>
                 </div>
-
-                <TrashCan 
-                  onDrop={handleTrashDrop} 
-                  onKeyboardActivation={handleTrashCanActivation} 
-                  isReadyForDeletion={!!tileForDeletion} 
-                />
-                </div>
-              )}
             </div>
+          </div>
 
-            {/* Hidden helper text for screen readers */}
-            <div id="current-focus-help" className="sr-only" aria-live="polite">
-              {keyboardMode && selectedTile && `Tile ${selectedTile === '+x' ? 'positive x' : selectedTile === '-x' ? 'negative x' : selectedTile === '+x²' ? 'positive x squared' : selectedTile === '-x²' ? 'negative x squared' : selectedTile === '+1' ? 'positive one' : 'negative one'} selected. Navigate to Factor 2 position and Enter to place.`}
-              {tileForDeletion && `Tile ${tileForDeletion.type === '+x' ? 'positive x' : tileForDeletion.type === '-x' ? 'negative x' : tileForDeletion.type === '+x²' ? 'positive x squared' : tileForDeletion.type === '-x²' ? 'negative x squared' : tileForDeletion.type === '+1' ? 'positive one' : 'negative one'} marked for deletion. Tab to trash can, Enter to confirm.`}
-            </div>
-
-            {/* Feedback and Controls */}
-            <div className="flex flex-col items-center w-full mt-6">
-              {/* Live region for keyboard actions */}
-              <div 
-                className="sr-only" 
-                aria-live="assertive" 
-                aria-label="Keyboard action announcements"
-              >
-                {keyboardMode && selectedTile && `Tile ${selectedTile === '+x' ? 'positive x' : selectedTile === '-x' ? 'negative x' : selectedTile === '+x²' ? 'positive x squared' : selectedTile === '-x²' ? 'negative x squared' : selectedTile === '+1' ? 'positive one' : 'negative one'} selected. Navigate to Factor 2 position and Enter to place.`}
-                {tileForDeletion && `Tile ${tileForDeletion.type === '+x' ? 'positive x' : tileForDeletion.type === '-x' ? 'negative x' : tileForDeletion.type === '+x²' ? 'positive x squared' : tileForDeletion.type === '-x²' ? 'negative x squared' : tileForDeletion.type === '+1' ? 'positive one' : 'negative one'} marked for deletion. Tab to trash can, Enter to confirm.`}
-              </div>
-
-              {feedback && (
-                <div 
-                  ref={feedbackRef}
-                  tabIndex={14}
-                  className={`rounded-2xl shadow px-6 py-4 flex flex-col items-center gap-2 max-w-sm w-full mb-4
-                    ${feedback === 'correct' || feedback === 'showme' ? 'bg-green-50 border-2 border-green-400' : 'bg-red-50 border-2 border-red-400'}`}
-                  role="alert"
-                  aria-live="assertive"
-                  aria-label={`Feedback: ${
-                    feedback === 'correct' ? 'Correct answer' :
-                    feedback === 'showme' ? 'Correct tiles are now shown' :
-                    feedback === 'sign-error' ? 'Sign error: Remember, negative 1 times X equals negative X' :
-                    'Incorrect answer'
-                  }`}
-                >
-                  {feedback === 'correct' && (
-                    <>
-                      <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
-                      <div className="text-lg font-semibold text-green-700">Correct!</div>
-                    </>
-                  )}
-                  {feedback === 'incorrect' && (
-                    <>
-                      <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
-                      <div className="text-lg font-semibold text-red-700">Incorrect</div>
-                    </>
-                  )}
-                  {feedback === 'sign-error' && (
-                    <>
-                      <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
-                      <div className="text-lg font-semibold text-red-700">
-                        Remember, -1 times <span className="italic">x</span> = -<span className="italic">x</span>
-                      </div>
-                    </>
-                  )}
-                  {feedback === 'showme' && (
-                    <>
-                      <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
-                      <div className="text-lg font-semibold text-green-700">The correct tiles are now in place</div>
-                    </>
-                  )}
-                </div>
-              )}
-              <div className="flex gap-4" role="group" aria-label="Action buttons">
-                {/* Main action button */}
-                {feedback === 'correct' || feedback === 'showme' ? (
-                  <button 
-                    onClick={() => {
-                      sounds.click();
-                      handleProceed();
-                    }} 
-                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                    style={{ 
-                      background: '#4F46E5', 
-                      color: '#fff', 
-                      boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
-                      fontWeight: 600 
+          {/* Multiple Choice Options */}
+          <div 
+            className="flex flex-col gap-3 mb-6 w-full max-w-lg"
+            role="radiogroup"
+            aria-label="Choose the correct simplified expression for 3x(2x - 1)"
+            >
+            {options.map((option, index) => {
+              const isSelected = selectedAnswer === option.id;
+              return (
+                <div
+                  key={option.id}
+                  onClick={() => {
+                    sounds.click();
+                      handleStep4Submit(option.id);
                     }}
-                    onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
-                    onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                    aria-label="Proceed to next step"
-                    tabIndex={15}
-                  >
-                    Proceed
-                  </button>
-                ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
-                  <>
+                    className={`p-4 rounded-2xl border-2 cursor-pointer bg-white shadow-lg transition-all duration-200 ${
+                      isSelected
+                      ? 'border-indigo-500 bg-indigo-50' 
+                      : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
+                  }`}
+                  style={{ boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)' }}
+                  role="radio"
+                  aria-checked={isSelected}
+                    aria-label={`Option ${option.id}: ${
+                      option.id === 'A' ? 'x squared minus 3x' :
+                      option.id === 'B' ? '6x squared minus 3x' :
+                      'minus x plus 3x'
+                    }`}
+                    tabIndex={4 + index}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        sounds.click();
+                        handleStep4Submit(option.id);
+                      }
+                    }}
+                >
+                  <div className="flex items-center gap-4">
+                      <div className="text-xl font-semibold" style={{ color: '#4338CA', fontWeight: 600 }}>{option.label}</div>
+                    <div className="text-xl font-semibold" style={{ color: '#6B7280' }}>{option.value}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+            
+            {/* Live region for keyboard actions */}
+            <div 
+              className="sr-only" 
+              aria-live="assertive" 
+              aria-label="Action announcements"
+            >
+            </div>
+          
+          {/* Feedback */}
+          {step4Feedback && (
+            <div 
+                ref={feedbackRef}
+              className={`rounded-2xl shadow px-6 py-4 flex flex-col items-center gap-2 max-w-sm w-full mb-4
+                ${step4Feedback === 'correct' || step4Feedback === 'showme' ? 'bg-green-50 border-2 border-green-400' : 'bg-red-50 border-2 border-red-400'}`}
+              role="alert"
+              aria-live="assertive"
+                tabIndex={0}
+                aria-label={
+                step4Feedback === 'correct' ? 'Correct answer' :
+                  step4Feedback === 'showme' ? 'Correct answer shown' :
+                  'Incorrect. Let\'s try again'
+                }
+            >
+              {step4Feedback === 'correct' && (
+                <>
+                  <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
+                    <div className="text-lg font-semibold text-green-700" aria-hidden="true">Correct!</div>
                     <button 
                       onClick={() => {
                         sounds.click();
-                        handleTryAgain();
-                      }} 
-                      className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                        resetGame(setGameStateRef);
+                      }}
+                      className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 mt-3"
                       style={{ 
                         background: '#4F46E5', 
                         color: '#fff', 
@@ -990,258 +380,169 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                       }}
                       onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                       onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                      aria-label="Try again. This will clear all tiles and let you start over"
-                      tabIndex={15}
+                      aria-label="Restart the game"
                     >
-                      Try Again
+                      Restart
                     </button>
-                    {(incorrectAttempts >= 2 && !showMeUsed) && (
-                      <button 
-                        onClick={() => {
-                          sounds.click();
-                          handleShowMe();
-                        }} 
-                        className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                        style={{
-                          background: '#4F46E5', 
-                          color: '#fff', 
-                          boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
-                          fontWeight: 600 
-                        }}
-                        onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
-                        onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                        aria-label="Show me the correct answer. Press Shift key as shortcut"
-                        tabIndex={16}
-                      >
-                        Show Me
-                      </button>
-                    )}
+                </>
+              )}
+              {step4Feedback === 'showme' && (
+                <>
+                  <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
+                    <div className="text-lg font-semibold text-green-700" aria-hidden="true">The answer is B</div>
+              <button 
+                onClick={() => {
+                  sounds.click();
+                        resetGame(setGameStateRef);
+                }} 
+                      className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 mt-3"
+                style={{ 
+                  background: '#4F46E5', 
+                  color: '#fff', 
+                  boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                  fontWeight: 600 
+                }}
+                onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
+                      aria-label="Restart the game"
+              >
+                      Restart
+              </button>
                   </>
-                ) : (
+                )}
+                {step4Feedback === 'incorrect' && (
+              <>
+                    <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
+                    <div className="text-lg font-semibold text-red-700" aria-hidden="true">Try Again</div>
+                    <div className="flex gap-3 mt-3">
+                <button 
+                  onClick={() => {
+                    sounds.click();
+                          handleTryAgain();
+                  }}
+                        className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200"
+                  style={{ 
+                    background: '#4F46E5', 
+                    color: '#fff', 
+                    boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
+                    fontWeight: 600 
+                  }}
+                  onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
+                  onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
+                        aria-label="Try again"
+                >
+                        Try Again
+                </button>
+                      {(step4Attempts >= 2 && !showMeUsed) && (
                   <button 
                     onClick={() => {
                       sounds.click();
-                      handleCheck();
+                      handleStep4ShowMe();
                     }}
-                    className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                          className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200"
                     style={{ 
-                      background: '#4F46E5',   
+                      background: '#4F46E5', 
                       color: '#fff', 
                       boxShadow: '0 4px 24px 0 rgba(99,102,241,0.10)', 
                       fontWeight: 600 
                     }}
                     onMouseOver={e => (e.currentTarget.style.background = '#4338CA')}
                     onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
-                    aria-label={`Check your answer. ${factor2Tiles.length} of 3 tiles placed. ${factor2Tiles.length === 3 ? 'Ready to check' : 'You can check even with fewer tiles'}`}
-                    tabIndex={15}
+                          aria-label="Show me the answer"
                   >
-                    Check Answer
+                    Show Me
                   </button>
                 )}
+                    </div>
+              </>
+                )}
               </div>
+            )}
 
-            </div>
-
-            {/* Focus styles - matching Step 1 exactly */}
-            <style jsx>{`
-              /* Base focus styles - thicker ring that follows element shape */
-              button[tabindex="1"]:focus-visible,
-              h1[tabindex="2"]:focus-visible,
-              div[tabindex="3"]:focus-visible,
-              div[tabindex="4"]:focus-visible,
-              div[tabindex="5"]:focus-visible,
-              div[tabindex="6"]:focus-visible,
-              div[tabindex="7"]:focus-visible,
-              div[tabindex="8"]:focus-visible,
-              div[tabindex="9"]:focus-visible,
-              div[tabindex="10"]:focus-visible,
-              div[tabindex="11"]:focus-visible,
-              div[tabindex="12"]:focus-visible,
-              div[tabindex="13"]:focus-visible,
-              button[tabindex="14"]:focus-visible,
-              button[tabindex="15"]:focus-visible,
-              button[tabindex="16"]:focus-visible {
-                outline: none !important;
-                box-shadow: 0 0 0 3px #fff, 0 0 0 6px #003366 !important;
-                border: none !important;
-              }
-
-              /* Captions button focus - matches captions button border radius */
-              button[tabindex="1"]:focus-visible {
-                border-radius: 50% !important;
-              }
-              
-              /* Heading focus - matches heading border radius */
-              h1[tabindex="2"]:focus-visible {
-                border-radius: 8px !important;
-              }
-
-              /* Instructions text focus - matches text element shape */
-              div[tabindex="3"]:focus-visible {
-                border-radius: 8px !important;
-              }
-
-              /* Drop zone focus - matches drop zone border radius */
-              div[tabindex="4"]:focus-visible,
-              div[tabindex="5"]:focus-visible,
-              div[tabindex="6"]:focus-visible {
-                border-radius: 12px !important;
-              }
-
-              /* Tile bank focus - matches tile border radius */
-              div[tabindex="7"]:focus-visible,
-              div[tabindex="8"]:focus-visible,
-              div[tabindex="9"]:focus-visible,
-              div[tabindex="10"]:focus-visible,
-              div[tabindex="11"]:focus-visible,
-              div[tabindex="12"]:focus-visible {
-                border-radius: 12px !important;
-              }
-
-              /* Trash can focus - matches trash can border radius */
-              div[tabindex="13"]:focus-visible {
-                border-radius: 16px !important;
-              }
-
-              /* Feedback alert focus */
-              div[tabindex="14"]:focus-visible {
-                border-radius: 16px !important;
-              }
-
-              /* Button focus - matches button border radius */
-              button[tabindex="15"]:focus-visible,
-              button[tabindex="16"]:focus-visible {
-                border-radius: 16px !important;
-              }
-
-              /* Better selected tile visual */
-              .selected-tile {
-                position: relative;
-                transform: scale(1.05);
-                z-index: 10;
-              }
-
-              .selected-tile::before {
-                content: '';
-                position: absolute;
-                top: -4px;
-                left: -4px;
-                right: -4px;
-                bottom: -4px;
-                background: linear-gradient(45deg, #3B82F6, #1D4ED8, #3B82F6);
-                border-radius: 12px;
-                z-index: -1;
-                animation: selectedGlow 2s ease-in-out infinite;
-              }
-
-              .selected-tile::after {
-                content: '';
-                position: absolute;
-                top: -2px;
-                left: -2px;
-                right: -2px;
-                bottom: -2px;
-                background: white;
-                border-radius: 10px;
-                z-index: -1;
-              }
-
-              @keyframes selectedGlow {
-                0%, 100% {
-                  opacity: 0.8;
-                  transform: scale(1);
-                }
-                50% {
-                  opacity: 1;
-                  transform: scale(1.02);
-                }
-              }
-
-              /* Better drop zone ready state */
-              .ring-4.ring-green-700 {
-                position: relative;
-                animation: readyPulse 1.5s ease-in-out infinite;
-              }
-
-              .ring-4.ring-green-700::before {
-                content: '';
-                position: absolute;
-                top: -4px;
-                left: -4px;
-                right: -4px;
-                bottom: -4px;
-                background: linear-gradient(45deg, #15803d, #166534, #15803d);
-                border-radius: 12px;
-                z-index: -1;
-                animation: readyGlow 1.5s ease-in-out infinite;
-              }
-
-              /* Marked for deletion state */
-              .ring-4.ring-red-500 {
-                position: relative;
-                animation: deletionPulse 1s ease-in-out infinite;
-              }
-
-              .ring-4.ring-red-500::before {
-                content: '';
-                position: absolute;
-                top: -4px;
-                left: -4px;
-                right: -4px;
-                bottom: -4px;
-                background: linear-gradient(45deg, #EF4444, #DC2626, #EF4444);
-                border-radius: 12px;
-                z-index: -1;
-                animation: deletionGlow 1s ease-in-out infinite;
-              }
-
-              @keyframes readyPulse {
-                0%, 100% {
-                  opacity: 0.75;
-                }
-                50% {
-                  opacity: 1;
-                }
-              }
-
-              @keyframes readyGlow {
-                0%, 100% {
-                  opacity: 0.6;
-                  transform: scale(1);
-                }
-                50% {
-                  opacity: 0.9;
-                  transform: scale(1.01);
-                }
-              }
-
-              @keyframes deletionPulse {
-                0%, 100% {
-                  opacity: 0.75;
-                }
-                50% {
-                  opacity: 1;
-                }
-              }
-
-              @keyframes deletionGlow {
-                0%, 100% {
-                  opacity: 0.6;
-                  transform: scale(1);
-                }
-                50% {
-                  opacity: 0.9;
-                  transform: scale(1.01);
-                }
-              }
-            `}</style>
-
-
+            {/* Caption Display - zoom-aware positioning */}
+            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
           </div>
         </div>
-            {/* Caption Display */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+
+        {/* Focus styles - matching other steps exactly */}
+        <style jsx>{`
+          /* Base focus styles - thicker ring that follows element shape */
+          h1[tabindex="1"]:focus-visible,
+          div[tabindex="2"]:focus-visible,
+          div[tabindex="3"]:focus-visible,
+          div[tabindex="4"]:focus-visible,
+          div[tabindex="5"]:focus-visible,
+          div[tabindex="6"]:focus-visible,
+          button[tabindex="7"]:focus-visible,
+          button[tabindex="8"]:focus-visible {
+            outline: none !important;
+            box-shadow: 0 0 0 3px #fff, 0 0 0 6px #003366 !important;
+            border: none !important;
+          }
+          
+          /* Heading focus - matches heading border radius */
+          h1[tabindex="1"]:focus-visible {
+            border-radius: 8px !important;
+          }
+          
+          /* Instructions text focus - matches text element shape */
+          div[tabindex="2"]:focus-visible {
+            border-radius: 8px !important;
+          }
+
+          /* Grid focus - matches grid border radius */
+          div[tabindex="3"]:focus-visible {
+            border-radius: 8px !important;
+          }
+          
+          /* Option focus - matches option border radius */
+          div[tabindex="4"]:focus-visible,
+          div[tabindex="5"]:focus-visible,
+          div[tabindex="6"]:focus-visible {
+            border-radius: 16px !important;
+          }
+          
+          /* Button focus - matches button border radius */
+          button[tabindex="7"]:focus-visible,
+          button[tabindex="8"]:focus-visible {
+            border-radius: 16px !important;
+          }
+        `}</style>
+        {/* Success Panel */}
+        {showSuccessPanel && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-green-600 rounded-2xl p-8 mx-4 max-w-md w-full shadow-2xl">
+              <div className="flex flex-col items-center text-center">
+                {/* Confetti Icon */}
+                <div className="text-6xl mb-4" aria-hidden="true">🎉</div>
+                
+                {/* Congratulations Text */}
+                <h2 className="text-2xl font-bold text-white mb-2">Congratulations!</h2>
+                <p className="text-lg text-green-100 mb-6">
+                  You've successfully completed the multiplication using the area model!
+                </p>
+                
+                {/* Continue Button */}
+                <button 
+                  onClick={() => {
+                    sounds.click();
+                    handleFinalContinue();
+                  }}
+                  className="px-8 py-3 rounded-2xl font-semibold text-base shadow-lg active:scale-95 transition-all duration-200"
+                  style={{ background: '#fff', color: '#059669', fontWeight: 600 }}
+                  onMouseOver={e => (e.currentTarget.style.background = '#f9fafb')}
+                  onMouseOut={e => (e.currentTarget.style.background = '#fff')}
+                  tabIndex={8}
+                  aria-label="Continue to restart the game"
+                  autoFocus
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
-    </DndProvider>
   );
 } 
