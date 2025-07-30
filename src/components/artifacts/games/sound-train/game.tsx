@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { useRef, KeyboardEvent, useCallback } from 'react';
 import { useGameState } from './state-utils';
 import { DevHelper } from './utils/helper';
@@ -181,6 +181,15 @@ export default function Game({sendAdminMessage}: GameProps) {
       };
     }
   }, [screen, zoomParams]);
+
+  const hasGameStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      sounds.bgm();
+    }
+  }, []);
 
   // Separate useEffect to watch for DOM changes (like Next button appearing)
   useEffect(() => {

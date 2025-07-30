@@ -181,6 +181,8 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
           onClick={() => {
             sounds.click();
             goToStep('first', setGameStateRef, 1)
+            sounds.stopBgm();
+            sounds.bgm();
           }}
           onKeyDown={handleNextKeyDown}
           className="h-[20vh] w-auto rounded-[3.3vh] transition duration-300 shadow-[0vh_1vh_0_0_#08746c] hover:cursor-pointer hover:scale-[1.05] hover:shadow-[1.1vh_1.1vh_0_0_#08746c] focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-[1.05] focus-visible:animate-pulse"
