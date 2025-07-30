@@ -49,20 +49,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
-  const [isZoomMode, setIsZoomMode] = useState<boolean>(false); // Track zoom status
-
-  // Ensure the whole page (html/body) shares the same grey background so white never shows when zoomed
-  useEffect(() => {
-    const previousHtmlBg = document.documentElement.style.background;
-    const previousBodyBg = document.body.style.background;
-    document.documentElement.style.background = '#F9FAFB';
-    document.body.style.background = '#F9FAFB';
-    return () => {
-      document.documentElement.style.background = previousHtmlBg;
-      document.body.style.background = previousBodyBg;
-    };
-  }, []);
-
+  
   // Enhanced state for keyboard navigation - matching Step 2
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   
@@ -85,207 +72,12 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
   const hasGameStartedRef = useRef(false);  
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Enhanced zoom detection with proper top-left anchoring
-  useEffect(() => {
-    console.log('Layout detection useEffect running...');
-    const container = containerRef.current;
-    if (!container) return;
 
-    const detectLayout = () => {
-      // Base dimensions for accessibility zoom mode
-      const baseWidth = 1200;
-      const baseHeight = 650;
-      
-      // Get current viewport dimensions
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      
-      console.log(`Layout Detection - Viewport: ${viewportWidth}x${viewportHeight}, DPR: ${window.devicePixelRatio}, Screen: ${window.screen.width}x${window.screen.height}`);
-      
-      // 1. ACCESSIBILITY ZOOM DETECTION (400% zoom scenario)
-      // More precise detection for genuine accessibility zoom
-      const isGenuineAccessibilityZoom = () => {
-        // Primary check: visual viewport shows significant zoom difference
-        const visualViewport = (window as any).visualViewport;
-        if (visualViewport) {
-          const zoomLevel = window.innerWidth / visualViewport.width;
-          console.log(`Visual Viewport Zoom Level: ${zoomLevel}`);
-          // Only trigger for significant zoom (200%+) to avoid false positives from high-DPI displays
-          if (zoomLevel >= 2.0) return true;
-        }
-        
-        // Secondary check: Detect extreme zoom scenarios
-        // Only trigger if viewport is VERY small (genuine 400% zoom) AND high DPR
-        // This avoids false positives from normal high-DPI laptops
-        const isExtremeZoom = viewportWidth < 600 && viewportHeight < 400;
-        const hasHighDPR = window.devicePixelRatio >= 2.0;
-        
-        if (isExtremeZoom && hasHighDPR) {
-          console.log('Extreme zoom detected - likely 400%+ accessibility zoom');
-          return true;
-        }
-        
-        return false;
-      };
-      
-      // Apply appropriate layout strategy
-      if (isGenuineAccessibilityZoom()) {
-        console.log('🔍 ACCESSIBILITY ZOOM MODE: Using fixed positioning');
-        // ZOOM MODE: Override for top-left anchoring (for 400% zoom users)
-        container.style.position = 'absolute';
-        container.style.top = '20px';
-        container.style.left = '20px';
-        container.style.width = `${baseWidth}px`;
-        container.style.height = `${baseHeight}px`;
-        container.style.transformOrigin = 'top left';
-        container.style.removeProperty('transform');
-        
-        // Set grey background on ALL elements to prevent white showing through
-        document.body.style.backgroundColor = '#F9FAFB';
-        document.documentElement.style.backgroundColor = '#F9FAFB';
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.overflow = 'auto';
-          parent.style.width = '100vw';
-          parent.style.height = '100vh';
-          parent.classList.remove('flex', 'items-center', 'justify-center');
-          parent.classList.add('block');
-          parent.style.backgroundColor = '#F9FAFB';
-          
-          // Set background on all ancestor elements
-          let ancestor = parent.parentElement;
-          while (ancestor && ancestor !== document.body) {
-            ancestor.style.backgroundColor = '#F9FAFB';
-            ancestor = ancestor.parentElement;
-          }
-        }
-        
-        setIsZoomMode(true);
-        
-      } else {
-        console.log('📱 RESPONSIVE MODE: Using proportional scaling with absolute positioning');
-        // RESPONSIVE MODE: Scale everything proportionally to maintain relative positions
-        
-        // Reset body background to default for normal modes
-        document.body.style.removeProperty('backgroundColor');
-        document.documentElement.style.removeProperty('backgroundColor');
-        
-        // Use transform scale with proper container setup
-        container.style.removeProperty('position');
-        container.style.removeProperty('top');
-        container.style.removeProperty('left');
-        container.style.width = `${baseWidth}px`;
-        container.style.height = `${baseHeight}px`;
-        container.style.transformOrigin = 'center center';
-        
-        // More conservative scaling with better padding calculation
-        const padding = Math.max(20, Math.min(40, viewportWidth * 0.02)); // Adaptive padding (2% of width, min 20px, max 40px)
-        const availableWidth = viewportWidth - (padding * 2);
-        const availableHeight = viewportHeight - (padding * 2);
-        
-        const scaleX = availableWidth / baseWidth;
-        const scaleY = availableHeight / baseHeight;
-        let scale = Math.min(scaleX, scaleY, 1); // Don't scale up beyond 100%
-        
-        // Ensure minimum scale for readability (don't go below 60%)
-        scale = Math.max(scale, 0.6);
-        
-        container.style.transform = `scale(${scale})`;
-        
-        console.log(`Proportional Scale: ${scale} (viewport: ${viewportWidth}x${viewportHeight}, padding: ${padding})`);
-        
-        const parent = container.parentElement;
-        if (parent) {
-          // CRITICAL: Override ALL parent styles that could interfere
-          parent.style.removeProperty('minWidth');
-          parent.style.removeProperty('minHeight');
-          parent.style.minWidth = 'unset !important';
-          parent.style.minHeight = 'unset !important';
-          
-          // Remove ALL flexbox classes and properties with !important
-          parent.classList.remove('flex', 'items-center', 'justify-center', 'block');
-          parent.style.setProperty('display', 'block', 'important');
-          parent.style.setProperty('align-items', 'unset', 'important');
-          parent.style.setProperty('justify-content', 'unset', 'important');
-          
-          // Set parent as positioning context with !important
-          parent.style.setProperty('width', '100vw', 'important');
-          parent.style.setProperty('height', '100vh', 'important');
-          parent.style.setProperty('overflow', 'hidden', 'important');
-          parent.style.setProperty('position', 'relative', 'important');
-          parent.style.setProperty('background-color', '#F9FAFB', 'important');
-          
-          // Position container absolutely for precise centering with !important
-          container.style.setProperty('position', 'absolute', 'important');
-          container.style.setProperty('top', '50%', 'important');
-          container.style.setProperty('left', '50%', 'important');
-          container.style.setProperty('transform', `translate(-50%, -50%) scale(${scale})`, 'important');
-          container.style.setProperty('transform-origin', 'center center', 'important');
-          container.style.setProperty('margin', '0', 'important');
-          
-          console.log(`✅ Applied styles: parent.display=block, container.position=absolute, transform=translate(-50%, -50%) scale(${scale})`);
-        }
-        
-        setIsZoomMode(false);
-      }
-    };
-
-    // Initial layout
-    detectLayout();
-    
-    // Force re-detection after a short delay to ensure styles are applied
-    setTimeout(() => {
-      console.log('🔄 Running delayed layout detection...');
-      detectLayout();
-    }, 100);
-    
-    // Listen for various layout triggers
-    window.addEventListener('resize', detectLayout);
-    
-    // Visual Viewport changes (for zoom detection)
-    const visualViewport = (window as any).visualViewport;
-    if (visualViewport) {
-      visualViewport.addEventListener('resize', detectLayout);
-    }
-    
-    // Zoom detection for Ctrl/Cmd + Wheel
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        setTimeout(detectLayout, 100);
-      }
-    };
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    
-    // Keyboard zoom detection + manual trigger
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Zoom detection
-      if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0')) {
-        setTimeout(detectLayout, 100);
-      }
-      
-      // Manual trigger for testing (press 'L' key)
-      if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey) {
-        console.log('🎯 Manual layout detection triggered by "L" key');
-        detectLayout();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    
-    return () => {
-      window.removeEventListener('resize', detectLayout);
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('keydown', handleKeyDown);
-      if (visualViewport) {
-        visualViewport.removeEventListener('resize', detectLayout);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      const message = "Now let's tackle the final question.";
+      const message = "Now for the final question. Use Tab to navigate and Enter to select your answer.";
       setShowCaption(true);
       sendAdminMessage('agent', message, () => {
         setShowCaption(false);
@@ -428,14 +220,14 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
 
   return (
       <div 
-        className="w-full h-full flex items-center justify-center overflow-hidden" 
+        className="w-full min-h-full flex items-center justify-center" 
         style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
         aria-label="Final Question: Multiplying Monomials and Binomials"
       >
         <div
           ref={containerRef}
-          className="w-[1200px] h-[650px] flex flex-col items-center justify-center origin-center">
+          className="w-full flex flex-col items-center justify-center">
           <div className="w-full flex flex-col items-center justify-center px-4 py-12">
         
         {/* Header with consistent styling */}
@@ -504,6 +296,8 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
           {/* Multiple Choice Options */}
           <div 
             className="flex flex-col gap-3 mb-6 w-full max-w-lg"
+            role="radiogroup"
+            aria-label="Choose the correct simplified expression for 3x(2x - 1)"
             >
             {options.map((option, index) => {
               const isSelected = selectedAnswer === option.id;
@@ -666,7 +460,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
             )}
 
             {/* Caption Display - zoom-aware positioning */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} isZoomMode={isZoomMode} />}
+            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
           </div>
         </div>
 

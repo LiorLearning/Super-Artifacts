@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useGameState } from '../state-utils';
@@ -87,6 +87,11 @@ function TrashCan({ onDrop, onKeyboardActivation, isReadyForDeletion }: {
           box-shadow: 0 0 0 2px #003366 !important;
           border-radius: 16px !important;
         }
+        .selected-tile {
+          transform: scale(1.05);
+          box-shadow: 0 0 0 3px #10b981 !important;
+          border-radius: 8px;
+        }
       `}</style>
     </div>
   );
@@ -105,12 +110,10 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
   // Trash can deletion state
   const [tileForDeletion, setTileForDeletion] = useState<{type: TileType, row: number, col: number} | null>(null);
   
-  // VoiceOver announcement state
-  const [announcementMessage, setAnnouncementMessage] = useState<string>('');
-  
-  // Scaling state
-  const [width, setWidth] = useState(1200);
-  const [height, setHeight] = useState(700);
+  // Tile bank positioning state
+  const [tileBankAbove, setTileBankAbove] = useState(false);
+  const gridContainerRef = useRef<HTMLDivElement>(null);
+  const tileBankRef = useRef<HTMLDivElement>(null);
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -132,221 +135,13 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
   const keyboardContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
-  const [isZoomMode, setIsZoomMode] = useState<boolean>(false);
 
-  // Ensure the whole page (html/body) shares the same grey background so white never shows when zoomed
-  useEffect(() => {
-    const previousHtmlBg = document.documentElement.style.background;
-    const previousBodyBg = document.body.style.background;
-    document.documentElement.style.background = '#F9FAFB';
-    document.body.style.background = '#F9FAFB';
-    return () => {
-      document.documentElement.style.background = previousHtmlBg;
-      document.body.style.background = previousBodyBg;
-    };
-  }, []);
 
-  // Enhanced zoom detection with proper top-left anchoring
-  useEffect(() => {
-    console.log('Layout detection useEffect running...');
-    const container = containerRef.current;
-    if (!container) return;
-
-    const detectLayout = () => {
-      // Base dimensions for accessibility zoom mode
-      const baseWidth = width;
-      const baseHeight = height;
-      
-      // Get current viewport dimensions
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      
-      console.log(`Layout Detection - Viewport: ${viewportWidth}x${viewportHeight}, DPR: ${window.devicePixelRatio}, Screen: ${window.screen.width}x${window.screen.height}`);
-      
-      // 1. ACCESSIBILITY ZOOM DETECTION (400% zoom scenario)
-      // More precise detection for genuine accessibility zoom
-      const isGenuineAccessibilityZoom = () => {
-        // Primary check: visual viewport shows significant zoom difference
-        const visualViewport = (window as any).visualViewport;
-        if (visualViewport) {
-          const zoomLevel = window.innerWidth / visualViewport.width;
-          console.log(`Visual Viewport Zoom Level: ${zoomLevel}`);
-          // Only trigger for significant zoom (200%+) to avoid false positives from high-DPI displays
-          if (zoomLevel >= 2.0) return true;
-        }
-        
-        // Secondary check: Detect extreme zoom scenarios
-        // Only trigger if viewport is VERY small (genuine 400% zoom) AND high DPR
-        // This avoids false positives from normal high-DPI laptops
-        const isExtremeZoom = viewportWidth < 600 && viewportHeight < 400;
-        const hasHighDPR = window.devicePixelRatio >= 2.0;
-        
-        if (isExtremeZoom && hasHighDPR) {
-          console.log('Extreme zoom detected - likely 400%+ accessibility zoom');
-          return true;
-        }
-        
-        return false;
-      };
-      
-      // Apply appropriate layout strategy
-      if (isGenuineAccessibilityZoom()) {
-        console.log('🔍 ACCESSIBILITY ZOOM MODE: Using fixed positioning');
-        // ZOOM MODE: Override for top-left anchoring (for 400% zoom users)
-        container.style.position = 'absolute';
-        container.style.top = '20px';
-        container.style.left = '20px';
-        container.style.width = `${baseWidth}px`;
-        container.style.height = `${baseHeight}px`;
-        container.style.transformOrigin = 'top left';
-        container.style.removeProperty('transform');
-        
-        // Set grey background on ALL elements to prevent white showing through
-        document.body.style.backgroundColor = '#F9FAFB';
-        document.documentElement.style.backgroundColor = '#F9FAFB';
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.overflow = 'auto';
-          parent.style.width = '100vw';
-          parent.style.height = '100vh';
-          parent.classList.remove('flex', 'items-center', 'justify-center');
-          parent.classList.add('block');
-          parent.style.backgroundColor = '#F9FAFB';
-          
-          // Set background on all ancestor elements
-          let ancestor = parent.parentElement;
-          while (ancestor && ancestor !== document.body) {
-            ancestor.style.backgroundColor = '#F9FAFB';
-            ancestor = ancestor.parentElement;
-          }
-        }
-        
-        setIsZoomMode(true);
-        
-      } else {
-        console.log('📱 RESPONSIVE MODE: Using proportional scaling with absolute positioning');
-        // RESPONSIVE MODE: Scale everything proportionally to maintain relative positions
-        
-        // Reset body background to default for normal modes
-        document.body.style.removeProperty('backgroundColor');
-        document.documentElement.style.removeProperty('backgroundColor');
-        
-        // Use transform scale with proper container setup
-        container.style.removeProperty('position');
-        container.style.removeProperty('top');
-        container.style.removeProperty('left');
-        container.style.width = `${baseWidth}px`;
-        container.style.height = `${baseHeight}px`;
-        container.style.transformOrigin = 'center center';
-        
-        // More conservative scaling with better padding calculation
-        const padding = Math.max(20, Math.min(40, viewportWidth * 0.02)); // Adaptive padding (2% of width, min 20px, max 40px)
-        const availableWidth = viewportWidth - (padding * 2);
-        const availableHeight = viewportHeight - (padding * 2);
-        
-        const scaleX = availableWidth / baseWidth;
-        const scaleY = availableHeight / baseHeight;
-        let scale = Math.min(scaleX, scaleY, 1); // Don't scale up beyond 100%
-        
-        // Ensure minimum scale for readability (don't go below 60%)
-        scale = Math.max(scale, 0.6);
-        
-        container.style.transform = `scale(${scale})`;
-        
-        console.log(`Proportional Scale: ${scale} (viewport: ${viewportWidth}x${viewportHeight}, padding: ${padding})`);
-        
-        const parent = container.parentElement;
-        if (parent) {
-          // CRITICAL: Override ALL parent styles that could interfere
-          parent.style.removeProperty('minWidth');
-          parent.style.removeProperty('minHeight');
-          parent.style.minWidth = 'unset !important';
-          parent.style.minHeight = 'unset !important';
-          
-          // Remove ALL flexbox classes and properties with !important
-          parent.classList.remove('flex', 'items-center', 'justify-center', 'block');
-          parent.style.setProperty('display', 'block', 'important');
-          parent.style.setProperty('align-items', 'unset', 'important');
-          parent.style.setProperty('justify-content', 'unset', 'important');
-          
-          // Set parent as positioning context with !important
-          parent.style.setProperty('width', '100vw', 'important');
-          parent.style.setProperty('height', '100vh', 'important');
-          parent.style.setProperty('overflow', 'hidden', 'important');
-          parent.style.setProperty('position', 'relative', 'important');
-          parent.style.setProperty('background-color', '#F9FAFB', 'important');
-          
-          // Position container absolutely for precise centering with !important
-          container.style.setProperty('position', 'absolute', 'important');
-          container.style.setProperty('top', '50%', 'important');
-          container.style.setProperty('left', '50%', 'important');
-          container.style.setProperty('transform', `translate(-50%, -50%) scale(${scale})`, 'important');
-          container.style.setProperty('transform-origin', 'center center', 'important');
-          container.style.setProperty('margin', '0', 'important');
-          
-          console.log(`✅ Applied styles: parent.display=block, container.position=absolute, transform=translate(-50%, -50%) scale(${scale})`);
-        }
-        
-        setIsZoomMode(false);
-      }
-    };
-
-    // Initial layout
-    detectLayout();
-    
-    // Force re-detection after a short delay to ensure styles are applied
-    setTimeout(() => {
-      console.log('🔄 Running delayed layout detection...');
-      detectLayout();
-    }, 100);
-    
-    // Listen for various layout triggers
-    window.addEventListener('resize', detectLayout);
-    
-    // Visual Viewport changes (for zoom detection)
-    const visualViewport = (window as any).visualViewport;
-    if (visualViewport) {
-      visualViewport.addEventListener('resize', detectLayout);
-    }
-    
-    // Zoom detection for Ctrl/Cmd + Wheel
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        setTimeout(detectLayout, 100);
-      }
-    };
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    
-    // Keyboard zoom detection + manual trigger
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Zoom detection
-      if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0')) {
-        setTimeout(detectLayout, 100);
-      }
-      
-      // Manual trigger for testing (press 'L' key)
-      if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey) {
-        console.log('🎯 Manual layout detection triggered by "L" key');
-        detectLayout();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    
-    return () => {
-      window.removeEventListener('resize', detectLayout);
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('keydown', handleKeyDown);
-      if (visualViewport) {
-        visualViewport.removeEventListener('resize', detectLayout);
-      }
-    };
-  }, [width, height]);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
       hasGameStartedRef.current = true;
-      const message = "Great job! Now let's complete the product grid.";
+      const message = "Now let's complete the product grid. Use Tab to navigate and Enter to select tiles.";
       setShowCaption(true);
       sendAdminMessage('agent', message, () => {
         setShowCaption(false);
@@ -409,22 +204,6 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
       }
     }));
     setFeedback(null);
-    
-    // Announce the reset
-    setAnnouncementMessage('All tiles cleared from product grid. You can start over.');
-  };
-
-  // Helper function to convert tile type to readable description
-  const getTileDescription = (tileType: TileType): string => {
-    switch (tileType) {
-      case '+x': return 'plus x';
-      case '-x': return 'minus x';
-      case '+x²': return 'plus x squared';
-      case '-x²': return 'minus x squared';
-      case '+1': return 'plus one';
-      case '-1': return 'minus one';
-      default: return tileType;
-    }
   };
 
   const handleTileSelect = (tileType: TileType, tileId: string) => {
@@ -433,18 +212,11 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
     setKeyboardMode(true);
     setTileForDeletion(null); // Clear any previous deletion selection
     sounds.drop(); // Audio feedback for selection
-    
-    // Update announcement for VoiceOver immediately
-    const description = getTileDescription(tileType);
-    setAnnouncementMessage(`${description} tile selected. Navigate to an empty slot in the product grid and press Enter to place it there.`);
   };
 
   const handleDrop = (tileType: TileType, tileId: string, row: number, col: number) => {
     // Play drop sound
     sounds.drop();
-    
-    const description = getTileDescription(tileType);
-    const positionNames = ['first', 'second', 'third'];
     
     setGridTiles(prev => {
       const newGrid = prev.map(r => [...r]);
@@ -465,21 +237,6 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
       
       return newGrid;
     });
-    
-    // Clear any existing announcement first, then announce new status to interrupt VoiceOver
-    setAnnouncementMessage('');
-    setTimeout(() => {
-      setAnnouncementMessage(`Row ${positionNames[row]}, column ${positionNames[col]}, currently contains ${description} tile.`);
-    }, 50);
-    
-    // Move focus to the slot where the tile was placed after announcement is read
-    setTimeout(() => {
-      const gridIndex = row * 3 + col;
-      const slotElement = document.querySelector(`[tabindex="${4 + gridIndex}"]`) as HTMLElement;
-      if (slotElement) {
-        slotElement.focus();
-      }
-    }, 800); // Longer delay to allow VoiceOver to read the placement announcement first
   };
 
   const handleZonePlacement = (row: number, col: number) => {
@@ -493,17 +250,66 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
   const handleTrashCanActivation = () => {
     if (tileForDeletion) {
-      const description = getTileDescription(tileForDeletion.type);
-      const positionNames = ['first', 'second', 'third'];
-      
       handleRemoveTile(tileForDeletion.row, tileForDeletion.col);
       setTileForDeletion(null);
-      sounds.drop(); // Audio feedback for deletion
-      
-      // Announce the deletion
-      setAnnouncementMessage(`${description} tile removed from row ${positionNames[tileForDeletion.row]}, column ${positionNames[tileForDeletion.col]}.`);
     }
   };
+
+  // Collision detection function
+  const checkTileBankCollision = useCallback(() => {
+    if (!gridContainerRef.current) return;
+    
+    const gridRect = gridContainerRef.current.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    
+    // Calculate available space on the right side of the grid
+    const availableRightSpace = viewportWidth - gridRect.right;
+    const tileBankMinWidth = 280; // Minimum width needed for tile bank
+    
+    // Check if there's not enough space for the tile bank on the right
+    const collision = availableRightSpace < tileBankMinWidth;
+    
+    setTileBankAbove(collision);
+  }, []);
+
+  // Check collision on mount, resize, and zoom
+  useEffect(() => {
+    const handleResize = () => {
+      checkTileBankCollision();
+    };
+    
+    const handleZoom = () => {
+      // Small delay to allow zoom to complete
+      setTimeout(checkTileBankCollision, 100);
+    };
+
+    // Initial check
+    checkTileBankCollision();
+    
+    // Listen for resize events
+    window.addEventListener('resize', handleResize);
+    
+    // Listen for zoom events (wheel + ctrl/cmd)
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        handleZoom();
+      }
+    };
+    
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    
+    // Also check on any DOM changes that might affect layout
+    const observer = new ResizeObserver(handleResize);
+    if (gridContainerRef.current) {
+      observer.observe(gridContainerRef.current);
+    }
+    
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('wheel', handleWheel);
+      observer.disconnect();
+    };
+  }, [checkTileBankCollision]);
 
   // Add a handler to remove a tile from grid when dropped on trash
   const handleTrashDrop = (tileType: TileType, tileId: string) => {
@@ -521,9 +327,6 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
   const handleRemoveTile = (row: number, col: number) => {
     sounds.drop();
-    
-    // Find the tile at this position for the announcement
-    const tileAtPosition = gridTiles[row][col];
     
     setGridTiles(prev => {
       const newGrid = prev.map(r => [...r]);
@@ -544,13 +347,6 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
       
       return newGrid;
     });
-    
-    // Announce the removal if we found a tile
-    if (tileAtPosition) {
-      const description = getTileDescription(tileAtPosition);
-      const positionNames = ['first', 'second', 'third'];
-      setAnnouncementMessage(`${description} tile removed from row ${positionNames[row]}, column ${positionNames[col]}.`);
-    }
   };
 
   // Focus management - removed old currentFocus logic
@@ -603,15 +399,12 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
         })).filter(item => item.type !== null)
       }
     }));
-    
-    // Announce the correct answer placement
-    setAnnouncementMessage('Correct answer shown. The product grid has been filled with the correct multiplication results.');
   };
 
   return (
     <DndProvider backend={HTML5Backend}>
       <div 
-        className="w-full h-full flex items-center justify-center overflow-x-hidden" 
+        className="w-full min-h-full flex items-center justify-center" 
         style={{ 
           background: '#F9FAFB', 
           fontFamily: 'Work Sans, Arial, Helvetica, sans-serif'
@@ -620,21 +413,8 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
       >
         <div
           ref={containerRef}
-          style={{ width: width, height: height }}
-          className="flex flex-col items-center justify-center origin-center"
+          className="w-full flex flex-col items-center justify-center"
         >
-          {/* Live region for screen reader announcements - placed at top for better VoiceOver pickup */}
-          <div 
-            key={announcementMessage} 
-            className="sr-only" 
-            aria-live="assertive" 
-            aria-atomic="true"
-            role="status"
-            aria-label="Screen reader announcements"
-          >
-            {announcementMessage}
-          </div>
-          
           <div 
             ref={keyboardContainerRef}
             className="w-full flex flex-col items-center justify-center px-4 py-12" 
@@ -658,10 +438,81 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
           </div>
         </div>
 
+        {/* Dynamic Tile Bank - Positioned above grid when collision detected */}
+        {tileBankAbove && (
+          <div className="w-full flex justify-center mb-6 transition-all duration-300 ease-in-out">
+            <div 
+              ref={tileBankRef}
+              className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
+              style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
+            >
+              <h2 
+                id="tile-bank-title-top"
+                className="text-lg font-semibold mb-4" 
+                style={{ color: '#4338CA', fontWeight: 600 }}
+              >
+                Tile Bank
+              </h2>
+
+              <div className="flex flex-wrap gap-3 justify-center max-w-lg">
+                {availableTiles.map((tile, index) => {
+                  const isSelected = keyboardMode && selectedTileId === tile.id;
+                  const tileDescription = tile.type === '+x' ? 'plus x' : 
+                                         tile.type === '-x' ? 'minus x' : 
+                                         tile.type === '+x²' ? 'plus x squared' : 
+                                         tile.type === '-x²' ? 'minus x squared' : 
+                                         tile.type === '+1' ? 'plus one' : 'minus one';
+                  const positionNames = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
+                  return (
+                    <div
+                      key={tile.id}
+                      className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
+                      aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in the product grid and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                      tabIndex={4 + index}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          if (isSelected) {
+                            // If already selected, place it in the first available drop zone
+                            for (let row = 0; row < 3; row++) {
+                              for (let col = 0; col < 3; col++) {
+                                if (!gridTiles[row][col]) {
+                                  handleZonePlacement(row, col);
+                                  return;
+                                }
+                              }
+                            }
+                          } else {
+                            handleTileSelect(tile.type, tile.id);
+                          }
+                        }
+                      }}
+                    >
+                      <DraggableTile 
+                        tileType={tile.type} 
+                        id={tile.id}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              
+              <div className="mt-4 w-full flex justify-center">
+                <TrashCan 
+                  onDrop={handleTrashDrop} 
+                  onKeyboardActivation={handleTrashCanActivation} 
+                  isReadyForDeletion={!!tileForDeletion} 
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Centered Grid Layout */}
-        <div className="w-full flex justify-center items-center">
+        <div className="w-full flex justify-center items-center relative">
           <div 
-              className="bg-white rounded-2xl p-12 px-14 shadow-lg mx-[350px] translate-x-[90px]" 
+              ref={gridContainerRef}
+              className="bg-white rounded-2xl p-12 px-14 shadow-lg transition-all duration-300 ease-in-out" 
                 style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
           >
             <div className="flex flex-col items-center">
@@ -680,9 +531,10 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                       color: '#4338CA',
                       fontWeight: 600,
                     }}
-                    className="text-lg font-semibold"
-                    role="text"
-                    aria-label="Factor 1 label"
+                                          className="text-lg font-semibold"
+                      role="heading"
+                      aria-level={3}
+                      aria-label="Factor 1 - Top row, already completed"
                   >
                     Factor 1
                   </div>
@@ -701,9 +553,10 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                       color: '#4338CA',
                       fontWeight: 600,
                     }}
-                    className="text-lg font-semibold"
-                    role="text"
-                    aria-label="Factor 2 label"
+                                          className="text-lg font-semibold"
+                      role="heading"
+                      aria-level={3}
+                      aria-label="Factor 2 - Left column, already completed"
                   >
                     Factor 2
                   </div>
@@ -720,9 +573,10 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                       color: '#4338CA',
                       fontWeight: 600,
                     }}
-                    className="text-lg font-semibold"
-                    role="text"
-                    aria-label="Product label"
+                                          className="text-lg font-semibold"
+                      role="heading"
+                      aria-level={3}
+                      aria-label="Product - Fill in the grid by placing tiles"
                   >
                     Product
                   </div>
@@ -811,6 +665,8 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                       position: 'relative',
                       zIndex: 2,
                     }}
+                    role="grid"
+                    aria-label="Product grid"
                   >
                     {/* Top-left empty cell */}
                     <div 
@@ -854,16 +710,37 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           let ariaLabel = '';
                           
                           // Get the factor descriptions
-                          const factor1Desc = getTileDescription(factor1Tiles[colIdx]);
-                          const factor2Desc = getTileDescription(factor2Tiles[rowIdx]);
+                          const factor1Desc = factor1Tiles[colIdx] === '+x' ? 'plus x' : 
+                                             factor1Tiles[colIdx] === '-x' ? 'minus x' : 
+                                             factor1Tiles[colIdx] === '+x²' ? 'plus x squared' : 
+                                             factor1Tiles[colIdx] === '-x²' ? 'minus x squared' : 
+                                             factor1Tiles[colIdx] === '+1' ? 'plus one' : 'minus one';
+                          
+                          const factor2Desc = factor2Tiles[rowIdx] === '+x' ? 'plus x' : 
+                                             factor2Tiles[rowIdx] === '-x' ? 'minus x' : 
+                                             factor2Tiles[rowIdx] === '+x²' ? 'plus x squared' : 
+                                             factor2Tiles[rowIdx] === '-x²' ? 'minus x squared' : 
+                                             factor2Tiles[rowIdx] === '+1' ? 'plus one' : 'minus one';
                           
                           if (currentTile) {
-                            const tileDesc = getTileDescription(currentTile);
+                            let tileDesc = '';
+                            if (currentTile === '+x') tileDesc = 'plus x';
+                            else if (currentTile === '-x') tileDesc = 'minus x';
+                            else if (currentTile === '+x²') tileDesc = 'plus x squared';
+                            else if (currentTile === '-x²') tileDesc = 'minus x squared';
+                            else if (currentTile === '+1') tileDesc = 'plus one';
+                            else if (currentTile === '-1') tileDesc = 'minus one';
                             ariaLabel = `Product of ${factor1Desc} times ${factor2Desc}, currently contains ${tileDesc}. Press Delete to remove`;
                           } else {
                             ariaLabel = `Product of ${factor1Desc} times ${factor2Desc}, currently empty. Pick tile from tile bank on the right to place here`;
                             if (isReadyForPlacement) {
-                              const selectedDesc = getTileDescription(selectedTile);
+                              let selectedDesc = '';
+                              if (selectedTile === '+x') selectedDesc = 'plus x';
+                              else if (selectedTile === '-x') selectedDesc = 'minus x';
+                              else if (selectedTile === '+x²') selectedDesc = 'plus x squared';
+                              else if (selectedTile === '-x²') selectedDesc = 'minus x squared';
+                              else if (selectedTile === '+1') selectedDesc = 'plus one';
+                              else if (selectedTile === '-1') selectedDesc = 'minus one';
                               ariaLabel = `Product of ${factor1Desc} times ${factor2Desc}, ready for ${selectedDesc}. Press Enter to place`;
                             }
                           }
@@ -874,7 +751,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           
                           return (
                             <div
-                              key={`grid-${rowIdx}-${colIdx}-${keyboardMode ? selectedTile || 'none' : 'none'}-${!!currentTile}`}
+                              key={`grid-${rowIdx}-${colIdx}`}
                               role="gridcell"
                               aria-label={ariaLabel}
                               tabIndex={4 + gridIndex}
@@ -891,22 +768,18 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                                   } else if (currentTile && !tileForDeletion) {
                                     // Select tile for trash can deletion
                                     setTileForDeletion({type: currentTile, row: rowIdx, col: colIdx});
-                                    const description = getTileDescription(currentTile);
-                                    const positionNames = ['first', 'second', 'third'];
-                                    setAnnouncementMessage(`${description} tile in row ${positionNames[rowIdx]}, column ${positionNames[colIdx]} marked for deletion. Navigate to trash can and press Enter to confirm deletion.`);
                                   }
                                 }
                               }}
                             >
                               <DropZone
-                                key={`dropzone-${rowIdx}-${colIdx}-${keyboardMode ? selectedTile || 'none' : 'none'}-${!!currentTile}`}
                                 onDrop={(tileType, tileId) => handleDrop(tileType, tileId, rowIdx, colIdx)}
                                 acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
                                 isOccupied={!!currentTile}
                                 occupiedTile={currentTile || undefined}
                                 row={rowIdx}
                                 col={colIdx}
-                                className={`shadow-sm ${isReadyForPlacement ? 'ring-4 ring-green-500 ring-opacity-75 bg-green-50' : ''} ${isMarkedForDeletion ? 'ring-4 ring-red-500 ring-opacity-75 bg-red-50' : ''}`}
+                                className={`shadow-sm ${isReadyForPlacement ? 'ring-4 ring-green-700 ring-opacity-90 bg-green-50' : ''} ${isMarkedForDeletion ? 'ring-4 ring-red-500 ring-opacity-75 bg-red-50' : ''}`}
                                 label={undefined}
                               />
                             </div>
@@ -919,10 +792,11 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
               </div>
             </div>
           </div>
-          {/* Tile Bank */}
-          <div className="flex flex-col items-center -translate-x-[120px]">
+          {/* Tile Bank - positioned to the right (only when not above) */}
+          {!tileBankAbove && (
+            <div ref={tileBankRef} className="flex flex-col items-center absolute right-0 transition-all duration-300 ease-in-out">
             <div 
-              className={`bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg ${
+              className={`bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out ${
                 keyboardMode ? 'ring-2 ring-pink-400' : ''
               }`} 
               style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
@@ -940,15 +814,17 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                 <div className="flex gap-3">
                   {availableTiles.slice(0,2).map((tile, index) => {
                     const isSelected = keyboardMode && selectedTileId === tile.id;
-                    const tileDescription = getTileDescription(tile.type);
+                    const tileDescription = tile.type === '+x' ? 'plus x' : 
+                                           tile.type === '-x' ? 'minus x' : 
+                                           tile.type === '+x²' ? 'plus x squared' : 
+                                           tile.type === '-x²' ? 'minus x squared' : 
+                                           tile.type === '+1' ? 'plus one' : 'minus one';
                     const positionNames = ['First', 'Second'];
                     return (
                       <div
                         key={tile.id}
-                        role="button"
-                        aria-pressed={isSelected}
                         className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                        aria-label={isSelected ? `${tileDescription} tile ready to place. Tab to an empty slot in the product grid and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                        aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in the product grid and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
                         tabIndex={13 + index}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -986,15 +862,17 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                 <div className="flex gap-3">
                   {availableTiles.slice(2,4).map((tile, index) => {
                     const isSelected = keyboardMode && selectedTileId === tile.id;
-                    const tileDescription = getTileDescription(tile.type);
+                    const tileDescription = tile.type === '+x' ? 'plus x' : 
+                                           tile.type === '-x' ? 'minus x' : 
+                                           tile.type === '+x²' ? 'plus x squared' : 
+                                           tile.type === '-x²' ? 'minus x squared' : 
+                                           tile.type === '+1' ? 'plus one' : 'minus one';
                     const positionNames = ['Third', 'Fourth'];
                     return (
                       <div
                         key={tile.id}
-                        role="button"
-                        aria-pressed={isSelected}
                         className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                        aria-label={isSelected ? `${tileDescription} tile ready to place. Tab to an empty slot in the product grid and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                        aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in the product grid and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
                         tabIndex={15 + index}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -1032,15 +910,17 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                 <div className="flex gap-3">
                   {availableTiles.slice(4,6).map((tile, index) => {
                     const isSelected = keyboardMode && selectedTileId === tile.id;
-                    const tileDescription = getTileDescription(tile.type);
+                    const tileDescription = tile.type === '+x' ? 'plus x' : 
+                                           tile.type === '-x' ? 'minus x' : 
+                                           tile.type === '+x²' ? 'plus x squared' : 
+                                           tile.type === '-x²' ? 'minus x squared' : 
+                                           tile.type === '+1' ? 'plus one' : 'minus one';
                     const positionNames = ['Fifth', 'Sixth'];
                     return (
                       <div
                         key={tile.id}
-                        role="button"
-                        aria-pressed={isSelected}
                         className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                        aria-label={isSelected ? `${tileDescription} tile ready to place. Tab to an empty slot in the product grid and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                        aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in the product grid and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
                         tabIndex={17 + index}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -1083,7 +963,8 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
               onKeyboardActivation={handleTrashCanActivation} 
               isReadyForDeletion={!!tileForDeletion} 
             />
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Hidden helper text for screen readers - removed old focus logic */}
@@ -1346,19 +1227,19 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
               }
 
               /* Better drop zone ready state */
-              .ring-4.ring-green-500 {
+              .ring-4.ring-green-700 {
                 position: relative;
                 animation: readyPulse 1.5s ease-in-out infinite;
               }
 
-              .ring-4.ring-green-500::before {
+              .ring-4.ring-green-700::before {
                 content: '';
                 position: absolute;
                 top: -4px;
                 left: -4px;
                 right: -4px;
                 bottom: -4px;
-                background: linear-gradient(45deg, #10B981, #059669, #10B981);
+                background: linear-gradient(45deg, #15803d, #166534, #15803d);
                 border-radius: 12px;
                 z-index: -1;
                 animation: readyGlow 1.5s ease-in-out infinite;
