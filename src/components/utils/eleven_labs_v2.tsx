@@ -4,6 +4,8 @@ interface AudioContextProps {
   isConnected: boolean;
   playAudio: (messageId: string, text: string, onComplete?: () => void) => void;
   stopAudio: (messageId?: string) => void;
+  setVolume: (volume: number) => void;
+  getVolume: () => number;
 }
 
 export const AudioContext = createContext<AudioContextProps | null>(null);
@@ -24,6 +26,7 @@ interface AudioState {
 
 export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId, setIsPlaying }) => {
   const [isConnected, setIsConnected] = useState(false);
+  const [volume, setVolumeState] = useState(1.0); // Volume from 0.0 to 1.0
   const audioStatesRef = useRef<Record<string, AudioState>>({});
   const currentMessageIdRef = useRef<string | null>(null);
 
@@ -31,11 +34,7 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
   const getAudioState = (messageId: string): AudioState => {
     if (!audioStatesRef.current[messageId]) {
       const audio = new Audio();
-      // Set initial volume from global audio controls
-      const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
-      const volume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
-      audio.volume = volume;
-      
+      audio.volume = volume; // Set the current volume
       audioStatesRef.current[messageId] = {
         audio,
         controller: null,
@@ -193,11 +192,6 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
         pump();
       });
 
-      // Update volume just before playing to ensure it's current
-      const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
-      const volume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
-      state.audio.volume = volume;
-      
       await state.audio.play();
     } catch (error) {
       if (error instanceof Error && error.name !== 'AbortError') {
@@ -238,12 +232,39 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
     }
   };
 
+  /**
+   * Sets the volume for all audio playback.
+   * @param newVolume Volume level from 0.0 (muted) to 1.0 (full volume).
+   */
+  const setVolume = (newVolume: number) => {
+    // Clamp volume between 0.0 and 1.0
+    const clampedVolume = Math.max(0.0, Math.min(1.0, newVolume));
+    setVolumeState(clampedVolume);
+    
+    // Update volume for all existing audio elements
+    Object.values(audioStatesRef.current).forEach(state => {
+      if (state.audio) {
+        state.audio.volume = clampedVolume;
+      }
+    });
+  };
+
+  /**
+   * Gets the current volume level.
+   * @returns Current volume level from 0.0 to 1.0.
+   */
+  const getVolume = (): number => {
+    return volume;
+  };
+
   return (
     <AudioContext.Provider
       value={{
         isConnected,
         playAudio,
         stopAudio,
+        setVolume,
+        getVolume,
       }}
     >
       {children}

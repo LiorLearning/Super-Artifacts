@@ -187,15 +187,11 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
           source.connect(gainNode);
           gainNode.connect(audioContextRef.current.destination);
           
-          // Get current instructional volume from global controls
-          const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
-          const instructionalVolume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
-          
           let startTime: number;
           if (isFirstChunkRef.current[messageId]) {
             startTime = audioContextRef.current.currentTime + BUFFER_AHEAD_TIME;
             gainNode.gain.setValueAtTime(0, startTime);
-            gainNode.gain.linearRampToValueAtTime(instructionalVolume, startTime + FADE_IN_DURATION);
+            gainNode.gain.linearRampToValueAtTime(1, startTime + FADE_IN_DURATION);
             isFirstChunkRef.current[messageId] = false;
           } else {
             startTime = Math.max(
@@ -319,9 +315,7 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
             if (audioChunks && audioChunks.length > 0) {
               const lastChunk = audioChunks[audioChunks.length - 1];
               const endTime = lastChunk.startTime + (lastChunk.source.buffer?.duration || 0);
-              const globalControls = typeof window !== 'undefined' && (window as any).globalAudioControls;
-              const instructionalVolume = globalControls ? (globalControls.isMuted() ? 0 : globalControls.getInstructionalVolume()) : 1.0;
-              lastChunk.gain.gain.setValueAtTime(instructionalVolume, endTime - FADE_OUT_DURATION);
+              lastChunk.gain.gain.setValueAtTime(1, endTime - FADE_OUT_DURATION);
               lastChunk.gain.gain.linearRampToValueAtTime(0, endTime);
             }
 
