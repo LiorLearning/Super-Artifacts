@@ -8,7 +8,6 @@ import { sounds } from '../../utils/sound';
 import NextButton from '../../components/NextButton';
 import Background from '../../components/background';
 import { useTimingManager } from '../../utils/timing';
-import CaptionDisplay from '../../components/CaptionDisplay';
 
 interface Screen1Step0Props extends BaseProps {
 
@@ -19,7 +18,6 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
 
   const { gameStateRef, setGameStateRef } = useGameState();
   const narration = useNarrations();
-  const captionsEnabled = gameStateRef.current.captionsEnabled;
   const hasGameStartedRef = useRef(false);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
   const word = gameStateRef.current.state1.words[0];
@@ -31,8 +29,6 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   const [iconDone, setIconDone] = useState(false);
   const [iconAnimation, setIconAnimation] = useState(false);
   const [highlightStation, setHighlightStation] = useState(false);
-  const [showCaption, setShowCaption] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
 
   // Initialize timing manager with current timing settings
   const timingManager = useTimingManager(gameStateRef.current.timingSettings);
@@ -59,15 +55,10 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
   function handleStart() {
     console.log('🚂 Starting train animation sequence');
     sounds.bgm();
+    sounds.click();
 
-    setShowCaption(true);
-    sendAdminMessage("agent", "All aboard the Sound Train! Let's find words that start with same sound and drop them on the station.");
-    setMessage("All aboard the Sound Train! Let's find words that start with same sound and drop them on the station.");
-    setTimeout(() => {
-      setShowCaption(false);
-    }, 7000)
-    // Step0 uses sendAdminMessage for narration
-    
+    sounds.Step0();
+
     setStart(true);
     setStartTrain(true);
     console.log('🚂 Train set to start moving to center');
@@ -158,7 +149,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
       aria-label="Animation showing a train arriving at the station and dropping an apple. The train will drop all objects that begin with an 'A' sound, like apple"
     >
 
-      {(showCaption && captionsEnabled) && <CaptionDisplay message={message} />}
+
 
       {iconAnimation && (
         <div className="fixed inset-0 w-full h-full bg-black bg-opacity-50 z-20 pointer-events-none">
