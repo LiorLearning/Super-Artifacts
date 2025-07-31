@@ -130,6 +130,8 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
       e.preventDefault();
       sounds.click();
       goToStep('first', setGameStateRef, 1);
+      sounds.stopBgm();
+      sounds.bgm();
     }
   };
 
