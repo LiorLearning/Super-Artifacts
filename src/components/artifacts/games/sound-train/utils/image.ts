@@ -3,7 +3,7 @@ const BASE_URL = 'https://dxbcnhbg1fyy3.cloudfront.net/image/sound-train';
 export const images = {
   // Train components
   train: `${BASE_URL}/train.png`,
-  coach: `${BASE_URL}/coach.png`,
+  coach: `https://mathkraft-games.s3.us-east-1.amazonaws.com/imaginelearning/coach3.png`,
   joint: `${BASE_URL}/joint.png`,
   platform: `${BASE_URL}/platform.png`,
   platform2: `${BASE_URL}/platform2.png`,
@@ -28,7 +28,7 @@ export const images = {
   // UI elements
   callout: `${BASE_URL}/callout.png`,
   cross: `${BASE_URL}/cross.png`,
-  skip: `${BASE_URL}/skip.png`,
+  skip: `https://mathkraft-games.s3.us-east-1.amazonaws.com/imaginelearning/skip2.png`,
   complete: `${BASE_URL}/complete.jpg`,
   soundtrain_logo: `${BASE_URL}/soundtrain_logo.png`,
   block: `${BASE_URL}/block.png`,
@@ -41,11 +41,12 @@ export const images = {
 
   // Target words (short 'a' sound)
   apple: `${BASE_URL}/apple.png`,
-  astronaut: `${BASE_URL}/astronaut.png`,
+  astronaut: `https://mathkraft-games.s3.us-east-1.amazonaws.com/imaginelearning/astronaut2.png`,
   alligator: `${BASE_URL}/alligator.png`,
   actor: `${BASE_URL}/actor.png`,
+  actor2: `https://mathkraft-games.s3.us-east-1.amazonaws.com/imaginelearning/actor2.png`, 
 
   // Distractor words (don't start with short 'a')
-  book: `${BASE_URL}/book.png`,
-  sun: `${BASE_URL}/sun.png`,
+  book: `https://mathkraft-games.s3.us-east-1.amazonaws.com/imaginelearning/book2.png`,
+  sun: `https://mathkraft-games.s3.us-east-1.amazonaws.com/imaginelearning/sun2.png`,
 }
