@@ -55,13 +55,25 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
   }, [isPaused, speed]);
 
   useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+
+      // Start the game automatically with a delay to ensure proper mounting
+      setTimeout(() => {
+        handleStart();
+      }, 500);
+
+      // Clear any existing timeouts when component unmounts
+      return () => {
+        timeoutRefs.current.forEach(timeoutId => {
+          timingManager.clearTimeout(timeoutId);
+        });
+      };
+    }
+  }, []);
+
+  function handleStart() {
     console.log('Step3 COMPONENT MOUNTED');
-    
-    // ALWAYS reset the ref to false when component mounts - this fixes the remounting issue
-    hasGameStartedRef.current = false;
-    
-    console.log('Step3 - Initializing (reset ref to false)');
-    hasGameStartedRef.current = true;
     
     console.log('Step3 starting with timing settings:', timingSettings);
     console.log('Timing manager hasActiveCallbacks:', timingManager.hasActiveCallbacks());
@@ -80,6 +92,11 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
       setShowCaption(false);
     }, 7000)
 
+    // Clear any existing timeouts
+    timeoutRefs.current.forEach(timeoutId => {
+      timingManager.clearTimeout(timeoutId);
+    });
+    timeoutRefs.current = [];
 
     const timeout1 = timingManager.setTimeout(() => {
       console.log('Step3 - Playing book sound');
@@ -109,7 +126,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
     
     console.log('Step3 - Created timing manager timeout with ID:', timeout1);
     timeoutRefs.current.push(timeout1);
-  }, []);
+  }
 
   // Cleanup function that only runs on unmount
   useEffect(() => {
@@ -288,7 +305,7 @@ export default function Screen1Step3({ sendAdminMessage }: Screen1Step3Props) {
           aria-label="Continue to next step"
           tabIndex={11}
         >
-          <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
+          <img src={images.next} alt="" className="h-full w-[20vw] pointer-events-none" role="presentation" />
         </button>
       </div>}
 

@@ -191,7 +191,7 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
           aria-label="Continue to next step"
           tabIndex={11}
         >
-          <img src={images.next} alt="" className="h-full w-full pointer-events-none" role="presentation" />
+          <img src={images.next} alt="" className="h-full w-[20vw] pointer-events-none" role="presentation" />
         </button>
       </div>}
 

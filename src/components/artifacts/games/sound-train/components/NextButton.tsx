@@ -31,7 +31,7 @@ const NextButton = forwardRef<HTMLButtonElement, NextButtonProps>(function NextB
         <img 
           src={images.next} 
           alt="" 
-          className="h-full w-full pointer-events-none"
+          className="h-full w-[20vw] pointer-events-none"
           role="presentation"
         />
       </button>
