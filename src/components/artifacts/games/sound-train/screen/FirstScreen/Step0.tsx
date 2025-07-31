@@ -61,12 +61,12 @@ export default function Screen1Step0({ sendAdminMessage }: Screen1Step0Props) {
     sounds.bgm();
 
     setShowCaption(true);
-    sounds.Step0();
-    setMessage("All aboard the Sound Train! Let's find words that start with /æ/ sound and drop them on the station.");
+    sendAdminMessage("agent", "All aboard the Sound Train! Let's find words that start with same sound and drop them on the station.");
+    setMessage("All aboard the Sound Train! Let's find words that start with same sound and drop them on the station.");
     setTimeout(() => {
       setShowCaption(false);
     }, 7000)
-    // Step0 only uses sound, no narration text needed for captions
+    // Step0 uses sendAdminMessage for narration
     
     setStart(true);
     setStartTrain(true);
