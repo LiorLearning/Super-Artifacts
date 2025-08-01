@@ -14,7 +14,6 @@ export default function VolumeControl({
   const { setVolume, getVolume } = useAudioContext();
   const [volumeLevel, setVolumeLevel] = useState(1.0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [instructionalVolume, setInstructionalVolume] = useState(50);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,9 +43,11 @@ export default function VolumeControl({
     onVolumeChange?.(newVolume);
   };
 
-  const handleInstructionalVolumeChange = (value: number) => {
-    setInstructionalVolume(value);
-    // You can add logic here to control instructional audio volume
+  const handleVolumeChange = (value: number) => {
+    const newVolume = value / 100; // Convert percentage to 0-1 range
+    setVolumeLevel(newVolume);
+    setVolume(newVolume);
+    onVolumeChange?.(newVolume);
   };
 
   const getVolumeIcon = () => {
@@ -55,7 +56,7 @@ export default function VolumeControl({
   };
 
   return (
-    <div className={`relative ${className}`} ref={menuRef}>
+    <div className={`relative ${className}`} ref={menuRef} style={{ fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
       {/* Volume Button with Arrow */}
       <button
         onClick={toggleMenu}
@@ -65,6 +66,7 @@ export default function VolumeControl({
             toggleMenu();
           }
         }}
+        
         className="hover:opacity-80 rounded-lg p-[1vh] shadow-lg transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2 border-2 min-w-[24px] min-h-[24px] flex items-center justify-center border-gray-300"
         aria-label="Volume controls"
         tabIndex={1}
@@ -89,20 +91,20 @@ export default function VolumeControl({
             {volumeLevel === 0.0 ? 'Unmute Audio' : 'Mute Audio'}
           </button>
 
-          {/* Instructional Audio Section */}
+          {/* Volume Slider */}
           <div className="mt-4">
-            <h3 className="text-sm font-medium text-gray-700 mb-2">Instructional Audio</h3>
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Volume</h3>
             <div className="flex items-center justify-center gap-3">
               <input
                 type="range"
                 min="0"
                 max="100"
                 step="10"
-                value={instructionalVolume}
-                onChange={(e) => handleInstructionalVolumeChange(Number(e.target.value))}
+                value={Math.round(volumeLevel * 100)}
+                onChange={(e) => handleVolumeChange(Number(e.target.value))}
                 className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer border-1 border-gray-300 slider-thumb"
               />
-              <span className="text-sm text-gray-600 min-w-[3rem]">{instructionalVolume}%</span>
+              <span className="text-sm text-gray-600 min-w-[3rem]">{Math.round(volumeLevel * 100)}%</span>
             </div>
           </div>
         </div>
