@@ -4,7 +4,6 @@ interface Message {
   send: boolean;
 }
 
-
 export const narrations: { [key: string]: Message } = {
   Screen1Step0Message1: {
     role: "agent",
@@ -133,6 +132,32 @@ export const narrations: { [key: string]: Message } = {
     send: true
   },
   Screen3Step0Message4: {
+    role: "agent",
+    content: "Actor",
+    send: true
+  },
+
+  Screen4Step0Message1: {
+    role: "agent",
+    content: "Great job! You've completed the Sound Train game. Let's review all the words that start with the <phoneme alphabet=\"cmu-arpabet\" ph=\"EY\">A</phoneme> sound.",
+    send: true
+  },
+  Screen4Step0Message2: {
+    role: "agent",
+    content: "Astronaut",
+    send: true
+  },
+  Screen4Step0Message3: {
+    role: "agent",
+    content: "Alligator",
+    send: true
+  },
+  Screen4Step0Message4: {
+    role: "agent",
+    content: "Apple",
+    send: true
+  },
+  Screen4Step0Message5: {
     role: "agent",
     content: "Actor",
     send: true

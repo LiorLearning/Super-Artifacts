@@ -59,6 +59,11 @@ export interface GameState {
   state2: State2;
   state3: State3;
   state4: State4;
+  captionsEnabled: boolean;
+  timingSettings: {
+    isPaused: boolean;
+    speed: 'slow' | 'normal' | 'fast';
+  };
 }
 
 export const initialGameState: GameState = {
@@ -88,6 +93,11 @@ export const initialGameState: GameState = {
     step: 0,
     words: ['Astronaut', 'Aligator', 'Apple', 'Actor'],
     letter: 'A'
+  },
+  captionsEnabled: false,
+  timingSettings: {
+    isPaused: false,
+    speed: 'normal'
   }
 };
 
