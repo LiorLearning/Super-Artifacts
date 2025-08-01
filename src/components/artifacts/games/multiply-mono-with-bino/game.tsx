@@ -113,7 +113,7 @@ export default function Game({ sendAdminMessage }: GameProps) {
           }
         }}
         className={`absolute top-[2vh] right-20 z-50 hover:opacity-80 rounded-lg p-[1vh] shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none border-2 volume-button min-w-[24px] min-h-[24px] flex items-center justify-center ${
-          volumeLevel === 0.0 ? 'text-red-600' : ' border-gray-300'
+          volumeLevel === 0.0 ? 'text-red-500' : ' border-gray-300'
         }`}
         aria-label={getVolumeLabel()}
         tabIndex={1}
