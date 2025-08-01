@@ -5,7 +5,7 @@ import { goToStep, nextStep } from '../utils/helper';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
 
-export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) {
+export default function Step0({ sendAdminMessage, captionSettings }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
@@ -158,7 +158,7 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
       `}</style>
 
       {/* Caption Display */}
-      {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+      {(showCaption && captionSettings?.enabled) && <CaptionDisplay message={captionMessage} settings={captionSettings} />}
     </div>
   );
 } 

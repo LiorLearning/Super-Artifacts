@@ -92,7 +92,7 @@ export default function VolumeControl() {
                 onChange={(e) => handleVolumeChange(Number(e.target.value))}
                 className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer border-1 border-gray-300 slider-thumb"
               />
-              <span className="text-sm text-gray-600 min-w-[3rem]">{Math.round(volumeLevel * 100)}%</span>
+              <span className="text-sm text-gray-600 ">{Math.round(volumeLevel * 100)}%</span>
             </div>
           </div>
         </div>

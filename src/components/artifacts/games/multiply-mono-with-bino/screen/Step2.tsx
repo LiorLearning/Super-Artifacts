@@ -48,7 +48,7 @@ function TrashCan({ onClick, isReadyForDeletion }: {
   );
 }
 
-export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) {
+export default function Step2({ sendAdminMessage, captionSettings }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [factor2Tiles, setFactor2Tiles] = useState<{type: TileType, position: number}[]>([]);
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
@@ -1288,7 +1288,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
           </div>
         </div>
             {/* Caption Display */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+            {(showCaption && captionSettings?.enabled) && <CaptionDisplay message={captionMessage} settings={captionSettings} />}
       </div>
   );
 } 

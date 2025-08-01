@@ -1,6 +1,8 @@
+import { CaptionSettings } from '../components/CaptionsControl';
+
 export interface BaseProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
-  captionsEnabled?: boolean;
+  captionSettings?: CaptionSettings;
 }
 
 export interface TilePosition {
