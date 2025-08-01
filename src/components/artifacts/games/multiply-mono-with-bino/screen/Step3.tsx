@@ -170,7 +170,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
     { id: 'neg-1', type: '-1' as TileType }
   ];
 
-  const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme'>(null);
+  const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme' | 'fill-all-boxes'>(null);
   const [incorrectAttempts, setIncorrectAttempts] = useState(0);
   const [showMeUsed, setShowMeUsed] = useState(false);
 
@@ -352,7 +352,23 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
   // Focus management - removed old currentFocus logic
 
   const handleCheck = () => {
-    // Check if grid is complete and correct
+    // Check if all 9 grid cells are filled first
+    let filledCount = 0;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        if (gridTiles[row][col] !== null) {
+          filledCount++;
+        }
+      }
+    }
+    
+    if (filledCount < 9) {
+      sounds.wrong();
+      setFeedback('fill-all-boxes');
+      return;
+    }
+    
+    // All boxes are filled, now check if grid is correct
     let correct = true;
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col < 3; col++) {
@@ -1015,6 +1031,12 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                     <div className="text-lg font-semibold text-green-700">The correct tiles are now in place</div>
                   </>
                 )}
+                {feedback === 'fill-all-boxes' && (
+                  <>
+                    <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
+                    <div className="text-lg font-semibold text-red-700">Fill all the boxes</div>
+                  </>
+                )}
               </div>
             )}
             <div className="flex gap-4" role="group" aria-label="Action buttons">
@@ -1039,7 +1061,7 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
                 >
                  Proceed
                </button>
-              ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
+              ) : feedback === 'incorrect' || feedback === 'sign-error' || feedback === 'fill-all-boxes' ? (
                 <>
                   <button 
                     onClick={() => {
