@@ -42,13 +42,8 @@ export default function Game({ sendAdminMessage }: GameProps) {
 
       {/* Audio Controls */}
       <div className="absolute top-[2vh] right-6 z-50 flex gap-2">
-        <VolumeControl 
-          onVolumeChange={(volume: number) => console.log('Volume changed:', volume)}
-        />
-        <CaptionsControl 
-          onCaptionsChange={setCaptionsEnabled}
-          initialCaptionsEnabled={captionsEnabled}
-        />
+        <VolumeControl />
+        <CaptionsControl initialCaptionsEnabled={captionsEnabled}/>
       </div>
 
       <DevHelper />

@@ -2,15 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Volume2, VolumeX, ChevronDown } from 'lucide-react';
 import { useAudioContext } from '@/components/utils/eleven_labs_v2';
 
-interface VolumeControlProps {
-  className?: string;
-  onVolumeChange?: (volume: number) => void;
-}
-
-export default function VolumeControl({
-  className = '',
-  onVolumeChange
-}: VolumeControlProps) {
+export default function VolumeControl() {
   const { setVolume, getVolume } = useAudioContext();
   const [volumeLevel, setVolumeLevel] = useState(1.0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -40,14 +32,12 @@ export default function VolumeControl({
     const newVolume = volumeLevel === 0.0 ? 1.0 : 0.0;
     setVolumeLevel(newVolume);
     setVolume(newVolume);
-    onVolumeChange?.(newVolume);
   };
 
   const handleVolumeChange = (value: number) => {
     const newVolume = value / 100; // Convert percentage to 0-1 range
     setVolumeLevel(newVolume);
     setVolume(newVolume);
-    onVolumeChange?.(newVolume);
   };
 
   const getVolumeIcon = () => {
@@ -56,7 +46,7 @@ export default function VolumeControl({
   };
 
   return (
-    <div className={`relative ${className}`} ref={menuRef} style={{ fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
+    <div className={`relative`} ref={menuRef} style={{ fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}>
       {/* Volume Button with Arrow */}
       <button
         onClick={toggleMenu}
@@ -68,9 +58,7 @@ export default function VolumeControl({
         }}
         
         className="hover:opacity-80 rounded-lg p-[1vh] shadow-lg transition-all duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2 border-2 min-w-[24px] min-h-[24px] flex items-center justify-center border-gray-300"
-        aria-label="Volume controls"
-        tabIndex={1}
-      >
+        aria-label="Volume controls">
         <div className="flex items-center gap-1">
           {getVolumeIcon()}
           <ChevronDown
@@ -82,7 +70,7 @@ export default function VolumeControl({
 
       {/* Dropdown Menu */}
       {isMenuOpen && (
-        <div className="absolute top-full right-0 mt-2 w-64 bg-[#fcfdfd] border border-gray-300 rounded-lg shadow-lg p-4 z-50">
+        <div className="absolute top-full right-0 mt-2 w-64 bg-[#fcfdfd] border-2 border-gray-200 rounded-lg shadow-lg p-4 z-50">
           {/* Mute/Unmute Button */}
           <button
             onClick={toggleMute}
