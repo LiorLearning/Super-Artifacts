@@ -12,7 +12,7 @@ export const soundFiles = {
 
 const soundVolumes: { [key: string]: number } = {
   // between 0 and 1
-  bgm: 0.1,
+  bgm: 0.5,
   click: 0.3,
   path: 1,
   complete: 1,
@@ -23,11 +23,29 @@ const soundVolumes: { [key: string]: number } = {
 let bgmAudio: HTMLAudioElement;
 let isMuted = false;
 let wasPlayingBeforeMute = false;
+let bgmVolume = soundVolumes.bgm; // Track BGM volume separately
 
 if (typeof window !== 'undefined') {
   bgmAudio = new Audio(soundFiles.bgm);
   bgmAudio.loop = true;
-  bgmAudio.volume = soundVolumes.bgm;
+  bgmAudio.volume = bgmVolume;
+  
+  // Initialize global audio controls immediately
+  (window as any).globalAudioControls = {
+    musicVolume: bgmVolume,
+    mutedState: isMuted,
+    setMusicVolume: (volume: number) => {
+      sounds.setBgmVolume(volume);
+      (window as any).globalAudioControls.musicVolume = volume;
+      console.log('🎵 Music volume set to:', volume);
+    },
+    setMuted: (muted: boolean) => {
+      (window as any).globalAudioControls.mutedState = muted;
+      console.log('🎵 Muted set to:', muted);
+    },
+    getMusicVolume: () => (window as any).globalAudioControls.musicVolume,
+    isMuted: () => (window as any).globalAudioControls.mutedState,
+  };
 }
 
 export const sounds = {
@@ -73,9 +91,22 @@ export const sounds = {
     } else {
       sounds.muteBgm();
     }
-    return !isMuted; // Return new mute state
+    return isMuted; // Return the new mute state (after toggle)
   },
   isMuted: () => isMuted,
+  setBgmVolume: (volume: number) => {
+    // Ensure volume is between 0 and 1
+    const clampedVolume = Math.max(0, Math.min(1, volume));
+    bgmVolume = clampedVolume;
+    
+    console.log('🎵 setBgmVolume called with:', volume, 'clamped to:', clampedVolume);
+    
+    if (typeof window !== 'undefined' && bgmAudio) {
+      bgmAudio.volume = clampedVolume;
+      console.log('🎵 BGM audio volume set to:', bgmAudio.volume);
+    }
+  },
+  getBgmVolume: () => bgmVolume,
   click: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.click);
