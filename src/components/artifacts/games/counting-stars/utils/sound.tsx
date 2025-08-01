@@ -35,7 +35,7 @@ export const sounds = {
     if (typeof window !== 'undefined' && !isMuted) {
       const playPromise = bgmAudio.play();
       if (playPromise !== undefined) {
-        playPromise.catch(e => console.log('Audio play failed:', e));
+        playPromise.catch(e => {});
       }
     }
   },
@@ -61,7 +61,7 @@ export const sounds = {
         if (wasPlayingBeforeMute) {
           const playPromise = bgmAudio.play();
           if (playPromise !== undefined) {
-            playPromise.catch(e => console.log('Audio play failed:', e));
+            playPromise.catch(e => {});
           }
         }
       }
@@ -80,35 +80,35 @@ export const sounds = {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.click);
       audio.volume = soundVolumes.click;
-      audio.play().catch(e => console.log('Audio play failed:', e));
+      audio.play().catch(e => {});
     }
   },
   path: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.path);
       audio.volume = soundVolumes.path;
-      audio.play().catch(e => console.log('Audio play failed:', e));
+      audio.play().catch(e => {});
     }
   },
   complete: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.complete);
       audio.volume = soundVolumes.complete;
-      audio.play().catch(e => console.log('Audio play failed:', e));
+      audio.play().catch(e => {});
     }
   },
   correct: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.correct);
       audio.volume = soundVolumes.correct;
-      audio.play().catch(e => console.log('Audio play failed:', e));
+      audio.play().catch(e => {});
     }
   },
   stepComplete: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.stepComplete);
       audio.volume = soundVolumes.stepComplete;
-      audio.play().catch(e => console.log('Audio play failed:', e));
+      audio.play().catch(e => {});
     }
   },
 };

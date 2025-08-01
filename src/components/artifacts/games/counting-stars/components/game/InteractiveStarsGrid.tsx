@@ -7,8 +7,26 @@ import {
   STAR_SHADOW_SPREAD 
 } from '../../constants';
 import { getOffsetStarPosition, getStarCenterPx } from '../../utils';
+import { createDetailedStarAriaLabel } from '../../utils/accessibility';
 import starImage from '../../counting-stars-assets/image/star.png';
 import { InteractiveStarsGridProps } from '../../types';
+
+// Define logical tab order for keyboard navigation
+// Based on visual layout: top to bottom, left to right
+// Order: 2,1,7,8,3,6,5,4 (1-based) = [1,0,6,7,2,5,4,3] (0-based indices)
+const TAB_ORDER = [1, 0, 6, 7, 2, 5, 4, 3]; // Star indices (0-based) in tab order
+
+// Define arrow key navigation mapping
+const ARROW_NAVIGATION = {
+  0: { up: null, down: 6, left: null, right: 1 }, // Star 1
+  1: { up: null, down: 7, left: 0, right: 6 },    // Star 2
+  2: { up: 6, down: 7, left: null, right: 8 },    // Star 3
+  3: { up: 8, down: 4, left: 5, right: null },    // Star 4
+  4: { up: 3, down: null, left: 8, right: null }, // Star 5
+  5: { up: 7, down: 3, left: 6, right: 8 },       // Star 6
+  6: { up: 1, down: 2, left: 7, right: 5 },       // Star 7
+  7: { up: 2, down: 5, left: 1, right: 3 },       // Star 8 (center)
+};
 
 export default function InteractiveStarsGrid({
   selectedStars,
@@ -26,8 +44,13 @@ export default function InteractiveStarsGrid({
   currentCountingIndex,
   containerRect,
   patternFading,
+  inputDisabled,
+  focusedStarIndex,
+  setFocusedStarIndex,
   onStarClick
 }: InteractiveStarsGridProps) {
+  // Calculate base tabIndex for stars based on control buttons present
+  const starTabIndexOffset = isDemoMode ? 4 : 3; // Skip(1) + CC(2) + Mute(3) OR CC(1) + Mute(2)
   return (
     <>
       {/* Stars with click handlers and state */}
@@ -84,8 +107,61 @@ export default function InteractiveStarsGrid({
         } else if (isActive) {
           starBackground = 'radial-gradient(circle, rgba(255,255,180,0.8) 0%, rgba(255,255,180,0.4) 60%, rgba(255,255,180,0) 100%)';
         } else {
-          starBackground = 'radial-gradient(circle, rgba(180,180,180,0.25) 0%, rgba(180,180,180,0.12) 60%, rgba(180,180,180,0) 100%)';
+          // Improved glow for inactive stars - more visible and consistent with active stars
+          starBackground = 'radial-gradient(circle, rgba(255,255,180,0.5) 0%, rgba(255,255,180,0.25) 60%, rgba(255,255,180,0) 100%)';
         }
+        
+        // Create detailed accessible aria-label using accessibility utilities
+        const gameState = {
+          selectedStars,
+          nextStar,
+          isPatternCompleted,
+          countingAnimationActive,
+          currentCountingIndex,
+          showQuestionPanel: false, // Not directly available in this component
+          showFinalDecision,
+          savedPatterns,
+          suggestedStartStar,
+          startPointerVisible
+        };
+        
+        const ariaLabel = createDetailedStarAriaLabel(i, gameState);
+        
+        // Handle keyboard navigation for this star
+        const handleKeyDown = (e: React.KeyboardEvent, starIndex: number) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (isClickable) {
+              onStarClick(starIndex);
+            }
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            const navigation = ARROW_NAVIGATION[starIndex as keyof typeof ARROW_NAVIGATION];
+            let nextStarIndex: number | null = null;
+            
+            switch (e.key) {
+              case 'ArrowUp':
+                nextStarIndex = navigation.up;
+                break;
+              case 'ArrowDown':
+                nextStarIndex = navigation.down;
+                break;
+              case 'ArrowLeft':
+                nextStarIndex = navigation.left;
+                break;
+              case 'ArrowRight':
+                nextStarIndex = navigation.right;
+                break;
+            }
+            
+            if (nextStarIndex !== null) {
+              const nextStarElement = document.querySelector(`[data-star-index="${nextStarIndex}"]`) as HTMLElement;
+              if (nextStarElement) {
+                nextStarElement.focus();
+              }
+            }
+          }
+        };
         
         return (
           <React.Fragment key={i}>
@@ -124,9 +200,51 @@ export default function InteractiveStarsGrid({
                           : 'none',
               }}
             />
+            {/* Independent selection circle - always fully visible when star is focused */}
+            {focusedStarIndex === i && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top,
+                  left,
+                  transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
+                  width: '8vw',
+                  minWidth: 60,
+                  maxWidth: 110,
+                  height: '8vw',
+                  minHeight: 60,
+                  maxHeight: 110,
+                  border: '4px solid #ffffff',
+                  borderRadius: '50%',
+                  boxShadow: '0 0 0 2px rgba(0, 0, 0, 0.8)',
+                  zIndex: 9, // Between glow (7) and star (8)
+                  pointerEvents: 'none',
+                  opacity: 1, // Always full opacity regardless of star state
+                  transition: 'all 0.3s ease-in-out',
+                }}
+              />
+            )}
             <img
               src={starImage.src}
               alt={`Star ${i + 1}`}
+              data-star-index={i}
+              tabIndex={TAB_ORDER.indexOf(i) + starTabIndexOffset}
+              role="button"
+              aria-label={ariaLabel}
+                             onClick={() => {
+                 if (!inputDisabled && !isDemoMode && !countingAnimationActive) {
+                   onStarClick(i);
+                 }
+               }}
+               onKeyDown={(e) => {
+                 if (!inputDisabled && !isDemoMode && !countingAnimationActive && (e.key === 'Enter' || e.key === ' ')) {
+                   e.preventDefault();
+                   onStarClick(i);
+                 }
+               }}
+               onFocus={() => setFocusedStarIndex(i)}
+               onBlur={() => setFocusedStarIndex(null)}
+               aria-disabled={inputDisabled || isDemoMode || countingAnimationActive}
               style={{
                 position: 'absolute',
                 top,
@@ -172,10 +290,10 @@ export default function InteractiveStarsGrid({
                               ? ` drop-shadow(0 0 ${STAR_SHADOW_SPREAD}px rgba(0,0,0,${STAR_SHADOW_OPACITY * 0.5}))`
                               : '')
                           : 'drop-shadow(0 4px 0px rgba(0,0,0,0.3))',
-                cursor: isClickable ? 'pointer' : 'default',
+                cursor: (!inputDisabled && !isDemoMode && !countingAnimationActive && isClickable) ? 'pointer' : 'default',
                 transition: patternFading ? 'all 2s ease-out' : 'all 0.3s ease-in-out',
                 opacity: patternFading && isActive
-                  ? 0.1 // Fade out selected stars during pattern reset
+                  ? 0.1
                   : countingAnimationActive
                     ? glowLevel === 2 
                       ? 1 
@@ -197,13 +315,12 @@ export default function InteractiveStarsGrid({
                     ? 'starGlow 0.6s ease-in-out infinite alternate'
                     : isSuggestedStart
                       ? 'starGlow 1s ease-in-out infinite alternate'
-                      : isPatternStar 
-                        ? 'starGlow 2s ease-in-out infinite' 
-                        : isActive 
-                          ? 'starGlitter 3s ease-in-out infinite' 
-                          : 'none',
+                    : isPatternStar 
+                      ? 'starGlow 2s ease-in-out infinite' 
+                      : isActive 
+                        ? 'starGlitter 3s ease-in-out infinite' 
+                        : 'none',
               }}
-              onClick={() => onStarClick(i)}
             />
             <span
               style={{
@@ -249,19 +366,19 @@ export default function InteractiveStarsGrid({
         
         @keyframes starGlow {
           0% {
-            filter: brightness(1);
+            filter: drop-shadow(0 0 20px rgba(255,215,0,0.8));
           }
           100% {
-            filter: brightness(1.3) saturate(1.2);
+            filter: drop-shadow(0 0 30px rgba(255,215,0,1)) drop-shadow(0 0 40px rgba(255,215,0,0.6));
           }
         }
         
         @keyframes starGlitter {
           0%, 100% {
-            filter: brightness(1);
+            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.3));
           }
           50% {
-            filter: brightness(1.2) saturate(1.1);
+            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.3)) drop-shadow(0 0 10px rgba(255,255,255,0.3));
           }
         }
         
@@ -273,7 +390,16 @@ export default function InteractiveStarsGrid({
             transform: translate(-50%, -50%) rotate(var(--rotation)) scale(1.1);
           }
         }
+        
+        /* Remove default focus outline since we use custom selection circle */
+        img[tabindex]:focus {
+          outline: none !important;
+        }
+        
+        img[tabindex]:focus-visible {
+          outline: none !important;
+        }
       `}</style>
     </>
   );
-} 
+}
