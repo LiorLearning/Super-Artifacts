@@ -110,7 +110,7 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
     { id: 'neg-1', type: '-1' as TileType }
   ];
 
-  const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme'>(null);
+  const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme' | 'fill-all-boxes'>(null);
   const [incorrectAttempts, setIncorrectAttempts] = useState(0);
   const [showMeUsed, setShowMeUsed] = useState(false);
 
@@ -208,7 +208,14 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
   };
 
   const handleCheck = () => {
-    // Always allow checking, regardless of how many tiles are placed
+    // Check if all 3 boxes are filled first
+    if (factor1Tiles.length < 3) {
+      sounds.wrong();
+      setFeedback('fill-all-boxes');
+      return;
+    }
+    
+    // All boxes are filled, now check the answer
     if (factor1Tiles.length === 3) {
       // Show sign error only if all three tiles are '-x' (i.e., -3x)
       const isThreeNegX = factor1Tiles.every(t => t.type === '-x') && factor1Tiles.length === 3;
@@ -231,11 +238,6 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
         setIncorrectAttempts(attempts => attempts + 1);
         return;
       }
-    } else {
-      // Handle cases where fewer than 3 tiles are placed
-      sounds.wrong();
-      setFeedback('incorrect');
-      setIncorrectAttempts(attempts => attempts + 1);
     }
   };
 
@@ -952,13 +954,19 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                   {feedback === 'sign-error' && (
                     <>
                       <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
-                      <div className="text-lg font-semibold text-red-700">Remember, -1 times X = -X</div>
+                      <div className="text-lg font-semibold text-red-700">Remember, -1 times x = -x</div>
                     </>
                   )}
                   {feedback === 'showme' && (
                     <>
                       <CheckCircle className="text-green-500 w-8 h-8 mb-1" aria-hidden="true" />
                       <div className="text-lg font-semibold text-green-700">The correct tiles are now in place</div>
+                    </>
+                  )}
+                  {feedback === 'fill-all-boxes' && (
+                    <>
+                      <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
+                      <div className="text-lg font-semibold text-red-700">Fill all the boxes</div>
                     </>
                   )}
                 </div>
@@ -985,7 +993,7 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                   >
                     Proceed
                   </button>
-                ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
+                ) : feedback === 'incorrect' || feedback === 'sign-error' || feedback === 'fill-all-boxes' ? (
                   <>
                     <button 
                       onClick={() => {

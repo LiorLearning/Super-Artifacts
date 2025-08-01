@@ -112,7 +112,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
     { id: 'neg-1', type: '-1' as TileType }
   ];
 
-  const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme'>(null);
+  const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme' | 'fill-all-boxes'>(null);
   const [incorrectAttempts, setIncorrectAttempts] = useState(0);
   const [showMeUsed, setShowMeUsed] = useState(false);
 
@@ -309,7 +309,14 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
   };
 
   const handleCheck = () => {
-    // Always allow checking, regardless of how many tiles are placed
+    // Check if all 3 boxes are filled first
+    if (factor2Tiles.length < 3) {
+      sounds.wrong();
+      setFeedback('fill-all-boxes');
+      return;
+    }
+    
+    // All boxes are filled, now check the answer
     if (factor2Tiles.length === 3) {
       // Check if we have exactly 2 '+x' tiles and 1 '-1' tile (any order)
       const xCount = factor2Tiles.filter(t => t.type === '+x').length;
@@ -333,11 +340,6 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
         setIncorrectAttempts(attempts => attempts + 1);
         return;
       }
-    } else {
-      // Handle cases where fewer than 3 tiles are placed
-      sounds.wrong();
-      setFeedback('incorrect');
-      setIncorrectAttempts(attempts => attempts + 1);
     }
   };
 
@@ -950,6 +952,12 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                       <div className="text-lg font-semibold text-green-700">The correct tiles are now in place</div>
                     </>
                   )}
+                  {feedback === 'fill-all-boxes' && (
+                    <>
+                      <AlertCircle className="text-red-500 w-8 h-8 mb-1" aria-hidden="true" />
+                      <div className="text-lg font-semibold text-red-700">Fill all the boxes</div>
+                    </>
+                  )}
                 </div>
               )}
               <div className="flex gap-4" role="group" aria-label="Action buttons">
@@ -974,7 +982,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                   >
                     Proceed
                   </button>
-                ) : feedback === 'incorrect' || feedback === 'sign-error' ? (
+                ) : feedback === 'incorrect' || feedback === 'sign-error' || feedback === 'fill-all-boxes' ? (
                   <>
                     <button 
                       onClick={() => {
