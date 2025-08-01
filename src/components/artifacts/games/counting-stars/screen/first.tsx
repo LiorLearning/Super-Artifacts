@@ -187,6 +187,9 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
+  // Focus state for independent selection circle
+  const [focusedStarIndex, setFocusedStarIndex] = useState<number | null>(null);
+  
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerRect, setContainerRect] = useState<DOMRect | null>(null);
 
@@ -278,12 +281,12 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
 
   // Communicate skip demo function to parent component
   useEffect(() => {
-    if (setOnSkipDemo && demo.skipDemo && demo.firstDemoClickMade) {
+    if (setOnSkipDemo && demo.skipDemo && demo.firstDemoClickMade && !isPatternCompleted) {
       setOnSkipDemo(() => demo.skipDemo);
-    } else if (setOnSkipDemo && !demo.firstDemoClickMade) {
-      setOnSkipDemo(null); // Disable skip button until first click
+    } else if (setOnSkipDemo && (!demo.firstDemoClickMade || isPatternCompleted)) {
+      setOnSkipDemo(null); // Disable skip button until first click or after pattern completion
     }
-  }, [demo.skipDemo, demo.firstDemoClickMade, setOnSkipDemo]);
+  }, [demo.skipDemo, demo.firstDemoClickMade, isPatternCompleted, setOnSkipDemo]);
   
 
 
@@ -417,7 +420,7 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
         // Re-enable input after narration + buffer for non-final stars
         setTimeout(() => {
           setInputDisabled(false);
-        }, 10); // 10ms buffer to encourage deliberate pacing
+        }, 1); // 10ms buffer to encourage deliberate pacing
       }
     });
     setCaptionMessage(message);
@@ -1060,6 +1063,8 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
           containerRect={containerRect}
           patternFading={patternFading}
           inputDisabled={inputDisabled}
+          focusedStarIndex={focusedStarIndex}
+          setFocusedStarIndex={setFocusedStarIndex}
           onStarClick={handleStarClick}
         />
       {/* Game surface with surface and Shelby astronaut */}

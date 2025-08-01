@@ -2,7 +2,7 @@
 export const COUNTING_ANIMATION_STAR_DURATION = 850; // Duration per star during counting animation (ms) - reduced from 1200ms (30% faster)
 export const COUNTING_ANIMATION_BUFFER = 550; // Additional buffer time after counting animation (ms) - reduced from 800ms (30% faster)
 export const PATTERN_COMPLETION_DELAY = 3000; // Delay before showing question panel after pattern completion (ms)
-export const DEMO_STEP_DELAY = 800; // Delay between demo steps (ms) - reduced from 2000ms (60% faster)
+export const DEMO_STEP_DELAY = 1500; // Delay between demo steps (ms) - reduced from 2000ms (60% faster)
 export const DEMO_POINTER_MOVEMENT_DELAY = 600; // Time for demo pointer to move to star (ms) - reduced from 1200ms (50% faster)
 export const ARROW_ANIMATION_DURATION = 800; // Duration for arrow drawing animation (ms)
 export const VALIDATION_DISPLAY_DURATION = 1500; // Duration to show validation colors (ms)

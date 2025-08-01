@@ -267,10 +267,6 @@ export const useDemoMode = ({
       const narrationKey = `DemoStarClick${starCount === 2 ? 'Two' : starCount === 3 ? 'Three' : starCount === 4 ? 'Four' : starCount === 5 ? 'Five' : starCount === 6 ? 'Six' : starCount === 7 ? 'Seven' : 'Eight'}` as keyof typeof narration;
       const message = narration[narrationKey].content;
       setShowCaption(true);
-      sendAdminMessage(narration[narrationKey].role, message, () => {
-        setShowCaption(false);
-      });
-      setCaptionMessage(message);
       
       // Check if this is the last star (all stars selected)
       if (newSelectedStars.length === 8) {
@@ -283,25 +279,30 @@ export const useDemoMode = ({
         // Last star - mark pattern as completed without closing the loop
         setNextStar(null);
         
-        scheduleTimeout(() => {
-          console.log('DEMO: Setting pattern completed!');
-          setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
-          setIsPatternCompleted(true);
-          setDemoPointerVisible(false);
+        // Wait for "Eight!" narration to complete before proceeding to pattern completion
+        sendAdminMessage(narration[narrationKey].role, message, () => {
+          setShowCaption(false);
           
-          // Play pattern completion sound
-          sounds.complete();
-          
-          // Add demo-specific pattern completion narration and wait for it to complete with captions
-          const message = narration.DemoPatternComplete.content;
-          setShowCaption(true);
-          sendAdminMessage(narration.DemoPatternComplete.role, message, () => {
-            setShowCaption(false);
-          });
-          setCaptionMessage(message);
-        }, 300);
+          // Now proceed with pattern completion after "Eight!" narration completes
+          scheduleTimeout(() => {
+            console.log('DEMO: Setting pattern completed!');
+            setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
+            setIsPatternCompleted(true);
+            setDemoPointerVisible(false);
+            
+            // Play pattern completion sound
+            sounds.complete();
+          }, 300); // Small buffer after "Eight!" narration completes
+        });
+        setCaptionMessage(message);
         return; // Don't continue to next step for last star
       } else {
+        // For non-final stars, use the original callback logic
+        sendAdminMessage(narration[narrationKey].role, message, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(message);
+        
         // More stars to go
         const next = sequence[stepIndex + 1];
         setNextStar(next);

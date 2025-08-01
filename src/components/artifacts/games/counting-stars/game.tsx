@@ -186,18 +186,29 @@ export default function Game({sendAdminMessage}: GameProps) {
             transform: scale(1.05);
           }
           
-          /* Dual-ring focus indicator for control buttons */
-          .control-button:focus {
+          /* Dual-ring focus indicator for control buttons - more specific selectors to override global styles */
+          button[tabindex].control-button:focus,
+          button.control-button:focus {
             transform: scale(1.02);
-            box-shadow: 
-              0 0 0 2px #FFFFFF,
-              0 0 0 4px #003366,
-              0 0 20px rgba(0, 51, 102, 0.3) !important;
+            outline: 3px solid #f24574 !important;
+            outline-offset: 2px !important;
+            border-radius: 0.5rem !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+          }
+          
+          button[tabindex].control-button:focus-visible,
+          button.control-button:focus-visible {
+            transform: scale(1.02);
+            outline: 3px solid #f24574 !important;
+            outline-offset: 2px !important;
+            border-radius: 0.5rem !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
           }
           
           /* High contrast mode support */
           @media (prefers-contrast: high) {
-            .control-button:focus {
+            button[tabindex].control-button:focus,
+            button.control-button:focus {
               outline: 3px solid #000000 !important;
               outline-offset: 2px !important;
               box-shadow: none !important;
@@ -206,7 +217,8 @@ export default function Game({sendAdminMessage}: GameProps) {
           
           /* Reduced motion support */
           @media (prefers-reduced-motion: reduce) {
-            .control-button:focus {
+            button[tabindex].control-button:focus,
+            button.control-button:focus {
               transition: none !important;
               transform: none !important;
             }

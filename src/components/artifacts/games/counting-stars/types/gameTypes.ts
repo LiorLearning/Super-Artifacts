@@ -70,5 +70,7 @@ export interface InteractiveStarsGridProps {
   containerRect: DOMRect | null;
   patternFading: boolean;
   inputDisabled: boolean;
+  focusedStarIndex: number | null;
+  setFocusedStarIndex: (index: number | null) => void;
   onStarClick: (starIndex: number) => void;
 } 

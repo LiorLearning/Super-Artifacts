@@ -37,7 +37,7 @@ const PANEL_SHADOW_SCALE = 0.585; // scaled from 0.65
 // Button styling variables
 const BUTTON_SIZE = 58.5; // scaled from 65
 const BUTTON_GAP = '22.5px'; // scaled from 25px
-const ROW_GAP = '18px'; // scaled from 20px
+const ROW_GAP = '12px'; // scaled from 20px
 const BUTTON_IMAGE_SCALE = 2.0; // increased from 1.62 to ensure button background coverage
 
 // Shadow variables for depth effect
@@ -191,15 +191,15 @@ export default function QuestionPanel({
           }
         }
         
-        /* Focus styles for keyboard navigation */
+        /* Focus styles for keyboard navigation - option buttons */
         button[tabindex]:focus {
-          outline: 3px solid #3b82f6 !important;
+          outline: 3px solid #ffffff !important;
           outline-offset: 4px !important;
           border-radius: 50% !important;
         }
         
         button[tabindex]:focus-visible {
-          outline: 3px solid #3b82f6 !important;
+          outline: 3px solid #ffffff !important;
           outline-offset: 4px !important;
           border-radius: 50% !important;
         }
@@ -307,7 +307,7 @@ export default function QuestionPanel({
         position: 'absolute',
         left: 0,
         right: 0,
-        bottom: '4%', // Lower on the screen, relative to container
+        bottom: '1%', // Move entire panel higher on screen
         zIndex: 16,
         display: 'flex',
         justifyContent: 'center',
@@ -377,7 +377,7 @@ export default function QuestionPanel({
           style={{ 
             display: 'flex',
             alignItems: 'center',
-            gap: '36px', // scaled from 40px
+            gap: '30px', // scaled from 40px
             zIndex: 1,
           }}
         >
@@ -387,6 +387,7 @@ export default function QuestionPanel({
               display: 'flex',
               flexDirection: 'column',
               gap: ROW_GAP,
+              marginTop: '-10px', // Move the entire button group up
             }}
           >
             {/* First row: 0, 1, 2, 3, 4 */}

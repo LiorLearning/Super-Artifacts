@@ -45,6 +45,8 @@ export default function InteractiveStarsGrid({
   containerRect,
   patternFading,
   inputDisabled,
+  focusedStarIndex,
+  setFocusedStarIndex,
   onStarClick
 }: InteractiveStarsGridProps) {
   // Calculate base tabIndex for stars based on control buttons present
@@ -105,7 +107,8 @@ export default function InteractiveStarsGrid({
         } else if (isActive) {
           starBackground = 'radial-gradient(circle, rgba(255,255,180,0.8) 0%, rgba(255,255,180,0.4) 60%, rgba(255,255,180,0) 100%)';
         } else {
-          starBackground = 'radial-gradient(circle, rgba(180,180,180,0.25) 0%, rgba(180,180,180,0.12) 60%, rgba(180,180,180,0) 100%)';
+          // Improved glow for inactive stars - more visible and consistent with active stars
+          starBackground = 'radial-gradient(circle, rgba(255,255,180,0.5) 0%, rgba(255,255,180,0.25) 60%, rgba(255,255,180,0) 100%)';
         }
         
         // Create detailed accessible aria-label using accessibility utilities
@@ -197,6 +200,30 @@ export default function InteractiveStarsGrid({
                           : 'none',
               }}
             />
+            {/* Independent selection circle - always fully visible when star is focused */}
+            {focusedStarIndex === i && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top,
+                  left,
+                  transform: `translate(-50%, -50%) rotate(${STAR_ROTATIONS[i]}deg) ${isCountingZoom ? 'scale(1.3)' : 'scale(1)'}`,
+                  width: '8vw',
+                  minWidth: 60,
+                  maxWidth: 110,
+                  height: '8vw',
+                  minHeight: 60,
+                  maxHeight: 110,
+                  border: '4px solid #ffffff',
+                  borderRadius: '50%',
+                  boxShadow: '0 0 0 2px rgba(0, 0, 0, 0.8)',
+                  zIndex: 9, // Between glow (7) and star (8)
+                  pointerEvents: 'none',
+                  opacity: 1, // Always full opacity regardless of star state
+                  transition: 'all 0.3s ease-in-out',
+                }}
+              />
+            )}
             <img
               src={starImage.src}
               alt={`Star ${i + 1}`}
@@ -215,6 +242,8 @@ export default function InteractiveStarsGrid({
                    onStarClick(i);
                  }
                }}
+               onFocus={() => setFocusedStarIndex(i)}
+               onBlur={() => setFocusedStarIndex(null)}
                aria-disabled={inputDisabled || isDemoMode || countingAnimationActive}
               style={{
                 position: 'absolute',
@@ -362,17 +391,13 @@ export default function InteractiveStarsGrid({
           }
         }
         
-        /* Focus styles for keyboard navigation */
+        /* Remove default focus outline since we use custom selection circle */
         img[tabindex]:focus {
-          outline: 3px solid #3b82f6 !important;
-          outline-offset: 4px !important;
-          border-radius: 50% !important;
+          outline: none !important;
         }
         
         img[tabindex]:focus-visible {
-          outline: 3px solid #3b82f6 !important;
-          outline-offset: 4px !important;
-          border-radius: 50% !important;
+          outline: none !important;
         }
       `}</style>
     </>
