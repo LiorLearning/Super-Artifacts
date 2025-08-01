@@ -371,6 +371,12 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
     if (filledCount < 9) {
       sounds.wrong();
       setFeedback('fill-all-boxes');
+      const message = "Fill all the boxes first.";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(message);
       return;
     }
     
@@ -391,9 +397,46 @@ export default function Step3({ sendAdminMessage, captionsEnabled }: BaseProps) 
       setFeedback('correct');
       setIncorrectAttempts(0);
       } else {
+        // Check for specific error case: all x² in top 2 rows and +x in last row
+        const topTwoRowsAllXSquared = 
+          gridTiles[0].every(tile => tile === '+x²') && 
+          gridTiles[1].every(tile => tile === '+x²');
+        const lastRowAllPlusX = gridTiles[2].every(tile => tile === '+x');
+        
+        if (topTwoRowsAllXSquared && lastRowAllPlusX) {
+          sounds.wrong();
+          setFeedback('sign-error');
+          const newAttempts = incorrectAttempts + 1;
+          setIncorrectAttempts(newAttempts);
+          
+          const message = "Remember, -1 times x = -x";
+          setShowCaption(true);
+          sendAdminMessage('agent', "Remember, minus one times x equals to minus x", () => {
+            setShowCaption(false);
+          });
+          setCaptionMessage(message);
+          return;
+        }
+        
         sounds.wrong();
         setFeedback('incorrect');
-        setIncorrectAttempts(attempts => attempts + 1);
+        const newAttempts = incorrectAttempts + 1;
+        setIncorrectAttempts(newAttempts);
+        
+        let message = "";
+        if (newAttempts === 1) {
+          message = "Not quite right, try again.";
+        } else if (newAttempts === 2) {
+          message = "Multiply each factor1 tile by each factor2 tile.";
+        } else {
+          message = "Try again or see the answer.";
+        }
+        
+        setShowCaption(true);
+        sendAdminMessage('agent', message, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(message);
     }
   };
 

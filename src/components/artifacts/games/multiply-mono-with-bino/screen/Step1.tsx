@@ -202,6 +202,12 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
     if (factor1Tiles.length < 3) {
       sounds.wrong();
       setFeedback('fill-all-boxes');
+      const message = "Fill all the boxes first.";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(message);
       return;
     }
     
@@ -212,7 +218,23 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
       if (isThreeNegX) {
         sounds.wrong();
         setFeedback('sign-error');
-        setIncorrectAttempts(attempts => attempts + 1);
+        const newAttempts = incorrectAttempts + 1;
+        setIncorrectAttempts(newAttempts);
+        
+        let message = "";
+        if (newAttempts === 1) {
+          message = "Not quite right, try again.";
+        } else if (newAttempts === 2) {
+          message = "Use the x tiles from the tile bank.";
+        } else {
+          message = "Try again or see the answer.";
+        }
+        
+        setShowCaption(true);
+        sendAdminMessage('agent', message, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(message);
         return;
       }
       // Accept any order of three '+x' tiles as correct
@@ -225,7 +247,23 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
       } else {
         sounds.wrong();
         setFeedback('incorrect');
-        setIncorrectAttempts(attempts => attempts + 1);
+        const newAttempts = incorrectAttempts + 1;
+        setIncorrectAttempts(newAttempts);
+        
+        let message = "";
+        if (newAttempts === 1) {
+          message = "Not quite right, try again.";
+        } else if (newAttempts === 2) {
+          message = "Use the x tiles from the tile bank.";
+        } else {
+          message = "Try again or see the answer.";
+        }
+        
+        setShowCaption(true);
+        sendAdminMessage('agent', message, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(message);
         return;
       }
     }
