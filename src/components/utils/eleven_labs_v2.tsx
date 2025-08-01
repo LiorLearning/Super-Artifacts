@@ -4,6 +4,8 @@ interface AudioContextProps {
   isConnected: boolean;
   playAudio: (messageId: string, text: string, onComplete?: () => void) => void;
   stopAudio: (messageId?: string) => void;
+  setVolume: (volume: number) => void;
+  getVolume: () => number;
 }
 
 export const AudioContext = createContext<AudioContextProps | null>(null);
@@ -24,14 +26,17 @@ interface AudioState {
 
 export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId, setIsPlaying }) => {
   const [isConnected, setIsConnected] = useState(false);
+  const [volume, setVolumeState] = useState(1.0); // Volume from 0.0 to 1.0
   const audioStatesRef = useRef<Record<string, AudioState>>({});
   const currentMessageIdRef = useRef<string | null>(null);
 
   // Get or create audio state for a message
   const getAudioState = (messageId: string): AudioState => {
     if (!audioStatesRef.current[messageId]) {
+      const audio = new Audio();
+      audio.volume = volume; // Set the current volume
       audioStatesRef.current[messageId] = {
-        audio: new Audio(),
+        audio,
         controller: null,
         mediaSource: null,
         queue: [],
@@ -227,12 +232,39 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
     }
   };
 
+  /**
+   * Sets the volume for all audio playback.
+   * @param newVolume Volume level from 0.0 (muted) to 1.0 (full volume).
+   */
+  const setVolume = (newVolume: number) => {
+    // Clamp volume between 0.0 and 1.0
+    const clampedVolume = Math.max(0.0, Math.min(1.0, newVolume));
+    setVolumeState(clampedVolume);
+    
+    // Update volume for all existing audio elements
+    Object.values(audioStatesRef.current).forEach(state => {
+      if (state.audio) {
+        state.audio.volume = clampedVolume;
+      }
+    });
+  };
+
+  /**
+   * Gets the current volume level.
+   * @returns Current volume level from 0.0 to 1.0.
+   */
+  const getVolume = (): number => {
+    return volume;
+  };
+
   return (
     <AudioContext.Provider
       value={{
         isConnected,
         playAudio,
         stopAudio,
+        setVolume,
+        getVolume,
       }}
     >
       {children}

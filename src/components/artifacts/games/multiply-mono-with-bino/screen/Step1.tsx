@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useGameState } from '../state-utils';
@@ -55,6 +55,11 @@ function TrashCan({ onDrop, onKeyboardActivation, isReadyForDeletion }: {
           box-shadow: 0 0 0 2px #003366 !important;
           border-radius: 16px !important;
         }
+        .selected-tile {
+          transform: scale(1.05);
+          box-shadow: 0 0 0 3px #10b981 !important;
+          border-radius: 8px;
+        }
       `}</style>
     </div>
   );
@@ -73,6 +78,11 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
   
   // Trash can deletion state
   const [tileForDeletion, setTileForDeletion] = useState<{type: TileType, position: number} | null>(null);
+  
+  // Tile bank positioning state
+  const [tileBankAbove, setTileBankAbove] = useState(false);
+  const gridContainerRef = useRef<HTMLDivElement>(null);
+  const tileBankRef = useRef<HTMLDivElement>(null);
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -103,8 +113,6 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
   const [feedback, setFeedback] = useState<null | 'correct' | 'incorrect' | 'sign-error' | 'showme'>(null);
   const [incorrectAttempts, setIncorrectAttempts] = useState(0);
   const [showMeUsed, setShowMeUsed] = useState(false);
-  const [width, setWidth] = useState(1200);
-  const [height, setHeight] = useState(700);
 
   // Correct answer for this step (customize as needed)
   const correctTiles: TileType[] = ['+x', '+x', '+x'];
@@ -112,98 +120,6 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
   const hasGameStartedRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
-  const [isZoomMode, setIsZoomMode] = useState<boolean>(false);
-
-  // Enhanced zoom detection with WCAG 1.4.10 compliance
-  useEffect(() => {
-      const container = containerRef.current;
-      if (!container) return;
-
-    const detectZoom = () => {
-      let zoomLevel = 1;
-      const visualViewport = (window as any).visualViewport;
-      if (visualViewport) {
-        zoomLevel = window.innerWidth / visualViewport.width;
-      } else {
-        zoomLevel = window.devicePixelRatio || 1;
-      }
-      // Increased threshold to 1.5 to be less aggressive
-      return zoomLevel > 1.5;
-    };
-
-    const updateLayout = () => {
-      const isZoomed = detectZoom();
-      // Increased threshold to 1.7 to be less aggressive
-      const forceZoomMode = window.devicePixelRatio > 1.7;
-      
-      if (isZoomed || forceZoomMode) {
-        // ZOOM MODE: Override for top-left anchoring
-        container.style.position = 'absolute';
-        container.style.top = '20px';
-        container.style.left = '20px';
-        container.style.width = `${width}px`;
-        container.style.height = `${height}px`;
-        container.style.transformOrigin = 'top left';
-        container.style.removeProperty('transform');
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.overflow = 'auto';
-          parent.style.width = '100vw';
-          parent.style.height = '100vh';
-          parent.classList.remove('flex', 'items-center', 'justify-center');
-        }
-        
-        setIsZoomMode(true);
-      } else {
-        // NORMAL MODE: Use responsive scaling to fit viewport
-        const scaleX = (window.innerWidth - 40) / width; // 40px margin
-        const scaleY = (window.innerHeight - 40) / height; // 40px margin
-        const scale = Math.min(scaleX, scaleY, 1);
-        
-        container.style.removeProperty('position');
-        container.style.removeProperty('top');
-        container.style.removeProperty('left');
-        container.style.width = `${width}px`;
-        container.style.height = `${height}px`;
-        container.style.transformOrigin = 'center center';
-        container.style.transform = `scale(${scale})`;
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.removeProperty('overflow');
-          parent.style.removeProperty('width');
-          parent.style.removeProperty('height');
-          parent.classList.add('flex', 'items-center', 'justify-center');
-        }
-        
-        setIsZoomMode(false);
-      }
-    };
-
-    updateLayout();
-    window.addEventListener('resize', updateLayout);
-    
-    const visualViewport = (window as any).visualViewport;
-    if (visualViewport) {
-      visualViewport.addEventListener('resize', updateLayout);
-    }
-    
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        setTimeout(updateLayout, 100);
-      }
-    };
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    
-    return () => {
-      window.removeEventListener('resize', updateLayout);
-      window.removeEventListener('wheel', handleWheel);
-      if (visualViewport) {
-        visualViewport.removeEventListener('resize', updateLayout);
-      }
-    };
-  }, [width, height]);
 
   const handleTryAgain = () => {
     // Clear all tiles
@@ -399,6 +315,62 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
     }
   };
 
+  // Collision detection function
+  const checkTileBankCollision = useCallback(() => {
+    if (!gridContainerRef.current) return;
+    
+    const gridRect = gridContainerRef.current.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    
+    // Calculate available space on the right side of the grid
+    const availableRightSpace = viewportWidth - gridRect.right;
+    const tileBankMinWidth = 280; // Minimum width needed for tile bank
+    
+    // Check if there's not enough space for the tile bank on the right
+    const collision = availableRightSpace < tileBankMinWidth;
+    
+    setTileBankAbove(collision);
+  }, []);
+
+  // Check collision on mount, resize, and zoom
+  useEffect(() => {
+    const handleResize = () => {
+      checkTileBankCollision();
+    };
+    
+    const handleZoom = () => {
+      // Small delay to allow zoom to complete
+      setTimeout(checkTileBankCollision, 100);
+    };
+
+    // Initial check
+    checkTileBankCollision();
+    
+    // Listen for resize events
+    window.addEventListener('resize', handleResize);
+    
+    // Listen for zoom events (wheel + ctrl/cmd)
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        handleZoom();
+      }
+    };
+    
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    
+    // Also check on any DOM changes that might affect layout
+    const observer = new ResizeObserver(handleResize);
+    if (gridContainerRef.current) {
+      observer.observe(gridContainerRef.current);
+    }
+    
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('wheel', handleWheel);
+      observer.disconnect();
+    };
+  }, [checkTileBankCollision]);
+
   // Handle Escape key to cancel selection
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -428,18 +400,12 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
   return (
     <DndProvider backend={HTML5Backend}>
       <div 
-        className="w-full h-full flex items-center justify-center overflow-x-hidden" 
+        className="w-full min-h-full flex items-center justify-center bg-[#F9FAFB]" 
         style={{ 
-          background: '#F9FAFB', 
           fontFamily: 'Work Sans, Arial, Helvetica, sans-serif'
         }}
-        role="main"
-      >
-        <div
-          ref={containerRef}
-          style={{ width: width, height: height }}
-          className="flex flex-col items-center justify-center origin-center"
-        >
+        role="main">
+          
           <div className="w-full flex flex-col items-center justify-center px-4 py-12">
 
             {/* Header with Step 0 styling */}
@@ -460,10 +426,75 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
               </div>
             </div>
 
+            {/* Dynamic Tile Bank - Positioned above grid when collision detected */}
+            {tileBankAbove && (
+              <div className="w-full flex justify-center mb-6 transition-all duration-300 ease-in-out">
+                <div 
+                  ref={tileBankRef}
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
+                  style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
+                >
+                  <h2 
+                    id="tile-bank-title-top"
+                    className="text-lg font-semibold mb-4" 
+                    style={{ color: '#4338CA', fontWeight: 600 }}
+                  >
+                    Tile Bank
+                  </h2>
+
+                  <div className="flex flex-wrap gap-3 justify-center max-w-lg">
+                    {availableTiles.map((tile, index) => {
+                      const isSelected = keyboardMode && selectedTileId === tile.id;
+                      const tileDescription = tile.type === '+x' ? 'plus x' : 
+                                             tile.type === '-x' ? 'minus x' : 
+                                             tile.type === '+x²' ? 'plus x squared' : 
+                                             tile.type === '-x²' ? 'minus x squared' : 
+                                             tile.type === '+1' ? 'plus one' : 'minus one';
+                      const positionNames = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
+                      return (
+                        <div
+                          key={tile.id}
+                          aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 1 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                          tabIndex={7 + index}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              if (isSelected) {
+                                // If already selected, place it in the first available drop zone
+                                const firstEmptyPosition = [0, 1, 2].find(pos => 
+                                  !factor1Tiles.find(t => t.position === pos)
+                                );
+                                if (firstEmptyPosition !== undefined) {
+                                  handleZonePlacement(firstEmptyPosition);
+                                }
+                              } else {
+                                handleTileSelect(tile.type, tile.id);
+                              }
+                            }
+                          }}
+                          className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
+                        >
+                          <DraggableTile 
+                            tileType={tile.type} 
+                            id={tile.id}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  
+                  <div className="mt-4 w-full flex justify-center">
+                    <TrashCan onDrop={handleTrashDrop} onKeyboardActivation={handleTrashCanActivation} isReadyForDeletion={!!tileForDeletion} />
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Centered Grid Layout */}
-            <div className="w-full flex justify-center items-center">
+            <div className="w-full flex justify-center items-center relative">
               <div 
-                className="bg-white rounded-2xl p-12 px-14 shadow-lg mx-[350px] translate-x-[90px]" 
+                ref={gridContainerRef}
+                className="bg-white rounded-2xl p-12 px-14 shadow-lg" 
                 style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 role="region"
                 aria-labelledby="grid-title"
@@ -498,8 +529,9 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           fontWeight: 600,
                         }}
                         className="text-lg font-semibold"
-                        role="text"
-                        aria-label="Top row - place tiles here"
+                        role="heading"
+                        aria-level={3}
+                        aria-label="Factor 1 - Top row, place tiles here"
                       >
                         Factor 1
                       </div>
@@ -519,8 +551,9 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           fontWeight: 600,
                         }}
                         className="text-lg font-semibold"
-                        role="text"
-                        aria-label="Left column - not used in this step"
+                        role="heading"
+                        aria-level={3}
+                        aria-label="Factor 2 - Left column, not used in this step"
                       >
                         Factor 2
                       </div>
@@ -538,8 +571,9 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           fontWeight: 600,
                         }}
                         className="text-lg font-semibold"
-                        role="text"
-                        aria-label="Answer area - not used in this step"
+                        role="heading"
+                        aria-level={3}
+                        aria-label="Product - Answer area, not used in this step"
                       >
                         Product
                       </div>
@@ -613,7 +647,7 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           position: 'relative',
                           zIndex: 2,
                         }}
-                        role="region"
+                        role="grid"
                         aria-label="Product grid"
                       >
                         {/* Top-left empty cell */}
@@ -688,7 +722,7 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                                 isOccupied={!!tileAtPosition}
                                 occupiedTile={tileAtPosition?.type}
                                 position={index}
-                                className={`shadow-sm ${isReadyForPlacement ? 'ring-4 ring-green-500 ring-opacity-75 bg-green-50' : ''} ${isMarkedForDeletion ? 'ring-4 ring-red-500 ring-opacity-75 bg-red-50' : ''}`}
+                                className={`shadow-sm ${isReadyForPlacement ? 'ring-4 ring-green-700 ring-opacity-90 bg-green-50' : ''} ${isMarkedForDeletion ? 'ring-4 ring-red-500 ring-opacity-75 bg-red-50' : ''}`}
                                 label={undefined}
                               />
                             </div>
@@ -730,10 +764,11 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                   </div>
                 </div>
               </div>
-              {/* Tile Bank - absolutely positioned to the right */}
-              <div className="flex flex-col items-center -translate-x-[120px]">
+              {/* Tile Bank - absolutely positioned to the right (only when not above) */}
+              {!tileBankAbove && (
+                <div ref={tileBankRef} className="flex flex-col items-center absolute right-0 transition-all duration-300 ease-in-out">
                 <div 
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg" 
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
                   style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 >
                   <h2 
@@ -871,7 +906,8 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
                 </div>
 
                 <TrashCan onDrop={handleTrashDrop} onKeyboardActivation={handleTrashCanActivation} isReadyForDeletion={!!tileForDeletion} />
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Feedback and Controls */}
@@ -1115,19 +1151,19 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
               }
 
               /* Better drop zone ready state */
-              .ring-4.ring-green-500 {
+              .ring-4.ring-green-700 {
                 position: relative;
                 animation: readyPulse 1.5s ease-in-out infinite;
               }
 
-              .ring-4.ring-green-500::before {
+              .ring-4.ring-green-700::before {
                 content: '';
                 position: absolute;
                 top: -4px;
                 left: -4px;
                 right: -4px;
                 bottom: -4px;
-                background: linear-gradient(45deg, #10B981, #059669, #10B981);
+                background: linear-gradient(45deg, #15803d, #166534, #15803d);
                 border-radius: 12px;
                 z-index: -1;
                 animation: readyGlow 1.5s ease-in-out infinite;
@@ -1194,10 +1230,10 @@ export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) 
             `}</style>
 
           </div>
-          </div>
-        </div>
-            {/* Caption Display */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+
+      </div>
+      {/* Caption Display */}
+      {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
     </DndProvider>
   );
 } 

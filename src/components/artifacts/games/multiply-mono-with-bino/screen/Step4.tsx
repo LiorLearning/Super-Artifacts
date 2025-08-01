@@ -49,7 +49,6 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
-  const [isZoomMode, setIsZoomMode] = useState<boolean>(false); // Track zoom status
   
   // Enhanced state for keyboard navigation - matching Step 2
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -73,136 +72,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
   const hasGameStartedRef = useRef(false);  
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Enhanced zoom detection with proper top-left anchoring
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
 
-    const detectZoom = () => {
-      // Multiple zoom detection methods with detailed logging
-      let zoomLevel = 1;
-      let detectionMethod = 'none';
-      
-      // Method 1: Visual Viewport API (most reliable)
-      const visualViewport = (window as any).visualViewport;
-      if (visualViewport) {
-        zoomLevel = window.innerWidth / visualViewport.width;
-        detectionMethod = 'visualViewport';
-        console.log('Visual Viewport - innerWidth:', window.innerWidth, 'visualViewport.width:', visualViewport.width);
-      }
-      
-      // Method 2: Device Pixel Ratio fallback
-      if (zoomLevel === 1) {
-        zoomLevel = window.devicePixelRatio || 1;
-        detectionMethod = 'devicePixelRatio';
-      }
-      
-      // Method 3: Force detection for testing - window size comparison
-      const screenWidth = window.screen.width;
-      const windowWidth = window.outerWidth;
-      if (screenWidth && windowWidth && screenWidth > windowWidth * 2) {
-        zoomLevel = screenWidth / windowWidth;
-        detectionMethod = 'screenComparison';
-      }
-      
-      console.log(`Zoom Detection - Level: ${zoomLevel}, Method: ${detectionMethod}, DPR: ${window.devicePixelRatio}`);
-      console.log(`Window: ${window.innerWidth}x${window.innerHeight}, Screen: ${window.screen.width}x${window.screen.height}`);
-      
-      // Increased threshold to 1.5 to be less aggressive
-      return zoomLevel > 1.5;
-    };
-
-    const updateLayout = () => {
-      const isZoomed = detectZoom();
-      // Increased threshold to 1.7 to be less aggressive
-      const forceZoomMode = window.devicePixelRatio > 1.7;
-      
-      if (isZoomed || forceZoomMode) {
-        // ZOOM MODE: Override for top-left anchoring
-        container.style.position = 'absolute';
-        container.style.top = '20px';
-        container.style.left = '20px';
-        container.style.width = '1200px';
-        container.style.height = '650px';
-        container.style.transformOrigin = 'top left';
-        container.style.removeProperty('transform');
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.overflow = 'auto';
-          parent.style.width = '100vw';
-          parent.style.height = '100vh';
-          parent.classList.remove('flex', 'items-center', 'justify-center');
-          parent.classList.add('block');
-        }
-        
-        setIsZoomMode(true);
-      } else {
-        // NORMAL MODE: Use responsive scaling to fit viewport
-        const baseWidth = 1200;
-        const baseHeight = 650;
-        const scaleX = (window.innerWidth - 40) / baseWidth; // 40px margin
-        const scaleY = (window.innerHeight - 40) / baseHeight; // 40px margin
-        const scale = Math.min(scaleX, scaleY, 1);
-        
-        container.style.removeProperty('position');
-        container.style.removeProperty('top');
-        container.style.removeProperty('left');
-        container.style.width = `${baseWidth}px`;
-        container.style.height = `${baseHeight}px`;
-        container.style.transformOrigin = 'center center';
-        container.style.transform = `scale(${scale})`;
-        
-        const parent = container.parentElement;
-        if (parent) {
-          parent.style.removeProperty('overflow');
-          parent.style.removeProperty('width');
-          parent.style.removeProperty('height');
-          parent.classList.remove('block');
-          parent.classList.add('flex', 'items-center', 'justify-center');
-        }
-        
-        setIsZoomMode(false);
-      }
-    };
-
-    // Initial layout
-    updateLayout();
-    
-    // Listen for various zoom triggers
-    window.addEventListener('resize', updateLayout);
-    
-    // Visual Viewport changes (zoom)
-    const visualViewport = (window as any).visualViewport;
-    if (visualViewport) {
-      visualViewport.addEventListener('resize', updateLayout);
-    }
-    
-    // Ctrl/Cmd + Wheel zoom detection
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        setTimeout(updateLayout, 100);
-      }
-    };
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    
-    // Keyboard zoom detection
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '0')) {
-        setTimeout(updateLayout, 100);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    
-    return () => {
-      window.removeEventListener('resize', updateLayout);
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('keydown', handleKeyDown);
-      if (visualViewport) {
-        visualViewport.removeEventListener('resize', updateLayout);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (!hasGameStartedRef.current) { 
@@ -350,14 +220,14 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
 
   return (
       <div 
-        className="w-full h-full flex items-center justify-center overflow-hidden" 
+        className="w-full min-h-full flex items-center justify-center" 
         style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
         role="main"
         aria-label="Final Question: Multiplying Monomials and Binomials"
       >
         <div
           ref={containerRef}
-          className="w-[1200px] h-[650px] flex flex-col items-center justify-center origin-center">
+          className="w-full flex flex-col items-center justify-center">
           <div className="w-full flex flex-col items-center justify-center px-4 py-12">
         
         {/* Header with consistent styling */}
@@ -426,6 +296,8 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
           {/* Multiple Choice Options */}
           <div 
             className="flex flex-col gap-3 mb-6 w-full max-w-lg"
+            role="radiogroup"
+            aria-label="Choose the correct simplified expression for 3x(2x - 1)"
             >
             {options.map((option, index) => {
               const isSelected = selectedAnswer === option.id;
@@ -588,7 +460,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
             )}
 
             {/* Caption Display - zoom-aware positioning */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} isZoomMode={isZoomMode} />}
+            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
           </div>
         </div>
 
