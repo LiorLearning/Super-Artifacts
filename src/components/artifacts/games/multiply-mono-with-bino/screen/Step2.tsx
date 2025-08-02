@@ -9,6 +9,7 @@ import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
 import SkipButton from '../components/SkipButton';
+import InfoButton from '../components/InfoButton';
 
 // TrashCan component for discarding tiles
 function TrashCan({ onClick, isReadyForDeletion }: { 
@@ -484,9 +485,18 @@ export default function Step2({ sendAdminMessage, captionSettings }: BaseProps) 
               <div className="w-full flex justify-center mb-6 transition-all duration-300 ease-in-out">
                 <div 
                   ref={tileBankRef}
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out relative" 
                   style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 >
+                  {/* Info Button for Tile Bank - Top Left Corner */}
+                  <div className="absolute top-2 left-2">
+                    <InfoButton 
+                      text="Click on tiles to select them, then click on empty slots in Factor 2 to place them. You can also select placed tiles and click the trash can to delete them."
+                      ariaLabel="Tile Bank instructions"
+                      tabIndex={7}
+                    />
+                  </div>
+                  
                   <h2 
                     id="tile-bank-title-top"
                     className="text-lg font-semibold mb-4" 
@@ -552,9 +562,17 @@ export default function Step2({ sendAdminMessage, captionSettings }: BaseProps) 
             <div className="w-full flex justify-center items-center relative">
               <div 
                 ref={gridContainerRef}
-                className="bg-white rounded-2xl p-12 px-14 shadow-lg transition-all duration-300 ease-in-out" 
+                className="bg-white rounded-2xl p-12 px-14 shadow-lg transition-all duration-300 ease-in-out relative" 
                 style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
               >
+                {/* Info Button for Grid - Top Left Corner */}
+                <div className="absolute top-2 left-2">
+                  <InfoButton 
+                    text="Place tiles from the tile bank into the left column to create Factor 2. Click on already placed tiles to select them, then click the trash can to delete them."
+                    ariaLabel="Grid instructions"
+                    tabIndex={4}
+                  />
+                </div>
                 <div className="flex flex-col items-center relative">
                   <div className="flex items-start relative">
                     {/* Grid Layout - 4x4 for 3x3 factors + product */}
@@ -793,9 +811,19 @@ export default function Step2({ sendAdminMessage, captionSettings }: BaseProps) 
               {!tileBankAbove && (
                 <div ref={tileBankRef} className="flex flex-col items-center absolute right-0 transition-all duration-300 ease-in-out">
                 <div 
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out relative" 
                   style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 >
+                  {/* Info Button for Tile Bank - Top Left Corner */}
+                  <div className="absolute top-2 left-2">
+                    <InfoButton 
+                      text="Click on tiles to select them, then click on empty slots in Factor 2 to place them. You can also select placed tiles and click the trash can to delete them."
+                      ariaLabel="Tile Bank instructions"
+                      tabIndex={7}
+                      dropdownPosition="right"
+                    />
+                  </div>
+                  
                   <h2 
                     id="tile-bank-title"
                     className="text-lg font-semibold mb-4" 
