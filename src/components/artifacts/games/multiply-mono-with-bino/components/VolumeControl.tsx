@@ -50,6 +50,7 @@ export default function VolumeControl() {
       {/* Volume Button with Arrow */}
       <button
         onClick={toggleMenu}
+        tabIndex={2}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -63,6 +64,7 @@ export default function VolumeControl() {
           {getVolumeIcon()}
           <ChevronDown
             size={16}
+
             className={`transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`}
           />
         </div>
@@ -74,6 +76,7 @@ export default function VolumeControl() {
           {/* Mute/Unmute Button */}
           <button
             onClick={toggleMute}
+            tabIndex={2}
             className="w-full text-center font-medium px-3 py-2 border bg-white border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
           >
             {volumeLevel === 0.0 ? 'Unmute Audio' : 'Mute Audio'}
@@ -85,6 +88,7 @@ export default function VolumeControl() {
             <div className="flex items-center justify-center gap-3">
               <input
                 type="range"
+                tabIndex={2}
                 min="0"
                 max="100"
                 step="10"

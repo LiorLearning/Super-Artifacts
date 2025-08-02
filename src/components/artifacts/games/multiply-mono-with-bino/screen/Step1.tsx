@@ -8,6 +8,7 @@ import { TileType } from '../game-state';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
+import SkipButton from '../components/SkipButton';
 
 // TrashCan component for discarding tiles
 function TrashCan({ onClick, isReadyForDeletion }: { 
@@ -66,6 +67,8 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
   const [tileBankAbove, setTileBankAbove] = useState(false);
   const gridContainerRef = useRef<HTMLDivElement>(null);
   const tileBankRef = useRef<HTMLDivElement>(null);
+  
+
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -309,6 +312,8 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
     setTileForDeletion(null);
   };
 
+
+
   // Collision detection function
   const checkTileBankCollision = useCallback(() => {
     if (!gridContainerRef.current) return;
@@ -365,17 +370,17 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
     };
   }, [checkTileBankCollision]);
 
-  // Handle Escape key to cancel selection
+  // Handle keyboard events for escape
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         handleCancelSelection();
       }
     };
 
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   useEffect(() => {
@@ -393,6 +398,9 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
         fontFamily: 'Work Sans, Arial, Helvetica, sans-serif'
       }}
       role="main">
+
+          {/* Skip Button */}
+          <SkipButton targetTabIndex="7"/>
           
           <div className="w-full flex flex-col items-center justify-center px-4 py-12">
 
@@ -1055,6 +1063,7 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
             {/* Focus styles */}
             <style jsx>{`
               /* Base focus styles - thicker ring that follows element shape */
+              button[tabindex="1"]:focus-visible,
               h1[tabindex="2"]:focus-visible,
               div[tabindex="3"]:focus-visible,
               div[tabindex="4"]:focus-visible,
@@ -1101,6 +1110,7 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
               }
 
               /* Button focus - matches button border radius */
+              button[tabindex="1"]:focus-visible,
               button[tabindex="14"]:focus-visible,
               button[tabindex="15"]:focus-visible {
                 border-radius: 16px !important;

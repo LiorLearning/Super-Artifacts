@@ -8,6 +8,7 @@ import { TileType } from '../game-state';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
+import SkipButton from '../components/SkipButton';
 
 // Helper function to multiply two tiles
 function multiplyTiles(factor1: TileType, factor2: TileType): TileType {
@@ -473,6 +474,9 @@ export default function Step3({ sendAdminMessage, captionSettings }: BaseProps) 
           fontFamily: 'Work Sans, Arial, Helvetica, sans-serif'
         }}
       role="main">
+          
+          {/* Skip Button */}
+          <SkipButton targetTabIndex="7"/>
           
       <div className="w-full flex flex-col items-center justify-center px-4 py-12">
         
