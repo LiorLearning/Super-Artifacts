@@ -24,6 +24,10 @@ let bgmAudio: HTMLAudioElement;
 let isMuted = false;
 let wasPlayingBeforeMute = false;
 let bgmVolume = soundVolumes.bgm; // Track BGM volume separately
+let narrationVolume = 1.0; // Track narration volume separately (0.0 to 1.0)
+
+// Simple subscription mechanism for volume/mute changes
+const subscribers: Array<(changes: { volume?: number; muted?: boolean }) => void> = [];
 
 if (typeof window !== 'undefined') {
   bgmAudio = new Audio(soundFiles.bgm);
@@ -33,17 +37,31 @@ if (typeof window !== 'undefined') {
   // Initialize global audio controls immediately
   (window as any).globalAudioControls = {
     musicVolume: bgmVolume,
+    narrationVolume: narrationVolume,
     mutedState: isMuted,
     setMusicVolume: (volume: number) => {
       sounds.setBgmVolume(volume);
       (window as any).globalAudioControls.musicVolume = volume;
       console.log('🎵 Music volume set to:', volume);
     },
+    setNarrationVolume: (volume: number) => {
+      sounds.setNarrationVolume(volume);
+      (window as any).globalAudioControls.narrationVolume = volume;
+      console.log('🗣️ Narration volume set to:', volume);
+    },
     setMuted: (muted: boolean) => {
       (window as any).globalAudioControls.mutedState = muted;
       console.log('🎵 Muted set to:', muted);
+      
+      // Actually apply mute/unmute to BGM
+      if (muted) {
+        sounds.muteBgm();
+      } else {
+        sounds.unmuteBgm();
+      }
     },
     getMusicVolume: () => (window as any).globalAudioControls.musicVolume,
+    getNarrationVolume: () => (window as any).globalAudioControls.narrationVolume,
     isMuted: () => (window as any).globalAudioControls.mutedState,
   };
 }
@@ -86,12 +104,24 @@ export const sounds = {
     }
   },
   toggleMute: () => {
-    if (isMuted) {
-      sounds.unmuteBgm();
-    } else {
+    const newMuteState = !isMuted;
+    console.log('🎵 Toggling mute from', isMuted, 'to', newMuteState);
+    
+    if (newMuteState) {
       sounds.muteBgm();
+    } else {
+      sounds.unmuteBgm();
     }
-    return isMuted; // Return the new mute state (after toggle)
+    
+    // Update global controls
+    if (typeof window !== 'undefined' && (window as any).globalAudioControls) {
+      (window as any).globalAudioControls.mutedState = newMuteState;
+    }
+    
+    // Notify subscribers
+    sounds.notifySubscribers({ muted: newMuteState });
+    
+    return newMuteState; // Return the new mute state
   },
   isMuted: () => isMuted,
   setBgmVolume: (volume: number) => {
@@ -107,6 +137,59 @@ export const sounds = {
     }
   },
   getBgmVolume: () => bgmVolume,
+  setNarrationVolume: (volume: number) => {
+    // Ensure volume is between 0 and 1
+    const clampedVolume = Math.max(0, Math.min(1, volume));
+    const previousVolume = narrationVolume;
+    narrationVolume = clampedVolume;
+    
+    console.log('🗣️ setNarrationVolume called with:', volume, 'clamped to:', clampedVolume, 'previous:', previousVolume);
+    
+    // Update volume for any narration audio context if it exists
+    if (typeof window !== 'undefined') {
+      // This will be used by the text-to-speech system
+      (window as any).narrationVolume = clampedVolume;
+      console.log('🗣️ Updated window.narrationVolume to:', clampedVolume);
+      
+      // Trigger any audio providers listening for volume changes
+      const event = new CustomEvent('narrationVolumeChanged', { 
+        detail: { 
+          volume: clampedVolume, 
+          previousVolume: previousVolume 
+        } 
+      });
+      window.dispatchEvent(event);
+    }
+    
+    // Notify subscribers
+    sounds.notifySubscribers({ volume: clampedVolume });
+  },
+  getNarrationVolume: () => {
+    console.log('🗣️ getNarrationVolume called, returning:', narrationVolume);
+    return narrationVolume;
+  },
+  // Subscription mechanism for volume/mute changes
+  subscribe: (callback: (changes: { volume?: number; muted?: boolean }) => void) => {
+    subscribers.push(callback);
+    console.log('🔔 New subscriber added, total subscribers:', subscribers.length);
+    return () => {
+      const index = subscribers.indexOf(callback);
+      if (index > -1) {
+        subscribers.splice(index, 1);
+        console.log('🔔 Subscriber removed, total subscribers:', subscribers.length);
+      }
+    };
+  },
+  notifySubscribers: (changes: { volume?: number; muted?: boolean }) => {
+    console.log('🔔 Notifying', subscribers.length, 'subscribers of changes:', changes);
+    subscribers.forEach(callback => {
+      try {
+        callback(changes);
+      } catch (error) {
+        console.error('🔔 Error in subscriber callback:', error);
+      }
+    });
+  },
   click: () => {
     if (typeof window !== 'undefined') {
       const audio = new Audio(soundFiles.click);

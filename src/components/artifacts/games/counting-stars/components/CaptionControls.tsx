@@ -169,7 +169,7 @@ export default function CaptionControls({ tabIndex = 6, enabled, onToggle }: Cap
       <button
         onClick={toggleControls}
         onKeyDown={handleToggleKeyDown}
-        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105 focus-visible:animate-pulse"
+        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:scale-105 focus-visible:animate-pulse"
         aria-label={showControls ? "Close caption settings" : "Open caption settings"}
         aria-expanded={showControls}
         tabIndex={tabIndex}
@@ -194,7 +194,7 @@ export default function CaptionControls({ tabIndex = 6, enabled, onToggle }: Cap
               ref={toggleButtonRef}
               onClick={onToggle}
               onKeyDown={handleCaptionToggleKeyDown}
-              className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus-visible:animate-pulse"
+              className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors"
               aria-label={enabled ? "Disable captions" : "Enable captions"}
               tabIndex={showControls ? tabIndex + 1 : -1}
             >
@@ -226,7 +226,7 @@ export default function CaptionControls({ tabIndex = 6, enabled, onToggle }: Cap
                 value={Math.round(textSize * 100)}
                 onChange={(e) => setTextSize(parseInt(e.target.value) / 100)}
                 onKeyDown={(e) => handleSliderKeyDown(e, 'size')}
-                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 slider"
+                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none slider"
                 aria-label="Caption text size control"
                 aria-valuetext={`Text size, current size is ${Math.round(textSize * 100)}%, press arrow keys to change`}
                 tabIndex={showControls ? tabIndex + 2 : -1}
@@ -253,7 +253,7 @@ export default function CaptionControls({ tabIndex = 6, enabled, onToggle }: Cap
                 <button
                   key={color.value}
                   onClick={() => setTextColor(color.value)}
-                  className={`flex-1 py-2 px-3 rounded-md border-2 transition-all duration-200 focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus-visible:animate-pulse ${
+                  className={`flex-1 py-2 px-3 rounded-md border-2 transition-all duration-200 focus:outline-none ${
                     textColor === color.value 
                       ? `${color.bgColor} ${color.textColor} border-gray-400 shadow-md` 
                       : `bg-gray-50 text-gray-700 border-gray-200 hover:${color.bgColor} hover:${color.textColor}`
@@ -289,7 +289,7 @@ export default function CaptionControls({ tabIndex = 6, enabled, onToggle }: Cap
                 value={Math.round(opacity * 100)}
                 onChange={(e) => setOpacity(parseInt(e.target.value) / 100)}
                 onKeyDown={(e) => handleSliderKeyDown(e, 'opacity')}
-                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 slider"
+                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none slider"
                 aria-label="Caption opacity control"
                 aria-valuetext={`Caption opacity, current opacity is ${Math.round(opacity * 100)}%, press arrow keys to change`}
                 tabIndex={showControls ? tabIndex + 6 : -1}
@@ -306,8 +306,43 @@ export default function CaptionControls({ tabIndex = 6, enabled, onToggle }: Cap
         </div>
       )}
 
-      {/* Custom Slider Styles */}
-      <style jsx>{`
+      {/* Custom Caption Controls Styles */}
+      <style jsx global>{`
+        /* Override browser default focus styles for all caption control buttons */
+        /* Main caption control button */
+        .control-button:focus,
+        .control-button:focus-visible,
+        /* Dropdown caption control buttons */
+        button[aria-label*="caption"]:focus,
+        button[aria-label*="Caption"]:focus,
+        button[aria-label*="Disable captions"]:focus,
+        button[aria-label*="Enable captions"]:focus,
+        button[aria-label*="settings"]:focus,
+        button[aria-label*="Set caption color"]:focus,
+        button[aria-label*="caption"]:focus-visible,
+        button[aria-label*="Caption"]:focus-visible,
+        button[aria-label*="Disable captions"]:focus-visible,
+        button[aria-label*="Enable captions"]:focus-visible,
+        button[aria-label*="settings"]:focus-visible,
+        button[aria-label*="Set caption color"]:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+          box-shadow: none !important;
+        }
+
+        .slider:focus {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
+
+        .slider:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
+
         .slider::-webkit-slider-thumb {
           appearance: none;
           height: 20px;

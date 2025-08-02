@@ -1,5 +1,5 @@
 import { useState, useEffect, KeyboardEvent, useRef } from 'react';
-import { Volume2, VolumeX, Music, ChevronDown } from 'lucide-react';
+import { Volume2, VolumeX, Music, MessageCircle, ChevronDown } from 'lucide-react';
 import { sounds } from '../utils/sound';
 
 interface AudioControlsProps {
@@ -22,6 +22,12 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
     console.log('🎵 Initial music volume:', volume);
     return volume;
   });
+  const [narrationVolume, setNarrationVolume] = useState(() => {
+    const controls = getGlobalAudioControls();
+    const volume = controls ? controls.getNarrationVolume() : sounds.getNarrationVolume();
+    console.log('🗣️ Initial narration volume:', volume);
+    return volume;
+  });
   const [localIsMuted, setLocalIsMuted] = useState(() => {
     const controls = getGlobalAudioControls();
     return controls ? controls.isMuted() : sounds.isMuted();
@@ -35,11 +41,12 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
     // Ensure global controls are initialized and update them
     const controls = getGlobalAudioControls();
     if (controls) {
-      console.log('🎵 AudioControls updating global values:', { musicVolume, isMuted });
+      console.log('🎵 AudioControls updating global values:', { musicVolume, narrationVolume, isMuted });
       controls.setMusicVolume(musicVolume);
+      controls.setNarrationVolume(narrationVolume);
       controls.setMuted(isMuted);
     }
-  }, [musicVolume, isMuted]);
+  }, [musicVolume, narrationVolume, isMuted]);
 
   // Auto-focus first control when dropdown opens
   useEffect(() => {
@@ -77,7 +84,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
     }
   };
 
-  const handleSliderKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  const handleMusicSliderKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     const step = 0.1; // 10% in decimal form
     let newValue = musicVolume;
 
@@ -92,13 +99,28 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
     setMusicVolume(newValue);
   };
 
+  const handleNarrationSliderKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    const step = 0.1; // 10% in decimal form
+    let newValue = narrationVolume;
+
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      newValue = Math.min(1, newValue + step);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      newValue = Math.max(0, newValue - step);
+    }
+
+    setNarrationVolume(newValue);
+  };
+
   return (
     <div className="relative inline-block">
       {/* Main Audio Control Button */}
       <button
         onClick={toggleControls}
         onKeyDown={handleToggleKeyDown}
-        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus:scale-105 focus-visible:animate-pulse"
+        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:scale-105 focus-visible:animate-pulse"
         aria-label={showControls ? "Close audio settings" : "Open audio settings"}
         aria-expanded={showControls}
         tabIndex={tabIndex}
@@ -127,7 +149,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
               ref={muteButtonRef}
               onClick={toggleMute}
               onKeyDown={handleMuteKeyDown}
-              className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 focus-visible:animate-pulse"
+              className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors"
               aria-label={isMuted ? "Unmute audio" : "Mute audio"}
               tabIndex={showControls ? tabIndex + 1 : -1}
             >
@@ -169,8 +191,8 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
                   console.log('🎵 Slider changed to:', newVolume);
                   setMusicVolume(newVolume);
                 }}
-                onKeyDown={handleSliderKeyDown}
-                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-6 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-black/80 slider"
+                onKeyDown={handleMusicSliderKeyDown}
+                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none slider"
                 aria-label="Background music volume control"
                 aria-valuetext={`Background music, current volume is ${Math.round(musicVolume * 100)}%, press arrow keys to change`}
                 tabIndex={showControls ? tabIndex + 2 : -1}
@@ -184,11 +206,83 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
             </div>
           </div>
 
+          {/* Narration Volume Control */}
+          <div className="mb-4">
+            <div className="flex items-center mb-2">
+              <MessageCircle size={18} className="text-purple-600 mr-2" />
+              <label 
+                htmlFor="narration-volume" 
+                className="text-sm font-medium text-gray-700"
+              >
+                Narration & Voice
+              </label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input
+                id="narration-volume"
+                type="range"
+                min="0"
+                max="100"
+                step="10"
+                value={Math.round(narrationVolume * 100)}
+                onChange={(e) => {
+                  const newVolume = parseInt(e.target.value) / 100;
+                  console.log('🗣️ Narration slider changed to:', newVolume);
+                  setNarrationVolume(newVolume);
+                }}
+                onKeyDown={handleNarrationSliderKeyDown}
+                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none slider"
+                aria-label="Narration volume control"
+                aria-valuetext={`Narration and voice, current volume is ${Math.round(narrationVolume * 100)}%, press arrow keys to change`}
+                tabIndex={showControls ? tabIndex + 3 : -1}
+              />
+              <span 
+                className="text-xs text-gray-600 w-8 text-right"
+                aria-hidden="true"
+              >
+                {Math.round(narrationVolume * 100)}%
+              </span>
+            </div>
+          </div>
+
         </div>
       )}
 
-      {/* Custom Slider Styles */}
-      <style jsx>{`
+      {/* Custom Audio Controls Styles */}
+      <style jsx global>{`
+        /* Override browser default focus styles for all audio control buttons */
+        /* Main audio control button */
+        .control-button:focus,
+        .control-button:focus-visible,
+        /* Dropdown audio control buttons */
+        button[aria-label*="audio"]:focus,
+        button[aria-label*="Audio"]:focus,
+        button[aria-label*="Mute"]:focus,
+        button[aria-label*="Unmute"]:focus,
+        button[aria-label*="settings"]:focus,
+        button[aria-label*="audio"]:focus-visible,
+        button[aria-label*="Audio"]:focus-visible,
+        button[aria-label*="Mute"]:focus-visible,
+        button[aria-label*="Unmute"]:focus-visible,
+        button[aria-label*="settings"]:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+          box-shadow: none !important;
+        }
+
+        .slider:focus {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
+
+        .slider:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
+
         .slider::-webkit-slider-thumb {
           appearance: none;
           height: 20px;
@@ -207,7 +301,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
 
         .slider::-webkit-slider-thumb:focus-visible {
           outline: none;
-          box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.3);
+          box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
         }
 
         .slider::-moz-range-thumb {
