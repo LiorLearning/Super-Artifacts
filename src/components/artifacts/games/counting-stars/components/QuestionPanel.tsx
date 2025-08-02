@@ -64,6 +64,20 @@ export default function QuestionPanel({
   isDemoMode = false
 }: QuestionPanelProps) {
   
+  // Calculate dynamic tabIndex offset based on what comes before Question Panel
+  const getQuestionPanelTabOffset = () => {
+    // Base: Skip(1) + CC(1/2) + Audio(2/3) + Stars(8) = 11 normally, 12 in demo mode
+    const baseOffset = isDemoMode ? 12 : 11;
+    
+    if (typeof window === 'undefined') return baseOffset;
+    const controls = (window as any).globalDropdownControls;
+    if (!controls) return baseOffset;
+    
+    if (controls.isOpen('caption')) return baseOffset + 6; // Caption dropdown has 6 elements
+    if (controls.isOpen('audio')) return baseOffset + 3; // Audio dropdown has 3 elements
+    return baseOffset;
+  };
+  
   // Add state to track which button is being pushed
   const [pushedButton, setPushedButton] = React.useState<number | null>(null);
   const [pushedOkButton, setPushedOkButton] = React.useState(false);
@@ -194,14 +208,14 @@ export default function QuestionPanel({
         /* Focus styles for keyboard navigation - option buttons */
         button[tabindex]:focus {
           outline: 3px solid #ffffff !important;
-          outline-offset: 4px !important;
-          border-radius: 50% !important;
+          outline-offset: 8px !important;
+          border-radius: 16px !important;
         }
         
         button[tabindex]:focus-visible {
           outline: 3px solid #ffffff !important;
-          outline-offset: 4px !important;
-          border-radius: 50% !important;
+          outline-offset: 8px !important;
+          border-radius: 16px !important;
         }
       `;
       document.head.appendChild(style);
@@ -428,7 +442,7 @@ export default function QuestionPanel({
                     onTouchEnd={() => setPushedButton(null)}
                     onKeyDown={(e) => handleNumberKeyDown(e, n)}
                     style={getButtonStyle(n)}
-                    tabIndex={visible ? n + 11 : -1}
+                    tabIndex={visible && !isDemoMode ? n + getQuestionPanelTabOffset() : -1}
                     aria-label={ariaLabel}
                     disabled={isDisabled}
                   >
@@ -476,7 +490,7 @@ export default function QuestionPanel({
                     onTouchEnd={() => setPushedButton(null)}
                     onKeyDown={(e) => handleNumberKeyDown(e, n)}
                     style={getButtonStyle(n)}
-                    tabIndex={visible ? n + 11 : -1}
+                    tabIndex={visible && !isDemoMode ? n + getQuestionPanelTabOffset() : -1}
                     aria-label={ariaLabel}
                     disabled={isDisabled}
                   >
@@ -521,7 +535,7 @@ export default function QuestionPanel({
                 ? 'okButtonFloat 2s ease-in-out infinite, okButtonGlow 2s ease-in-out infinite' 
                 : 'none'
             }}
-            tabIndex={visible ? 21 : -1}
+            tabIndex={visible && !isDemoMode ? getQuestionPanelTabOffset() + 10 : -1}
             aria-label={disabled || selected === null || okButtonClicked 
               ? 'Submit disabled. Select answer first' 
               : `Submit answer ${selected}. Press Enter to confirm`

@@ -28,14 +28,15 @@ export default function SecondScreen({ sendAdminMessage, captionsEnabled }: Base
 
   return (
     <main 
-      className="mx-auto space-y-4 p-4 flex justify-center items-center min-h-screen"
+      className="mx-auto flex justify-center items-center h-screen"
       role="main"
       aria-label="Game Completion Screen"
       style={{
         backgroundImage: `url(${backgroundImage.src})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
+        backgroundRepeat: 'no-repeat',
+        overflow: 'hidden'
       }}
     >
       <div className="text-white text-2xl font-bold">

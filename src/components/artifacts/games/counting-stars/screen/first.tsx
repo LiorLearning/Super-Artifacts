@@ -281,12 +281,12 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
 
   // Communicate skip demo function to parent component
   useEffect(() => {
-    if (setOnSkipDemo && demo.skipDemo && demo.firstDemoClickMade && !isPatternCompleted) {
+    if (setOnSkipDemo && demo.skipDemo && demo.firstDemoClickMade && !demo.demoProgressedBeyondPatternCreation && !demo.skipUsed) {
       setOnSkipDemo(() => demo.skipDemo);
-    } else if (setOnSkipDemo && (!demo.firstDemoClickMade || isPatternCompleted)) {
-      setOnSkipDemo(null); // Disable skip button until first click or after pattern completion
+    } else if (setOnSkipDemo && (!demo.firstDemoClickMade || demo.demoProgressedBeyondPatternCreation || demo.skipUsed)) {
+      setOnSkipDemo(null); // Disable skip button until first click, after demo progresses beyond pattern creation, or after skip is used
     }
-  }, [demo.skipDemo, demo.firstDemoClickMade, isPatternCompleted, setOnSkipDemo]);
+  }, [demo.skipDemo, demo.firstDemoClickMade, demo.demoProgressedBeyondPatternCreation, demo.skipUsed, setOnSkipDemo]);
   
 
 
@@ -1006,11 +1006,12 @@ export default function FirstScreen({ sendAdminMessage, captionsEnabled, setIsDe
   return (
     <main
       ref={containerRef}
-      className="mx-auto space-y-4 p-4 flex justify-center items-center min-h-screen relative"
+      className="mx-auto flex justify-center items-center h-screen relative"
       role="main"
       aria-label="Counting Stars Game - Main Playing Area"
       style={{
         overflow: 'hidden',
+        padding: '0 1rem 1rem 1rem', // Remove top padding, keep sides and bottom
       }}
     >
       {/* All visual background effects */}

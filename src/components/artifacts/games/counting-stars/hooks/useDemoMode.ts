@@ -101,6 +101,8 @@ export const useDemoMode = ({
   const [demoSequence, setDemoSequence] = useState<number[]>([]);
   const [demoPointerClicking, setDemoPointerClicking] = useState(false);
   const [firstDemoClickMade, setFirstDemoClickMade] = useState(false);
+  const [skipUsed, setSkipUsed] = useState(false);
+  const [demoProgressedBeyondPatternCreation, setDemoProgressedBeyondPatternCreation] = useState(false);
 
   // Add ref to track and cancel counting animation
   const countingAnimationRef = useRef<{ cancelled: boolean }>({ cancelled: false });
@@ -289,6 +291,9 @@ export const useDemoMode = ({
             setArrows(prev => prev.map(a => ({ ...a, isActive: false, isCompleted: true })));
             setIsPatternCompleted(true);
             setDemoPointerVisible(false);
+            
+            // Mark that demo has progressed beyond pattern creation phase
+            setDemoProgressedBeyondPatternCreation(true);
             
             // Play pattern completion sound
             sounds.complete();
@@ -497,9 +502,12 @@ export const useDemoMode = ({
 
   // Skip demo function - instantly transition to "first pattern saved" state
   const skipDemo = () => {
-    if (!isDemoMode) return;
+    if (!isDemoMode || skipUsed) return;
     
     console.log('DEMO: Skipping demo...');
+    
+    // CRITICAL: Mark skip as used to prevent reuse
+    setSkipUsed(true);
     
     // CRITICAL: Clear all scheduled timeouts to stop animations immediately
     clearAllScheduledTimeouts();
@@ -842,6 +850,8 @@ export const useDemoMode = ({
     setIsDemoMode,
     skipDemo,
     skipInProgress: skipInProgressRef.current,
-    firstDemoClickMade
+    firstDemoClickMade,
+    skipUsed,
+    demoProgressedBeyondPatternCreation
   };
 }; 

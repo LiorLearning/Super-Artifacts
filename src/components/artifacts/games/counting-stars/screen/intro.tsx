@@ -89,6 +89,7 @@ export default function IntroScreen({ sendAdminMessage, captionsEnabled }: Intro
   const [showCaption, setShowCaption] = useState<boolean>(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
   const hasGameStartedRef = useRef(false);
+  const [dropdownState, setDropdownState] = useState(false); // Force re-render when dropdowns change
 
   const handleStartGame = () => {
     setGameState({ screen: 'second' });
@@ -110,6 +111,31 @@ export default function IntroScreen({ sendAdminMessage, captionsEnabled }: Intro
       setLiveAnnouncement('Astronaut Shelby Stargazes - Counting Stars Game. An interactive educational game where you help astronaut Shelby count stars by connecting them in different patterns.');
     }
   };
+
+  // Listen for dropdown state changes to update tabIndex
+  useEffect(() => {
+    const updateDropdownState = () => {
+      setDropdownState(prev => !prev); // Toggle to force re-render
+    };
+
+    // Add listener
+    if (typeof window !== 'undefined') {
+      if (!(window as any).dropdownChangeListeners) {
+        (window as any).dropdownChangeListeners = [];
+      }
+      (window as any).dropdownChangeListeners.push(updateDropdownState);
+    }
+
+    // Cleanup on unmount
+    return () => {
+      if (typeof window !== 'undefined' && (window as any).dropdownChangeListeners) {
+        const index = (window as any).dropdownChangeListeners.indexOf(updateDropdownState);
+        if (index > -1) {
+          (window as any).dropdownChangeListeners.splice(index, 1);
+        }
+      }
+    };
+  }, []);
 
   // Add intro narration with captions and live announcements
   useEffect(() => {
@@ -231,7 +257,14 @@ export default function IntroScreen({ sendAdminMessage, captionsEnabled }: Intro
       <main className="relative z-20 w-full h-full flex flex-col items-center justify-center" role="main">
         {/* Game heading - tab order 3 (after CC=1, Mute=2) */}
         <h1 
-          tabIndex={3}
+          tabIndex={(() => {
+            if (typeof window === 'undefined') return 3;
+            const controls = (window as any).globalDropdownControls;
+            if (!controls) return 3;
+            if (controls.isOpen('caption')) return 3 + 6; // Caption dropdown has 6 elements
+            if (controls.isOpen('audio')) return 3 + 3; // Audio dropdown has 3 elements  
+            return 3;
+          })()}
           onKeyDown={handleHeadingKeyDown}
           className="focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-4 rounded-lg p-2"
           aria-label="Astronaut Shelby Stargazes - Counting Stars Game. An interactive educational game where you help astronaut Shelby count stars by connecting them in different patterns. Press Enter for more details."
@@ -275,7 +308,14 @@ export default function IntroScreen({ sendAdminMessage, captionsEnabled }: Intro
           <button 
             onClick={handleStartGame}
             onKeyDown={handleStartKeyDown}
-            tabIndex={4}
+            tabIndex={(() => {
+              if (typeof window === 'undefined') return 4;
+              const controls = (window as any).globalDropdownControls;
+              if (!controls) return 4;
+              if (controls.isOpen('caption')) return 4 + 6; // Caption dropdown has 6 elements
+              if (controls.isOpen('audio')) return 4 + 3; // Audio dropdown has 3 elements
+              return 4;
+            })()}
             aria-label="Start Counting Stars game. Begin your star counting adventure with astronaut Shelby."
             className="cursor-pointer transition-all duration-300 ease-in-out glowing-button focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-4 rounded-lg"
             style={{

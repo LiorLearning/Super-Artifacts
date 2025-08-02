@@ -101,7 +101,7 @@ export default function Game({sendAdminMessage}: GameProps) {
         <AudioControls 
           onToggleMute={toggleMute}
           isMuted={isBgmMuted}
-          tabIndex={isDemoMode && onSkipDemo ? 10 : 9}
+          tabIndex={isDemoMode && onSkipDemo ? 3 : 2}
         />
       </nav>
 
@@ -130,23 +130,27 @@ export default function Game({sendAdminMessage}: GameProps) {
             transform: scale(1.05);
           }
           
-          /* Dual-ring focus indicator for control buttons - more specific selectors to override global styles */
+          /* Pink rounded rectangle focus indicator for control buttons (skip, volume, caption) */
           button[tabindex].control-button:focus,
           button.control-button:focus {
             transform: scale(1.02);
             outline: 3px solid #f24574 !important;
-            outline-offset: 2px !important;
-            border-radius: 0.5rem !important;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+            outline-offset: 4px !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            -webkit-focus-ring-color: transparent !important;
+            -webkit-tap-highlight-color: transparent !important;
           }
           
           button[tabindex].control-button:focus-visible,
           button.control-button:focus-visible {
             transform: scale(1.02);
             outline: 3px solid #f24574 !important;
-            outline-offset: 2px !important;
-            border-radius: 0.5rem !important;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+            outline-offset: 4px !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            -webkit-focus-ring-color: transparent !important;
+            -webkit-tap-highlight-color: transparent !important;
           }
           
           /* High contrast mode support */
@@ -154,7 +158,7 @@ export default function Game({sendAdminMessage}: GameProps) {
             button[tabindex].control-button:focus,
             button.control-button:focus {
               outline: 3px solid #000000 !important;
-              outline-offset: 2px !important;
+              outline-offset: 4px !important;
               box-shadow: none !important;
             }
           }

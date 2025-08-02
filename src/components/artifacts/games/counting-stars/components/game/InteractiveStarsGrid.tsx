@@ -49,8 +49,20 @@ export default function InteractiveStarsGrid({
   setFocusedStarIndex,
   onStarClick
 }: InteractiveStarsGridProps) {
-  // Calculate base tabIndex for stars based on control buttons present
-  const starTabIndexOffset = isDemoMode ? 4 : 3; // Skip(1) + CC(2) + Mute(3) OR CC(1) + Mute(2)
+  // Calculate base tabIndex for stars based on control buttons present and dropdown state
+  const getStarTabIndexOffset = () => {
+    const baseOffset = isDemoMode ? 4 : 3; // Skip(1) + CC(2) + Mute(3) OR CC(1) + Mute(2)
+    
+    if (typeof window === 'undefined') return baseOffset;
+    const controls = (window as any).globalDropdownControls;
+    if (!controls) return baseOffset;
+    
+    if (controls.isOpen('caption')) return baseOffset + 6; // Caption dropdown has 6 elements
+    if (controls.isOpen('audio')) return baseOffset + 3; // Audio dropdown has 3 elements
+    return baseOffset;
+  };
+  
+  const starTabIndexOffset = getStarTabIndexOffset();
   return (
     <>
       {/* Stars with click handlers and state */}
@@ -228,7 +240,7 @@ export default function InteractiveStarsGrid({
               src={starImage.src}
               alt={`Star ${i + 1}`}
               data-star-index={i}
-              tabIndex={TAB_ORDER.indexOf(i) + starTabIndexOffset}
+              tabIndex={isDemoMode ? -1 : TAB_ORDER.indexOf(i) + starTabIndexOffset}
               role="button"
               aria-label={ariaLabel}
                              onClick={() => {

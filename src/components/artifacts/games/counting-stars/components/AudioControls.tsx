@@ -32,7 +32,50 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
     const controls = getGlobalAudioControls();
     return controls ? controls.isMuted() : sounds.isMuted();
   });
-  const [showControls, setShowControls] = useState(false);
+  // Initialize global dropdown controls if they don't exist
+  const initializeGlobalDropdownControls = () => {
+    if (typeof window !== 'undefined' && !(window as any).globalDropdownControls) {
+      console.log('🎛️ Initializing global dropdown controls from AudioControls component');
+      (window as any).globalDropdownControls = {
+        currentOpenDropdown: null, // 'caption' | 'audio' | null
+        openDropdown: (type: string) => {
+          (window as any).globalDropdownControls.currentOpenDropdown = type;
+          // Trigger update in all components
+          if ((window as any).dropdownChangeListeners) {
+            (window as any).dropdownChangeListeners.forEach((listener: () => void) => {
+              listener();
+            });
+          }
+        },
+        closeDropdown: () => {
+          (window as any).globalDropdownControls.currentOpenDropdown = null;
+          // Trigger update in all components
+          if ((window as any).dropdownChangeListeners) {
+            (window as any).dropdownChangeListeners.forEach((listener: () => void) => {
+              listener();
+            });
+          }
+        },
+        isOpen: (type: string) => (window as any).globalDropdownControls.currentOpenDropdown === type,
+      };
+      
+      // Initialize listeners array if it doesn't exist
+      if (!(window as any).dropdownChangeListeners) {
+        (window as any).dropdownChangeListeners = [];
+      }
+    }
+  };
+
+  // Helper function to get global dropdown controls
+  const getGlobalDropdownControls = () => {
+    initializeGlobalDropdownControls();
+    return typeof window !== 'undefined' ? (window as any).globalDropdownControls : null;
+  };
+
+  const [showControls, setShowControls] = useState(() => {
+    const controls = getGlobalDropdownControls();
+    return controls ? controls.isOpen('audio') : false;
+  });
 
   // Use prop mute state if provided, otherwise use local state
   const isMuted = propIsMuted !== undefined ? propIsMuted : localIsMuted;
@@ -47,6 +90,35 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
       controls.setMuted(isMuted);
     }
   }, [musicVolume, narrationVolume, isMuted]);
+
+  useEffect(() => {
+    // Listen for dropdown state changes
+    const updateDropdownState = () => {
+      const controls = getGlobalDropdownControls();
+      if (controls) {
+        const isOpen = controls.isOpen('audio');
+        setShowControls(isOpen);
+      }
+    };
+
+    // Add listener
+    if (typeof window !== 'undefined') {
+      if (!(window as any).dropdownChangeListeners) {
+        (window as any).dropdownChangeListeners = [];
+      }
+      (window as any).dropdownChangeListeners.push(updateDropdownState);
+    }
+
+    // Cleanup on unmount
+    return () => {
+      if (typeof window !== 'undefined' && (window as any).dropdownChangeListeners) {
+        const index = (window as any).dropdownChangeListeners.indexOf(updateDropdownState);
+        if (index > -1) {
+          (window as any).dropdownChangeListeners.splice(index, 1);
+        }
+      }
+    };
+  }, []);
 
   // Auto-focus first control when dropdown opens
   useEffect(() => {
@@ -67,7 +139,14 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
   };
 
   const toggleControls = () => {
-    setShowControls(!showControls);
+    const controls = getGlobalDropdownControls();
+    if (controls) {
+      if (showControls) {
+        controls.closeDropdown();
+      } else {
+        controls.openDropdown('audio');
+      }
+    }
   };
 
   const handleMuteKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -81,6 +160,12 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       toggleControls();
+    } else if (e.key === 'Escape' && showControls) {
+      e.preventDefault();
+      const controls = getGlobalDropdownControls();
+      if (controls) {
+        controls.closeDropdown();
+      }
     }
   };
 
@@ -120,10 +205,10 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
       <button
         onClick={toggleControls}
         onKeyDown={handleToggleKeyDown}
-        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-full p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:scale-105 focus-visible:animate-pulse"
+        className="control-button bg-white/80 hover:bg-white/90 border border-gray-200/60 rounded-lg p-3 shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:scale-105"
         aria-label={showControls ? "Close audio settings" : "Open audio settings"}
         aria-expanded={showControls}
-        tabIndex={tabIndex}
+        tabIndex={getGlobalDropdownControls()?.isOpen('caption') && !showControls ? tabIndex + 6 : tabIndex}
       >
         <div className="flex items-center">
           {isMuted ? (
@@ -151,7 +236,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
               onKeyDown={handleMuteKeyDown}
               className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors"
               aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-              tabIndex={showControls ? tabIndex + 1 : -1}
+              tabIndex={showControls ? (getGlobalDropdownControls()?.isOpen('caption') ? tabIndex + 6 + 1 : tabIndex + 1) : -1}
             >
               {isMuted ? (
                 <>
@@ -195,7 +280,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
                 className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none slider"
                 aria-label="Background music volume control"
                 aria-valuetext={`Background music, current volume is ${Math.round(musicVolume * 100)}%, press arrow keys to change`}
-                tabIndex={showControls ? tabIndex + 2 : -1}
+                tabIndex={showControls ? (getGlobalDropdownControls()?.isOpen('caption') ? tabIndex + 6 + 2 : tabIndex + 2) : -1}
               />
               <span 
                 className="text-xs text-gray-600 w-8 text-right"
@@ -234,7 +319,7 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
                 className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer focus:outline-none slider"
                 aria-label="Narration volume control"
                 aria-valuetext={`Narration and voice, current volume is ${Math.round(narrationVolume * 100)}%, press arrow keys to change`}
-                tabIndex={showControls ? tabIndex + 3 : -1}
+                tabIndex={showControls ? (getGlobalDropdownControls()?.isOpen('caption') ? tabIndex + 6 + 3 : tabIndex + 3) : -1}
               />
               <span 
                 className="text-xs text-gray-600 w-8 text-right"
@@ -250,11 +335,18 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
 
       {/* Custom Audio Controls Styles */}
       <style jsx global>{`
-        /* Override browser default focus styles for all audio control buttons */
-        /* Main audio control button */
+        /* Pink focus for main audio control button */
         .control-button:focus,
-        .control-button:focus-visible,
-        /* Dropdown audio control buttons */
+        .control-button:focus-visible {
+          outline: 3px solid #f24574 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+          box-shadow: none !important;
+          -webkit-focus-ring-color: transparent !important;
+          -webkit-tap-highlight-color: transparent !important;
+        }
+        
+        /* Blue focus for dropdown audio control buttons */
         button[aria-label*="audio"]:focus,
         button[aria-label*="Audio"]:focus,
         button[aria-label*="Mute"]:focus,
@@ -269,6 +361,8 @@ export default function AudioControls({ tabIndex = 2, onToggleMute, isMuted: pro
           outline-offset: 4px !important;
           border-radius: 8px !important;
           box-shadow: none !important;
+          -webkit-focus-ring-color: transparent !important;
+          -webkit-tap-highlight-color: transparent !important;
         }
 
         .slider:focus {
