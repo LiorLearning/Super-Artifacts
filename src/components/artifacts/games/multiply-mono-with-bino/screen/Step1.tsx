@@ -410,7 +410,7 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
               <h1 
                 className="text-3xl mb-4 text-center" 
                 style={{ color: '#4338CA', fontWeight: 700 }}
-                tabIndex={2}
+                tabIndex={3}
               >
                 Create Factor 1: 3x
               </h1>
