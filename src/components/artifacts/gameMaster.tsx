@@ -5,7 +5,7 @@ import { useWebSocketLogger } from '../websocket';
 import { AdminRequestMessage, AssistanceResponseMessage } from '../MessageContext';
 import GameLoader from '../utils/gameLoader';
 import { Button } from '../custom_ui/button';
-import { Edit2Icon, RefreshCw, TimerResetIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Edit2Icon, RefreshCw, TimerResetIcon, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from 'lucide-react';
 import Chat from '../Chat'
 import { handleScreenshot } from './utils/utils';
 import { gameInfo } from './gameInfo';
@@ -71,11 +71,10 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
   const router = useRouter();
   
   const [loading, setLoading] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
-  const [isToggleButtonVisible, setIsToggleButtonVisible] = useState(false);
   const { sendLog, addToChat, isConnected } = useWebSocketLogger()
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isNarrationEditorOpen, setIsNarrationEditorOpen] = useState(false);
+  const [isDevToolsExpanded, setIsDevToolsExpanded] = useState(false);
   const { gameStateRef, getDescription } = gameInfo[currentGame]?.useState() || {};
 
   const sendAdminMessage = async (role: string, content: string, onComplete?: () => void): Promise<string> => {
@@ -111,32 +110,7 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
     return messageId;
   };
 
-  // Keyboard shortcut to toggle button visibility
-  useEffect(() => {
-    const pressedKeys = new Set<string>();
-    
-    const handleKeyDown = (event: KeyboardEvent) => {
-      pressedKeys.add(event.key.toLowerCase());
-      
-      // Check if m, s, and a are all pressed
-      if (pressedKeys.has('m') && pressedKeys.has('s') && pressedKeys.has('a')) {
-        event.preventDefault();
-        setIsToggleButtonVisible(prev => !prev);
-        pressedKeys.clear(); // Clear to prevent repeated triggers
-      }
-    };
-
-    const handleKeyUp = (event: KeyboardEvent) => {
-      pressedKeys.delete(event.key.toLowerCase());
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-    };
-  }, []);
+  // Chat is now always visible - no keyboard shortcut needed
 
   useEffect(() => {
     const updatePageContent = async () => {
@@ -177,129 +151,104 @@ const MathGamesContainer = ({ currentGame, setCurrentGame, setComponentRef, isCl
     }
   };
 
-  const toggleSidebar = () => {
-    setIsSidebarCollapsed(!isSidebarCollapsed);
-  };
-
   if (!isClient) return null;
 
   return (
     <div className="flex h-screen">
-      {/* Sidebar */}
-      {!isSidebarCollapsed && (
-        <div className="w-[25%] min-w-[250px] pl-2 pt-2 pb-2 flex flex-col items-center justify-center gap-2">
-          <div className="flex flex-col items-center justify-center w-full text-sm">
-            <Select value={currentGame ?? ''} onValueChange={(value) => handleGameChange(value as GameKey)}>
-              <SelectTrigger className="p-2 border-border rounded-md flex-1 text-sm">
-                <SelectValue placeholder="Select a game" />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.keys(gameInfo).map((gameKey) => (
-                  <SelectItem key={gameKey} value={gameKey} className="text-sm">
-                    {gameKey}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className='flex items-center justify-center gap-2 w-full'>
-            <Button
-              variant="outline"
-              onClick={() => setIsEditorOpen(true)}
-              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-              title="Edit GameState"
+      {/* Chat Sidebar - Always Visible */}
+      <div className="w-[25%] min-w-[350px] pl-2 pb-2 flex flex-col gap-2">
+        {/* Collapsible Dev Tools */}
+        <div className="w-full">
+          {/* Minimized Dev Tools (Default State) */}
+          {!isDevToolsExpanded && (
+            <div 
+              className="h-3 flex items-center justify-end px-2 cursor-pointer hover:bg-gray-50/50 transition-colors duration-200 absolute top-0 right-2 z-10"
+              onClick={() => setIsDevToolsExpanded(true)}
+              title="Show dev tools"
             >
-              <Edit2Icon className="h-4 w-4" />
-              <span>Edit GameState</span>
-            </Button>
-            <GameStateEditor
-              gameKey={currentGame}
-              isOpen={isEditorOpen}
-              onClose={() => setIsEditorOpen(false)}
-              initialState={gameInfo[currentGame].initialGameState}
-            />
-            <Button
-              variant="outline"
-              onClick={() => {
-                localStorage.removeItem(currentGame);
-                window.location.reload();
-              }}
-              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-              title="Reset GameState"
-              disabled={localStorage.getItem(currentGame) === null}
-            >
-              <TimerResetIcon className="h-4 w-4" />
-              <span>Reset GameState</span>
-            </Button>
-          </div>
+              <ChevronDown className="h-3 w-3 text-gray-300 hover:text-gray-500 opacity-30 hover:opacity-70" />
+            </div>
+          )}
 
-          <div className='flex items-center justify-center gap-2 w-full'>
-            <Button
-              variant="outline"
-              onClick={() => setIsNarrationEditorOpen(true)}
-              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-              title="Edit Narrations"
-            >
-              <Edit2Icon className="h-4 w-4" />
-              <span>Edit Narrations</span>
-            </Button>
-            <NarrationEditor
-              isOpen={isNarrationEditorOpen}
-              onClose={() => setIsNarrationEditorOpen(false)}
-              gameKey={currentGame}
-              initialNarrations={gameInfo[currentGame].narrations || {}}
-            />
-            <Button
-              variant="outline"
-              onClick={() => {
-                localStorage.removeItem(`${currentGame}-narrations`);
-                window.location.reload();
-              }}
-              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center gap-2 w-[50%]"
-              title="Reset Narrations"
-              disabled={localStorage.getItem(`${currentGame}-narrations`) === null}
-            >
-              <TimerResetIcon className="h-4 w-4" />
-              <span>Reset Narrations</span>
-            </Button>
-          </div>
-
-          <div className='flex items-center justify-center gap-2 w-full'  >
-            <Button
-              variant="outline"
-              onClick={handleReloadGame}
-              className="hover:bg-gray-100 text-sm text-foreground px-4 py-2 flex items-center w-[100%]"
-              title="Reload Game"
-            >
-              <RefreshCw className="h-4 w-4" />
-              <span>Retry</span>
-            </Button>
-          </div>
-
-          <div className="flex-1 h-full w-full overflow-y-auto border-2 border-gray-300 rounded-lg" ref={componentRef}>
-            <Chat
-              desc={getDescription?.()}
-              componentRef={componentRef}
-              gameState={gameStateRef}
-            />
-          </div>
+          {/* Expanded Dev Tools */}
+          {isDevToolsExpanded && (
+            <div className="bg-gray-50 rounded-md p-2 border">
+              <div className="flex items-center justify-between w-full text-xs mb-2">
+                <Select value={currentGame ?? ''} onValueChange={(value) => handleGameChange(value as GameKey)}>
+                  <SelectTrigger className="p-1 border-border rounded-md text-xs h-8 w-[60%]">
+                    <SelectValue placeholder="Select a game" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.keys(gameInfo).map((gameKey) => (
+                      <SelectItem key={gameKey} value={gameKey} className="text-xs">
+                        {gameKey}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                {/* Compact dev tools */}
+                <div className="flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsEditorOpen(true)}
+                    className="h-8 w-8 p-0"
+                    title="Edit GameState"
+                  >
+                    <Edit2Icon className="h-3 w-3" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleReloadGame}
+                    className="h-8 w-8 p-0"
+                    title="Reload Game"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                  </Button>
+                  
+                  {/* Collapse Button */}
+                  <button
+                    onClick={() => setIsDevToolsExpanded(false)}
+                    className="p-1 hover:bg-gray-200 rounded transition-colors duration-200"
+                    title="Hide dev tools"
+                  >
+                    <ChevronUp className="h-3 w-3 text-gray-400 hover:text-gray-600" />
+                  </button>
+                </div>
+              </div>
+              
+              {/* Keep editors as modals */}
+              <GameStateEditor
+                gameKey={currentGame}
+                isOpen={isEditorOpen}
+                onClose={() => setIsEditorOpen(false)}
+                initialState={gameInfo[currentGame].initialGameState}
+              />
+              <NarrationEditor
+                isOpen={isNarrationEditorOpen}
+                onClose={() => setIsNarrationEditorOpen(false)}
+                gameKey={currentGame}
+                initialNarrations={gameInfo[currentGame].narrations || {}}
+              />
+            </div>
+          )}
         </div>
-      )}
 
-      {/* Toggle Button - conditionally rendered */}
-      {isToggleButtonVisible && (
-        <Button
-          variant="outline"
-          onClick={toggleSidebar}
-          className={`hover:bg-black/40 h-[9vh] w-[0.5vw] rounded-l-none border-none bg-black/20 text-sm text-foreground absolute z-50 top-1/2 p-0 min-w-0 ${isSidebarCollapsed ? 'left-[0.6vw]' : 'left-[25.6%]'}`}
-          title={isSidebarCollapsed ? "Show Sidebar" : "Hide Sidebar"}
-        >
-        </Button>
-      )}
+        {/* Chat takes up most of the space */}
+        <div className="flex-1 h-full w-full overflow-y-auto">
+          <Chat
+            desc={getDescription?.()}
+            componentRef={componentRef}
+            gameState={gameStateRef}
+          />
+        </div>
+        </div>
 
       {/* Main Game Area */}
-      <div className="flex-1 border-r-border flex flex-col h-full overflow-auto p-2">
-        <div className="flex-1 h-full w-full overflow-y-auto border-2 border-gray-300 rounded-lg" ref={componentRef}>
+      <div className="flex-1 border-r-border flex flex-col h-full overflow-auto">
+        <div className="flex-1 h-full w-full overflow-y-auto" ref={componentRef}>
           {!isConnected || loading ? (
             <GameLoader />
           ) : (

@@ -22,6 +22,7 @@ import DivisionGame from './games/division/game';
 import TemplateCodeGame from './games/template-game/game';  
 import SoundTrainGame from './games/sound-train/game';
 import MultiplyMonoWithBino from './games/multiply-mono-with-bino/game';  
+import OperationsRationalNumbersGame from './games/operations-rational-numbers/game';
 
 import { narrations as multiplyMonoWithBinoNarrations } from './games/multiply-mono-with-bino/narrations';
 import { narrations as divisionNarrations } from './games/division/narrations';
@@ -31,6 +32,7 @@ import { narrations as multiplying2DigitsNumbersV2Narrations } from './games/mul
 import { narrations as commonDecimalsFractionsNarrations } from './games/common-decimals-fractions/narrations';
 import { narrations as templateCodeGameNarrations } from './games/template-game/narrations';
 import { narrations as soundTrainGameNarrations } from './games/sound-train/narrations';
+import { narrations as operationsRationalNumbersNarrations } from './games/operations-rational-numbers/narrations';
 
 import { initialGameState as divisionInitialState } from './games/division/game-state';
 import { initialGameState as multiplyingWithAndWithoutRegroupingInitialState } from './games/multiplying-with-and-without-regrouping/game-state';
@@ -56,6 +58,7 @@ import { initialGameState as multiplying2DigitsNumbersV2InitialState } from './g
 import { initialGameState as templateCodeGameInitialState } from './games/template-game/game-state';
 import { initialGameState as soundTrainGameInitialState } from './games/sound-train/game-state';
 import { initialGameState as multiplyMonoWithBinoInitialState } from './games/multiply-mono-with-bino/game-state';
+import { initialGameState as operationsRationalNumbersInitialState } from './games/operations-rational-numbers/game-state';
 
 import { GameStateProvider as DivisionGameStateProvider, useGameState as DivisionGameState } from './games/division/state-utils';
 import { GameStateProvider as MultiplyingWithAndWithoutRegroupingGameStateProvider, useGameState as MultiplyingWithAndWithoutRegroupingGameState } from './games/multiplying-with-and-without-regrouping/state-utils'
@@ -81,6 +84,7 @@ import { GameStateProvider as Multiplying2DigitsNumbersV2GameStateProvider, useG
 import { GameStateProvider as TemplateCodeGameStateProvider, useGameState as TemplateCodeGameState } from './games/template-game/state-utils';
 import { GameStateProvider as SoundTrainGameStateProvider, useGameState as SoundTrainGameState } from './games/sound-train/state-utils';
 import { GameStateProvider as MultiplyMonoWithBinoGameStateProvider, useGameState as MultiplyMonoWithBinoGameState } from './games/multiply-mono-with-bino/state-utils';
+import { GameStateProvider as OperationsRationalNumbersGameStateProvider, useGameState as OperationsRationalNumbersGameState } from './games/operations-rational-numbers/state-utils';
 
 interface GameInfo {
   game: React.ComponentType<{ sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string> }>;
@@ -248,5 +252,12 @@ export const gameInfo: Record<string, GameInfo> = {
     provider: MultiplyMonoWithBinoGameStateProvider,
     initialGameState: multiplyMonoWithBinoInitialState,
     narrations: multiplyMonoWithBinoNarrations
+  },
+  'operations-rational-numbers': {
+    game: OperationsRationalNumbersGame,
+    useState: OperationsRationalNumbersGameState,
+    provider: OperationsRationalNumbersGameStateProvider,
+    initialGameState: operationsRationalNumbersInitialState,
+    narrations: operationsRationalNumbersNarrations
   }
 };
