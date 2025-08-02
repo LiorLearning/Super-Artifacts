@@ -463,12 +463,11 @@ export default function Step2({ sendAdminMessage, captionSettings }: BaseProps) 
             {/* Header with Step 1 styling */}
             <div className="w-full flex flex-col items-center mb-6">
               <h1 
-                className="text-3xl mb-4 text-center" 
-                style={{ color: '#4338CA', fontWeight: 700 }}
+                className="text-3xl mb-4 text-center text-[#4338CA]" 
+                style={{ fontWeight: 400 }}
                 tabIndex={2}
-                aria-label="Create Factor 2: 2x minus 1"
               >
-                Create Factor 2: 2x-1
+                Create Factor 2: <span className='text-4xl' style={{ fontWeight: 700 }}>2x-1</span>
               </h1>
               <div 
                 className="text-lg font-normal text-center" 

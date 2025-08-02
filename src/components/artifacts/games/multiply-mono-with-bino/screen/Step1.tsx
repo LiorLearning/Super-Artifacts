@@ -408,11 +408,11 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
             {/* Header with Step 0 styling */}
             <div className="w-full flex flex-col items-center mb-6">
               <h1 
-                className="text-3xl mb-4 text-center" 
-                style={{ color: '#4338CA', fontWeight: 700 }}
+                className="text-3xl mb-4 text-center text-[#4338CA]" 
+                style={{ fontWeight: 400 }}
                 tabIndex={3}
               >
-                Create Factor 1: 3x
+                Create Factor 1: <span className='text-4xl' style={{ fontWeight: 700 }}>3x</span>
               </h1>
               <div 
                 className="text-lg font-normal text-center" 
