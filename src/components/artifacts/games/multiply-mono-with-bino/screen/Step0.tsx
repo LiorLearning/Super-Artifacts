@@ -4,8 +4,9 @@ import { BaseProps } from '../utils/types';
 import { goToStep, nextStep } from '../utils/helper';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
+import SkipButton from '../components/SkipButton';
 
-export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) {
+export default function Step0({ sendAdminMessage, captionSettings }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
@@ -44,13 +45,19 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
       role="main"
       aria-label="Lesson introduction section"
     >
+
+       <SkipButton 
+          targetTabIndex="3"
+          ariaLabel="Skip to lesson content - Jump directly to the main lesson information"
+          buttonText="Skip to Content"
+        />
         <div className="w-full flex flex-col items-center space-y-6">
           <h1 
             className="text-3xl font-bold text-center whitespace-nowrap focus:outline-none rounded-lg p-2" 
             style={{ color: '#4338CA', fontWeight: 700 }}
             role="heading"
             aria-level={1}
-            tabIndex={0}
+            tabIndex={2}
           >
             Multiplying Monomials and Binomials
           </h1>
@@ -62,7 +69,7 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
             }}
             role="region"
             aria-label="Lesson content: Today we'll learn to multiply 3x times, open parenthesis, 2x subtract 1, close parenthesis, using the area model approach"
-            tabIndex={0}
+            tabIndex={3}
           >
             <div 
               className="text-md mb-4 font-normal text-center" 
@@ -98,6 +105,7 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
             onMouseOut={e => (e.currentTarget.style.background = '#4F46E5')}
             aria-label="Start the multiplication lesson"
             type="button"
+            tabIndex={4}
           >
             Let&apos;s Start!
           </button>
@@ -158,7 +166,7 @@ export default function Step0({ sendAdminMessage, captionsEnabled }: BaseProps) 
       `}</style>
 
       {/* Caption Display */}
-      {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+      {(showCaption && captionSettings?.enabled) && <CaptionDisplay message={captionMessage} settings={captionSettings} />}
     </div>
   );
 } 

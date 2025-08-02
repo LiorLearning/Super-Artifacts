@@ -1,15 +1,12 @@
-import { useDrag } from 'react-dnd';
 import { TileType } from '../game-state';
 
-interface DraggableTileProps {
+interface TileProps {
   tileType: TileType;
   id: string;
   className?: string;
+  onClick?: () => void;
+  isSelected?: boolean;
 }
-
-const ItemTypes = {
-  TILE: 'tile'
-};
 
 const getTileColor = (tileType: TileType) => {
   switch (tileType) {
@@ -38,33 +35,17 @@ const getTileText = (tileType: TileType) => {
   }
 };
 
-export default function DraggableTile({ tileType, id, className }: DraggableTileProps) {
-  const [{ isDragging }, drag] = useDrag(() => ({
-    type: ItemTypes.TILE,
-    item: () => {
-      // Generate a unique ID for each drag operation
-      const uniqueId = `${id}-${Date.now()}-${Math.random()}`;
-      console.log('Starting drag:', { tileType, originalId: id, uniqueId });
-      return { type: ItemTypes.TILE, tileType, id: uniqueId };
-    },
-    collect: (monitor) => ({
-      isDragging: !!monitor.isDragging()
-    }),
-    end: (item, monitor) => {
-      const dropResult = monitor.getDropResult();
-      console.log('Drag ended:', { item, dropResult, didDrop: monitor.didDrop() });
-    }
-  }));
-
+export default function Tile({ tileType, id, className, onClick, isSelected }: TileProps) {
   return (
     <div
-      ref={drag as unknown as React.LegacyRef<HTMLDivElement>}
+      onClick={onClick}
       className={`
         ${getTileColor(tileType)}
-        border-2 rounded-lg px-4 py-2 cursor-move shadow-lg
+        border-2 rounded-lg px-4 py-2 cursor-pointer shadow-lg
         font-bold text-lg min-w-[4rem] text-center
         hover:shadow-xl transition-all duration-200
-        ${isDragging ? 'opacity-50 scale-95' : 'hover:scale-105'}
+        hover:scale-105
+        ${isSelected ? 'selected-tile' : ''}
         ${className || ''}
       `}
     >

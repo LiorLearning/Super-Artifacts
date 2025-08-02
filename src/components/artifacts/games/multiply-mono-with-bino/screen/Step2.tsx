@@ -1,53 +1,38 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useGameState } from '../state-utils';
 import { BaseProps } from '../utils/types';
 import { goToStep } from '../utils/helper';
-import DraggableTile from '../components/DraggableTile';
-import DropZone from '../components/DropZone';
+import Tile from '../components/DraggableTile';
+import Slot from '../components/DropZone';
 import { TileType } from '../game-state';
-import { useDrop } from 'react-dnd';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
+import SkipButton from '../components/SkipButton';
+import InfoButton from '../components/InfoButton';
 
 // TrashCan component for discarding tiles
-function TrashCan({ onDrop, onKeyboardActivation, isReadyForDeletion }: { 
-  onDrop: (tileType: TileType, tileId: string) => void;
-  onKeyboardActivation: () => void;
+function TrashCan({ onClick, isReadyForDeletion }: { 
+  onClick: () => void;
   isReadyForDeletion: boolean;
 }) {
-  const [{ isOver, canDrop }, drop] = useDrop(() => ({
-    accept: 'tile',
-    drop: (item: any) => {
-      onDrop(item.tileType, item.id);
-    },
-    collect: (monitor) => ({
-      isOver: !!monitor.isOver(),
-      canDrop: !!monitor.canDrop(),
-    }),
-  }));
-
-  const isActive = isOver || isReadyForDeletion;
-
   return (
     <div
-      ref={drop as any}
-      className={`w-[97%] h-16 mt-6 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out ${
-        isActive ? 'bg-red-500' : 'bg-gray-200'
+      onClick={onClick}
+      className={`w-[97%] h-16 mt-6 flex items-center justify-center rounded-2xl shadow-lg transition-all duration-200 ease-in-out cursor-pointer ${
+        isReadyForDeletion ? 'bg-red-500' : 'bg-gray-200 hover:bg-gray-300'
       }`}
-      style={{ cursor: 'pointer', boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgb(229, 231, 235, 0.4)` }}
+      style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgb(229, 231, 235, 0.4)` }}
       tabIndex={13}
-      aria-label={`Trash can - ${isReadyForDeletion ? 'Ready to delete selected tile. Enter to confirm.' : 'Drop tiles here to remove them'}`}
+      aria-label={`Delete area - ${isReadyForDeletion ? 'Press Enter to delete tile' : 'click to delete selected tile'}`}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onKeyboardActivation();
+          onClick();
         }
       }}
     >
-      <Trash2 className={`w-8 h-8 ${isActive ? 'text-white' : 'text-gray-700'}`} />
+      <Trash2 className={`w-8 h-8 ${isReadyForDeletion ? 'text-white' : 'text-gray-700'}`} />
       <style jsx>{`
         div[tabindex="13"]:focus {
           outline: none !important;
@@ -65,16 +50,16 @@ function TrashCan({ onDrop, onKeyboardActivation, isReadyForDeletion }: {
   );
 }
 
-export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) {
+export default function Step2({ sendAdminMessage, captionSettings }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [factor2Tiles, setFactor2Tiles] = useState<{type: TileType, position: number}[]>([]);
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
   
-  // Keyboard drag and drop state
-  const [keyboardMode, setKeyboardMode] = useState(false);
+  // Click-based selection state
   const [selectedTile, setSelectedTile] = useState<TileType | null>(null);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
+  const [selectedPlacedTilePosition, setSelectedPlacedTilePosition] = useState<number | null>(null);
   
   // Trash can deletion state
   const [tileForDeletion, setTileForDeletion] = useState<{type: TileType, position: number} | null>(null);
@@ -147,34 +132,54 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
     setFeedback(null);
   };
 
+  // Click-based tile selection
   const handleTileSelect = (tileType: TileType, tileId: string) => {
-    console.log('Step2 handleTileSelect called:', { tileType, tileId });
     setSelectedTile(tileType);
     setSelectedTileId(tileId);
-    setKeyboardMode(true);
-    setTileForDeletion(null); // Clear any previous deletion selection
+    // Clear placed tile selection when selecting from tile bank
+    setSelectedPlacedTilePosition(null);
+    setTileForDeletion(null);
     sounds.drop(); // Audio feedback for selection
-    console.log('Step2 state after selection:', { 
-      selectedTile: tileType, 
-      selectedTileId: tileId, 
-      keyboardMode: true 
-    });
   };
 
-  const handleZonePlacement = (position: number) => {
-    if (selectedTile && selectedTileId) {
-      handleKeyboardTilePlacement(selectedTile, position);
+  // Click-based slot placement
+  const handleSlotClick = (position: number) => {
+    const tileAtPosition = factor2Tiles.find(t => t.position === position);
+    
+    if (selectedTile && selectedTileId && !tileAtPosition) {
+      // Place selected tile in empty slot
+      handleTilePlacement(selectedTile, position);
       setSelectedTile(null);
       setSelectedTileId(null);
-      setKeyboardMode(false);
+      setSelectedPlacedTilePosition(null);
+    } else if (tileAtPosition) {
+      // Clear tile bank selection when clicking on placed tile
+      setSelectedTile(null);
+      setSelectedTileId(null);
+      // Select the placed tile for deletion
+      setSelectedPlacedTilePosition(position);
+      setTileForDeletion({type: tileAtPosition.type, position});
     }
   };
 
-  const handleTrashCanActivation = () => {
+  // Trash can click handler
+  const handleTrashClick = () => {
     if (tileForDeletion) {
       handleRemoveTile(tileForDeletion.position);
       setTileForDeletion(null);
+      sounds.drop(); // Audio feedback for deletion
+    } else if (selectedTile) {
+      // Cancel selection if no tile marked for deletion
+      setSelectedTile(null);
+      setSelectedTileId(null);
     }
+  };
+
+  const handleCancelSelection = () => {
+    setSelectedTile(null);
+    setSelectedTileId(null);
+    setSelectedPlacedTilePosition(null);
+    setTileForDeletion(null);
   };
 
   // Collision detection function
@@ -235,7 +240,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
 
 
-  const handleKeyboardTilePlacement = (tileType: TileType, position: number) => {
+  const handleTilePlacement = (tileType: TileType, position: number) => {
     sounds.drop();
     
     setFactor2Tiles(prevTiles => {
@@ -313,6 +318,12 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
     if (factor2Tiles.length < 3) {
       sounds.wrong();
       setFeedback('fill-all-boxes');
+      const message = "Fill all the boxes first.";
+      setShowCaption(true);
+      sendAdminMessage('agent', message, () => {
+        setShowCaption(false);
+      });
+      setCaptionMessage(message);
       return;
     }
     
@@ -332,12 +343,44 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
         // Student placed -2x - 1 instead of 2x - 1
         sounds.wrong();
         setFeedback('sign-error');
-        setIncorrectAttempts(attempts => attempts + 1);
+        const newAttempts = incorrectAttempts + 1;
+        setIncorrectAttempts(newAttempts);
+        
+        let message = "";
+        if (newAttempts === 1) {
+          message = "Not quite right, try again.";
+        } else if (newAttempts === 2) {
+          message = "Use two x tiles and one minus one.";
+        } else {
+          message = "Try again or see the answer.";
+        }
+        
+        setShowCaption(true);
+        sendAdminMessage('agent', message, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(message);
         return;
       } else {
         sounds.wrong();
         setFeedback('incorrect');
-        setIncorrectAttempts(attempts => attempts + 1);
+        const newAttempts = incorrectAttempts + 1;
+        setIncorrectAttempts(newAttempts);
+        
+        let message = "";
+        if (newAttempts === 1) {
+          message = "Not quite right, try again.";
+        } else if (newAttempts === 2) {
+          message = "Use two x tiles and one minus one.";
+        } else {
+          message = "Try again or see the answer.";
+        }
+        
+        setShowCaption(true);
+        sendAdminMessage('agent', message, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(message);
         return;
       }
     }
@@ -387,13 +430,28 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
     }
   };
 
+  // Handle Escape key to cancel selection
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        handleCancelSelection();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, []);
+
   return (
-    <DndProvider backend={HTML5Backend}>
-      <div 
-        className="w-full min-h-full flex items-center justify-center" 
-        style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
-        role="main"
-      >
+    <div 
+      className="w-full min-h-full flex items-center justify-center" 
+      style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
+      role="main"
+    >
+        {/* Skip Button */}
+        <SkipButton targetTabIndex="7"/>
+        
         <div
           ref={containerRef}
           className="w-full flex flex-col items-center justify-center">
@@ -405,12 +463,11 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
             {/* Header with Step 1 styling */}
             <div className="w-full flex flex-col items-center mb-6">
               <h1 
-                className="text-3xl mb-4 text-center" 
-                style={{ color: '#4338CA', fontWeight: 700 }}
+                className="text-3xl mb-4 text-center text-[#4338CA]" 
+                style={{ fontWeight: 400 }}
                 tabIndex={2}
-                aria-label="Create Factor 2: 2x minus 1"
               >
-                Create Factor 2: 2x-1
+                Create Factor 2: <span className='text-4xl' style={{ fontWeight: 700 }}>2x-1</span>
               </h1>
               <div 
                 className="text-lg font-normal text-center" 
@@ -427,9 +484,18 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
               <div className="w-full flex justify-center mb-6 transition-all duration-300 ease-in-out">
                 <div 
                   ref={tileBankRef}
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out relative" 
                   style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 >
+                  {/* Info Button for Tile Bank - Top Left Corner */}
+                  <div className="absolute top-2 left-2">
+                    <InfoButton 
+                      text="Click on tiles to select them, then click on empty slots in Factor 2 to place them. You can also select placed tiles and click the trash can to delete them."
+                      ariaLabel="Tile Bank instructions"
+                      tabIndex={7}
+                    />
+                  </div>
+                  
                   <h2 
                     id="tile-bank-title-top"
                     className="text-lg font-semibold mb-4" 
@@ -440,7 +506,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
 
                   <div className="flex flex-wrap gap-3 justify-center max-w-lg">
                     {availableTiles.map((tile, index) => {
-                      const isSelected = keyboardMode && selectedTileId === tile.id;
+                      const isSelected = selectedTileId === tile.id;
                       const tileDescription = tile.type === '+x' ? 'plus x' : 
                                              tile.type === '-x' ? 'minus x' : 
                                              tile.type === '+x²' ? 'plus x squared' : 
@@ -451,18 +517,18 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                         <div
                           key={tile.id}
                           className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                          aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                          aria-label={isSelected ? `You picked the ${tileDescription} tile! Click on an empty slot in Factor 2 to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Click to select and then click empty slot to place.`}
                           tabIndex={7 + index}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
                               if (isSelected) {
-                                // If already selected, place it in the first available drop zone
+                                // If already selected, place it in the first available slot
                                 const firstEmptyPosition = [0, 1, 2].find(pos => 
                                   !factor2Tiles.find(t => t.position === pos)
                                 );
                                 if (firstEmptyPosition !== undefined) {
-                                  handleZonePlacement(firstEmptyPosition);
+                                  handleSlotClick(firstEmptyPosition);
                                 }
                               } else {
                                 handleTileSelect(tile.type, tile.id);
@@ -470,9 +536,11 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                             }
                           }}
                         >
-                          <DraggableTile 
+                          <Tile 
                             tileType={tile.type} 
                             id={tile.id}
+                            onClick={() => handleTileSelect(tile.type, tile.id)}
+                            isSelected={isSelected}
                           />
                         </div>
                       );
@@ -481,8 +549,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                   
                   <div className="mt-4 w-full flex justify-center">
                     <TrashCan 
-                      onDrop={handleTrashDrop} 
-                      onKeyboardActivation={handleTrashCanActivation} 
+                      onClick={handleTrashClick} 
                       isReadyForDeletion={!!tileForDeletion} 
                     />
                   </div>
@@ -494,9 +561,17 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
             <div className="w-full flex justify-center items-center relative">
               <div 
                 ref={gridContainerRef}
-                className="bg-white rounded-2xl p-12 px-14 shadow-lg transition-all duration-300 ease-in-out" 
+                className="bg-white rounded-2xl p-12 px-14 shadow-lg transition-all duration-300 ease-in-out relative" 
                 style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
               >
+                {/* Info Button for Grid - Top Left Corner */}
+                <div className="absolute top-2 left-2">
+                  <InfoButton 
+                    text="Place tiles from the tile bank into the left column to create Factor 2. Click on already placed tiles to select them, then click the trash can to delete them."
+                    ariaLabel="Grid instructions"
+                    tabIndex={4}
+                  />
+                </div>
                 <div className="flex flex-col items-center relative">
                   <div className="flex items-start relative">
                     {/* Grid Layout - 4x4 for 3x3 factors + product */}
@@ -647,19 +722,8 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                         {/* Next 3 rows: Factor 2 drop zone + 3x3 grid */}
                         {[0,1,2].map(rowIdx => {
                           const tileAtPosition = factor2Tiles.find(t => t.position === rowIdx);
-                          const isReadyForPlacement = keyboardMode && selectedTile && !tileAtPosition;
-                          const isMarkedForDeletion = tileForDeletion && tileForDeletion.position === rowIdx;
-                          
-                          // Debug logging
-                          if (rowIdx === 0) {
-                            console.log('Step2 drop zone calculation:', { 
-                              keyboardMode, 
-                              selectedTile, 
-                              tileAtPosition: !!tileAtPosition, 
-                              isReadyForPlacement,
-                              rowIdx 
-                            });
-                          }
+                          const isReadyForPlacement = !!(selectedTile && !tileAtPosition);
+                          const isMarkedForDeletion = !!(tileForDeletion && tileForDeletion.position === rowIdx);
                           
                           // Create intuitive aria-labels for students
                           let ariaLabel = '';
@@ -673,9 +737,10 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                             else if (tileAtPosition.type === '-x²') tileDesc = 'minus x squared';
                             else if (tileAtPosition.type === '+1') tileDesc = 'plus one';
                             else if (tileAtPosition.type === '-1') tileDesc = 'minus one';
-                            ariaLabel = `${positionNames[rowIdx]} slot in the left column, currently contains ${tileDesc}. Press Delete to remove`;
+                            const isThisTileSelected = selectedPlacedTilePosition === rowIdx;
+                            ariaLabel = `${positionNames[rowIdx]} slot in the left column, currently contains ${tileDesc}. ${isThisTileSelected ? 'Selected for deletion. Click trash can to delete' : 'Click to select for deletion'}`;
                           } else {
-                            ariaLabel = `${positionNames[rowIdx]} slot in the left column, currently empty. Pick tile from tile bank on the right to place here`;
+                            ariaLabel = `${positionNames[rowIdx]} slot in the left column, currently empty. Select tile from tile bank and click here to place`;
                             if (isReadyForPlacement) {
                               let selectedDesc = '';
                               if (selectedTile === '+x') selectedDesc = 'plus x';
@@ -684,17 +749,17 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                               else if (selectedTile === '-x²') selectedDesc = 'minus x squared';
                               else if (selectedTile === '+1') selectedDesc = 'plus one';
                               else if (selectedTile === '-1') selectedDesc = 'minus one';
-                              ariaLabel = `${positionNames[rowIdx]} slot in the left column, ready for ${selectedDesc}. Press Enter to place`;
+                              ariaLabel = `${positionNames[rowIdx]} slot in the left column, ready for ${selectedDesc}. Click to place`;
                             }
                           }
                           
                           if (isMarkedForDeletion) {
-                            ariaLabel += '. Ready to delete - press Enter to confirm';
+                            ariaLabel += '. Ready to delete - click trash can to confirm';
                           }
                           
                           return (
                             <React.Fragment key={`row-${rowIdx}`}>
-                              {/* Factor 2 drop zones - now active */}
+                              {/* Factor 2 slots - now active */}
                               <div
                                 role="gridcell"
                                 aria-label={ariaLabel}
@@ -707,22 +772,19 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                                     }
                                   } else if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
-                                    if (isReadyForPlacement) {
-                                      handleZonePlacement(rowIdx);
-                                    } else if (tileAtPosition && !tileForDeletion) {
-                                      // Select tile for trash can deletion
-                                      setTileForDeletion({type: tileAtPosition.type, position: rowIdx});
-                                    }
+                                    handleSlotClick(rowIdx);
                                   }
                                 }}
                               >
-                              <DropZone
-                                onDrop={(tileType, tileId) => handleDrop(tileType, tileId, rowIdx)}
-                                acceptedTypes={['+x','-x','+x²','-x²','+1','-1']}
+                              <Slot
+                                onClick={() => handleSlotClick(rowIdx)}
                                 isOccupied={!!tileAtPosition}
                                 occupiedTile={tileAtPosition?.type}
                                 position={rowIdx}
-                                className={`shadow-sm ${isReadyForPlacement ? 'ring-4 ring-green-700 ring-opacity-90 bg-green-50' : ''} ${isMarkedForDeletion ? 'ring-4 ring-red-500 ring-opacity-75 bg-red-50' : ''}`}
+                                isReadyForPlacement={isReadyForPlacement}
+                                isMarkedForDeletion={isMarkedForDeletion}
+                                isPlacedTileSelected={selectedPlacedTilePosition === rowIdx}
+                                className="shadow-sm"
                                 label={undefined}
                               />
                             </div>
@@ -748,9 +810,19 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
               {!tileBankAbove && (
                 <div ref={tileBankRef} className="flex flex-col items-center absolute right-0 transition-all duration-300 ease-in-out">
                 <div 
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out relative" 
                   style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 >
+                  {/* Info Button for Tile Bank - Top Left Corner */}
+                  <div className="absolute top-2 left-2">
+                    <InfoButton 
+                      text="Click on tiles to select them, then click on empty slots in Factor 2 to place them. You can also select placed tiles and click the trash can to delete them."
+                      ariaLabel="Tile Bank instructions"
+                      tabIndex={7}
+                      dropdownPosition="right"
+                    />
+                  </div>
+                  
                   <h2 
                     id="tile-bank-title"
                     className="text-lg font-semibold mb-4" 
@@ -763,7 +835,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                   >
                     <div className="flex gap-3">
                       {availableTiles.slice(0,2).map((tile, index) => {
-                        const isSelected = keyboardMode && selectedTileId === tile.id;
+                        const isSelected = selectedTileId === tile.id;
                         const tileDescription = tile.type === '+x' ? 'plus x' : 
                                                tile.type === '-x' ? 'minus x' : 
                                                tile.type === '+x²' ? 'plus x squared' : 
@@ -774,18 +846,18 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           <div
                             key={tile.id}
                             className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Click on an empty slot in Factor 2 to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Click to select and then click empty slot to place.`}
                             tabIndex={7 + index}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
                                 if (isSelected) {
-                                  // If already selected, place it in the first available drop zone
+                                  // If already selected, place it in the first available slot
                                   const firstEmptyPosition = [0, 1, 2].find(pos => 
                                     !factor2Tiles.find(t => t.position === pos)
                                   );
                                   if (firstEmptyPosition !== undefined) {
-                                    handleZonePlacement(firstEmptyPosition);
+                                    handleSlotClick(firstEmptyPosition);
                                   }
                                 } else {
                                   handleTileSelect(tile.type, tile.id);
@@ -793,9 +865,11 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                               }
                             }}
                           >
-                            <DraggableTile 
+                            <Tile 
                               tileType={tile.type} 
                               id={tile.id}
+                              onClick={() => handleTileSelect(tile.type, tile.id)}
+                              isSelected={isSelected}
                             />
                           </div>
                         );
@@ -803,7 +877,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                     </div>
                     <div className="flex gap-3">
                       {availableTiles.slice(2,4).map((tile, index) => {
-                        const isSelected = keyboardMode && selectedTileId === tile.id;
+                        const isSelected = selectedTileId === tile.id;
                         const tileDescription = tile.type === '+x' ? 'plus x' : 
                                                tile.type === '-x' ? 'minus x' : 
                                                tile.type === '+x²' ? 'plus x squared' : 
@@ -814,18 +888,18 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           <div
                             key={tile.id}
                             className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Click on an empty slot in Factor 2 to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Click to select and then click empty slot to place.`}
                             tabIndex={9 + index}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
                                 if (isSelected) {
-                                  // If already selected, place it in the first available drop zone
+                                  // If already selected, place it in the first available slot
                                   const firstEmptyPosition = [0, 1, 2].find(pos => 
                                     !factor2Tiles.find(t => t.position === pos)
                                   );
                                   if (firstEmptyPosition !== undefined) {
-                                    handleZonePlacement(firstEmptyPosition);
+                                    handleSlotClick(firstEmptyPosition);
                                   }
                                 } else {
                                   handleTileSelect(tile.type, tile.id);
@@ -833,9 +907,11 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                               }
                             }}
                           >
-                            <DraggableTile 
+                            <Tile 
                               tileType={tile.type} 
                               id={tile.id}
+                              onClick={() => handleTileSelect(tile.type, tile.id)}
+                              isSelected={isSelected}
                             />
                           </div>
                         );
@@ -843,7 +919,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                     </div>
                     <div className="flex gap-3">
                       {availableTiles.slice(4,6).map((tile, index) => {
-                        const isSelected = keyboardMode && selectedTileId === tile.id;
+                        const isSelected = selectedTileId === tile.id;
                         const tileDescription = tile.type === '+x' ? 'plus x' : 
                                                tile.type === '-x' ? 'minus x' : 
                                                tile.type === '+x²' ? 'plus x squared' : 
@@ -854,18 +930,18 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                           <div
                             key={tile.id}
                             className={`${isSelected ? 'selected-tile' : ''} transition-all duration-200`}
-                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Tab to an empty slot in Factor 2 and press Enter to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Press enter to select and navigate to empty slot to place.`}
+                            aria-label={isSelected ? `You picked the ${tileDescription} tile! Click on an empty slot in Factor 2 to place it there` : `${tileDescription.charAt(0).toUpperCase() + tileDescription.slice(1)} tile in the tile bank. ${positionNames[index]} of six available tiles. Click to select and then click empty slot to place.`}
                             tabIndex={11 + index}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') {
                                 e.preventDefault();
                                 if (isSelected) {
-                                  // If already selected, place it in the first available drop zone
+                                  // If already selected, place it in the first available slot
                                   const firstEmptyPosition = [0, 1, 2].find(pos => 
                                     !factor2Tiles.find(t => t.position === pos)
                                   );
                                   if (firstEmptyPosition !== undefined) {
-                                    handleZonePlacement(firstEmptyPosition);
+                                    handleSlotClick(firstEmptyPosition);
                                   }
                                 } else {
                                   handleTileSelect(tile.type, tile.id);
@@ -873,9 +949,11 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                               }
                             }}
                           >
-                            <DraggableTile 
+                            <Tile 
                               tileType={tile.type} 
                               id={tile.id}
+                              onClick={() => handleTileSelect(tile.type, tile.id)}
+                              isSelected={isSelected}
                             />
                           </div>
                         );
@@ -885,30 +963,23 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
                 </div>
 
                 <TrashCan 
-                  onDrop={handleTrashDrop} 
-                  onKeyboardActivation={handleTrashCanActivation} 
+                  onClick={handleTrashClick} 
                   isReadyForDeletion={!!tileForDeletion} 
                 />
                 </div>
               )}
             </div>
 
-            {/* Hidden helper text for screen readers */}
-            <div id="current-focus-help" className="sr-only" aria-live="polite">
-              {keyboardMode && selectedTile && `Tile ${selectedTile === '+x' ? 'positive x' : selectedTile === '-x' ? 'negative x' : selectedTile === '+x²' ? 'positive x squared' : selectedTile === '-x²' ? 'negative x squared' : selectedTile === '+1' ? 'positive one' : 'negative one'} selected. Navigate to Factor 2 position and Enter to place.`}
-              {tileForDeletion && `Tile ${tileForDeletion.type === '+x' ? 'positive x' : tileForDeletion.type === '-x' ? 'negative x' : tileForDeletion.type === '+x²' ? 'positive x squared' : tileForDeletion.type === '-x²' ? 'negative x squared' : tileForDeletion.type === '+1' ? 'positive one' : 'negative one'} marked for deletion. Tab to trash can, Enter to confirm.`}
-            </div>
-
             {/* Feedback and Controls */}
             <div className="flex flex-col items-center w-full mt-6">
-              {/* Live region for keyboard actions */}
+              {/* Live region for action announcements */}
               <div 
                 className="sr-only" 
                 aria-live="assertive" 
-                aria-label="Keyboard action announcements"
+                aria-label="Action announcements"
               >
-                {keyboardMode && selectedTile && `Tile ${selectedTile === '+x' ? 'positive x' : selectedTile === '-x' ? 'negative x' : selectedTile === '+x²' ? 'positive x squared' : selectedTile === '-x²' ? 'negative x squared' : selectedTile === '+1' ? 'positive one' : 'negative one'} selected. Navigate to Factor 2 position and Enter to place.`}
-                {tileForDeletion && `Tile ${tileForDeletion.type === '+x' ? 'positive x' : tileForDeletion.type === '-x' ? 'negative x' : tileForDeletion.type === '+x²' ? 'positive x squared' : tileForDeletion.type === '-x²' ? 'negative x squared' : tileForDeletion.type === '+1' ? 'positive one' : 'negative one'} marked for deletion. Tab to trash can, Enter to confirm.`}
+                {selectedTile && !selectedPlacedTilePosition && `${selectedTile === '+x' ? 'Plus x' : selectedTile === '-x' ? 'Minus x' : selectedTile === '+x²' ? 'Plus x squared' : selectedTile === '-x²' ? 'Minus x squared' : selectedTile === '+1' ? 'Plus one' : 'Minus one'} tile selected from tile bank. Click on empty slot to place it`}
+                {selectedPlacedTilePosition !== null && tileForDeletion && `${tileForDeletion.type === '+x' ? 'Plus x' : tileForDeletion.type === '-x' ? 'Minus x' : tileForDeletion.type === '+x²' ? 'Plus x squared' : tileForDeletion.type === '-x²' ? 'Minus x squared' : tileForDeletion.type === '+1' ? 'Plus one' : 'Minus one'} tile selected for deletion. Click trash can to confirm`}
               </div>
 
               {feedback && (
@@ -1248,8 +1319,7 @@ export default function Step2({ sendAdminMessage, captionsEnabled }: BaseProps) 
           </div>
         </div>
             {/* Caption Display */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+            {(showCaption && captionSettings?.enabled) && <CaptionDisplay message={captionMessage} settings={captionSettings} />}
       </div>
-    </DndProvider>
   );
 } 

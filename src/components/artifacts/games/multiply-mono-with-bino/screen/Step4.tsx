@@ -45,7 +45,7 @@ const getTileColor = (tileType: TileType) => {
   return 'bg-green-100 border-green-400 text-green-900';
 };
 
-export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps) {
+export default function Step4({ sendAdminMessage, captionSettings }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
   const [showCaption, setShowCaption] = useState<boolean>(false);
@@ -460,7 +460,7 @@ export default function Step4({ sendAdminMessage, captionsEnabled  }: BaseProps)
             )}
 
             {/* Caption Display - zoom-aware positioning */}
-            {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+            {(showCaption && captionSettings?.enabled) && <CaptionDisplay message={captionMessage} settings={captionSettings} />}
           </div>
         </div>
 

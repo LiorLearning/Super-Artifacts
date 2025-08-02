@@ -59,20 +59,19 @@ export const DevHelper = () => {
   if (!isVisible) return null;
 
   return (
-    // Position dev controls fixed at top of viewport so they do not disrupt game layout and always remain clickable
-    <div className="fixed top-0 left-0 w-full bg-white shadow-lg border-b border-gray-300 font-inter z-[1000]">
+    <div className="bg-white shadow-lg border-b border-gray-300 font-inter relative z-[200]">
       {/* Toggle Button */}
       <Button
         variant="outline"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="hover:bg-black/40 h-[4vh] w-[5vw] border-none bg-black/20 text-sm text-foreground flex items-center gap-1 absolute z-50 top-[-3vh] left-1/2 transform -translate-x-1/2"
+        className="hover:bg-black/40 h-[4vh] w-[5vw] border-none bg-black/20 text-sm text-foreground flex items-center gap-1 absolute z-[200] top-[-3vh] left-1/2 transform -translate-x-1/2"
         title={isExpanded ? "Hide Dev Controls" : "Show Dev Controls (M+S+A)"}
       >
       </Button>
 
       {/* Controls - conditionally rendered */}
       {isExpanded && (
-        <div className="flex items-center justify-between gap-4 flex-wrap p-4 border-t border-gray-100 ">
+        <div className="flex items-center justify-between gap-4 flex-wrap p-4 border-t border-gray-100 bg-gray-200 w-full absolute z-[199]">
           <Button className='px-4 py-2' onClick={() => prevStep(screen, setGameStateRef)}>Previous Step</Button>
           
           <div className="text-lg">
@@ -82,12 +81,12 @@ export const DevHelper = () => {
                 setGameStateRef(prev => ({ ...prev, screen: selectedScreen as GameScreen }));
               }}
             >
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-40 z-[200]">
                 <SelectValue placeholder="Select a screen" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="first">First Screen</SelectItem>
-          </SelectContent>
+              </SelectContent>
             </Select>
           </div>
           
@@ -112,13 +111,14 @@ export const DevHelper = () => {
         </div>
       )}
 
-      {/* Reserve space so game content is not hidden behind fixed dev controls */}
       <style jsx global>{`
-        body {
-          /* Height of the dev controls bar when collapsed is ~4vh, when expanded the bar grows; reserve max 12vh */
-          padding-top: 12vh;
-        }
-      `}</style>
+          @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+          .font-inter {
+            font-family: "Inter", sans-serif;
+            font-weight: 400;
+            font-style: normal;
+          }
+        `}</style>
     </div>
   );
 };
@@ -128,53 +128,88 @@ export const nextStep = (
   setGameStateRef: (newState: (prevState: GameState) => GameState) => void
 ) => {
   if (screen === 'first') {
-    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step: prev.state1.step + 1 } }));
+    setGameStateRef(prev => {
+      const newState = { ...prev, state1: { ...prev.state1, step: prev.state1.step + 1 } };
+      saveGameStateToLocalStorage(newState);
+      return newState;
+    });
   }
 }
 
 export const goToStep = (
   screen: GameScreen, 
-  setGameStateRef: (newState: ((prevState: GameState) => GameState) | Partial<GameState>, shouldRerender?: boolean) => void, 
+  setGameStateRef: (newState: (prevState: GameState) => GameState) => void,
   step: number
 ) => {
   if (screen === 'first') {
-    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step } }));
-  }
-}
-
-export const prevStep = (
-  screen: GameScreen, 
-  setGameStateRef: (newState: ((prevState: GameState) => GameState) | Partial<GameState>, shouldRerender?: boolean) => void
-) => {
-  if (screen === 'first') {
-    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step: Math.max(prev.state1.step - 1, 0) } }));
+    setGameStateRef(prev => {
+      const newState = { ...prev, state1: { ...prev.state1, step } };
+      saveGameStateToLocalStorage(newState);
+      return newState;
+    });
   }
 }
 
 export const goToScreen = (
   screen: GameScreen, 
-  setGameStateRef: (newState: ((prevState: GameState) => GameState) | Partial<GameState>, shouldRerender?: boolean) => void
+  setGameStateRef: (newState: (prevState: GameState) => GameState) => void
 ) => {
-  setGameStateRef(prev => ({ ...prev, screen }));
+  setGameStateRef(prev => {
+    const newState = { ...prev, screen };
+    saveGameStateToLocalStorage(newState);
+    return newState;
+  });
+}
+
+export const prevStep = (
+  screen: GameScreen, 
+  setGameStateRef: (newState: (prevState: GameState) => GameState) => void
+) => {
+  if (screen === 'first') {
+    setGameStateRef(prev => {
+      const newState = { ...prev, state1: { ...prev.state1, step: Math.max(prev.state1.step - 1, 0) } };
+      saveGameStateToLocalStorage(newState);
+      return newState;
+    });
+  }
 }
 
 
 
 export function resetGame(setGameStateRef: any) {
-  setGameStateRef((prevState: any) => ({
-    ...prevState,
-    state1: {
-      step: 0,
-      factor1Tiles: [],
-      factor2Tiles: [],
-      gridPlacements: [],
-      selectedAnswer: null,
-      incorrectAttempts: 0,
-      showHint: false
-    }
-  }));
+  setGameStateRef((prevState: any) => {
+    const newState = {
+      ...prevState,
+      state1: {
+        step: 0,
+        factor1Tiles: [],
+        factor2Tiles: [],
+        gridPlacements: [],
+        selectedAnswer: null,
+        incorrectAttempts: 0,
+        showHint: false
+      }
+    };
+    saveGameStateToLocalStorage(newState);
+    return newState;
+  });
 }
 
 export function formatMessage(template: string, values: object) {
   return new Function(...Object.keys(values), `return \`${template}\`;`)(...Object.values(values));
 }
+
+// Function to save game state to localStorage
+export const saveGameStateToLocalStorage = (gameState: GameState) => {
+  try {
+    // Get the current game name from URL parameters
+    const currentGame = typeof window !== 'undefined' 
+      ? window.location.search.split('game=')[1]?.split('&')[0] || 'multiply-mono-with-bino'
+      : 'multiply-mono-with-bino';
+    
+    // Save the game state to localStorage
+    localStorage.setItem(currentGame, JSON.stringify(gameState));
+  } catch (error) {
+    console.error('Error saving game state to localStorage:', error);
+  }
+};

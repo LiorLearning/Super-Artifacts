@@ -6,7 +6,7 @@ import { LoadingAssets } from './utils/loadingassets';
 import { preloadAssets } from './utils/preloader';
 import { sounds } from './utils/sound';
 import VolumeControl from './components/VolumeControl';
-import CaptionsControl from './components/CaptionsControl';
+import CaptionsControl, { CaptionSettings } from './components/CaptionsControl';
 
 interface GameProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
@@ -19,7 +19,11 @@ export default function Game({ sendAdminMessage }: GameProps) {
   
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [captionsEnabled, setCaptionsEnabled] = useState(true);
+  const [captionSettings, setCaptionSettings] = useState<CaptionSettings>({
+    enabled: true,
+    size: 100,
+    color: 'white'
+  });
 
   useEffect(() => {
     // Start preloading assets
@@ -42,20 +46,15 @@ export default function Game({ sendAdminMessage }: GameProps) {
 
       {/* Audio Controls */}
       <div className="absolute top-[2vh] right-6 z-50 flex gap-2">
-        <VolumeControl 
-          onVolumeChange={(volume: number) => console.log('Volume changed:', volume)}
-        />
-        <CaptionsControl 
-          onCaptionsChange={setCaptionsEnabled}
-          initialCaptionsEnabled={captionsEnabled}
-        />
+        <VolumeControl />
+        <CaptionsControl enabled={captionSettings.enabled} onSettingsChange={setCaptionSettings} />
       </div>
 
       <DevHelper />
       
       {/* Game screens */}
       {isLoading && <LoadingAssets />}
-      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
+      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage} captionSettings={captionSettings} />}
 
       {/* Select font */}
       <style jsx global>{`          @import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
