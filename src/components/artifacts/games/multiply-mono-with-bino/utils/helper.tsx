@@ -128,7 +128,11 @@ export const nextStep = (
   setGameStateRef: (newState: (prevState: GameState) => GameState) => void
 ) => {
   if (screen === 'first') {
-    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step: prev.state1.step + 1 } }));
+    setGameStateRef(prev => {
+      const newState = { ...prev, state1: { ...prev.state1, step: prev.state1.step + 1 } };
+      saveGameStateToLocalStorage(newState);
+      return newState;
+    });
   }
 }
 
@@ -138,7 +142,11 @@ export const goToStep = (
   step: number
 ) => {
   if (screen === 'first') {
-    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step } }));
+    setGameStateRef(prev => {
+      const newState = { ...prev, state1: { ...prev.state1, step } };
+      saveGameStateToLocalStorage(newState);
+      return newState;
+    });
   }
 }
 
@@ -146,7 +154,11 @@ export const goToScreen = (
   screen: GameScreen, 
   setGameStateRef: (newState: (prevState: GameState) => GameState) => void
 ) => {
-  setGameStateRef(prev => ({ ...prev, screen }));
+  setGameStateRef(prev => {
+    const newState = { ...prev, screen };
+    saveGameStateToLocalStorage(newState);
+    return newState;
+  });
 }
 
 export const prevStep = (
@@ -154,27 +166,50 @@ export const prevStep = (
   setGameStateRef: (newState: (prevState: GameState) => GameState) => void
 ) => {
   if (screen === 'first') {
-    setGameStateRef(prev => ({ ...prev, state1: { ...prev.state1, step: Math.max(prev.state1.step - 1, 0) } }));
+    setGameStateRef(prev => {
+      const newState = { ...prev, state1: { ...prev.state1, step: Math.max(prev.state1.step - 1, 0) } };
+      saveGameStateToLocalStorage(newState);
+      return newState;
+    });
   }
 }
 
 
 
 export function resetGame(setGameStateRef: any) {
-  setGameStateRef((prevState: any) => ({
-    ...prevState,
-    state1: {
-      step: 0,
-      factor1Tiles: [],
-      factor2Tiles: [],
-      gridPlacements: [],
-      selectedAnswer: null,
-      incorrectAttempts: 0,
-      showHint: false
-    }
-  }));
+  setGameStateRef((prevState: any) => {
+    const newState = {
+      ...prevState,
+      state1: {
+        step: 0,
+        factor1Tiles: [],
+        factor2Tiles: [],
+        gridPlacements: [],
+        selectedAnswer: null,
+        incorrectAttempts: 0,
+        showHint: false
+      }
+    };
+    saveGameStateToLocalStorage(newState);
+    return newState;
+  });
 }
 
 export function formatMessage(template: string, values: object) {
   return new Function(...Object.keys(values), `return \`${template}\`;`)(...Object.values(values));
 }
+
+// Function to save game state to localStorage
+export const saveGameStateToLocalStorage = (gameState: GameState) => {
+  try {
+    // Get the current game name from URL parameters
+    const currentGame = typeof window !== 'undefined' 
+      ? window.location.search.split('game=')[1]?.split('&')[0] || 'multiply-mono-with-bino'
+      : 'multiply-mono-with-bino';
+    
+    // Save the game state to localStorage
+    localStorage.setItem(currentGame, JSON.stringify(gameState));
+  } catch (error) {
+    console.error('Error saving game state to localStorage:', error);
+  }
+};
