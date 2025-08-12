@@ -77,6 +77,7 @@ export default function CaptionsControl({ enabled, onSettingsChange }: CaptionsC
       {/* Caption Button with Arrow */}
       <button
         onClick={toggleMenu}
+        tabIndex={2}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -104,6 +105,7 @@ export default function CaptionsControl({ enabled, onSettingsChange }: CaptionsC
           {/* Caption On/Off Toggle */}
           <button
             onClick={toggleCaptions}
+            tabIndex={2}
             className="w-full text-center font-medium px-3 py-2 border bg-white border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
           >
             {enabled ? 'Turn Off Captions' : 'Turn On Captions'}
@@ -115,6 +117,7 @@ export default function CaptionsControl({ enabled, onSettingsChange }: CaptionsC
             <div className="flex items-center justify-center gap-3">
               <input
                 type="range"
+                tabIndex={2}
                 min="50"
                 max="150"
                 step="5"
@@ -133,11 +136,12 @@ export default function CaptionsControl({ enabled, onSettingsChange }: CaptionsC
               {(['white', 'red', 'yellow'] as const).map((color) => (
                 <button
                   key={color}
+                  tabIndex={2}
                   onClick={() => handleColorChange(color)}
-                  className={`flex-1 px-3 py-2 text-sm bg-black/80 rounded-lg transition-all duration-200 border-2 ${
+                  className={`flex-1 px-3 py-2 text-sm bg-black/80 rounded-lg transition-all duration-200 ${
                     settings.color === color
-                      ? 'border-blue-400 scale-105'
-                      : 'border-gray-600 hover:border-gray-400'
+                      ? 'border-blue-500 border-4 scale-105'
+                      : 'border-gray-600 border-2 hover:border-gray-400'
                   } ${getColorStyles(color)}`}
                 >
                   Abcd

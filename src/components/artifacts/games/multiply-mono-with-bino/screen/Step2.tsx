@@ -8,6 +8,7 @@ import { TileType } from '../game-state';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
+import SkipButton from '../components/SkipButton';
 
 // TrashCan component for discarding tiles
 function TrashCan({ onClick, isReadyForDeletion }: { 
@@ -447,6 +448,9 @@ export default function Step2({ sendAdminMessage, captionSettings }: BaseProps) 
       style={{ background: '#F9FAFB', fontFamily: 'Work Sans, Arial, Helvetica, sans-serif' }}
       role="main"
     >
+        {/* Skip Button */}
+        <SkipButton targetTabIndex="7"/>
+        
         <div
           ref={containerRef}
           className="w-full flex flex-col items-center justify-center">
