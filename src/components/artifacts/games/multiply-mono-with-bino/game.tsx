@@ -6,7 +6,7 @@ import { LoadingAssets } from './utils/loadingassets';
 import { preloadAssets } from './utils/preloader';
 import { sounds } from './utils/sound';
 import VolumeControl from './components/VolumeControl';
-import CaptionsControl, { CaptionSettings } from './components/CaptionsControl';
+import CaptionsControl from './components/CaptionsControl';
 
 interface GameProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
@@ -19,11 +19,7 @@ export default function Game({ sendAdminMessage }: GameProps) {
   
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [captionSettings, setCaptionSettings] = useState<CaptionSettings>({
-    enabled: true,
-    size: 100,
-    color: 'white'
-  });
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
 
   useEffect(() => {
     // Start preloading assets
@@ -47,14 +43,14 @@ export default function Game({ sendAdminMessage }: GameProps) {
       {/* Audio Controls */}
       <div className="absolute top-[2vh] right-6 z-50 flex gap-2">
         <VolumeControl />
-        <CaptionsControl enabled={captionSettings.enabled} onSettingsChange={setCaptionSettings} />
+        <CaptionsControl initialCaptionsEnabled={captionsEnabled}/>
       </div>
 
       <DevHelper />
       
       {/* Game screens */}
       {isLoading && <LoadingAssets />}
-      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage} captionSettings={captionSettings} />}
+      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage} captionsEnabled={captionsEnabled} />}
 
       {/* Select font */}
       <style jsx global>{`          @import url('https://fonts.googleapis.com/css2?family=Balsamiq+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
