@@ -8,8 +8,6 @@ import { TileType } from '../game-state';
 import { Trash2, CheckCircle, AlertCircle } from 'lucide-react';
 import { sounds } from '../utils/sound';
 import CaptionDisplay from '../components/CaptionDisplay';
-import SkipButton from '../components/SkipButton';
-import InfoButton from '../components/InfoButton';
 
 // TrashCan component for discarding tiles
 function TrashCan({ onClick, isReadyForDeletion }: { 
@@ -50,7 +48,7 @@ function TrashCan({ onClick, isReadyForDeletion }: {
   );
 }
 
-export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) {
+export default function Step1({ sendAdminMessage, captionsEnabled }: BaseProps) {
   const { gameStateRef, setGameStateRef } = useGameState();
   const [factor1Tiles, setFactor1Tiles] = useState<{type: TileType, position: number}[]>([]);
   const [captionMessage, setCaptionMessage] = useState<string | null>(null);
@@ -68,8 +66,6 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
   const [tileBankAbove, setTileBankAbove] = useState(false);
   const gridContainerRef = useRef<HTMLDivElement>(null);
   const tileBankRef = useRef<HTMLDivElement>(null);
-  
-
   
   // Grid line positioning variables
   const gridLineConfig = {
@@ -206,12 +202,6 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
     if (factor1Tiles.length < 3) {
       sounds.wrong();
       setFeedback('fill-all-boxes');
-      const message = "Fill all the boxes first.";
-      setShowCaption(true);
-      sendAdminMessage('agent', message, () => {
-        setShowCaption(false);
-      });
-      setCaptionMessage(message);
       return;
     }
     
@@ -222,23 +212,7 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
       if (isThreeNegX) {
         sounds.wrong();
         setFeedback('sign-error');
-        const newAttempts = incorrectAttempts + 1;
-        setIncorrectAttempts(newAttempts);
-        
-        let message = "";
-        if (newAttempts === 1) {
-          message = "Not quite right, try again.";
-        } else if (newAttempts === 2) {
-          message = "Use the x tiles from the tile bank.";
-        } else {
-          message = "Try again or see the answer.";
-        }
-        
-        setShowCaption(true);
-        sendAdminMessage('agent', message, () => {
-          setShowCaption(false);
-        });
-        setCaptionMessage(message);
+        setIncorrectAttempts(attempts => attempts + 1);
         return;
       }
       // Accept any order of three '+x' tiles as correct
@@ -251,23 +225,7 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
       } else {
         sounds.wrong();
         setFeedback('incorrect');
-        const newAttempts = incorrectAttempts + 1;
-        setIncorrectAttempts(newAttempts);
-        
-        let message = "";
-        if (newAttempts === 1) {
-          message = "Not quite right, try again.";
-        } else if (newAttempts === 2) {
-          message = "Use the x tiles from the tile bank.";
-        } else {
-          message = "Try again or see the answer.";
-        }
-        
-        setShowCaption(true);
-        sendAdminMessage('agent', message, () => {
-          setShowCaption(false);
-        });
-        setCaptionMessage(message);
+        setIncorrectAttempts(attempts => attempts + 1);
         return;
       }
     }
@@ -312,8 +270,6 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
     setSelectedPlacedTilePosition(null);
     setTileForDeletion(null);
   };
-
-
 
   // Collision detection function
   const checkTileBankCollision = useCallback(() => {
@@ -371,17 +327,17 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
     };
   }, [checkTileBankCollision]);
 
-  // Handle keyboard events for escape
+  // Handle Escape key to cancel selection
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         handleCancelSelection();
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
   }, []);
 
   useEffect(() => {
@@ -399,20 +355,17 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
         fontFamily: 'Work Sans, Arial, Helvetica, sans-serif'
       }}
       role="main">
-
-          {/* Skip Button */}
-          <SkipButton targetTabIndex="7"/>
           
           <div className="w-full flex flex-col items-center justify-center px-4 py-12">
 
             {/* Header with Step 0 styling */}
             <div className="w-full flex flex-col items-center mb-6">
               <h1 
-                className="text-3xl mb-4 text-center text-[#4338CA]" 
-                style={{ fontWeight: 400 }}
-                tabIndex={3}
+                className="text-3xl mb-4 text-center" 
+                style={{ color: '#4338CA', fontWeight: 700 }}
+                tabIndex={2}
               >
-                Create Factor 1: <span className='text-4xl' style={{ fontWeight: 700 }}>3x</span>
+                Create Factor 1: 3x
               </h1>
               <div 
                 className="text-lg font-normal text-center" 
@@ -428,18 +381,9 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
               <div className="w-full flex justify-center mb-6 transition-all duration-300 ease-in-out">
                 <div 
                   ref={tileBankRef}
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out relative" 
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
                   style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 >
-                  {/* Info Button for Tile Bank - Top Left Corner */}
-                  <div className="absolute top-2 left-2">
-                    <InfoButton 
-                      text="Click on tiles to select them, then click on empty slots in Factor 1 to place them. You can also select placed tiles and click the trash can to delete them."
-                      ariaLabel="Tile Bank instructions"
-                      tabIndex={1}
-                    />
-                  </div>
-                  
                   <h2 
                     id="tile-bank-title-top"
                     className="text-lg font-semibold mb-4" 
@@ -502,20 +446,12 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
             <div className="w-full flex justify-center items-center relative">
               <div 
                 ref={gridContainerRef}
-                className="bg-white rounded-2xl p-12 px-14 shadow-lg relative" 
+                className="bg-white rounded-2xl p-12 px-14 shadow-lg" 
                 style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 role="region"
                 aria-labelledby="grid-title"
                 aria-describedby="grid-description"
               >
-                {/* Info Button for Grid - Top Left Corner */}
-                <div className="absolute top-2 left-2">
-                  <InfoButton 
-                    text="Place tiles from the tile bank into the top row to create Factor 1. Click on already placed tiles to select them, then click the trash can to delete them."
-                    ariaLabel="Grid instructions"
-                    tabIndex={4}
-                  />
-                </div>
                 <div 
                   id="grid-title" 
                   className="sr-only"
@@ -781,19 +717,9 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
               {!tileBankAbove && (
                 <div ref={tileBankRef} className="flex flex-col items-center absolute right-0 transition-all duration-300 ease-in-out">
                 <div 
-                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out relative" 
+                  className="bg-white rounded-2xl p-6 flex flex-col items-center shadow-lg transition-all duration-300 ease-in-out" 
                   style={{ boxShadow: `7px 7px var(--card-shadow-blur, 0px) 0 rgba(99,102,241,0.10)` }}
                 >
-                  {/* Info Button for Tile Bank - Top Left Corner */}
-                  <div className="absolute top-2 left-2">
-                    <InfoButton 
-                      text="Click on tiles to select them, then click on empty slots in Factor 1 to place them. You can also select placed tiles and click the trash can to delete them."
-                      ariaLabel="Tile Bank instructions"
-                      tabIndex={7}
-                      dropdownPosition="right"
-                    />
-                  </div>
-                  
                   <h2 
                     id="tile-bank-title"
                     className="text-lg font-semibold mb-4" 
@@ -1091,7 +1017,6 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
             {/* Focus styles */}
             <style jsx>{`
               /* Base focus styles - thicker ring that follows element shape */
-              button[tabindex="1"]:focus-visible,
               h1[tabindex="2"]:focus-visible,
               div[tabindex="3"]:focus-visible,
               div[tabindex="4"]:focus-visible,
@@ -1138,7 +1063,6 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
               }
 
               /* Button focus - matches button border radius */
-              button[tabindex="1"]:focus-visible,
               button[tabindex="14"]:focus-visible,
               button[tabindex="15"]:focus-visible {
                 border-radius: 16px !important;
@@ -1269,7 +1193,7 @@ export default function Step1({ sendAdminMessage, captionSettings }: BaseProps) 
           </div>
 
           {/* Caption Display */}
-          {(showCaption && captionSettings?.enabled) && <CaptionDisplay message={captionMessage} settings={captionSettings} />}          
+          {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}          
       </div>
   );
 } 
