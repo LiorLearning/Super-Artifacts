@@ -1,3 +1,4 @@
+import { sounds } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
@@ -91,6 +92,7 @@ export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
   }
 
   function handleCorrect(type: 'value1' | 'value2' | 'value3') {
+    sounds.correct();
     if (type === 'value1') {
       setCorrect(prev => ({ ...prev, value1: true }));
       if (narration.Screen3Step3Message3.send) {
@@ -110,6 +112,7 @@ export default function Screen3Step3({ sendAdminMessage }: BaseProps) {
   }
 
   function handleIncorrect(attempt: string, type: 'value1' | 'value2' | 'value3') {
+    sounds.incorrect();
     if (type === 'value1') {
       if(!hintClicked.value1) {
         sendAdminMessage('agent', narration.Screen3Step3Message5.content)

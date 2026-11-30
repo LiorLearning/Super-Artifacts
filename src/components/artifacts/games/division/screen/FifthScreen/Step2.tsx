@@ -1,3 +1,4 @@
+import { sounds } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
@@ -210,16 +211,18 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
 
 
     // Check if all groups have the same number of penguins
-    const firstGroupSize = allPlacedGroups[0].length;
+    const firstGroupSize = allPlacedGroups[0]?.length;
     const allGroupsEqual = allPlacedGroups.every(group => group.length === firstGroupSize);
 
     // Total penguins placed on ice blocks
     const allPlacedPenguins = allPlacedGroups.flat();
 
     if (!allIceBlocksFilled) {
+      sounds.incorrect();
       // Case 0: Not all ice blocks have penguins
       sendAdminMessage('agent', narration.Screen1Step2Message2.content);
     } else if (!allGroupsEqual) {
+      sounds.incorrect();
       // Case 1: Unequal groups
       // Find groups with more penguins to sink
       const minGroupSize = Math.min(...allPlacedGroups.map(group => group.length));
@@ -235,12 +238,14 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
       }, 3500)
 
     } else if (totalPenguins - allPlacedPenguins.length > totalPenguins % totalSmallIceBlocks) {
+      sounds.incorrect();
       setDoneActive(false);
       setHighlightTryAgain(true);
       if (narration.Screen4Step2Message2.send) {
         sendAdminMessage(narration.Screen4Step2Message2.role, narration.Screen4Step2Message2.content);
       }
     } else {
+      sounds.correct();
       // All conditions met, proceed to next step
       if (narration.Screen4Step2Message3.send) {
         sendAdminMessage(narration.Screen4Step2Message3.role, formatMessage(narration.Screen4Step2Message3.content, { a: totalPenguins - allPlacedPenguins.length }));
@@ -258,6 +263,7 @@ export default function Screen5Step2({ sendAdminMessage, shuffledPenguinPosition
 
   // Handle dropping a penguin group onto an ice block
   const handleDrop = (groupIdx: number, iceBlockIdx: number) => {
+    sounds.drop();
     const updatedPlacements = { ...placedGroups };
     updatedPlacements[iceBlockIdx] = groupedPenguins[groupIdx];
     setPlacedGroups(updatedPlacements);

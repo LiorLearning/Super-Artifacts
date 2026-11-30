@@ -1,3 +1,4 @@
+import { sounds } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
@@ -212,11 +213,13 @@ export default function Screen6Step2({ sendAdminMessage, currentPositions, group
     const allPlacedPenguins = allPlacedGroups.flat();
 
     if (!allIceBlocksFilled) {
+      sounds.incorrect();
       // Case 0: Not all ice blocks have penguins
       setDoneActive(false);
       setHighlightTryAgain(true);
       sendAdminMessage('agent', narration.Screen1Step2Message2.content);
     } else if (totalPenguins - allPlacedPenguins.length > totalPenguins % totalSmallIceBlocks) {
+      sounds.incorrect();
       setDoneActive(false);
       setHighlightTryAgain(true);
       if (narration.Screen4Step2Message2.send) {
@@ -224,6 +227,7 @@ export default function Screen6Step2({ sendAdminMessage, currentPositions, group
       }
     } else {
       // All conditions met, proceed to next step
+      sounds.correct();
       const remainder = totalPenguins - allPlacedPenguins.length;
       if (remainder > 1) {
         if (narration.Screen6Step2Message1.send) {
@@ -247,6 +251,7 @@ export default function Screen6Step2({ sendAdminMessage, currentPositions, group
 
   // Handle dropping a penguin group onto an ice block
   const handleDrop = (groupIdx: number, iceBlockIdx: number) => {
+    sounds.drop();
     const updatedPlacements = { ...placedGroups };
     updatedPlacements[iceBlockIdx] = groupedPenguins[groupIdx];
     setPlacedGroups(updatedPlacements);

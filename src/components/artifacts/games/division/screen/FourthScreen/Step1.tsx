@@ -1,3 +1,4 @@
+import { sounds } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
@@ -49,6 +50,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
 
   function handleGroupClick() {
     if (selectedPenguins.length < 2) return;
+    sounds.break();
 
     const newPositions = [...currentPositions];
 
@@ -83,6 +85,7 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
   }
 
   function handleUnGroupClick() {
+    sounds.drop();
     setCurrentPositions(shuffledPenguinPositions);
     setSelectedPenguins([]);
     setGroupedPenguins([]);
@@ -103,11 +106,14 @@ export default function Screen4Step1({ sendAdminMessage, shuffledPenguinPosition
   }
 
   function handleDoneClick() {
+    // Validation feedback plays on the user gesture, before the step changes.
 
     if (groupedPenguins.length !== totalSmallIceBlocks) {
+      sounds.incorrect();
       sendAdminMessage('agent', narration.Screen1Step1Message2.content);
       return;
     }
+    sounds.correct();
     goToStep('fourth', setGameStateRef, 2);
   }
 

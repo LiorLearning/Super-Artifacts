@@ -1,3 +1,4 @@
+import { sounds } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
@@ -84,6 +85,7 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
   }
 
   function handleCorrect(type: 'value1' | 'value2' | 'value3' | 'value4') {
+    sounds.correct();
     if (type === 'value1') {
       setCorrect(prev => ({ ...prev, value1: true }));
     } else if (type === 'value2') {
@@ -107,6 +109,7 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
   }
 
   function handleIncorrect(attempt: string, type: 'value1' | 'value2' | 'value3' | 'value4') {
+    sounds.incorrect();
     if (type === 'value1') {
       sendAdminMessage('admin', formatMessage(narration.Screen3Step3Message6.content, { attempt }))
     } else if (type === 'value2') {
