@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
 import { images } from '../../utils/image';
@@ -109,90 +109,86 @@ export default function Screen1Step1({ sendAdminMessage, shuffledPenguinPosition
     goToStep('first', setGameStateRef, 2);
   }
 
+  // Keep the viewport-unit state used by Step 2, but map it into this panel for rendering.
+  const sceneX = (position: string) => `${parseFloat(position) / 60 * 100}%`;
+  const sceneY = (position: string) => `${parseFloat(position) * 4}%`;
+
   return (
-    <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
+    <div className="relative h-full min-h-[480px] w-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none" style={{ containerType: 'size' }}>
+      <img src={images.mountain} alt="" className="absolute inset-x-0 top-0 h-[65%] w-full object-cover" />
+      <img src={images.iceberg} alt="iceberg" className="animate-float absolute left-0 top-[23%] h-[35%] w-[78%]" />
 
-      <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
-      </div>
-
-
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
-      </div>
-
-      <div className='relative top-[15vh]'>
+      <div className="absolute inset-x-0 top-[28%] h-[30%]">
         {currentPositions.length > 0 && Array.from({ length: totalPenguins }).map((_, index) => {
-          if (index < currentPositions.length) {
-            const groupIndex = groupedPenguins.findIndex(group => group.includes(index));
-            const isFirstInGroup = groupIndex !== -1 && groupedPenguins[groupIndex][0] === index;
-            
-            let numberLeftPosition = '';
-            if (isFirstInGroup) {
-              const group = groupedPenguins[groupIndex];
-              const firstPenguinLeft = parseFloat(currentPositions[group[0]].left);
-              const lastPenguinLeft = parseFloat(currentPositions[group[group.length - 1]].left);
-              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}vw`;
-            }
+          if (index >= currentPositions.length) return null;
+          const groupIndex = groupedPenguins.findIndex(group => group.includes(index));
+          const isFirstInGroup = groupIndex !== -1 && groupedPenguins[groupIndex][0] === index;
+          const group = isFirstInGroup ? groupedPenguins[groupIndex] : [];
+          const groupCenter = isFirstInGroup
+            ? `${((parseFloat(currentPositions[group[0]].left) + parseFloat(currentPositions[group[group.length - 1]].left)) / 2) / 60 * 100}%`
+            : '0%';
 
-            return (<>
+          return (
+            <Fragment key={index}>
               <div
-                key={index}
                 onClick={() => handlePenguinClick(index)}
-                className={`absolute transition-all duration-500 animate-float w-[3vw] h-[8vh] 
-                  ${selectedPenguins.includes(index) ? 'ring-[0.2vw] rounded-[0.4vw] ring-green-400' : ''}`}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    handlePenguinClick(index);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label={`Penguin ${index + 1}`}
+                className={`animate-float absolute cursor-pointer transition-all duration-500 ${selectedPenguins.includes(index) ? 'rounded-md ring-2 ring-green-400' : ''}`}
                 style={{
-                  position: 'absolute',
-                  width: '3vw',
-                  height: '8vh',
-                  top: currentPositions[index].top,
-                  left: currentPositions[index].left,
+                  width: 'clamp(28px, 3.5cqw, 68px)',
+                  height: 'clamp(52px, 9cqh, 112px)',
+                  top: sceneY(currentPositions[index].top),
+                  left: sceneX(currentPositions[index].left),
                   backgroundImage: `url(${images.penguin})`,
                   backgroundSize: '100% 100%',
                   zIndex: isFirstInGroup ? 1 : 10
-                }}>
-              </div>
-                {isFirstInGroup && (
-                  <div key={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
-                    style={{
-                      left: numberLeftPosition,
-                      top: parseFloat(currentPositions[index].top) - 5 + 'vh',
-                      transform: 'translateX(50%)',
-                      zIndex: 20
-                    }}>
-                  {groupedPenguins[groupIndex].length}
+                }}
+              />
+              {isFirstInGroup && (
+                <div
+                  className="absolute rounded-full bg-[#2f729c] px-2 py-1 font-bold text-white"
+                  style={{
+                    left: groupCenter,
+                    top: `calc(${sceneY(currentPositions[index].top)} - 3cqh)`,
+                    transform: 'translateX(-50%)',
+                    zIndex: 20
+                  }}
+                >
+                  {group.length}
                 </div>
               )}
-            </>
-            );
-          }
-          return null;
+            </Fragment>
+          );
         })}
-      </div> 
+      </div>
 
-      <div className={`mt-[30vh] h-[69%] relative`}>
-        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
-          <div className='flex items-center justify-center gap-[3vw] '>
-            {Array.from({length: totalSmallIceBlocks === 2 ? 2 : Math.floor(totalSmallIceBlocks / 2)}).map((_, index) => (
-              <div key={`top-${index}`} style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[15vw] h-[14vh]'>
-              </div>
+      <div className={`absolute inset-x-0 bottom-[19%] flex flex-col items-center gap-[2cqh] transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : '-translate-x-1/2 opacity-0'}`}>
+        <div className="flex items-center justify-center gap-[3cqw]">
+          {Array.from({ length: totalSmallIceBlocks === 2 ? 2 : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
+            <div key={`top-${index}`} className="animate-float" style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%', width: 'min(22cqw, 360px)', height: 'min(18cqh, 200px)' }} />
+          ))}
+        </div>
+        {totalSmallIceBlocks > 2 && (
+          <div className="flex items-center justify-center gap-[3cqw]">
+            {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
+              <div key={`bottom-${index}`} className="animate-float" style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%', width: 'min(22cqw, 360px)', height: 'min(18cqh, 200px)' }} />
             ))}
           </div>
-          {totalSmallIceBlocks > 2 && <div className='flex items-center justify-center gap-[3vw]'>
-            {Array.from({length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2)}).map((_, index) => (
-              <div key={`bottom-${index}`} style={{backgroundImage:`url(${images.smalliceberg})`, backgroundSize: '100% 100%'}} className='animate-float w-[15vw] h-[14vh]'>
-              </div>
-            ))}
-          </div>}
-        </div>
+        )}
+      </div>
 
-
-        <div className='absolute bottom-0 translate-y-[-5vh] left-1/2 -translate-x-1/2 flex items-center justify-center gap-[2vw]'>
-          <button onClick={handleGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${selectedPenguins.length < 2 ? 'opacity-50' : ''}`}>GROUP</button>
-          <button onClick={handleUnGroupClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length === 0 ? 'opacity-50' : ''}`}>UNGROUP</button>
-          <button onClick={handleDoneClick} className={`bg-[#e8f1fe] text-[1.5vw] text-[#3391bb] border-[#256887] border-[0.1vw] text-center px-[1vw] py-[1vh] rounded-[0.6vw] shadow-[0vh_0.8vh_0_0_#3391bb] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb] ${groupedPenguins.length < totalSmallIceBlocks ? 'opacity-50' : ''}`}>DONE</button>
-        </div>
-
+      <div className="absolute inset-x-0 bottom-[5%] flex items-center justify-center gap-[2cqw]">
+        <button onClick={handleGroupClick} className={`rounded-lg border border-[#256887] bg-[#e8f1fe] px-4 py-2 text-[#3391bb] shadow-[0_6px_0_0_#3391bb] transition-transform hover:scale-105 ${selectedPenguins.length < 2 ? 'opacity-50' : ''}`} style={{ fontSize: 'clamp(14px, 1.5cqw, 24px)' }}>GROUP</button>
+        <button onClick={handleUnGroupClick} className={`rounded-lg border border-[#256887] bg-[#e8f1fe] px-4 py-2 text-[#3391bb] shadow-[0_6px_0_0_#3391bb] transition-transform hover:scale-105 ${groupedPenguins.length === 0 ? 'opacity-50' : ''}`} style={{ fontSize: 'clamp(14px, 1.5cqw, 24px)' }}>UNGROUP</button>
+        <button onClick={handleDoneClick} className={`rounded-lg border border-[#256887] bg-[#e8f1fe] px-4 py-2 text-[#3391bb] shadow-[0_6px_0_0_#3391bb] transition-transform hover:scale-105 ${groupedPenguins.length < totalSmallIceBlocks ? 'opacity-50' : ''}`} style={{ fontSize: 'clamp(14px, 1.5cqw, 24px)' }}>DONE</button>
       </div>
 
       <style jsx>{`

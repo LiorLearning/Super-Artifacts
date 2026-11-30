@@ -36,7 +36,7 @@ export const DevHelper = () => {
   }
 
   return (
-    <div className="flex items-center justify-between my-2 font-inter">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2 font-inter">
       <Button className='m-2' onClick={() => prevStep(screen, setGameStateRef)}>Previous Step</Button>
       <div className="text-lg">
         <Select 

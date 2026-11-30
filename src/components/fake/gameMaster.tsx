@@ -25,7 +25,7 @@ const GameComponent = ({ currentGame, sendAdminMessage }: GameComponentProps) =>
 
   return (
     <Provider>
-      <div className="font-jersey">
+      <div className={currentGame === 'division' ? 'font-jersey h-full' : 'font-jersey'}>
         <Game sendAdminMessage={sendAdminMessage} />
       </div>
     </Provider>
@@ -447,4 +447,4 @@ export function NarrationEditor({ isOpen, onClose, initialNarrations, gameKey }:
       </div>
     </div>
   );
-} 
+}
