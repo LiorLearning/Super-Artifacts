@@ -1,68 +1,20 @@
 export const soundFiles = {
-  // bgm: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/bgm.mp3',
-  // correct: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/correct.mp3',
-  // incorrect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/incorrect.mp3',
-  // chestopen: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/chestopen.mp3',
-  // break: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/break.mp3',
+  correct: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/correct.mp3',
+  incorrect: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/incorrect.mp3',
+  break: 'https://dxbcnhbg1fyy3.cloudfront.net/sound/common-decimals/break.mp3',
+  drop: '/sounds/DragAndDrop.mp3',
 };
 
-const soundVolumes: { [key: string]: number } = {
-  bgm: 0.5,
-  correct: 1,
-  incorrect: 1,
-  chestopen: 1,
-  break: 1,
-};
+function playSound(url: string) {
+  if (typeof window === 'undefined') return;
 
-let bgmAudio: HTMLAudioElement;
-
-// if (typeof window !== 'undefined') {
-//   bgmAudio = new Audio(soundFiles.bgm);
-//   bgmAudio.loop = true;
-//   bgmAudio.volume = soundVolumes.bgm;
-// }
+  const audio = new Audio(url);
+  audio.play().catch((error) => console.warn('Division audio play failed:', error));
+}
 
 export const sounds = {
-  // bgm: () => {
-  //   if (typeof window !== 'undefined') {
-  //     const playPromise = bgmAudio.play();
-  //     if (playPromise !== undefined) {
-  //       playPromise.catch(e => console.log('Audio play failed:', e));
-  //     }
-  //   }
-  // },
-  // stopBgm: () => {
-  //   if (typeof window !== 'undefined') {
-  //     bgmAudio.pause();
-  //     bgmAudio.currentTime = 0;
-  //   }
-  // },
-  // correct: () => {
-  //   if (typeof window !== 'undefined') {
-  //     const audio = new Audio(soundFiles.correct);
-  //     audio.volume = soundVolumes.correct;
-  //     audio.play().catch(e => console.log('Audio play failed:', e));
-  //   }
-  // },  
-  // incorrect: () => {
-  //   if (typeof window !== 'undefined') {
-  //     const audio = new Audio(soundFiles.incorrect);  
-  //     audio.volume = soundVolumes.incorrect;
-  //     audio.play().catch(e => console.log('Audio play failed:', e));
-  //   }
-  // },
-  // break: () => {
-  //   if (typeof window !== 'undefined') {
-  //     const audio = new Audio(soundFiles.break);
-  //     audio.volume = soundVolumes.break;
-  //     audio.play().catch(e => console.log('Audio play failed:', e));
-  //   }
-  // },
-  // chestopen: () => {
-  //   if (typeof window !== 'undefined') {
-  //     const audio = new Audio(soundFiles.chestopen);
-  //     audio.volume = soundVolumes.chestopen;
-  //     audio.play().catch(e => console.log('Audio play failed:', e));
-  //   }
-  // }
-}; 
+  correct: () => playSound(soundFiles.correct),
+  incorrect: () => playSound(soundFiles.incorrect),
+  break: () => playSound(soundFiles.break),
+  drop: () => playSound(soundFiles.drop),
+};
