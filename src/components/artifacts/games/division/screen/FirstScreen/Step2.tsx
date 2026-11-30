@@ -1,3 +1,4 @@
+import { sounds } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { useGameState, useNarrations } from '../../state-utils';
 import { BaseProps } from '../../utils/types';
@@ -212,7 +213,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
     console.log(allPlacedGroups);
 
     // Check if all groups have the same number of penguins
-    const firstGroupSize = allPlacedGroups[0].length;
+    const firstGroupSize = allPlacedGroups[0]?.length;
     const allGroupsEqual = allPlacedGroups.every(group => group.length === firstGroupSize);
 
     // Check if there are any ungrouped penguins
@@ -222,10 +223,12 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
       .some(index => !allPlacedPenguins.includes(index));
 
     if (!allIceBlocksFilled) {
+      sounds.incorrect();
       // Case 0: Not all ice blocks have penguins
 
       sendAdminMessage('agent', narration.Screen1Step2Message2.content);
     } else if (!allGroupsEqual) {
+      sounds.incorrect();
       // Case 1: Unequal groups
       // Find groups with more penguins to sink
       const minGroupSize = Math.min(...allPlacedGroups.map(group => group.length));
@@ -241,6 +244,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
       }, 3500)
 
     } else if (hasUngroupedPenguins) {
+      sounds.incorrect();
       // Case 2: Equal groups but some penguins left behind
       setHighlightTryAgain(true);
       setShowDoneButton(false);
@@ -248,6 +252,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
       sendAdminMessage('agent', narration.Screen1Step2Message4.content);
 
     } else {
+      sounds.correct();
       // All conditions met, proceed to next step
       setAnimateDone(true);
       if (narration.Screen1Step2Message5.send) {
@@ -266,6 +271,7 @@ export default function Screen1Step2({ sendAdminMessage, shuffledPenguinPosition
 
   // Handle dropping a penguin group onto an ice block
   const handleDrop = (groupIdx: number, iceBlockIdx: number) => {
+    sounds.drop();
     const updatedPlacements = { ...placedGroups };
     updatedPlacements[iceBlockIdx] = groupedPenguins[groupIdx];
     setPlacedGroups(updatedPlacements);
