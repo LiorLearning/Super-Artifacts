@@ -43,31 +43,31 @@ export default function Screen4Step0({ sendAdminMessage, shuffledPenguinPosition
 
       <Guide nextStep={() => { goToStep('fourth', setGameStateRef, 1) }} />
 
-      {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
-        <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
-        <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
+      {true && <div className='absolute z-40 top-[2cqh] left-[2cqw]  flex items-center justify-center space-x-[-1cqw]'>
+        <div className='text-[#1472ac] text-[1.5cqw] border-[0.15cqw] bg-white border-[#1472ac] px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw] pr-[1.5cqw]'>TOTAL</div>
+        <div className='text-[1.5cqw] border-[0.15cqw] border-[#1472ac] bg-white text-black px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw]'>{totalPenguins}</div>
       </div>}
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
-      <div className='relative top-[15vh]'>
+      <div className='relative top-[15cqh]'>
         {shuffledPenguinPositions.length > 0 && Array.from({ length: totalPenguins }).map((_, index) => {
           return (
             <div
               key={index}
-              className={`absolute animate-float w-[3vw] h-[8vh] transition-all duration-1000`}
+              className={`absolute animate-float w-[3cqw] h-[8cqh] transition-all duration-1000`}
               style={{
                 position: 'absolute',
-                width: '3vw',
-                height: '8vh',
+                width: '3cqw',
+                height: '8cqh',
                 top: shuffledPenguinPositions[index].top,
-                left: animate ? shuffledPenguinPositions[index].left : '-4vw',
+                left: animate ? shuffledPenguinPositions[index].left : '-4cqw',
                 backgroundImage: `url(${images.penguin})`,
                 backgroundSize: '100% 100%'
               }}>

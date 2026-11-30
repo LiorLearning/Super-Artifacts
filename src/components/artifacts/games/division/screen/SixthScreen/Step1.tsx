@@ -72,10 +72,10 @@ export default function Screen6Step1({ sendAdminMessage, penguinPositions, curre
 
     // Update positions for all selected penguins
     selectedPenguins.forEach((index, i) => {
-      const offsetLeft = i * 1.5; // Increment by 1.5vw for each subsequent penguin
+      const offsetLeft = i * 1.5; // Increment by 1.5cqw for each subsequent penguin
       newPositions[index] = {
-        top: `${averageTop}vh`,
-        left: `${minLeft + offsetLeft}vw`
+        top: `${averageTop}cqh`,
+        left: `${minLeft + offsetLeft}cqw`
       };
     });
 
@@ -158,21 +158,21 @@ export default function Screen6Step1({ sendAdminMessage, penguinPositions, curre
   return (
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
-      {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
-        <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
-        <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
+      {true && <div className='absolute z-40 top-[2cqh] left-[2cqw]  flex items-center justify-center space-x-[-1cqw]'>
+        <div className='text-[#1472ac] text-[1.5cqw] border-[0.15cqw] bg-white border-[#1472ac] px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw] pr-[1.5cqw]'>TOTAL</div>
+        <div className='text-[1.5cqw] border-[0.15cqw] border-[#1472ac] bg-white text-black px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw]'>{totalPenguins}</div>
       </div>}
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
-      <div className='relative top-[15vh]'>
+      <div className='relative top-[15cqh]'>
         {currentPositions.length > 0 && Array.from({ length: totalPenguins }).map((_, index) => {
           if (index < currentPositions.length) {
             const groupIndex = groupedPenguins.findIndex(group => group.includes(index));
@@ -183,17 +183,17 @@ export default function Screen6Step1({ sendAdminMessage, penguinPositions, curre
               const group = groupedPenguins[groupIndex];
               const firstPenguinLeft = parseFloat(currentPositions[group[0]].left);
               const lastPenguinLeft = parseFloat(currentPositions[group[group.length - 1]].left);
-              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}vw`;
+              numberLeftPosition = `${((firstPenguinLeft + lastPenguinLeft) / 2)}cqw`;
             }
 
             return (<div key={index}>
               <div
                 onClick={() => handlePenguinClick(index)}
-                className={`absolute transition-all duration-500 animate-float w-[3vw] h-[8vh]`}
+                className={`absolute transition-all duration-500 animate-float w-[3cqw] h-[8cqh]`}
                 style={{
                   position: 'absolute',
-                  width: '3vw',
-                  height: '8vh',
+                  width: '3cqw',
+                  height: '8cqh',
                   top: currentPositions[index].top,
                   left: currentPositions[index].left,
                   backgroundImage: `url(${images.penguin})`,
@@ -202,10 +202,10 @@ export default function Screen6Step1({ sendAdminMessage, penguinPositions, curre
                 }}>
               </div>
               {isFirstInGroup && (
-                <div key={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold"
+                <div key={`number-${index}`} className="absolute bg-[#2f729c] text-white px-[0.5cqw] py-[0.2cqh] rounded-full text-[1.2cqw] font-bold"
                   style={{
                     left: numberLeftPosition,
-                    top: parseFloat(currentPositions[index].top) - 5 + 'vh',
+                    top: parseFloat(currentPositions[index].top) - 5 + 'cqh',
                     transform: 'translateX(50%)',
                     zIndex: 20
                   }}>
@@ -219,46 +219,46 @@ export default function Screen6Step1({ sendAdminMessage, penguinPositions, curre
         })}
       </div>
 
-      <div className={`mt-[30vh] h-[69%] relative`}>
-        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]`}>
-          <div className='flex items-center justify-center gap-[3vw] '>
+      <div className={`mt-[30cqh] h-[69%] relative`}>
+        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5cqh] pb-[5cqh]`}>
+          <div className='flex items-center justify-center gap-[3cqw] '>
             {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh]'>
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh]'>
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
+          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3cqw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh]'>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh]'>
               </div>
             ))}
           </div>}
         </div>
 
 
-        <div className={`absolute w-full bottom-0  bg-[#1c6491] border-[0.15vw] border-white border-b-0 rounded-t-[1vw] p-[3vh] pb-[4vh] gap-[2vh] flex flex-col items-center justify-start transition-all duration-1000 ${animate ? 'opacity-100 translate-y-[1vh]' : 'opacity-0 translate-y-[10vh]'}`}>
-          <div className="flex items-center justify-center gap-[1vw] text-[1.6vw] text-white">CLICK OPTION TO GROUP</div>
-          <div className='flex items-center justify-center gap-[2vw]'>
+        <div className={`absolute w-full bottom-0  bg-[#1c6491] border-[0.15cqw] border-white border-b-0 rounded-t-[1cqw] p-[3cqh] pb-[4cqh] gap-[2cqh] flex flex-col items-center justify-start transition-all duration-1000 ${animate ? 'opacity-100 translate-y-[1cqh]' : 'opacity-0 translate-y-[10cqh]'}`}>
+          <div className="flex items-center justify-center gap-[1cqw] text-[1.6cqw] text-white">CLICK OPTION TO GROUP</div>
+          <div className='flex items-center justify-center gap-[2cqw]'>
             <button 
               onDoubleClick={() => handleDoubleClick(2)}
               onClick={() => buttonClick(2)} 
-              className={`text-[2vw] ${selectedGroup === 2 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>2</button>
+              className={`text-[2cqw] ${selectedGroup === 2 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>2</button>
             <button 
               onDoubleClick={() => handleDoubleClick(3)}
               onClick={() => buttonClick(3)} 
-              className={`text-[2vw] ${selectedGroup === 3 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>3</button>
+              className={`text-[2cqw] ${selectedGroup === 3 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>3</button>
             <button 
               onDoubleClick={() => handleDoubleClick(4)}
               onClick={() => buttonClick(4)} 
-              className={`text-[2vw] ${selectedGroup === 4 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>4</button>  
+              className={`text-[2cqw] ${selectedGroup === 4 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>4</button>
             <button 
               onDoubleClick={() => handleDoubleClick(5)}
               onClick={() => buttonClick(5)} 
-              className={`text-[2vw] ${selectedGroup === 5 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>5</button>
+              className={`text-[2cqw] ${selectedGroup === 5 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>5</button>
             <button 
               onDoubleClick={() => handleDoubleClick(6)}
               onClick={() => buttonClick(6)} 
-              className={`text-[2vw] ${selectedGroup === 6 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>6</button>
+              className={`text-[2cqw] ${selectedGroup === 6 ? 'bg-[#009eff] border-white text-white' : 'text-black bg-white border-[#009eff]'} w-[8cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] hover:scale-110 transition-all duration-300`}>6</button>
           </div>
         </div>    
       </div>

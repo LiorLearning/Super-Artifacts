@@ -54,10 +54,10 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
     <div className="mx-auto h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
 
-      <div className="fixed inset-0 bg-[#2089CA]/80 z-50 flex flex-col items-center justify-center right-0 ml-[25.5%] w-[75%] gap-[5vh]">
-        <div className='text-[6vh] text-white'>LEVEL 3 COMPLETE</div>
+      <div className="fixed inset-0 bg-[#2089CA]/80 z-50 flex flex-col items-center justify-center right-0 ml-[25.5%] w-[75%] gap-[5cqh]">
+        <div className='text-[6cqh] text-white'>LEVEL 3 COMPLETE</div>
           <button 
-            className="bg-white text-[#1C648F] text-[3vh] py-[2vh] w-[15vw] rounded-tl-[1vw] border-[0.2vw] border-[#1C648F] shadow-[0vh_0.8vh_0_0_#3391bb] rounded-br-[1vw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb]"
+            className="bg-white text-[#1C648F] text-[3cqh] py-[2cqh] w-[15cqw] rounded-tl-[1cqw] border-[0.2cqw] border-[#1C648F] shadow-[0cqh_0.8cqh_0_0_#3391bb] rounded-br-[1cqw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5cqh_0.5cqh_0_0_#3391bb]"
             onClick={() => {
               handlePlayAgain();
             }}
@@ -66,7 +66,7 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
           </button>
           
           <button 
-            className="bg-white text-[#1C648F] text-[3vh] py-[2vh] w-[15vw] rounded-tl-[1vw] border-[0.2vw] border-[#1C648F] shadow-[0vh_0.8vh_0_0_#3391bb] rounded-br-[1vw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5vh_0.5vh_0_0_#3391bb]"
+            className="bg-white text-[#1C648F] text-[3cqh] py-[2cqh] w-[15cqw] rounded-tl-[1cqw] border-[0.2cqw] border-[#1C648F] shadow-[0cqh_0.8cqh_0_0_#3391bb] rounded-br-[1cqw] hover:cursor-pointer hover:scale-110 transition-all duration-500 hover:shadow-[0.5cqh_0.5cqh_0_0_#3391bb]"
             onClick={() => {
               goToScreen('fourth', setGameStateRef);
 
@@ -77,12 +77,12 @@ export default function Screen2Step5({ sendAdminMessage }: BaseProps) {
       </div>
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
       <style jsx>{`

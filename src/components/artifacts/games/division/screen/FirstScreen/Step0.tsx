@@ -41,26 +41,26 @@ export default function Screen1Step0({ sendAdminMessage, shuffledPenguinPosition
       <Guide nextStep={() => goToStep('first', setGameStateRef, 1)} />
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
-      <div className='relative top-[15vh]'>
+      <div className='relative top-[15cqh]'>
         {shuffledPenguinPositions.length > 0 && Array.from({ length: totalPenguins }).map((_, index) => {
         return (
           <div
             key={index}
-            className={`absolute animate-float w-[3vw] h-[8vh] transition-all duration-1000`}
+            className={`absolute animate-float w-[3cqw] h-[8cqh] transition-all duration-1000`}
             style={{ 
               position: 'absolute',
-              width: '3vw',
-              height: '8vh',
+              width: '3cqw',
+              height: '8cqh',
               top: shuffledPenguinPositions[index].top,
-              left: animate ? shuffledPenguinPositions[index].left : '-4vw',
+              left: animate ? shuffledPenguinPositions[index].left : '-4cqw',
               backgroundImage: `url(${images.penguin})`,
               backgroundSize: '100% 100%'}}>
 

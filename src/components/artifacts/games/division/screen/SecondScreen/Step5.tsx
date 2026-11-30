@@ -42,35 +42,35 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
 
-      {true && <div className="absolute z-10 inset-0 bg-[#2089CA]/80 flex flex-col items-center justify-center right-0  gap-[5vh]"></div>}
+      {true && <div className="absolute z-10 inset-0 bg-[#2089CA]/80 flex flex-col items-center justify-center right-0  gap-[5cqh]"></div>}
 
-      {true && <div className='absolute z-10 left-1/2 top-[3vh] translate-x-[-50%] flex justify-center items-center gap-[1.5vw]'>
-        <div className='text-[2.5vw] text-black bg-white w-[4vw] h-[8vh] rounded-[0.5vw] flex justify-center items-center border-[0.2vw] border-[#009eff] shadow-[0.2vw_0.2vw_0_0_#0f3b56]'>{totalPenguins}</div>
-        <div className='text-[3vw] text-white'>÷</div>
-        <div className='text-[2.5vw] text-black bg-white w-[4vw] h-[8vh] rounded-[0.5vw] flex justify-center items-center border-[0.2vw] border-[#009eff] shadow-[0.2vw_0.2vw_0_0_#0f3b56]'>{showAnswer ? totalSmallIceBlocks : ''}</div>  
-        <div className='text-[2.5vw] text-white'>=</div>
-        <div className='text-[2.5vw] text-black bg-white w-[4vw] h-[8vh] rounded-[0.5vw] flex justify-center items-center border-[0.2vw] border-[#009eff] shadow-[0.2vw_0.2vw_0_0_#0f3b56]'></div>
+      {true && <div className='absolute z-10 left-1/2 top-[3cqh] translate-x-[-50%] flex justify-center items-center gap-[1.5cqw]'>
+        <div className='text-[2.5cqw] text-black bg-white w-[4cqw] h-[8cqh] rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] border-[#009eff] shadow-[0.2cqw_0.2cqw_0_0_#0f3b56]'>{totalPenguins}</div>
+        <div className='text-[3cqw] text-white'>÷</div>
+        <div className='text-[2.5cqw] text-black bg-white w-[4cqw] h-[8cqh] rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] border-[#009eff] shadow-[0.2cqw_0.2cqw_0_0_#0f3b56]'>{showAnswer ? totalSmallIceBlocks : ''}</div>
+        <div className='text-[2.5cqw] text-white'>=</div>
+        <div className='text-[2.5cqw] text-black bg-white w-[4cqw] h-[8cqh] rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] border-[#009eff] shadow-[0.2cqw_0.2cqw_0_0_#0f3b56]'></div>
       </div>}
 
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
-      <div className='relative top-[15vh]'>
+      <div className='relative top-[15cqh]'>
         {shuffledPenguinPositions.length > 0 && Array.from({ length: totalPenguins }).map((_, index) => {
           return (
             <div
               key={index}
-              className={`absolute animate-float w-[3vw] h-[8vh] transition-all duration-1000`}
+              className={`absolute animate-float w-[3cqw] h-[8cqh] transition-all duration-1000`}
               style={{
                 position: 'absolute',
-                width: '3vw',
-                height: '8vh',
+                width: '3cqw',
+                height: '8cqh',
                 top: shuffledPenguinPositions[index].top,
                 left: shuffledPenguinPositions[index].left,
                 backgroundImage: `url(${images.penguin})`,
@@ -83,18 +83,18 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
         })}
       </div>
 
-      <div className={`mt-[30vh] h-[69%] relative z-20`}>
-        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
-          <div className='flex items-center justify-center gap-[3vw] '>
+      <div className={`mt-[30cqh] h-[69%] relative z-20`}>
+        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5cqh] pb-[5cqh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
+          <div className='flex items-center justify-center gap-[3cqw] '>
             {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh] flex items-center justify-center'>
 
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
+          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3cqw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh] flex items-center justify-center'>
 
               </div>
             ))}
@@ -102,8 +102,8 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
         </div>
       </div> 
 
-      <div className={`absolute bottom-[3vh] left-1/2 translate-x-[-50%] flex flex-col items-center justify-center gap-[2.5vh] z-20 transition-all duration-1000 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[-10vh]'}`}>
-        <div className='text-[1.5vw] text-white'>How many blocks did we divide them into?</div>
+      <div className={`absolute bottom-[3cqh] left-1/2 translate-x-[-50%] flex flex-col items-center justify-center gap-[2.5cqh] z-20 transition-all duration-1000 ${animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[-10cqh]'}`}>
+        <div className='text-[1.5cqw] text-white'>How many blocks did we divide them into?</div>
         <NewInput
           value={value}
           onValueChange={setValue}
@@ -116,7 +116,7 @@ export default function Screen2Step5({ sendAdminMessage, shuffledPenguinPosition
               goToStep('second', setGameStateRef, 6);
             }, 2000);
           }}
-          className='text-[1.7vw] bg-white text-[#74787f] placeholder:text-[#74787f] outline-none border-[0.3vw] w-[10vw] border-[#009eff] shadow-[0.2vw_0.2vw_0_0_#0f3b56] rounded-[0.5vw] text-center'
+          className='text-[1.7cqw] bg-white text-[#74787f] placeholder:text-[#74787f] outline-none border-[0.3cqw] w-[10cqw] border-[#009eff] shadow-[0.2cqw_0.2cqw_0_0_#0f3b56] rounded-[0.5cqw] text-center'
         />
       </div>
 

@@ -47,16 +47,16 @@ export default function Screen3Step4({ sendAdminMessage }: BaseProps) {
 
 
 
-      <div className="absolute z-10 inset-0 bg-[#2089CA]/90 flex flex-col items-center justify-center right-0  gap-[3vh] text-white">
-        <div className='flex justify-center items-center gap-[1.5vw] scale-110 my-[4vh]'>
-          <div className='text-[2vw] text-black bg-white w-[4vw] h-[8vh] flex justify-center items-center'>{totalPenguins}</div>
-          <div className='text-[3vw] text-white'>÷</div>
-          <div className='text-[2vw] text-black bg-white w-[4vw] h-[8vh] flex justify-center items-center'>{totalSmallIceBlocks}</div>
-          <div className='text-[2.5vw] text-white'>=</div>
-          <div className='text-[2vw] text-black bg-white w-[4vw] h-[8vh] flex justify-center items-center'>{totalPenguins / totalSmallIceBlocks}</div>
+      <div className="absolute z-10 inset-0 bg-[#2089CA]/90 flex flex-col items-center justify-center right-0  gap-[3cqh] text-white">
+        <div className='flex justify-center items-center gap-[1.5cqw] scale-110 my-[4cqh]'>
+          <div className='text-[2cqw] text-black bg-white w-[4cqw] h-[8cqh] flex justify-center items-center'>{totalPenguins}</div>
+          <div className='text-[3cqw] text-white'>÷</div>
+          <div className='text-[2cqw] text-black bg-white w-[4cqw] h-[8cqh] flex justify-center items-center'>{totalSmallIceBlocks}</div>
+          <div className='text-[2.5cqw] text-white'>=</div>
+          <div className='text-[2cqw] text-black bg-white w-[4cqw] h-[8cqh] flex justify-center items-center'>{totalPenguins / totalSmallIceBlocks}</div>
         </div>
 
-        <div className='text-[2vw] text-white'>How will we read this equation?</div>
+        <div className='text-[2cqw] text-white'>How will we read this equation?</div>
 
         <button disabled={buttonPressed.A} onClick={() => {
           setButtonPressed({ ...buttonPressed, A: true })
@@ -64,17 +64,17 @@ export default function Screen3Step4({ sendAdminMessage }: BaseProps) {
             goToStep('third', setGameStateRef, 5)
           }, 2000)
 
-        }} className='flex justify-center items-center gap-[0.5vw] hover:scale-105 hover:shadow-2xl'>
-          <div className={`text-[1.75vw] text-black  w-[3.5vw] h-[6vh] rounded-[0.5vw] flex justify-center items-center ${buttonPressed.A ? 'bg-green-200' : 'bg-white'}`}>A</div>
-          <div className={`text-[1.5vw] text-black w-[40vw] h-[6vh] rounded-[0.5vw] flex justify-center items-center ${buttonPressed.A ? 'bg-green-200' : 'bg-white'}`}>{totalPenguins} penguins divided into {totalSmallIceBlocks} groups gives {totalPenguins / totalSmallIceBlocks} in each group</div>
+        }} className='flex justify-center items-center gap-[0.5cqw] hover:scale-105 hover:shadow-2xl'>
+          <div className={`text-[1.75cqw] text-black  w-[3.5cqw] h-[6cqh] rounded-[0.5cqw] flex justify-center items-center ${buttonPressed.A ? 'bg-green-200' : 'bg-white'}`}>A</div>
+          <div className={`text-[1.5cqw] text-black w-[40cqw] h-[6cqh] rounded-[0.5cqw] flex justify-center items-center ${buttonPressed.A ? 'bg-green-200' : 'bg-white'}`}>{totalPenguins} penguins divided into {totalSmallIceBlocks} groups gives {totalPenguins / totalSmallIceBlocks} in each group</div>
         </button>
-        <button disabled={buttonPressed.B || buttonPressed.A} onClick={() => setButtonPressed({ ...buttonPressed, B: true })} className='flex justify-center items-center gap-[0.5vw] hover:scale-105 hover:shadow-2xl'>
-          <div className={`text-[1.75vw] text-black  w-[3.5vw] h-[6vh] rounded-[0.5vw] flex justify-center items-center ${buttonPressed.B ? 'bg-red-200' : 'bg-white'}`}>B</div>
-          <div className={`text-[1.5vw] text-black w-[40vw] h-[6vh] rounded-[0.5vw] flex justify-center items-center ${buttonPressed.B ? 'bg-red-200' : 'bg-white'}`}>{totalSmallIceBlocks} penguins divided into {totalPenguins} groups gives {totalPenguins / totalSmallIceBlocks} in each group</div>
+        <button disabled={buttonPressed.B || buttonPressed.A} onClick={() => setButtonPressed({ ...buttonPressed, B: true })} className='flex justify-center items-center gap-[0.5cqw] hover:scale-105 hover:shadow-2xl'>
+          <div className={`text-[1.75cqw] text-black  w-[3.5cqw] h-[6cqh] rounded-[0.5cqw] flex justify-center items-center ${buttonPressed.B ? 'bg-red-200' : 'bg-white'}`}>B</div>
+          <div className={`text-[1.5cqw] text-black w-[40cqw] h-[6cqh] rounded-[0.5cqw] flex justify-center items-center ${buttonPressed.B ? 'bg-red-200' : 'bg-white'}`}>{totalSmallIceBlocks} penguins divided into {totalPenguins} groups gives {totalPenguins / totalSmallIceBlocks} in each group</div>
         </button>
-        <button disabled={buttonPressed.C || buttonPressed.A} onClick={() => setButtonPressed({ ...buttonPressed, C: true })} className='flex justify-center items-center gap-[0.5vw] hover:scale-105 hover:shadow-2xl'>
-          <div className={`text-[1.75vw] text-black  w-[3.5vw] h-[6vh] rounded-[0.5vw] flex justify-center items-center ${buttonPressed.C ? 'bg-red-200' : 'bg-white'}`}>C</div>
-          <div className={`text-[1.5vw] text-black w-[40vw] h-[6vh] rounded-[0.5vw] flex justify-center items-center ${buttonPressed.C ? 'bg-red-200' : 'bg-white'}`}>{totalPenguins / totalSmallIceBlocks} penguins divided into {totalSmallIceBlocks} groups gives {totalPenguins} in each group</div>
+        <button disabled={buttonPressed.C || buttonPressed.A} onClick={() => setButtonPressed({ ...buttonPressed, C: true })} className='flex justify-center items-center gap-[0.5cqw] hover:scale-105 hover:shadow-2xl'>
+          <div className={`text-[1.75cqw] text-black  w-[3.5cqw] h-[6cqh] rounded-[0.5cqw] flex justify-center items-center ${buttonPressed.C ? 'bg-red-200' : 'bg-white'}`}>C</div>
+          <div className={`text-[1.5cqw] text-black w-[40cqw] h-[6cqh] rounded-[0.5cqw] flex justify-center items-center ${buttonPressed.C ? 'bg-red-200' : 'bg-white'}`}>{totalPenguins / totalSmallIceBlocks} penguins divided into {totalSmallIceBlocks} groups gives {totalPenguins} in each group</div>
         </button>
 
       </div>
@@ -87,25 +87,25 @@ export default function Screen3Step4({ sendAdminMessage }: BaseProps) {
 
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
 
-      <div className={`mt-[30vh] h-[69%] relative`}>
-        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000`}>
-          <div className={`flex items-center justify-center gap-[3vw]`}>
+      <div className={`mt-[30cqh] h-[69%] relative`}>
+        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5cqh] pb-[5cqh]  transition-all duration-1000`}>
+          <div className={`flex items-center justify-center gap-[3cqw]`}>
             {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh] flex items-center justify-center'>
+                <div className='flex flex-col items-center justify-center gap-[1cqh] translate-y-[-5cqh]'>
 
-                  <div className={`flex items-center justify-center space-x-[-1.5vw]`}>
+                  <div className={`flex items-center justify-center space-x-[-1.5cqw]`}>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
-                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float  w-[3vw] h-[8vh]'>
+                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float  w-[3cqw] h-[8cqh]'>
                       </div>
                     ))}
                   </div>
@@ -113,14 +113,14 @@ export default function Screen3Step4({ sendAdminMessage }: BaseProps) {
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className={`flex items-center justify-center gap-[3vw]`}>
+          {totalSmallIceBlocks > 3 && <div className={`flex items-center justify-center gap-[3cqw]`}>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh] flex items-center justify-center'>
+                <div className='flex flex-col items-center justify-center gap-[1cqh] translate-y-[-5cqh]'>
 
-                  <div className={`flex items-center justify-center space-x-[-1.5vw]`}>
+                  <div className={`flex items-center justify-center space-x-[-1.5cqw]`}>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
-                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3vw] h-[8vh]'>
+                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3cqw] h-[8cqh]'>
                       </div>
                     ))}
                   </div>

@@ -50,31 +50,31 @@ export default function Screen2Step0({ sendAdminMessage, shuffledPenguinPosition
   return (
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
-      {showTotal && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
-        <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
-        <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
+      {showTotal && <div className='absolute z-40 top-[2cqh] left-[2cqw]  flex items-center justify-center space-x-[-1cqw]'>
+        <div className='text-[#1472ac] text-[1.5cqw] border-[0.15cqw] bg-white border-[#1472ac] px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw] pr-[1.5cqw]'>TOTAL</div>
+        <div className='text-[1.5cqw] border-[0.15cqw] border-[#1472ac] bg-white text-black px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw]'>{totalPenguins}</div>
       </div>}
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
-      <div className='relative top-[15vh]'>
+      <div className='relative top-[15cqh]'>
         {shuffledPenguinPositions.length > 0 && Array.from({ length: totalPenguins }).map((_, index) => {
           return (
             <div
               key={index}
-              className={`absolute animate-float w-[3vw] h-[8vh] transition-all duration-1000`}
+              className={`absolute animate-float w-[3cqw] h-[8cqh] transition-all duration-1000`}
               style={{
                 position: 'absolute',
-                width: '3vw',
-                height: '8vh',
+                width: '3cqw',
+                height: '8cqh',
                 top: shuffledPenguinPositions[index].top,
-                left: animate ? shuffledPenguinPositions[index].left : '-4vw',
+                left: animate ? shuffledPenguinPositions[index].left : '-4cqw',
                 backgroundImage: `url(${images.penguin})`,
                 backgroundSize: '100% 100%'
               }}>
@@ -85,8 +85,8 @@ export default function Screen2Step0({ sendAdminMessage, shuffledPenguinPosition
         })}
       </div>
 
-      <div className={`mt-[30vh] h-[69%] relative flex flex-col items-center justify-center gap-[2.5vh]`}>
-        <div className='text-[2.5vw] text-white'>How many penguins are waiting to cross?</div>
+      <div className={`mt-[30cqh] h-[69%] relative flex flex-col items-center justify-center gap-[2.5cqh]`}>
+        <div className='text-[2.5cqw] text-white'>How many penguins are waiting to cross?</div>
         <NewInput
           value={value}
           onValueChange={setValue}
@@ -96,7 +96,7 @@ export default function Screen2Step0({ sendAdminMessage, shuffledPenguinPosition
           onCorrect={() => {
             setShowTotal(true);
           }}
-          className='text-[2vw] bg-white text-[#74787f] placeholder:text-[#74787f] outline-none border-[0.3vw] w-[10vw] border-[#009eff] shadow-[0.2vw_0.2vw_0_0_#0f3b56] rounded-[0.5vw] text-center'
+          className='text-[2cqw] bg-white text-[#74787f] placeholder:text-[#74787f] outline-none border-[0.3cqw] w-[10cqw] border-[#009eff] shadow-[0.2cqw_0.2cqw_0_0_#0f3b56] rounded-[0.5cqw] text-center'
         />
       </div>
 

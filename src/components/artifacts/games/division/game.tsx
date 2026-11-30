@@ -53,7 +53,7 @@ export default function Game({sendAdminMessage}: GameProps) {
       <div className="shrink-0"><DevHelper /></div>
 
       {/* Game screens */}
-      <div className="min-h-0 flex-1">
+      <div className="min-h-[480px] flex-1" style={{ containerType: 'size' }}>
         {isLoading && <LoadingAssets/>}
         {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
         {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage}/>}
