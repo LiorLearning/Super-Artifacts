@@ -47,19 +47,21 @@ export default function Game({sendAdminMessage}: GameProps) {
   }, [step1, step2, step3, step4, step5, step6, screen]);
 
   return (
-    <div className="mx-auto h-full game font-jaro">
+    <div className="mx-auto flex h-full min-h-0 flex-col game font-jaro">
       <div ref={bottomRef} style={{ height: 0 }} />
 
-      <DevHelper />
+      <div className="shrink-0"><DevHelper /></div>
 
       {/* Game screens */}
-      {isLoading && <LoadingAssets/>}
-      {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
-      {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage}/>}
-      {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage}/>}
-      {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessage}/>}
-      {screen === 'fifth' && !isLoading && <FifthScreen sendAdminMessage={sendAdminMessage}/>}
-      {screen === 'sixth' && !isLoading && <SixthScreen sendAdminMessage={sendAdminMessage}/>}
+      <div className="min-h-[480px] flex-1" style={{ containerType: 'size' }}>
+        {isLoading && <LoadingAssets/>}
+        {screen === 'first' && !isLoading && <FirstScreen sendAdminMessage={sendAdminMessage}/>}
+        {screen === 'second' && !isLoading && <SecondScreen sendAdminMessage={sendAdminMessage}/>}
+        {screen === 'third' && !isLoading && <ThirdScreen sendAdminMessage={sendAdminMessage}/>}
+        {screen === 'fourth' && !isLoading && <FourthScreen sendAdminMessage={sendAdminMessage}/>}
+        {screen === 'fifth' && !isLoading && <FifthScreen sendAdminMessage={sendAdminMessage}/>}
+        {screen === 'sixth' && !isLoading && <SixthScreen sendAdminMessage={sendAdminMessage}/>}
+      </div>
 
       {/* Select font */}
       <style jsx global>{`

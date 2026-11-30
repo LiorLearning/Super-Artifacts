@@ -41,33 +41,33 @@ export default function Screen2Step3({ sendAdminMessage }: BaseProps) {
   return (
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
-      {true && <div className='absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw]'>
-        <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
-        <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
+      {true && <div className='absolute z-40 top-[2cqh] left-[2cqw]  flex items-center justify-center space-x-[-1cqw]'>
+        <div className='text-[#1472ac] text-[1.5cqw] border-[0.15cqw] bg-white border-[#1472ac] px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw] pr-[1.5cqw]'>TOTAL</div>
+        <div className='text-[1.5cqw] border-[0.15cqw] border-[#1472ac] bg-white text-black px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw]'>{totalPenguins}</div>
       </div>}
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
 
-      <div className={`mt-[30vh] h-[69%] relative`}>
-        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
-          <div className='flex items-center justify-center gap-[3vw] '>
+      <div className={`mt-[30cqh] h-[69%] relative`}>
+        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5cqh] pb-[5cqh]  transition-all duration-1000 ${animate ? 'translate-x-0 opacity-100' : 'translate-x-[-50%] opacity-0'}`}>
+          <div className='flex items-center justify-center gap-[3cqw] '>
             {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-7.5vh]'>
-                  <div className="bg-white text-[#2f729c] px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold z-20">
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh] flex items-center justify-center'>
+                <div className='flex flex-col items-center justify-center gap-[1cqh] translate-y-[-7.5cqh]'>
+                  <div className="bg-white text-[#2f729c] px-[0.5cqw] py-[0.2cqh] rounded-full text-[1.2cqw] font-bold z-20">
                     {totalPenguins / totalSmallIceBlocks}
                   </div>
-                  <div className='flex items-center justify-center space-x-[-1.5vw]'>
+                  <div className='flex items-center justify-center space-x-[-1.5cqw]'>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
-                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3vw] h-[8vh]'>
+                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3cqw] h-[8cqh]'>
                       </div>
                     ))}
                   </div>
@@ -75,16 +75,16 @@ export default function Screen2Step3({ sendAdminMessage }: BaseProps) {
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
+          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3cqw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15vw] h-[14vh] flex items-center justify-center'>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-7.5vh]'>
-                  <div className="bg-white text-[#2f729c] px-[0.5vw] py-[0.2vh] rounded-full text-[1.2vw] font-bold z-20">
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className='animate-float w-[15cqw] h-[14cqh] flex items-center justify-center'>
+                <div className='flex flex-col items-center justify-center gap-[1cqh] translate-y-[-7.5cqh]'>
+                  <div className="bg-white text-[#2f729c] px-[0.5cqw] py-[0.2cqh] rounded-full text-[1.2cqw] font-bold z-20">
                     {totalPenguins / totalSmallIceBlocks}
                   </div>
-                  <div className='flex items-center justify-center space-x-[-1.5vw]'>
+                  <div className='flex items-center justify-center space-x-[-1.5cqw]'>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
-                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3vw] h-[8vh]'>
+                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3cqw] h-[8cqh]'>
                       </div>
                     ))}
                   </div>

@@ -125,30 +125,30 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
   return (
     <div className="mx-auto relative h-full overflow-hidden bg-gradient-to-r from-[#1C648F] to-[#228BCA] select-none">
 
-      {true && <div className={`absolute z-40 top-[2vh] left-[2vw]  flex items-center justify-center space-x-[-1vw] ${showHelp.value1 ? 'animate-highlight' : ''}`}>
-        <div className='text-[#1472ac] text-[1.5vw] border-[0.15vw] bg-white border-[#1472ac] px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw] pr-[1.5vw]'>TOTAL</div>
-        <div className='text-[1.5vw] border-[0.15vw] border-[#1472ac] bg-white text-black px-[0.7vw] rounded-tl-[0.5vw] rounded-br-[0.5vw]'>{totalPenguins}</div>
+      {true && <div className={`absolute z-40 top-[2cqh] left-[2cqw]  flex items-center justify-center space-x-[-1cqw] ${showHelp.value1 ? 'animate-highlight' : ''}`}>
+        <div className='text-[#1472ac] text-[1.5cqw] border-[0.15cqw] bg-white border-[#1472ac] px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw] pr-[1.5cqw]'>TOTAL</div>
+        <div className='text-[1.5cqw] border-[0.15cqw] border-[#1472ac] bg-white text-black px-[0.7cqw] rounded-tl-[0.5cqw] rounded-br-[0.5cqw]'>{totalPenguins}</div>
       </div>}
 
       <div className='relative top-0'>
-        <img src={images.mountain} alt="iceberg" className='w-full h-[30vh] absolute' />
+        <img src={images.mountain} alt="iceberg" className='w-full h-[30cqh] absolute' />
       </div>
 
 
-      <div className='relative top-[18vh]'>
-        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22vh]' />
+      <div className='relative top-[18cqh]'>
+        <img src={images.iceberg} alt="iceberg" className='animate-float absolute w-[78%] h-[22cqh]' />
       </div>
 
 
-      <div className={`relative top-[15vh] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
+      <div className={`relative top-[15cqh] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
         {/* Render ungrouped penguins */}
         {ungroupedPenguins.map((penguinIndex) => (
           <div
             key={`penguin-${penguinIndex}`}
-            className={`absolute transition-all duration-500 animate-float w-[3vw] h-[8vh] ${showHelp.value4 ? 'animate-highlight' : ''}`}
+            className={`absolute transition-all duration-500 animate-float w-[3cqw] h-[8cqh] ${showHelp.value4 ? 'animate-highlight' : ''}`}
             style={{
-              width: '3vw',
-              height: '8vh',
+              width: '3cqw',
+              height: '8cqh',
               top: currentPositions[penguinIndex].top,
               left: currentPositions[penguinIndex].left,
               backgroundImage: `url(${images.penguin})`,
@@ -160,16 +160,16 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
       </div>
 
 
-      <div className={`mt-[30vh] h-[69%] relative`}>
-        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5vh] pb-[5vh]  transition-all duration-1000`}>
-          <div className='flex items-center justify-center gap-[3vw] '>
+      <div className={`mt-[30cqh] h-[69%] relative`}>
+        <div className={`h-full w-full flex flex-col items-center justify-center gap-[5cqh] pb-[5cqh]  transition-all duration-1000`}>
+          <div className='flex items-center justify-center gap-[3cqw] '>
             {Array.from({ length: totalSmallIceBlocks <= 3 ? totalSmallIceBlocks : Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15vw] h-[14vh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
+              <div key={`top-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15cqw] h-[14cqh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
+                <div className='flex flex-col items-center justify-center gap-[1cqh] translate-y-[-5cqh]'>
 
-                  <div className={`flex items-center justify-center space-x-[-1.5vw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
+                  <div className={`flex items-center justify-center space-x-[-1.5cqw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
-                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3vw] h-[8vh] '>
+                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3cqw] h-[8cqh] '>
                       </div>
                     ))}
                   </div>
@@ -177,14 +177,14 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
               </div>
             ))}
           </div>
-          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3vw]'>
+          {totalSmallIceBlocks > 3 && <div className='flex items-center justify-center gap-[3cqw]'>
             {Array.from({ length: totalSmallIceBlocks - Math.floor(totalSmallIceBlocks / 2) }).map((_, index) => (
-              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15vw] h-[14vh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
-                <div className='flex flex-col items-center justify-center gap-[1vh] translate-y-[-5vh]'>
+              <div key={`bottom-${index}`} style={{ backgroundImage: `url(${images.smalliceberg})`, backgroundSize: '100% 100%' }} className={`animate-float w-[15cqw] h-[14cqh] flex items-center justify-center ${showHelp.value2 ? 'animate-highlight' : ''}`}>
+                <div className='flex flex-col items-center justify-center gap-[1cqh] translate-y-[-5cqh]'>
 
-                  <div className={`flex items-center justify-center space-x-[-1.5vw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
+                  <div className={`flex items-center justify-center space-x-[-1.5cqw] ${showHelp.value3 ? 'animate-highlight' : ''}`}>
                     {Array.from({ length: totalPenguins / totalSmallIceBlocks }).map((_, index) => (
-                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3vw] h-[8vh]'>
+                      <div key={`penguin-${index}`} style={{ backgroundImage: `url(${images.penguin})`, backgroundSize: '100% 100%' }} className='animate-float w-[3cqw] h-[8cqh]'>
                       </div>
                     ))}
                   </div>
@@ -196,26 +196,26 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
       </div>
 
 
-      <div className={'absolute w-full bottom-0 bg-[#e8f1fe] border-[0.2vw] border-[#009eff] border-b-0 rounded-t-[1vw] p-[4vh] flex items-start justify-center'}>
-        <div className="flex items-center justify-center gap-[1vw] text-[1.6vw]">
+      <div className={'absolute w-full bottom-0 bg-[#e8f1fe] border-[0.2cqw] border-[#009eff] border-b-0 rounded-t-[1cqw] p-[4cqh] flex items-start justify-center'}>
+        <div className="flex items-center justify-center gap-[1cqw] text-[1.6cqw]">
           <span>We divided</span>
-          <div className="border-[0.2vw] text-[#009eff] border-[#009eff] shadow-[-0.1vw_0.1vw_0.3vw_0_#0f3b56] w-[4vw] text-center rounded-[0.5vw] bg-white">{totalPenguins}</div>
+          <div className="border-[0.2cqw] text-[#009eff] border-[#009eff] shadow-[-0.1cqw_0.1cqw_0.3cqw_0_#0f3b56] w-[4cqw] text-center rounded-[0.5cqw] bg-white">{totalPenguins}</div>
           <span>into</span>
-          <div className="border-[0.2vw] text-[#009eff] border-[#009eff] shadow-[-0.1vw_0.1vw_0.3vw_0_#0f3b56] w-[4vw] text-center rounded-[0.5vw] bg-white">{totalSmallIceBlocks}</div>
+          <div className="border-[0.2cqw] text-[#009eff] border-[#009eff] shadow-[-0.1cqw_0.1cqw_0.3cqw_0_#0f3b56] w-[4cqw] text-center rounded-[0.5cqw] bg-white">{totalSmallIceBlocks}</div>
           <span>groups, to get</span>
-          <div className="border-[0.2vw] text-black border-[#009eff] shadow-[-0.1vw_0.1vw_0.3vw_0_#0f3b56] w-[4vw] text-center rounded-[0.5vw] bg-white">{Math.floor(totalPenguins / totalSmallIceBlocks)}</div>
+          <div className="border-[0.2cqw] text-black border-[#009eff] shadow-[-0.1cqw_0.1cqw_0.3cqw_0_#0f3b56] w-[4cqw] text-center rounded-[0.5cqw] bg-white">{Math.floor(totalPenguins / totalSmallIceBlocks)}</div>
 
           <span>in each group with</span>
-          <div className="border-[0.2vw] text-black border-[#009eff] shadow-[-0.1vw_0.1vw_0.3vw_0_#0f3b56] w-[4vw] text-center rounded-[0.5vw] bg-white">{totalPenguins - (Math.floor(totalPenguins / totalSmallIceBlocks) * totalSmallIceBlocks)}</div>
+          <div className="border-[0.2cqw] text-black border-[#009eff] shadow-[-0.1cqw_0.1cqw_0.3cqw_0_#0f3b56] w-[4cqw] text-center rounded-[0.5cqw] bg-white">{totalPenguins - (Math.floor(totalPenguins / totalSmallIceBlocks) * totalSmallIceBlocks)}</div>
           <span>left</span>
         </div>
       </div>
 
 
 
-      {<div className={`absolute z-10 top-[3vh] right-[2vw] ${showEquation ? 'opacity-100' : 'opacity-0'} transition-all duration-1000`}>
+      {<div className={`absolute z-10 top-[3cqh] right-[2cqw] ${showEquation ? 'opacity-100' : 'opacity-0'} transition-all duration-1000`}>
         <div className='flex flex-col items-center justify-center'>
-          <div className='flex items-center justify-center gap-[1.5vw] bg-[#0477bc] px-[3vw] py-[2.5vh] border-[0.15vw] border-white rounded-[1vw]'>
+          <div className='flex items-center justify-center gap-[1.5cqw] bg-[#0477bc] px-[3cqw] py-[2.5cqh] border-[0.15cqw] border-white rounded-[1cqw]'>
             <NewInput
               value={value1}
               nthIncorrect={2}
@@ -227,11 +227,11 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
               correctValue={totalPenguins.toString()}
               placeholder="?"
               onCorrect={() => handleCorrect('value1')}
-              className={`text-[2vw] text-black bg-white w-[4vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] border-[#009eff] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] outline-none`}
+              className={`text-[2cqw] text-black bg-white w-[4cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] border-[#009eff] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] outline-none`}
               onIncorrect={(attempt) => handleIncorrect(attempt, 'value1')}
 
             />
-            <div className='text-[3vw] text-white'>÷</div>
+            <div className='text-[3cqw] text-white'>÷</div>
             <NewInput
               value={value2}
               nthIncorrect={2}
@@ -244,10 +244,10 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
               placeholder="?"
               onCorrect={() => handleCorrect('value2')}
               disabled={!correct.value1}
-              className={`text-[2vw] text-black bg-white w-[4vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] border-[#009eff] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] outline-none ${correct.value1 ? 'opacity-100' : 'opacity-30'}`}
+              className={`text-[2cqw] text-black bg-white w-[4cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] border-[#009eff] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] outline-none ${correct.value1 ? 'opacity-100' : 'opacity-30'}`}
               onIncorrect={(attempt) => handleIncorrect(attempt, 'value2')}
             />
-            <div className='text-[2.5vw] text-white'>=</div>
+            <div className='text-[2.5cqw] text-white'>=</div>
             <NewInput
               value={value3}
               nthIncorrect={2}
@@ -260,10 +260,10 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
               placeholder="?"
               onCorrect={() => handleCorrect('value3')}
               disabled={!correct.value1 || !correct.value2}
-              className={`text-[2vw] text-black bg-white w-[4vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] border-[#009eff] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] outline-none ${correct.value2 ? 'opacity-100' : 'opacity-30'}`}
+              className={`text-[2cqw] text-black bg-white w-[4cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] border-[#009eff] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] outline-none ${correct.value2 ? 'opacity-100' : 'opacity-30'}`}
               onIncorrect={(attempt) => handleIncorrect(attempt, 'value3')}
             />
-            <div className='text-[2.5vw] text-white'>R</div>
+            <div className='text-[2.5cqw] text-white'>R</div>
             <NewInput
               value={value4}
               nthIncorrect={2}
@@ -276,12 +276,12 @@ export default function Screen6Step4({ sendAdminMessage, groupedPenguins, curren
               placeholder="?"
               onCorrect={() => handleCorrect('value4')}
               disabled={!correct.value1 || !correct.value2 || !correct.value3}
-              className={`text-[2vw] text-black bg-white w-[4vw] h-[6vh] text-center rounded-[0.5vw] flex justify-center items-center border-[0.2vw] border-[#009eff] shadow-[-0.2vw_0.2vw_0.2vw_0_#0f3b56] outline-none ${correct.value3 ? 'opacity-100' : 'opacity-30'}`}
+              className={`text-[2cqw] text-black bg-white w-[4cqw] h-[6cqh] text-center rounded-[0.5cqw] flex justify-center items-center border-[0.2cqw] border-[#009eff] shadow-[-0.2cqw_0.2cqw_0.2cqw_0_#0f3b56] outline-none ${correct.value3 ? 'opacity-100' : 'opacity-30'}`}
               onIncorrect={(attempt) => handleIncorrect(attempt, 'value4')}
             />
           </div>
 
-          <button onClick={handleHelp} className='bg-[#0477bc] text-[1.5vw] text-white px-[1vw] py-[1vh] border-b-[0.15vw] border-l-[0.15vw] border-r-[0.15vw] border-white rounded-b-[1vw]'>
+          <button onClick={handleHelp} className='bg-[#0477bc] text-[1.5cqw] text-white px-[1cqw] py-[1cqh] border-b-[0.15cqw] border-l-[0.15cqw] border-r-[0.15cqw] border-white rounded-b-[1cqw]'>
             HELP ME!
           </button>
         </div>
