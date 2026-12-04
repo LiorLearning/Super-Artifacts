@@ -1,4 +1,6 @@
 import { useGameState } from '../state-utils';
+import { useState, useEffect, useRef } from 'react';
+import CaptionDisplay from '../components/CaptionDisplay';
 
 // Asset imports
 import introImage from '../counting-stars-assets/image/intro.png';
@@ -36,60 +38,149 @@ const movingStars = [
 ];
 
 // Moving Stars Component
-const MovingStars = () => {
+function MovingStars() {
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-5">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
       {movingStars.map((star, index) => (
         <div
           key={index}
-          className="absolute w-1 h-1 bg-white rounded-full"
+          className="absolute w-1 h-1 bg-white rounded-full opacity-60"
           style={{
+            top: star.top,
+            left: '-10px',
             width: `${star.size}px`,
             height: `${star.size}px`,
-            top: star.top,
-            left: '100%',
-            boxShadow: `0 0 ${star.size * 5}px rgba(255, 255, 255, 1), 0 0 ${star.size * 10}px rgba(255, 255, 255, 0.6), 0 0 ${star.size * 15}px rgba(255, 255, 255, 0.3)`,
-            animation: `moveStarLeftward ${star.duration}s linear infinite`,
+            animation: `moveRight ${star.duration}s linear infinite`,
             animationDelay: `${star.delay}s`,
           }}
         />
       ))}
       
       <style jsx>{`
-        @keyframes moveStarLeftward {
+        @keyframes moveRight {
           from {
             transform: translateX(0);
             opacity: 0;
           }
           10% {
-            opacity: 1;
+            opacity: 0.6;
           }
           90% {
-            opacity: 1;
+            opacity: 0.6;
           }
           to {
-            transform: translateX(-110vw);
+            transform: translateX(calc(100vw + 20px));
             opacity: 0;
           }
         }
       `}</style>
     </div>
   );
-};
+}
 
 interface IntroScreenProps {
   sendAdminMessage: (role: string, content: string, onComplete?: () => void) => Promise<string>;
+  captionsEnabled?: boolean;
 }
 
-export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
+export default function IntroScreen({ sendAdminMessage, captionsEnabled }: IntroScreenProps) {
   const { setGameState } = useGameState();
+  const [captionMessage, setCaptionMessage] = useState<string | null>(null);
+  const [showCaption, setShowCaption] = useState<boolean>(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
+  const hasGameStartedRef = useRef(false);
+  const [dropdownState, setDropdownState] = useState(false); // Force re-render when dropdowns change
 
   const handleStartGame = () => {
     setGameState({ screen: 'second' });
   };
 
+  // Handle keyboard navigation for start button
+  const handleStartKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleStartGame();
+    }
+  };
+
+  // Handle keyboard navigation for heading
+  const handleHeadingKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      // Read out the heading content for screen readers
+      setLiveAnnouncement('Astronaut Shelby Stargazes - Counting Stars Game. An interactive educational game where you help astronaut Shelby count stars by connecting them in different patterns.');
+    }
+  };
+
+  // Listen for dropdown state changes to update tabIndex
+  useEffect(() => {
+    const updateDropdownState = () => {
+      setDropdownState(prev => !prev); // Toggle to force re-render
+    };
+
+    // Add listener
+    if (typeof window !== 'undefined') {
+      if (!(window as any).dropdownChangeListeners) {
+        (window as any).dropdownChangeListeners = [];
+      }
+      (window as any).dropdownChangeListeners.push(updateDropdownState);
+    }
+
+    // Cleanup on unmount
+    return () => {
+      if (typeof window !== 'undefined' && (window as any).dropdownChangeListeners) {
+        const index = (window as any).dropdownChangeListeners.indexOf(updateDropdownState);
+        if (index > -1) {
+          (window as any).dropdownChangeListeners.splice(index, 1);
+        }
+      }
+    };
+  }, []);
+
+  // Add intro narration with captions and live announcements
+  useEffect(() => {
+    if (!hasGameStartedRef.current) {
+      hasGameStartedRef.current = true;
+      
+      // Play intro welcome narration with captions and live announcement
+      const welcomeMessage = "Welcome to Counting Stars! Astronaut Shelby is ready to explore the skies with you.";
+      setShowCaption(true);
+      setLiveAnnouncement(welcomeMessage);
+      sendAdminMessage('agent', welcomeMessage, () => {
+        setShowCaption(false);
+        // Play start prompt narration with captions and live announcement
+        const startMessage = "Click the big Start button to begin your star adventure!";
+        setShowCaption(true);
+        setLiveAnnouncement(startMessage);
+        sendAdminMessage('agent', startMessage, () => {
+          setShowCaption(false);
+        });
+        setCaptionMessage(startMessage);
+      });
+      setCaptionMessage(welcomeMessage);
+    }
+  }, [sendAdminMessage]);
+
+  // Clear live announcements after a delay
+  useEffect(() => {
+    if (liveAnnouncement) {
+      const timer = setTimeout(() => setLiveAnnouncement(''), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [liveAnnouncement]);
+
   return (
     <div className="relative w-full h-screen overflow-hidden">
+      {/* Live region for screen reader announcements */}
+      <div 
+        aria-live="polite" 
+        aria-atomic="true" 
+        className="sr-only"
+        role="status"
+      >
+        {liveAnnouncement}
+      </div>
+
       {/* Global styles for background zoom */}
       <style jsx global>{`
         @keyframes slowZoomIn {
@@ -130,6 +221,19 @@ export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
         .glowing-button {
           animation: subtleGlow 2s ease-in-out infinite;
         }
+        
+        /* Focus styles for keyboard navigation */
+        button[tabindex]:focus {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
+        
+        button[tabindex]:focus-visible {
+          outline: 3px solid #3b82f6 !important;
+          outline-offset: 4px !important;
+          border-radius: 8px !important;
+        }
       `}</style>
 
       {/* Background with slow zoom effect */}
@@ -149,8 +253,38 @@ export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
       {/* Black film overlay */}
       <div className="absolute inset-0 bg-black opacity-50 z-10"></div>
       
-      {/* Content container */}
-      <div className="relative z-20 w-full h-full flex flex-col items-center justify-center">
+      {/* Main content container with landmark */}
+      <main className="relative z-20 w-full h-full flex flex-col items-center justify-center" role="main">
+        {/* Game heading - tab order 3 (after CC=1, Mute=2) */}
+        <h1 
+          tabIndex={(() => {
+            if (typeof window === 'undefined') return 3;
+            const controls = (window as any).globalDropdownControls;
+            if (!controls) return 3;
+            if (controls.isOpen('caption')) return 3 + 6; // Caption dropdown has 6 elements
+            if (controls.isOpen('audio')) return 3 + 3; // Audio dropdown has 3 elements  
+            return 3;
+          })()}
+          onKeyDown={handleHeadingKeyDown}
+          className="focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-4 rounded-lg p-2"
+          aria-label="Astronaut Shelby Stargazes - Counting Stars Game. An interactive educational game where you help astronaut Shelby count stars by connecting them in different patterns. Press Enter for more details."
+          style={{
+            position: 'absolute',
+            left: '0',
+            top: '0', 
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-start',
+            paddingLeft: '5%',
+            fontSize: '0px', // Hide visual text since it's in the image
+            cursor: 'pointer'
+          }}
+        >
+          <span className="sr-only">Astronaut Shelby Stargazes - Counting Stars Game</span>
+        </h1>
+
         {/* Intro image */}
         <div 
           className="mb-8"
@@ -160,7 +294,7 @@ export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
         >
           <img 
             src={introImage.src}
-            alt="Counting Stars Game Intro"
+            alt="Astronaut Shelby, a friendly turtle in a space suit, holds a telescope while standing next to the game title 'Astronaut Shelby Stargazes' in a beautiful starry space background"
             style={{
               maxWidth: `${INTRO_IMAGE_MAX_WIDTH}px`,
               maxHeight: `${INTRO_IMAGE_MAX_HEIGHT}px`,
@@ -169,11 +303,21 @@ export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
           />
         </div>
         
-        {/* Start button with floating wrapper */}
+        {/* Start button with floating wrapper - tab order 4 */}
         <div className="floating-wrapper">
           <button 
             onClick={handleStartGame}
-            className="cursor-pointer transition-all duration-300 ease-in-out glowing-button"
+            onKeyDown={handleStartKeyDown}
+            tabIndex={(() => {
+              if (typeof window === 'undefined') return 4;
+              const controls = (window as any).globalDropdownControls;
+              if (!controls) return 4;
+              if (controls.isOpen('caption')) return 4 + 6; // Caption dropdown has 6 elements
+              if (controls.isOpen('audio')) return 4 + 3; // Audio dropdown has 3 elements
+              return 4;
+            })()}
+            aria-label="Start Counting Stars game. Begin your star counting adventure with astronaut Shelby."
+            className="cursor-pointer transition-all duration-300 ease-in-out glowing-button focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-4 rounded-lg"
             style={{
               transform: `translate(${START_BUTTON_X_OFFSET}px, ${START_BUTTON_Y_OFFSET}px) scale(${START_BUTTON_SCALE})`,
               filter: 'drop-shadow(0 0 0 transparent)',
@@ -200,7 +344,7 @@ export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
           >
             <img 
               src={startImage.src}
-              alt="Start Game"
+              alt="Start Game Button"
               style={{
                 maxWidth: `${START_BUTTON_MAX_WIDTH}px`,
                 maxHeight: `${START_BUTTON_MAX_HEIGHT}px`,
@@ -209,7 +353,25 @@ export default function IntroScreen({ sendAdminMessage }: IntroScreenProps) {
             />
           </button>
         </div>
-      </div>
+      </main>
+
+      {/* Caption Display */}
+      {(showCaption && captionsEnabled) && <CaptionDisplay message={captionMessage} />}
+
+      {/* Enhanced focus styles and screen reader utilities */}
+      <style jsx>{`
+        .sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+      `}</style>
     </div>
   );
 } 

@@ -1,4 +1,4 @@
-import React, { useState, useRef, createContext, ReactNode, useContext } from 'react';
+import React, { useState, useRef, createContext, ReactNode, useContext, useEffect } from 'react';
 
 interface AudioContextProps {
   isConnected: boolean;
@@ -26,15 +26,85 @@ interface AudioState {
 
 export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId, setIsPlaying }) => {
   const [isConnected, setIsConnected] = useState(false);
-  const [volume, setVolumeState] = useState(1.0); // Volume from 0.0 to 1.0
+  const [volume, setVolumeState] = useState(() => {
+    // Initialize with narration volume from global controls
+    const getCurrentNarrationVolume = () => {
+      if (typeof window !== 'undefined') {
+        const globalControls = (window as any).globalAudioControls;
+        if (globalControls && globalControls.getNarrationVolume) {
+          return globalControls.getNarrationVolume();
+        }
+        if ((window as any).narrationVolume !== undefined) {
+          return (window as any).narrationVolume;
+        }
+      }
+      return 1.0; // Default volume
+    };
+    return getCurrentNarrationVolume();
+  });
   const audioStatesRef = useRef<Record<string, AudioState>>({});
   const currentMessageIdRef = useRef<string | null>(null);
+
+  // Monitor volume and mute changes from global controls
+  useEffect(() => {
+    const checkVolumeAndMuteChanges = () => {
+      if (typeof window !== 'undefined') {
+        const globalControls = (window as any).globalAudioControls;
+        let newVolume = volume;
+        let isMuted = false;
+
+        // Get current narration volume
+        if (globalControls && globalControls.getNarrationVolume) {
+          newVolume = globalControls.getNarrationVolume();
+        } else if ((window as any).narrationVolume !== undefined) {
+          newVolume = (window as any).narrationVolume;
+        }
+
+        // Get current mute state
+        if (globalControls && globalControls.isMuted) {
+          isMuted = globalControls.isMuted();
+        }
+
+        // Apply mute state to volume
+        const effectiveVolume = isMuted ? 0 : newVolume;
+
+        // Update volume if changed
+        if (effectiveVolume !== volume) {
+          console.log('🗣️ ElevenLabs volume changed from', volume, 'to', effectiveVolume, '(muted:', isMuted, ')');
+          setVolumeState(effectiveVolume);
+          
+          // Update all existing audio elements
+          Object.values(audioStatesRef.current).forEach(state => {
+            if (state.audio) {
+              state.audio.volume = effectiveVolume;
+              console.log('🗣️ Updated audio element volume to:', effectiveVolume);
+            }
+          });
+        }
+      }
+    };
+
+    const interval = setInterval(checkVolumeAndMuteChanges, 100); // Check every 100ms
+    return () => clearInterval(interval);
+  }, [volume]);
 
   // Get or create audio state for a message
   const getAudioState = (messageId: string): AudioState => {
     if (!audioStatesRef.current[messageId]) {
       const audio = new Audio();
-      audio.volume = volume; // Set the current volume
+      
+      // Get current effective volume (considering mute state)
+      let effectiveVolume = volume;
+      if (typeof window !== 'undefined') {
+        const globalControls = (window as any).globalAudioControls;
+        if (globalControls && globalControls.isMuted && globalControls.isMuted()) {
+          effectiveVolume = 0;
+        }
+      }
+      
+      audio.volume = effectiveVolume;
+      console.log('🗣️ Creating new ElevenLabs audio element with volume:', effectiveVolume, 'for message:', messageId);
+      
       audioStatesRef.current[messageId] = {
         audio,
         controller: null,
@@ -239,12 +309,30 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
   const setVolume = (newVolume: number) => {
     // Clamp volume between 0.0 and 1.0
     const clampedVolume = Math.max(0.0, Math.min(1.0, newVolume));
+    console.log('🗣️ ElevenLabs setVolume called with:', newVolume, 'clamped to:', clampedVolume);
     setVolumeState(clampedVolume);
     
-    // Update volume for all existing audio elements
+    // Update global narration volume
+    if (typeof window !== 'undefined') {
+      (window as any).narrationVolume = clampedVolume;
+      const globalControls = (window as any).globalAudioControls;
+      if (globalControls && globalControls.setNarrationVolume) {
+        globalControls.setNarrationVolume(clampedVolume);
+      }
+    }
+    
+    // Update volume for all existing audio elements (considering mute state)
     Object.values(audioStatesRef.current).forEach(state => {
       if (state.audio) {
-        state.audio.volume = clampedVolume;
+        let effectiveVolume = clampedVolume;
+        if (typeof window !== 'undefined') {
+          const globalControls = (window as any).globalAudioControls;
+          if (globalControls && globalControls.isMuted && globalControls.isMuted()) {
+            effectiveVolume = 0;
+          }
+        }
+        state.audio.volume = effectiveVolume;
+        console.log('🗣️ Updated existing audio element volume to:', effectiveVolume);
       }
     });
   };

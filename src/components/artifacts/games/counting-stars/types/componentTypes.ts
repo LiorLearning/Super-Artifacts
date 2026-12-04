@@ -80,24 +80,6 @@ export interface MuteButtonProps {
 }
 
 // New Phase 4 component types
-export interface InteractiveStarsGridProps {
-  selectedStars: number[];
-  showFinalDecision: boolean;
-  savedPatterns: number[][];
-  isDemoMode: boolean;
-  startPointerVisible: boolean;
-  suggestedStartStar: number | null;
-  nextStar: number | null;
-  isPatternCompleted: boolean;
-  countingStarZoomIndex: number | null;
-  demoSequence: number[];
-  demoStep: number;
-  countingAnimationActive: boolean;
-  currentCountingIndex: number;
-  containerRect: DOMRect | null;
-  patternFading: boolean;
-  onStarClick: (starIndex: number) => void;
-}
 
 export interface FinalDecisionScreenProps {
   showFinalDecision: boolean;

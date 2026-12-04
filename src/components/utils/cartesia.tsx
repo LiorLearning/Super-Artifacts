@@ -1,11 +1,13 @@
 'use client';
 
-import React, { createContext, useRef, ReactNode, useState, useContext } from 'react';
+import React, { createContext, useRef, ReactNode, useState, useContext, useEffect } from 'react';
 
 interface AudioContextProps {
   isConnected: boolean;
   playAudio: (messageId: string, text: string, onComplete?: () => void) => void;
   stopAudio: (messageId?: string) => void;
+  setVolume: (volume: number) => void;
+  getVolume: () => number;
 }
 
 export const AudioContext = createContext<AudioContextProps | null>(null);
@@ -31,8 +33,31 @@ interface AudioState {
 
 export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId, setIsPlaying }) => {
   const [isConnected, setIsConnected] = useState(false);
+  const [volume, setVolumeState] = useState(() => {
+    // Get initial volume from window.narrationVolume if it exists
+    if (typeof window !== 'undefined' && (window as any).narrationVolume !== undefined) {
+      return (window as any).narrationVolume;
+    }
+    return 1.0; // Default volume
+  });
   const audioStatesRef = useRef<Record<string, AudioState>>({});
   const independentAudioRef = useRef<AudioState | null>(null);
+
+  // Monitor volume changes from global controls
+  useEffect(() => {
+    const checkVolumeChange = () => {
+      if (typeof window !== 'undefined' && (window as any).narrationVolume !== undefined) {
+        const newVolume = (window as any).narrationVolume;
+        if (newVolume !== volume) {
+          setVolumeState(newVolume);
+          updateAllGainNodes(newVolume);
+        }
+      }
+    };
+
+    const interval = setInterval(checkVolumeChange, 100); // Check every 100ms
+    return () => clearInterval(interval);
+  }, [volume]);
 
   const getAudioState = (messageId: string): AudioState => {
     if (!audioStatesRef.current[messageId]) {
@@ -75,6 +100,20 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
 
   const stopAllMessageAudio = () => {
     Object.keys(audioStatesRef.current).forEach(cleanupAudioState);
+  };
+
+  const updateAllGainNodes = (newVolume: number) => {
+    // Update gain nodes for all active audio states
+    Object.values(audioStatesRef.current).forEach(state => {
+      if (state.gainNode) {
+        state.gainNode.gain.value = newVolume;
+      }
+    });
+    
+    // Update independent audio gain node
+    if (independentAudioRef.current?.gainNode) {
+      independentAudioRef.current.gainNode.gain.value = newVolume;
+    }
   };
 
   const cleanupAudioState = (messageId: string) => {
@@ -201,6 +240,7 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
     if (!state.audioContext) {
       state.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       state.gainNode = state.audioContext.createGain();
+      state.gainNode.gain.value = volume; // Set initial volume
       state.gainNode.connect(state.audioContext.destination);
       state.nextStartTime = state.audioContext.currentTime;
       state.audioBuffers = [];
@@ -410,12 +450,40 @@ export const AudioProvider: React.FC<AudioProviderProps> = ({ children, clientId
     }
   };
 
+  /**
+   * Sets the volume for all audio playback.
+   * @param newVolume Volume level from 0.0 (muted) to 1.0 (full volume).
+   */
+  const setVolume = (newVolume: number) => {
+    // Clamp volume between 0.0 and 1.0
+    const clampedVolume = Math.max(0.0, Math.min(1.0, newVolume));
+    setVolumeState(clampedVolume);
+    
+    // Update window.narrationVolume for global access
+    if (typeof window !== 'undefined') {
+      (window as any).narrationVolume = clampedVolume;
+    }
+    
+    // Update all gain nodes immediately
+    updateAllGainNodes(clampedVolume);
+  };
+
+  /**
+   * Gets the current volume level.
+   * @returns Current volume level from 0.0 to 1.0.
+   */
+  const getVolume = (): number => {
+    return volume;
+  };
+
   return (
     <AudioContext.Provider
       value={{
         isConnected,
         playAudio,
         stopAudio,
+        setVolume,
+        getVolume,
       }}
     >
       {children}
